@@ -1,0 +1,56 @@
+[gd_scene format=4]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_46hdt"]
+resource_name = "stone_2"
+cull_mode = 2
+albedo_color = Color(0.46666667, 0.45490196, 0.41960785, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bgci3"]
+resource_name = "stone_3"
+cull_mode = 2
+albedo_color = Color(0.36078432, 0.3647059, 0.34509805, 1)
+roughness = 0.91
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_drop5"]
+resource_name = "town-kit_foundation_1_5m"
+_surfaces = [{
+"aabb": AABB(0.0065, 0.006, -0.12, 0.487, 0.308, 0.24),
+"format": 34896613383,
+"index_count": 84,
+"index_data": PackedByteArray("AQASABUAEgANABAADQAGAAkABgABAAQAAQANABIADQABAAYALQAcABkAHAAhAB4AIQAoACUAKAAtACoALQAhABwAIQAtACgAAAAbAAMAAAAYABsABQAfAAcABQAdAB8ACAAjAAsACAAgACMACgAmAA4ACgAiACYADAAnAA8ADAAkACcAEQArABMAEQApACsAFAAvABcAFAAsAC8AFgAaAAIAFgAuABoA"),
+"material": SubResource("StandardMaterial3D_46hdt"),
+"name": "stone_2",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("JA0AAP///78kDQAA/////yQNAAD//z+o2vIAAP///7/a8gAA/////9ryAAD//+Lo//8AAFTl/////wAAVOXi6P//AABU5f////8AAKoa/////wAAqhqH9v//AACqGv//2vIAAAAA///a8gAAAAD//9ryAAAAAIf2JA0AAAAA//8kDQAAAAD//yQNAAAAAJPhAAAAAKoa//8AAAAAqhqT4QAAAACqGv+/AAAAAFTl//8AAAAAVOU/qAAAAABU5f+/JA3//////78kDf///////yQN/////z+o2vL//////7/a8v///////9ry/////+Lo/////1Tl////////VOXi6P////9U5f///////6oa////////qhqH9v////+qGv//2vL//wAA///a8v//AAD//9ry//8AAIf2JA3//wAA//8kDf//AAD//yQN//8AAJPhAAD//6oa//8AAP//qhqT4QAA//+qGv+/AAD//1Tl//8AAP//VOU/qAAA//9U5f+//3//f/9//z98bGK9/3//f/9//z9Lohh1/3//P0uiGHX/v/9//3//P+XJgmj/v/9//z//v/9//z/lyYJo/z//v/9//z/uY03Y/3//P+5jTdj/f////3//P3xsYr3/f////3//f/9//798bGK9/3//f/9//79Lohh1/3//v0uiGHX/v/9//3//v+XJgmj/v/9//z//v/9//7/lyYJo/z//v/9//7/uY03Y/3//v+5jTdj/f////3//v3xsYr3/f///")
+}, {
+"aabb": AABB(0.5065, 0.006, -0.12, 0.987, 0.308, 0.24),
+"format": 34896613383,
+"index_count": 168,
+"index_data": PackedByteArray("AQASABUAEgANABAADQAGAAkABgABAAQAAQANABIADQABAAYALQAcABkAHAAhAB4AIQAoACUAKAAtACoALQAhABwAIQAtACgAAAAbAAMAAAAYABsABQAfAAcABQAdAB8ACAAjAAsACAAgACMACgAmAA4ACgAiACYADAAnAA8ADAAkACcAEQArABMAEQApACsAFAAvABcAFAAsAC8AFgAaAAIAFgAuABoAMQBCAEUAQgA9AEAAPQA2ADkANgAxADQAMQA9AEIAPQAxADYAXQBMAEkATABRAE4AUQBYAFUAWABdAFoAXQBRAEwAUQBdAFgAMABLADMAMABIAEsANQBPADcANQBNAE8AOABTADsAOABQAFMAOgBWAD4AOgBSAFYAPABXAD8APABUAFcAQQBbAEMAQQBZAFsARABfAEcARABcAF8ARgBKADIARgBeAEoA"),
+"material": SubResource("StandardMaterial3D_bgci3"),
+"name": "stone_3",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 96,
+"vertex_data": PackedByteArray("ewYAAP///797BgAA/////3sGAAD//z+o03cAAP///7/TdwAA/////9N3AAD//+LoT34AAFTl//9PfgAAVOXi6E9+AABU5f//T34AAKoa//9PfgAAqhqH9k9+AACqGv//03cAAAAA///TdwAAAAD//9N3AAAAAIf2ewYAAAAA//97BgAAAAD//3sGAAAAAJPhAAAAAKoa//8AAAAAqhqT4QAAAACqGv+/AAAAAFTl//8AAAAAVOU/qAAAAABU5f+/ewb//////797Bv///////3sG/////z+o03f//////7/Td////////9N3/////+LoT37//1Tl//9Pfv//VOXi6E9+//9U5f//T37//6oa//9Pfv//qhqH9k9+//+qGv//03f//wAA///Td///AAD//9N3//8AAIf2ewb//wAA//97Bv//AAD//3sG//8AAJPhAAD//6oa//8AAP//qhqT4QAA//+qGv+/AAD//1Tl//8AAP//VOU/qAAA//9U5f+/K4gAAP///78riAAA/////yuIAAD//z+og/kAAP///7+D+QAA/////4P5AAD//+Lo//8AAFTl/////wAAVOXi6P//AABU5f////8AAKoa/////wAAqhqH9v//AACqGv//g/kAAAAA//+D+QAAAAD//4P5AAAAAIf2K4gAAAAA//8riAAAAAD//yuIAAAAAJPhr4EAAKoa//+vgQAAqhqT4a+BAACqGv+/r4EAAFTl//+vgQAAVOU/qK+BAABU5f+/K4j//////78riP///////yuI/////z+og/n//////7+D+f///////4P5/////+Lo/////1Tl////////VOXi6P////9U5f///////6oa////////qhqH9v////+qGv//g/n//wAA//+D+f//AAD//4P5//8AAIf2K4j//wAA//8riP//AAD//yuI//8AAJPhr4H//6oa//+vgf//qhqT4a+B//+qGv+/r4H//1Tl//+vgf//VOU/qK+B//9U5f+//3//f/9//z98bGK9/3//f/9//z9Lohh1/3//P0uiGHX/v/9//3//P+XJgmj/v/9//z//v/9//z/lyYJo/z//v/9//z/uY03Y/3//P+5jTdj/f////3//P3xsYr3/f////3//f/9//798bGK9/3//f/9//79Lohh1/3//v0uiGHX/v/9//3//v+XJgmj/v/9//z//v/9//7/lyYJo/z//v/9//7/uY03Y/3//v+5jTdj/f////3//v3xsYr3/f////3//f/9//z98bGK9/3//f/9//z9Lohh1/3//P0uiGHX/v/9//3//P+XJgmj/v/9//z//v/9//z/lyYJo/z//v/9//z/uY03Y/3//P+5jTdj/f////3//P3xsYr3/f////3//f/9//798bGK9/3//f/9//79Lohh1/3//v0uiGHX/v/9//3//v+XJgmj/v/9//z//v/9//7/lyYJo/z//v/9//7/uY03Y/3//v+5jTdj/f////3//v3xsYr3/f///")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h5cy2"]
+size = Vector3(1.5, 0.32, 0.24)
+
+[node name="foundation_1_5m" type="Node3D" unique_id=197161386]
+metadata/module_id = "foundation_1_5m"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1898961524]
+mesh = SubResource("ArrayMesh_drop5")
+
+[node name="WorldCollision" type="StaticBody3D" parent="." unique_id=1532986850]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCollision" unique_id=1662669549]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.16, 0)
+shape = SubResource("BoxShape3D_h5cy2")

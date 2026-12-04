@@ -1,0 +1,97 @@
+[gd_scene format=4]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1xt3o"]
+resource_name = "timber_1"
+cull_mode = 2
+albedo_color = Color(0.29411766, 0.2117647, 0.17254902, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gqnbp"]
+resource_name = "wood_0"
+cull_mode = 2
+albedo_color = Color(0.3882353, 0.30588236, 0.24313726, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ghp4d"]
+resource_name = "wood_3"
+cull_mode = 2
+albedo_color = Color(0.3647059, 0.2784314, 0.21568629, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y0k5s"]
+resource_name = "wood_1"
+cull_mode = 2
+albedo_color = Color(0.33333334, 0.26666665, 0.2117647, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o6ai8"]
+resource_name = "wood_2"
+cull_mode = 2
+albedo_color = Color(0.4392157, 0.34901962, 0.2784314, 1)
+roughness = 0.91
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_1pxa8"]
+resource_name = "town-kit_eave_1_5m"
+_surfaces = [{
+"aabb": AABB(0, -0.25, 3.34, 1.5, 0.22, 0.16000009),
+"format": 34896613383,
+"index_count": 84,
+"index_data": PackedByteArray("AQASABUAEgANABAADQAGAAkABgABAAQAAQANABIADQABAAYALQAcABkAHAAhAB4AIQAoACUAKAAtACoALQAhABwAIQAtACgAAAAbAAMAAAAYABsABQAfAAcABQAdAB8ACAAjAAsACAAgACMACgAmAA4ACgAiACYADAAnAA8ADAAkACcAEQArABMAEQApACsAFAAvABcAFAAsAC8AFgAaAAIAFgAuABoA"),
+"material": SubResource("StandardMaterial3D_1xt3o"),
+"name": "timber_1",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("EgMAAP///78SAwAA/////xIDAAD//z+o7PwAAP///7/s/AAA/////+z8AAD//+Lo//8AADLj/////wAAMuPi6P//AAAy4/////8AAMwc/////wAAzByH9v//AADMHP//7PwAAAAA///s/AAAAAD//+z8AAAAAIf2EgMAAAAA//8SAwAAAAD//xIDAAAAAJPhAAAAAMwc//8AAAAAzByT4QAAAADMHP+/AAAAADLj//8AAAAAMuM/qAAAAAAy4/+/EgP//////78SA////////xID/////z+o7Pz//////7/s/P///////+z8/////+Lo/////zLj////////MuPi6P////8y4////////8wc////////zByH9v/////MHP//7Pz//wAA///s/P//AAD//+z8//8AAIf2EgP//wAA//8SA///AAD//xID//8AAJPhAAD//8wc//8AAP//zByT4QAA///MHP+/AAD//zLj//8AAP//MuM/qAAA//8y4/+//3//f/9//z98bGK9/3//f/9//z9Lohh1/3//P0uiGHX/v/9//3//P+XJgmj/v/9//z//v/9//z/lyYJo/z//v/9//z/uY03Y/3//P+5jTdj/f////3//P3xsYr3/f////3//f/9//798bGK9/3//f/9//79Lohh1/3//v0uiGHX/v/9//3//v+XJgmj/v/9//z//v/9//7/lyYJo/z//v/9//7/uY03Y/3//v+5jTdj/f////3//v3xsYr3/f///")
+}, {
+"aabb": AABB(0.08, -0.2085428, 2.9086409, 0.34000003, 0.26708558, 0.712718),
+"format": 34896613383,
+"index_count": 72,
+"index_data": PackedByteArray("CgADAAcACgAAAAMADAASAA8ADAAVABIAAQAQAAQAAQANABAABQAUAAgABQARABQABgAWAAkABgATABYACwAOAAIACwAXAA4AIgAbAB8AIgAYABsAJAAqACcAJAAtACoAGQAoABwAGQAlACgAHQAsACAAHQApACwAHgAuACEAHgArAC4AIwAmABoAIwAvACYA"),
+"material": SubResource("StandardMaterial3D_gqnbp"),
+"name": "wood_0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("w0MAANb3S8PDQwAA1vdy+cNDAADW9///AAAAANb3S8MAAAAA1vdy+QAAAADW9/+/AAB4U///g/cAAHhT//9LwwAAeFP///+/w0N4U///g/fDQ3hT//9Lw8NDeFP/////w0OGrAAA5vjDQ4asAABy+cNDhqwAAP//AACGrAAA5vgAAIasAABy+QAAhqwAAP+/AAD//ygI5vgAAP//KAiD9wAA//8oCP+/w0P//ygI5vjDQ///KAiD98ND//8oCP////8AANb3S8P//wAA1vdy+f//AADW9///O7wAANb3S8M7vAAA1vdy+Tu8AADW9/+/O7x4U///g/c7vHhT//9Lwzu8eFP///+///94U///g/f//3hT//9Lw///eFP///////+GrAAA5vj//4asAABy+f//hqwAAP//O7yGrAAA5vg7vIasAABy+Tu8hqwAAP+/O7z//ygI5vg7vP//KAiD9zu8//8oCP+//////ygI5vj/////KAiD9/////8oCP//rnPYcjBDGff/v/9/rnPYcjBDGff/f///+4a+tK5z2HL/f///+4a+tK5z2HL/v/9//8EMOjBDGff/v/9//8EMOjBDGff/f////8EMOvuGvrT/f////8EMOvuGvrT/v/9/rnPYcjBDGff/v/9/rnPYcjBDGff/f///+4a+tK5z2HL/f///+4a+tK5z2HL/v/9//8EMOjBDGff/v/9//8EMOjBDGff/f////8EMOvuGvrT/f////8EMOvuGvrT/v/9/")
+}, {
+"aabb": AABB(0.58, -0.2085428, 2.9086409, 0.09000003, 0.26708558, 0.712718),
+"format": 34896613383,
+"index_count": 36,
+"index_data": PackedByteArray("CgADAAcACgAAAAMADAASAA8ADAAVABIAAQAQAAQAAQANABAABQAUAAgABQARABQABgAWAAkABgATABYACwAOAAIACwAXAA4A"),
+"material": SubResource("StandardMaterial3D_ghp4d"),
+"name": "wood_3",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("//8AANb3S8P//wAA1vdy+f//AADW9///AAAAANb3S8MAAAAA1vdy+QAAAADW9/+/AAB4U///g/cAAHhT//9LwwAAeFP///+///94U///g/f//3hT//9Lw///eFP///////+GrAAA5vj//4asAABy+f//hqwAAP//AACGrAAA5vgAAIasAABy+QAAhqwAAP+/AAD//ygI5vgAAP//KAiD9wAA//8oCP+//////ygI5vj/////KAiD9/////8oCP//rnPYcjBDGff/v/9/rnPYcjBDGff/f///+4a+tK5z2HL/f///+4a+tK5z2HL/v/9//8EMOjBDGff/v/9//8EMOjBDGff/f////8EMOvuGvrT/f////8EMOvuGvrT/v/9/")
+}, {
+"aabb": AABB(0.83, -0.2085428, 2.9086409, 0.09000003, 0.26708558, 0.712718),
+"format": 34896613383,
+"index_count": 36,
+"index_data": PackedByteArray("CgADAAcACgAAAAMADAASAA8ADAAVABIAAQAQAAQAAQANABAABQAUAAgABQARABQABgAWAAkABgATABYACwAOAAIACwAXAA4A"),
+"material": SubResource("StandardMaterial3D_y0k5s"),
+"name": "wood_1",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("//8AANb3S8P//wAA1vdy+f//AADW9///AAAAANb3S8MAAAAA1vdy+QAAAADW9/+/AAB4U///g/cAAHhT//9LwwAAeFP///+///94U///g/f//3hT//9Lw///eFP///////+GrAAA5vj//4asAABy+f//hqwAAP//AACGrAAA5vgAAIasAABy+QAAhqwAAP+/AAD//ygI5vgAAP//KAiD9wAA//8oCP+//////ygI5vj/////KAiD9/////8oCP//rnPYcjBDGff/v/9/rnPYcjBDGff/f///+4a+tK5z2HL/f///+4a+tK5z2HL/v/9//8EMOjBDGff/v/9//8EMOjBDGff/f////8EMOvuGvrT/f////8EMOvuGvrT/v/9/")
+}, {
+"aabb": AABB(1.08, -0.2085428, 2.9086409, 0.3399999, 0.26708558, 0.712718),
+"format": 34896613383,
+"index_count": 72,
+"index_data": PackedByteArray("CgADAAcACgAAAAMADAASAA8ADAAVABIAAQAQAAQAAQANABAABQAUAAgABQARABQABgAWAAkABgATABYACwAOAAIACwAXAA4AIgAbAB8AIgAYABsAJAAqACcAJAAtACoAGQAoABwAGQAlACgAHQAsACAAHQApACwAHgAuACEAHgArAC4AIwAmABoAIwAvACYA"),
+"material": SubResource("StandardMaterial3D_o6ai8"),
+"name": "wood_2",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("w0MAANb3S8PDQwAA1vdy+cNDAADW9///AAAAANb3S8MAAAAA1vdy+QAAAADW9/+/AAB4U///g/cAAHhT//9LwwAAeFP///+/w0N4U///g/fDQ3hT//9Lw8NDeFP/////w0OGrAAA5vjDQ4asAABy+cNDhqwAAP//AACGrAAA5vgAAIasAABy+QAAhqwAAP+/AAD//ygI5vgAAP//KAiD9wAA//8oCP+/w0P//ygI5vjDQ///KAiD98ND//8oCP////8AANb3S8P//wAA1vdy+f//AADW9///O7wAANb3S8M7vAAA1vdy+Tu8AADW9/+/O7x4U///g/c7vHhT//9Lwzu8eFP///+///94U///g/f//3hT//9Lw///eFP///////+GrAAA5vj//4asAABy+f//hqwAAP//O7yGrAAA5vg7vIasAABy+Tu8hqwAAP+/O7z//ygI5vg7vP//KAiD9zu8//8oCP+//////ygI5vj/////KAiD9/////8oCP//rnPYcjBDGff/v/9/rnPYcjBDGff/f///+4a+tK5z2HL/f///+4a+tK5z2HL/v/9//8EMOjBDGff/v/9//8EMOjBDGff/f////8EMOvuGvrT/f////8EMOvuGvrT/v/9/rnPYcjBDGff/v/9/rnPYcjBDGff/f///+4a+tK5z2HL/f///+4a+tK5z2HL/v/9//8EMOjBDGff/v/9//8EMOjBDGff/f////8EMOvuGvrT/f////8EMOvuGvrT/v/9/")
+}]
+blend_shape_mode = 0
+
+[node name="eave_1_5m" type="Node3D" unique_id=604049605]
+metadata/module_id = "eave_1_5m"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1203901531]
+mesh = SubResource("ArrayMesh_1pxa8")

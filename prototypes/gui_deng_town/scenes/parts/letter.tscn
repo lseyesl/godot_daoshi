@@ -1,0 +1,29 @@
+[gd_scene format=4]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m7cmn"]
+resource_name = "paper_0"
+cull_mode = 2
+albedo_color = Color(0.83921564, 0.7254902, 0.50196075, 1)
+roughness = 0.91
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ofxp0"]
+resource_name = "town-kit_letter"
+_surfaces = [{
+"aabb": AABB(-0.13700758, 0.001, -0.116838835, 0.27401516, 0.0139999995, 0.23367767),
+"format": 34896613383,
+"index_count": 84,
+"index_data": PackedByteArray("AAASABUAEgAMAA8ADAAGAAkABgAAAAMAAAAMABIADAAAAAYALQAbABgAGwAhAB4AIQAnACQAJwAtACoALQAhABsAIQAtACcAAQAcAAQAAQAZABwABQAfAAcABQAdAB8ACAAjAAsACAAgACMACgAlAA0ACgAiACUADgAoABAADgAmACgAEQArABMAEQApACsAFAAvABcAFAAsAC8AFgAaAAIAFgAuABoA"),
+"material": SubResource("StandardMaterial3D_m7cmn"),
+"name": "paper_0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("QDgAAP////9AOAAA///tzEA4AAD//86t1PcAAPW8///U9wAA9bztzNT3AAD1vDT3//8AAD2r/////wAAPas09///AAA9q+z92tYAAJMJ///a1gAAkwk49trWAACTCez9vscAAAAA//++xwAAAAA49r7HAAAAAH32KggAAAlD//8qCAAACUN99ioIAAAJQ5DUAAAAAMFU//8AAAAAwVSQ1AAAAADBVEe0JCkAAGv2//8kKQAAa/bOrSQpAABr9ke0QDj///////9AOP/////tzEA4/////86t1Pf///W8///U9///9bztzNT3///1vDT3/////z2r////////Pas09/////89q+z92tb//5MJ///a1v//kwk49trW//+TCez9vsf//wAA//++x///AAA49r7H//8AAH32Kgj//wlD//8qCP//CUN99ioI//8JQ5DUAAD//8FU//8AAP//wVSQ1AAA///BVEe0JCn//2v2//8kKf//a/bOrSQp//9r9ke0/3//P+mOBXUDbfCh/3//P+mOBXWorTp6/3//P6itOnqYx/J8/3//P6DGfViYx/J8/3//P6DGfVjmTG/F/3//P+ZMb8WJcoHq/3//P4lygeoKe2H0/3//PwNt8KEKe2H0/3//v+mOBXUDbfCh/3//v+mOBXWorTp6/3//v6itOnqYx/J8/3//v6DGfViYx/J8/3//v6DGfVjmTG/F/3//v+ZMb8WJcoHq/3//v4lygeoKe2H0/3//vwNt8KEKe2H0")
+}]
+blend_shape_mode = 0
+
+[node name="letter" type="Node3D" unique_id=363495889]
+metadata/module_id = "letter"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=2020634248]
+mesh = SubResource("ArrayMesh_ofxp0")

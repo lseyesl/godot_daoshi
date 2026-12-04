@@ -1,0 +1,29 @@
+[gd_scene format=4]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r20lu"]
+resource_name = "water_2"
+cull_mode = 2
+albedo_color = Color(0.16078432, 0.28235295, 0.33333334, 1)
+roughness = 0.28
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_vyx3q"]
+resource_name = "town-kit_puddle"
+_surfaces = [{
+"aabb": AABB(-0.48, 0.017, -0.24, 1.02, 0.0009999983, 0.56),
+"format": 34896613383,
+"index_count": 60,
+"index_data": PackedByteArray("AAAMAA8ADAAGAAkABgAAAAMADAAAAAYAIQAVABIAFQAbABgAGwAhAB4AFQAhABsAAQAXAAUAAQATABcABAAZAAcABAAWABkACAAdAAsACAAaAB0ACgAfAA0ACgAcAB8ADgAiABAADgAgACIAEQAUAAIAEQAjABQA"),
+"material": SubResource("StandardMaterial3D_r20lu"),
+"name": "water_2",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("AAAAAGy7//8AAAAAbLvFsQAAAABsu/+/X18AAP////9fXwAA//8lxV9fAAD//8Wxbe4AAP/f//9t7gAA/98lxW3uAAD/32n+//8AAEhS/////wAASFKc9v//AABIUmn+IqMAAAAA//8iowAAAACc9iKjAAAAAEb6AAAAANs2//8AAAAA2zZG+gAAAADbNv+/AAD//2y7//8AAP//bLvFsQAA//9su/+/X1////////9fX/////8lxV9f/////8Wxbe7////f//9t7v///98lxW3u////32n+/////0hS////////SFKc9v////9IUmn+IqP//wAA//8io///AACc9iKj//8AAEb6AAD//9s2//8AAP//2zZG+gAA///bNv+//3//P4Rv5Jj/f////3//PwWHynmEb+SY/3//PwWHynk9uJl+/3//PxXGO1Y9uJl+/3//PxXGO1ZDSCnD/3//P0NIKcP/f////3//v4Rv5Jj/f////3//vwWHynmEb+SY/3//vwWHynk9uJl+/3//vxXGO1Y9uJl+/3//vxXGO1ZDSCnD/3//v0NIKcP/f///")
+}]
+blend_shape_mode = 0
+
+[node name="puddle" type="Node3D" unique_id=398858042]
+metadata/module_id = "puddle"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=615100813]
+mesh = SubResource("ArrayMesh_vyx3q")

@@ -1,0 +1,80 @@
+[gd_scene format=4]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kicji"]
+resource_name = "grass_1"
+cull_mode = 2
+albedo_color = Color(0.32941177, 0.3529412, 0.22352943, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1tm5e"]
+resource_name = "grass_2"
+cull_mode = 2
+albedo_color = Color(0.4, 0.4, 0.2784314, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uj1jd"]
+resource_name = "grass_3"
+cull_mode = 2
+albedo_color = Color(0.36078432, 0.39215687, 0.2588235, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7kiet"]
+resource_name = "grass_0"
+cull_mode = 2
+albedo_color = Color(0.2784314, 0.3019608, 0.19215687, 1)
+roughness = 0.91
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_au2bh"]
+resource_name = "town-kit_grass"
+_surfaces = [{
+"aabb": AABB(-0.32418725, 0, -0.2326232, 0.59990364, 0.33153483, 0.47840744),
+"format": 34896613383,
+"index_count": 15,
+"index_data": PackedByteArray("AAACAAEAAwAFAAQABgAIAAcACQALAAoADAAOAA0A"),
+"material": SubResource("StandardMaterial3D_kicji"),
+"name": "grass_1",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 15,
+"vertex_data": PackedByteArray("Z2EAAP1jTcAPbwAA/WNNwHx7I8dKWU3A1LsAAP//m8B7yQAA//+bwP//UYxL9ZvArpAAAFOEQcBWngAAU4RBwISoU9ifeUHAAAAAAIvhNcCnDQAAi+E1wNcIEu/X1jXAr8YAALMKLsBW1AAAswouwGPF//8AAC7AkYSYhJGEmISRhJiEQYZUhkGGVIZBhlSGPIRBhDyEQYQ8hEGE3YPhg92D4YPdg+GDn4Oig5+DooOfg6KD")
+}, {
+"aabb": AABB(0.02145281, 0, -0.14842537, 0.062003564, 0.14510565, 0.02000001),
+"format": 34896613383,
+"index_count": 3,
+"index_data": PackedByteArray("AAACAAEA"),
+"material": SubResource("StandardMaterial3D_1tm5e"),
+"name": "grass_2",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 3,
+"vertex_data": PackedByteArray("AAAAAP//88AehAAA///zwP////8AAPPAlIe5h5SHuYeUh7mH")
+}, {
+"aabb": AABB(-0.2839055, 0, -0.18698773, 0.62656295, 0.27912998, 0.41181564),
+"format": 34896613383,
+"index_count": 15,
+"index_data": PackedByteArray("AAACAAEAAwAFAAQABgAIAAcACQALAAoADAAOAA0A"),
+"material": SubResource("StandardMaterial3D_uj1jd"),
+"name": "grass_3",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 15,
+"vertex_data": PackedByteArray("6/IAACBLesH//wAAIEt6wS3gYGqyPnrBAAAAAP//o8ATDQAA//+jwMsdrKKQ86PAQX8AALXiQcBUjAAAteJBwNtV//9G1kHA3GsAAK5A+sDveAAArkD6wOpvQ4M/NPrA/9EAAG4Mc8AS3wAAbgxzwDi1fsEAAHPAGYleiRmJXokZiV6JYoZ3hmKGd4ZihneGQIRGhECERoRAhEaEq4fSh6uH0oerh9KHe4WIhXuFiIV7hYiF")
+}, {
+"aabb": AABB(-0.030766953, 0, -0.22258286, 0.31356695, 0.22982137, 0.14887577),
+"format": 34896613383,
+"index_count": 6,
+"index_data": PackedByteArray("AAACAAEAAwAFAAQA"),
+"material": SubResource("StandardMaterial3D_7kiet"),
+"name": "grass_0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("AAAAAGMiscAfGgAAYyKxwP99ar0AALHAPIgAAP//YcBcogAA//9hwP////+b3WHAn4a3hp+Gt4afhreGE4UdhROFHYUThR2F")
+}]
+blend_shape_mode = 0
+
+[node name="grass" type="Node3D" unique_id=930433847]
+metadata/module_id = "grass"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=194896854]
+mesh = SubResource("ArrayMesh_au2bh")

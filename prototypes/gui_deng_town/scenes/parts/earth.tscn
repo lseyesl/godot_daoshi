@@ -1,0 +1,39 @@
+[gd_scene format=4]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lwy8f"]
+resource_name = "soil_2"
+cull_mode = 2
+albedo_color = Color(0.34901962, 0.33333334, 0.2588235, 1)
+roughness = 0.91
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_l4kt1"]
+resource_name = "town-kit_earth"
+_surfaces = [{
+"aabb": AABB(0, -0.1625, -3, 3, 0.155, 3),
+"format": 34896613383,
+"index_count": 36,
+"index_data": PackedByteArray("CgAEAAcACgABAAQADQATABAADQAWABMAAAAPAAMAAAAMAA8ABQAUAAgABQARABQABgAVAAkABgASABUACwAOAAIACwAXAA4A"),
+"material": SubResource("StandardMaterial3D_lwy8f"),
+"name": "soil_2",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("AAAAAP///78AAAAA/////wAAAAD///+///8AAP///7///wAA////////AAD///////8AAAAA/////wAAAAD/////AAAAAP//AAAAAAAA//8AAAAAAAD//wAAAAAAAP+/AAD//////78AAP///////wAA//////+//////////7///////////////////////////wAA////////AAD///////8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP+//3//f/9//z//f////3//f/9//z//v/9//z//v/9//z//v/9//z//v/9//z//f////3//f/9//7//f////3//f/9//7//v/9//z//v/9//7//v/9//z//v/9//7//f///")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hcpp3"]
+size = Vector3(3, 0.155, 3)
+
+[node name="earth" type="Node3D" unique_id=1139925928]
+metadata/module_id = "earth"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=144317509]
+mesh = SubResource("ArrayMesh_l4kt1")
+
+[node name="WorldCollision" type="StaticBody3D" parent="." unique_id=187608905]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCollision" unique_id=2039597490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -0.085, -1.5)
+shape = SubResource("BoxShape3D_hcpp3")

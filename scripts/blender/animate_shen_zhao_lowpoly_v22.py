@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 
 import bpy
+import bmesh
 from mathutils import Quaternion, Vector
 
 parser = argparse.ArgumentParser()
@@ -23,6 +24,26 @@ boot_objects = {
     ]
     for side in ("R", "L")
 }
+body = next(ob for ob in meshes if ob.name.startswith("Shen Zhao body"))
+# Keep the fitted body available in Blender. Use a display mesh without the
+# skin fully covered by the trousers and boots to avoid pop-through at high flexion.
+body.data.use_fake_user = True
+body.data = body.data.copy()
+body.data.name = "Shen Zhao visible skin"
+skin_mesh = bmesh.new()
+skin_mesh.from_mesh(body.data)
+covered = [
+    v
+    for v in skin_mesh.verts
+    if (point := body.matrix_world @ v.co).z < 0.985 and abs(point.x) < 0.235
+]
+if not covered:
+    raise RuntimeError("Could not locate the covered lower-body skin")
+bmesh.ops.delete(skin_mesh, geom=covered, context="VERTS")
+skin_mesh.to_mesh(body.data)
+skin_mesh.free()
+body.data.update()
+
 root = rig.pose.bones["CTRL-Root"]
 fps = 30
 scene.render.fps = fps
@@ -210,8 +231,8 @@ def walk(frame):
             step,
         )
         # Keep the planted foot on a straight, slightly narrower track.
-        foot(side, y, lift, pitch, spread=-sign * .029, roll=True)
-        move(f"IK-Knee.{side}", (sign * .065, 0, 0))
+        foot(side, y, lift, pitch, spread=-sign * 0.029, roll=True)
+        move(f"IK-Knee.{side}", (sign * 0.205, 0, 0))
         support[side] = planted
         swing = math.cos(math.tau * (step - 0.055))
         wrist = math.cos(math.tau * (step - 0.095))
@@ -246,7 +267,21 @@ def run(frame):
         if not planted:
             t = (phase - duty) / (1 - duty)
             pitch = 23 * math.sin(2 * math.pi * t) * math.sin(math.pi * t)
-        foot(side, y, lift, pitch)
+        foot(side, y, lift, pitch, spread=-sign * 0.024)
+        # Ease the pole inward briefly at peak swing flexion to avoid a wide arc.
+        swing_ease = curve(
+            [
+                (duty, 0),
+                (0.63, 0),
+                (0.74, 0.021),
+                (0.81, 0.036),
+                (0.87, 0.021),
+                (0.92, 0),
+                (1, 0),
+            ],
+            phase,
+        )
+        move(f"IK-Knee.{side}", (sign * (0.190 - swing_ease), 0, 0))
         support[side] = planted
         wave = math.cos(math.tau * (phase - 0.03))
         control(f"CTRL-Clavicle.{side}", z=1.0 * wave)
@@ -522,7 +557,6 @@ pouch = (
     "Cinnabar",
     "Tied cord",
 )
-body = next(ob for ob in meshes if ob.name.startswith("Shen Zhao body"))
 for ob in meshes:
     clone = ob.copy()
     clone.data = ob.data.copy()

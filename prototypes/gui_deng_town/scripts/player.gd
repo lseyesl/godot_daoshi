@@ -4,7 +4,8 @@ const SKIN := preload("res://assets/shen-zhao.glb")
 const CLIPS := preload("res://assets/shen-zhao-locomotion-library.res")
 const WALK := 1.05
 const RUN := 2.85
-const LOOK_SENSITIVITY := 0.0032
+const MOUSE_LOOK_SENSITIVITY := 0.0032
+const STICK_LOOK_SPEED := Vector2(2.8, 2.1)
 
 var camera := Camera3D.new()
 var orbit_yaw := 0.0
@@ -49,14 +50,18 @@ func _ready() -> void:
 	update_camera()
 
 func idle() -> void:
+	animation.speed_scale = 1.0
 	animation.play("Jump")
 	animation.seek(0,true)
 	animation.pause()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
-		orbit_yaw-=event.relative.x*LOOK_SENSITIVITY
-		orbit_pitch=clampf(orbit_pitch-event.relative.y*LOOK_SENSITIVITY,-.83,.38)
+		rotate_camera(event.relative * MOUSE_LOOK_SENSITIVITY)
+
+func rotate_camera(motion: Vector2) -> void:
+	orbit_yaw = wrapf(orbit_yaw - motion.x, -PI, PI)
+	orbit_pitch = clampf(orbit_pitch - motion.y, -.83, .38)
 
 func update_camera() -> void:
 	var pivot:=global_position+Vector3.UP*1.48
@@ -83,7 +88,11 @@ func reset_at(target: Vector3) -> void:
 func _physics_process(delta: float) -> void:
 	if not playback_enabled:
 		return
-	var axes:=Input.get_vector("strafe_left","strafe_right","move_forward","move_back")
+	var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	# A gentle response near the centre leaves full speed at the edge of the stick.
+	rotate_camera(look * look.length() * STICK_LOOK_SPEED * delta)
+	var axes := Input.get_vector("strafe_left", "strafe_right", "move_forward", "move_back")
+	var moving := not axes.is_zero_approx()
 	var direction:=Basis(Vector3.UP,orbit_yaw)*Vector3(axes.x,0,axes.y)
 	var running:=Input.is_action_pressed("run")
 	var on_ground:=is_on_floor()
@@ -91,6 +100,7 @@ func _physics_process(delta: float) -> void:
 		jump_time=0
 		launched=false
 		landed=false
+		animation.speed_scale = 1.0
 		animation.play("Jump",.07)
 	if jump_time>=0:
 		jump_time+=delta
@@ -114,11 +124,12 @@ func _physics_process(delta: float) -> void:
 	var target:=direction*speed
 	velocity.x=move_toward(velocity.x,target.x,delta*9.0)
 	velocity.z=move_toward(velocity.z,target.z,delta*9.0)
-	if direction.length_squared()>.01:
+	if moving:
 		model.rotation.y=lerp_angle(model.rotation.y,atan2(direction.x,direction.z),minf(1,delta*13))
 	if jump_time<0:
-		if direction.length_squared()>.01:
+		if moving:
 			var clip:="Run" if running else "Walk"
+			animation.speed_scale = axes.length()
 			if animation.current_animation!=clip or not animation.is_playing():
 				animation.play(clip,.13)
 		elif animation.is_playing():

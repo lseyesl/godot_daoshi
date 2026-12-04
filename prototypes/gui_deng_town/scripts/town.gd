@@ -15,9 +15,9 @@ var prompt := Label.new()
 var journal := Label.new()
 var controls := Label.new()
 var target: String
+var using_gamepad := false
 
 func _ready() -> void:
-	bind_keys()
 	batch_static_visuals()
 	light_town()
 	for node: Node3D in get_tree().get_nodes_in_group("town_collectible"):
@@ -27,22 +27,12 @@ func _ready() -> void:
 	player.position=markers.get_node("spawn").position
 	player.spawn=player.position
 	add_child(player)
+	using_gamepad = not Input.get_connected_joypads().is_empty()
+	Input.joy_connection_changed.connect(on_joy_connection_changed)
 	make_hud()
 	refresh_journal()
 	if not DisplayServer.get_name()=="headless":
 		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
-
-func bind_keys() -> void:
-	for action: String in ["move_forward","move_back","strafe_left","strafe_right","run","jump","interact","restart"]:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action)
-		if not InputMap.action_get_events(action).is_empty():
-			continue
-		var keys := {"move_forward":KEY_W,"move_back":KEY_S,"strafe_left":KEY_A,
-			"strafe_right":KEY_D,"run":KEY_SHIFT,"jump":KEY_SPACE,"interact":KEY_E,"restart":KEY_R}
-		var key := InputEventKey.new()
-		key.physical_keycode=keys[action]
-		InputMap.action_add_event(action,key)
 
 func batch_static_visuals() -> void:
 	# Keep editable part instances and collisions. Batch repeated static visuals at runtime.
@@ -128,13 +118,41 @@ func make_hud() -> void:
 	controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	controls.offset_left=24
 	controls.offset_top=-36
-	controls.text="WASD 移动    Shift 跑    Space 跳    E 调查    R 重置    Esc 释放鼠标"
+	refresh_controls()
 	controls.add_theme_font_size_override("font_size",16)
 	prompt.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	prompt.offset_top=-125
 	prompt.offset_bottom=-76
 	prompt.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	prompt.add_theme_font_size_override("font_size",23)
+
+func refresh_controls() -> void:
+	if using_gamepad:
+		controls.text = "左摇杆 移动    右摇杆 镜头    LB 跑    A 跳    X 调查    View 重置"
+	else:
+		controls.text = "WASD 移动    Shift 跑    Space 跳    E 调查    R 重置    Esc 释放鼠标"
+
+func set_using_gamepad(active: bool) -> void:
+	if using_gamepad != active:
+		using_gamepad = active
+		refresh_controls()
+
+func on_joy_connection_changed(_device: int, connected: bool) -> void:
+	if not connected and Input.get_connected_joypads().is_empty():
+		set_using_gamepad(false)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.pressed:
+		set_using_gamepad(true)
+	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.24:
+		set_using_gamepad(true)
+	elif event is InputEventKey and event.pressed:
+		set_using_gamepad(false)
+	elif event is InputEventMouseButton and event.pressed:
+		set_using_gamepad(false)
+	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if event.relative.length_squared() >= 1.0:
+			set_using_gamepad(false)
 
 func refresh_journal() -> void:
 	if ritual_done:
@@ -182,10 +200,11 @@ func interact(key: String) -> void:
 
 func _physics_process(_delta: float) -> void:
 	target=choose_target()
+	var interact_button := "X" if using_gamepad else "E"
 	if target=="hook":
-		prompt.text="E  挂灯" if found.size()==ITEMS.size() else "找到客栈和后院的三件线索后再回来"
+		prompt.text=interact_button + "  挂灯" if found.size()==ITEMS.size() else "找到客栈和后院的三件线索后再回来"
 	elif ITEMS.has(target):
-		prompt.text="E  调查" + ITEMS[target]
+		prompt.text=interact_button + "  调查" + ITEMS[target]
 	else:
 		prompt.text=""
 	if Input.is_action_just_pressed("interact"):
@@ -194,7 +213,7 @@ func _physics_process(_delta: float) -> void:
 		get_tree().reload_current_scene()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+	if event is InputEventKey and event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
 		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED

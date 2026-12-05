@@ -9,6 +9,15 @@ import sys
 import bpy
 import bmesh
 from mathutils import Quaternion, Vector
+from mathutils.bvhtree import BVHTree
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from refine_shen_zhao_underarms import (
+    fit_bare_upper_arm_volume,
+    refine_underarms,
+    set_weights,
+    store_t_pose,
+)
 
 parser = argparse.ArgumentParser()
 parser.add_argument("destination", type=Path)
@@ -83,6 +92,93 @@ def update():
     bpy.context.view_layer.update()
 
 
+def fit_arm_joints():
+    # Measured inside the fitted deltoid in front/back sections. The old
+    # pivot at |x|=.144, z=1.392 was beyond the edge of the bare shoulder.
+    body_points = [body.matrix_world @ vertex.co for vertex in body.data.vertices]
+    shell = BVHTree.FromPolygons(body_points, [face.vertices[:] for face in body.data.polygons])
+    shoulders = {}
+    elbows = {}
+    to_rig = rig.matrix_world.inverted()
+    for side, sign in (("R", -1), ("L", 1)):
+        # The fitted elbow constriction is below the initial procedural
+        # bind's 1.231 m estimate. Center each joint through the skin depth.
+        for name, x, z, depth, joints in (
+            ("shoulder", .121, 1.412, .045, shoulders),
+            ("elbow", .220, 1.181, .025, elbows),
+        ):
+            near = shell.ray_cast(Vector((sign * x, -1, z)), Vector((0, 1, 0)))[0]
+            far = shell.ray_cast(Vector((sign * x, 1, z)), Vector((0, -1, 0)))[0]
+            if near is None or far is None or far.y - near.y < depth:
+                raise ValueError(f"{side} {name} section does not enclose the pivot")
+            joints[side] = to_rig @ ((near + far) * .5)
+            print(f"{side} {name} section: {near.y:.4f} to {far.y:.4f} m")
+
+    bpy.ops.object.select_all(action="DESELECT")
+    rig.select_set(True)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    bones = rig.data.edit_bones
+    for side, pivot in shoulders.items():
+        elbow = elbows[side]
+        wrist = bones[f"Hand.{side}"].head.copy()
+        for prefix in ("", "CTRL-", "MCH-IK-"):
+            upper = bones[f"{prefix}UpperArm.{side}"]
+            lower = bones[f"{prefix}Forearm.{side}"]
+            upper_roll = upper.z_axis.copy()
+            lower_roll = lower.z_axis.copy()
+            if prefix != "MCH-IK-":
+                bone = bones[f"{prefix}Clavicle.{side}"]
+                roll_axis = bone.z_axis.copy()
+                bone.tail = pivot
+                bone.align_roll(roll_axis)
+            upper.head = pivot
+            upper.tail = elbow
+            upper.align_roll(upper_roll)
+            lower.head = elbow
+            lower.tail = wrist
+            lower.align_roll(lower_roll)
+        reach = (wrist - pivot).normalized()
+        bend = elbow - (pivot + reach * (elbow - pivot).dot(reach))
+        pole = bones[f"IK-Elbow.{side}"]
+        pole_vector = pole.tail - pole.head
+        pole.head = elbow + bend.normalized() * .29
+        pole.tail = pole.head + pole_vector
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    # Set the solver roll against the measured elbow center with both the
+    # hand goal and the corrected shoulder anchored in their rest positions.
+    for side in shoulders:
+        forearm = rig.pose.bones[f"MCH-IK-Forearm.{side}"]
+        solve = next(c for c in forearm.constraints if c.type == "IK")
+        elbow = forearm.bone.head_local
+
+        def elbow_error(angle):
+            solve.pole_angle = (angle + math.pi) % math.tau - math.pi
+            update()
+            evaluated = rig.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            return (evaluated.pose.bones[forearm.name].head - elbow).length
+
+        angle = min((math.radians(a) for a in range(-180, 180, 10)), key=elbow_error)
+        for step in (1, .1, .01):
+            angle = min((angle + math.radians(step * j) for j in range(-10, 11)), key=elbow_error)
+        if elbow_error(angle) > .001:
+            raise ValueError(f"{side} arm IK could not match the rest elbow")
+        switch = f"Arm_{side}_IK"
+        goal = rig.pose.bones[f"IK-Hand.{side}"]
+        root[switch] = 1
+        for offset in (Vector((0, 0, 0)), Vector((0, -.04, .035))):
+            goal.location = goal.bone.matrix_local.to_3x3().inverted() @ offset
+            update()
+            posed = rig.evaluated_get(bpy.context.evaluated_depsgraph_get()).pose.bones
+            if (posed[f"Hand.{side}"].head - posed[goal.name].head).length > .001:
+                raise ValueError(f"{side} hand IK missed the test target")
+        goal.location = (0, 0, 0)
+        root[switch] = 0
+        update()
+    return shoulders
+
+
 def ease(t):
     t = min(1, max(0, t))
     return t * t * (3 - 2 * t)
@@ -90,6 +186,44 @@ def ease(t):
 
 def lerp(a, b, f):
     return a + (b - a) * f
+
+
+def blend_shoulder_weights(shoulders):
+    # Use the same transition on the fitted body, robe, and stitches, so
+    # the outer shoulder follows the clavicle and the sleeve below follows the arm.
+    for obj in meshes:
+        if obj != body and not obj.name.startswith(("Main robe", "Patch stitch")):
+            continue
+        to_rig = rig.matrix_world.inverted() @ obj.matrix_world
+        updated = 0
+        for vertex in obj.data.vertices:
+            x, _, z = to_rig @ vertex.co
+            side = "L" if x > 0 else "R"
+            pivot = shoulders[side]
+            dx, dz = abs(x) - abs(pivot.x), z - pivot.z
+            strength = .85 * ease((dz + .150) / .130) * (1 - ease((dz - .057) / .032))
+            strength *= ease((dx + .060) / .033)
+            if strength < .001:
+                continue
+            lateral = ease((dx + .050) / .105)
+            sleeve = ease((.65 * dx - .74 * dz + .050) / .150)
+            target = {
+                "Chest": 1 - lateral,
+                f"Clavicle.{side}": lateral * (1 - sleeve),
+                f"UpperArm.{side}": lateral * sleeve,
+            }
+            set_weights(obj, vertex, target, strength)
+            updated += 1
+        print(f"{obj.name}: {updated} shoulder weights refined")
+
+
+blend_shoulder_weights(fit_arm_joints())
+refine_underarms(
+    rig,
+    body,
+    asset.objects["Main robe with continuous sleeves"],
+    next(ob for ob in meshes if ob.name.startswith("Inner cross-collar tunic")),
+)
 
 
 def curve(points, t):
@@ -407,7 +541,6 @@ def evaluated_frames():
 
 
 frames = {}
-source_actions = {}
 for clip, cfg in CLIPS.items():
     rig.animation_data_create()
     rig.animation_data.action = None
@@ -457,7 +590,6 @@ for clip, cfg in CLIPS.items():
     cfg["duration_s"] = cfg["frames"] / fps
     cfg["action"] = action.name
     frames[clip] = samples
-    source_actions[clip] = action
     max_error = max(v["target_error_m"] for row in audit for v in row.values())
     lowest = min(v["lowest_m"] for row in audit for v in row.values())
     max_contact_error = max(
@@ -477,11 +609,11 @@ for clip, cfg in CLIPS.items():
 args.destination.parent.mkdir(parents=True, exist_ok=True)
 scene["Locomotion clips"] = json.dumps(CLIPS)
 
-rig.animation_data.action = source_actions["Walk"]
 scene.frame_start = 1
 scene.frame_end = CLIPS["Walk"]["frames"] + 1
-scene.frame_set(1)
 feet_switch()
+store_t_pose(rig, animated)
+fit_bare_upper_arm_volume(rig, body)
 bpy.ops.object.select_all(action="DESELECT")
 rig.select_set(True)
 bpy.context.view_layer.objects.active = rig

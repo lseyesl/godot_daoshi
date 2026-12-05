@@ -1,20 +1,29 @@
 """Trial transfer of the installed action library onto the current Shen Zhao mesh."""
 
+import argparse
 from pathlib import Path
 import json
 import statistics
 import sys
 
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
-args = sys.argv[sys.argv.index("--") + 1 :]
-library_path, catalog_path, output_path = map(Path, args)
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("library_path", type=Path)
+parser.add_argument("catalog_path", type=Path)
+parser.add_argument("output_path", type=Path)
+parser.add_argument("--clip", choices=("walk", "run", "fast_run"))
+parser.add_argument("--fit-shoulders", action="store_true")
+args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
+if args.fit_shoulders and args.clip not in {"walk", "run"}:
+    parser.error("--fit-shoulders requires the production walk or run clip")
+library_path, catalog_path, output_path = args.library_path, args.catalog_path, args.output_path
 if bpy.data.filepath and output_path.resolve() == Path(bpy.data.filepath).resolve():
     raise ValueError("Use a separate output file for the retarget trial")
 output_path.parent.mkdir(parents=True, exist_ok=True)
 catalog = json.loads(catalog_path.read_text())
-selected = ("walk", "run", "fast_run")
+selected = (args.clip,) if args.clip else ("walk", "run", "fast_run")
 scene = bpy.context.scene
 if bpy.context.mode != "OBJECT":
     bpy.ops.object.mode_set(mode="OBJECT")
@@ -120,6 +129,50 @@ def sole_height(objects, dg):
     )
 
 
+def fit_shoulders(poses, skeleton):
+    """Center the clip's clavicle swing on the fitted shoulder of this character."""
+    chest_rest = skeleton.bones["Chest"].matrix_local
+    metrics = {}
+    for side in ("R", "L"):
+        clavicle, upper_arm, forearm, hand = (f"{part}.{side}" for part in (
+            "Clavicle", "UpperArm", "Forearm", "Hand"
+        ))
+        clavicle_rest = skeleton.bones[clavicle].matrix_local
+        shoulder_rest = skeleton.bones[upper_arm].head_local
+        shoulder_on_clavicle = clavicle_rest.inverted() @ shoulder_rest
+        shoulder_on_chest = chest_rest.inverted() @ shoulder_rest
+        neutral = (chest_rest.inverted() @ clavicle_rest).to_quaternion()
+        motion = [(frame["Chest"].inverted() @ frame[clavicle]).to_quaternion()
+                  for frame in poses]
+        # Ignore the duplicated loop endpoint when measuring the clip's neutral.
+        reference = motion[0]
+        aligned = [q if reference.dot(q) >= 0 else -q for q in motion[:-1]]
+        center = Quaternion(tuple(sum(q[i] for q in aligned) for i in range(4))).normalized()
+        recenter = neutral @ center.inverted()
+        before, after = [], []
+        for frame, orientation in zip(poses, motion):
+            chest = frame["Chest"]
+            anchor = chest @ shoulder_on_chest
+            previous = frame[upper_arm].translation.copy()
+            clavicle_rotation = chest.to_quaternion() @ recenter @ orientation
+            frame[clavicle] = Matrix.LocRotScale(frame[clavicle].translation, clavicle_rotation, None)
+            fitted = frame[clavicle] @ shoulder_on_clavicle
+            shift = fitted - previous
+            # Carry the mapped arm trajectory with its shoulder. The arm
+            # rotations and distances between its joints remain source-driven.
+            for name in (upper_arm, forearm, hand):
+                frame[name].translation += shift
+            before.append((previous - anchor).length)
+            after.append((fitted - anchor).length)
+        metrics[side] = {
+            "max_neutral_distance_before_m": max(before),
+            "max_neutral_distance_after_m": max(after),
+            "mean_neutral_distance_before_m": statistics.mean(before),
+            "mean_neutral_distance_after_m": statistics.mean(after),
+        }
+    return metrics
+
+
 for clip in selected:
     src = actions[clip]
     source.animation_data.action = src
@@ -162,6 +215,7 @@ for clip in selected:
         poses.append(matrices)
         contacts.append((source_heights, contact))
 
+    shoulder_fit = fit_shoulders(poses, runtime.data) if args.fit_shoulders else None
     floor_samples = [
         height
         for source_h, target_h in contacts
@@ -221,12 +275,15 @@ for clip in selected:
         "min_ankle_spacing_cm": 100 * min(ankle_widths),
         "endpoint_pos_error_cm": 100 * seam,
     }
+    if shoulder_fit is not None:
+        report[clip]["shoulder_fit"] = shoulder_fit
     trials[clip] = action
 
-anim.action = trials["walk"]
-scene.frame_start = 1
-scene.frame_end = catalog["clips"]["walk"]["frame_end"]
-scene.frame_set(1)
+preview = selected[0]
+anim.action = trials[preview]
+scene.frame_start = catalog["clips"][preview]["frame_start"]
+scene.frame_end = catalog["clips"][preview]["frame_end"]
+scene.frame_set(scene.frame_start)
 scene["Retarget motions"] = json.dumps({key: act.name for key, act in trials.items()})
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=str(output_path))

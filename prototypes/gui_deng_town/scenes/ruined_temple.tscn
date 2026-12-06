@@ -1,0 +1,1651 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_ground.tscn" id="1_rd7wx"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_wall_3m.tscn" id="2_0xwo5"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_wall_pier.tscn" id="3_bi7e5"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_wall_broken_3m.tscn" id="4_cc6kb"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_gate_post.tscn" id="5_fnw28"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_door_wing.tscn" id="6_l4pdr"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_gate_beams.tscn" id="7_t7fn8"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_gate_roof.tscn" id="8_bmsp5"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_hall_plinth.tscn" id="9_dlv71"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_stairs.tscn" id="10_c0par"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_hall_post.tscn" id="11_mt0kb"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_closed_bay.tscn" id="12_fk5f1"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_hall_wall_3m.tscn" id="13_ofusw"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_hall_beams.tscn" id="14_t2pjq"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_hall_roof_ruined.tscn" id="15_egfej"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_altar.tscn" id="16_nwv3t"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_stone_lantern.tscn" id="17_anksg"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_censer.tscn" id="18_r1ngo"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_well.tscn" id="19_2hlf0"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_old_tree.tscn" id="20_1bmbf"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_rubble.tscn" id="21_sjcvk"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_paving_2.tscn" id="22_gf5so"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_paving_1.tscn" id="23_cq7wu"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_paving_3.tscn" id="24_fn0w1"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_weeds.tscn" id="25_6q4o8"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_side_doorway.tscn" id="26_hkv4f"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_side_doorway_roof.tscn" id="27_m7q8u"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_spirit_screen.tscn" id="28_kjfnb"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_screen_coping.tscn" id="29_af041"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_water_basin.tscn" id="30_suhe6"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_rear_tree_short.tscn" id="31_qjk7p"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_rear_tree_tall.tscn" id="32_1fntf"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_stele.tscn" id="33_pbpkk"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_stone_arcade.tscn" id="34_r6j62"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_cloister_ruin.tscn" id="35_ujti7"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_cloister_bay.tscn" id="36_xnw3v"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_bell_pavilion.tscn" id="37_d7aty"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_bell_roof.tscn" id="38_mqmdi"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_bronze_bell.tscn" id="39_y061j"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_archive_lower_roof.tscn" id="40_tbta8"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_archive_upper.tscn" id="41_afd5v"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_archive_upper_roof.tscn" id="42_tw8ky"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_scroll_shelf.tscn" id="43_ec2jd"]
+
+[node name="RuinedTemple" type="Node3D" unique_id=2076805015]
+
+[node name="temple_ground" type="Node3D" parent="." unique_id=2040957418 instance=ExtResource("1_rd7wx")]
+metadata/module_id = "temple_ground"
+
+[node name="temple_wall_3m" type="Node3D" parent="." unique_id=1217029646 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -12.15)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m2" type="Node3D" parent="." unique_id=669644400 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -12.15)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m3" type="Node3D" parent="." unique_id=709013515 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12.15)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m4" type="Node3D" parent="." unique_id=1996553661 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -12.15)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m5" type="Node3D" parent="." unique_id=645062995 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -12.15)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_pier" type="Node3D" parent="." unique_id=1820714224 instance=ExtResource("3_bi7e5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.34, 0, -12.15)
+metadata/module_id = "temple_wall_pier"
+
+[node name="temple_wall_pier2" type="Node3D" parent="." unique_id=580850577 instance=ExtResource("3_bi7e5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.34, 0, -12.15)
+metadata/module_id = "temple_wall_pier"
+
+[node name="temple_wall_3m6" type="Node3D" parent="." unique_id=2052383612 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.88, 0, 10.35)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m7" type="Node3D" parent="." unique_id=1211791362 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.88, 0, 7.35)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m8" type="Node3D" parent="." unique_id=1040001980 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.88, 0, 1.35)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_broken_3m" type="Node3D" parent="." unique_id=190032046 instance=ExtResource("4_cc6kb")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.88, 0, -1.65)
+metadata/module_id = "temple_wall_broken_3m"
+
+[node name="temple_wall_broken_3m2" type="Node3D" parent="." unique_id=624386047 instance=ExtResource("4_cc6kb")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.88, 0, -4.65)
+metadata/module_id = "temple_wall_broken_3m"
+
+[node name="temple_wall_3m9" type="Node3D" parent="." unique_id=1315991795 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.88, 0, -10.65)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m10" type="Node3D" parent="." unique_id=891200439 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.36, 0, 11.84)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m11" type="Node3D" parent="." unique_id=602170200 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.36, 0, 11.84)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_pier3" type="Node3D" parent="." unique_id=828009387 instance=ExtResource("3_bi7e5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.36, 0, 11.84)
+metadata/module_id = "temple_wall_pier"
+
+[node name="temple_wall_pier4" type="Node3D" parent="." unique_id=627277176 instance=ExtResource("3_bi7e5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.36, 0, 11.84)
+metadata/module_id = "temple_wall_pier"
+
+[node name="temple_gate_post" type="Node3D" parent="." unique_id=878872492 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.48, 0, 12.8)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_gate_post2" type="Node3D" parent="." unique_id=926998235 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.48, 0, 10.89)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_gate_post3" type="Node3D" parent="." unique_id=2019092872 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0, 12.8)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_gate_post4" type="Node3D" parent="." unique_id=1260138249 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0, 10.89)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_door_wing" type="Node3D" parent="." unique_id=53191589 instance=ExtResource("6_l4pdr")]
+transform = Transform3D(0.57352, 0, -0.8191916, 0, 1, 0, 0.8191916, 0, 0.57352, -1.096, 0, 11.28)
+metadata/module_id = "temple_door_wing"
+
+[node name="temple_wall_3m12" type="Node3D" parent="." unique_id=1884845198 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10.88, 0, 10.35)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m13" type="Node3D" parent="." unique_id=144462135 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10.88, 0, 7.35)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m14" type="Node3D" parent="." unique_id=1153950352 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10.88, 0, 1.35)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m15" type="Node3D" parent="." unique_id=1580946443 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10.88, 0, -1.65)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m16" type="Node3D" parent="." unique_id=2008124459 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10.88, 0, -4.65)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m17" type="Node3D" parent="." unique_id=1938586008 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10.88, 0, -10.65)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m18" type="Node3D" parent="." unique_id=1104857493 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.36, 0, 11.84)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m19" type="Node3D" parent="." unique_id=2084288230 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.36, 0, 11.84)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_pier5" type="Node3D" parent="." unique_id=694358230 instance=ExtResource("3_bi7e5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.36, 0, 11.84)
+metadata/module_id = "temple_wall_pier"
+
+[node name="temple_wall_pier6" type="Node3D" parent="." unique_id=1405538551 instance=ExtResource("3_bi7e5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.36, 0, 11.84)
+metadata/module_id = "temple_wall_pier"
+
+[node name="temple_gate_post5" type="Node3D" parent="." unique_id=1423149087 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.48, 0, 12.8)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_gate_post6" type="Node3D" parent="." unique_id=1342381852 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.48, 0, 10.89)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_gate_post7" type="Node3D" parent="." unique_id=2054331014 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0, 12.8)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_gate_post8" type="Node3D" parent="." unique_id=1247335193 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0, 10.89)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_door_wing2" type="Node3D" parent="." unique_id=1899184782 instance=ExtResource("6_l4pdr")]
+transform = Transform3D(0.57352, 0, 0.8191916, 0, 1, 0, -0.8191916, 0, 0.57352, 1.096, 0, 11.28)
+metadata/module_id = "temple_door_wing"
+
+[node name="temple_gate_beams" type="Node3D" parent="." unique_id=803796078 instance=ExtResource("7_t7fn8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 11.84)
+metadata/module_id = "temple_gate_beams"
+
+[node name="temple_gate_roof" type="Node3D" parent="." unique_id=1316361018 instance=ExtResource("8_bmsp5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 11.84)
+metadata/module_id = "temple_gate_roof"
+
+[node name="temple_hall_plinth" type="Node3D" parent="." unique_id=420629350 instance=ExtResource("9_dlv71")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7.68)
+metadata/module_id = "temple_hall_plinth"
+
+[node name="temple_stairs" type="Node3D" parent="." unique_id=1732732933 instance=ExtResource("10_c0par")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.47)
+metadata/module_id = "temple_stairs"
+
+[node name="temple_hall_post" type="Node3D" parent="." unique_id=1158770379 instance=ExtResource("11_mt0kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.14, 0.52, -4.81)
+metadata/module_id = "temple_hall_post"
+
+[node name="temple_hall_post2" type="Node3D" parent="." unique_id=555102977 instance=ExtResource("11_mt0kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.14, 0.52, -4.81)
+metadata/module_id = "temple_hall_post"
+
+[node name="temple_hall_post3" type="Node3D" parent="." unique_id=909642247 instance=ExtResource("11_mt0kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.14, 0.52, -7.69)
+metadata/module_id = "temple_hall_post"
+
+[node name="temple_hall_post4" type="Node3D" parent="." unique_id=1474130439 instance=ExtResource("11_mt0kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.14, 0.52, -7.69)
+metadata/module_id = "temple_hall_post"
+
+[node name="temple_hall_post5" type="Node3D" parent="." unique_id=15201900 instance=ExtResource("11_mt0kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.14, 0.52, -10.53)
+metadata/module_id = "temple_hall_post"
+
+[node name="temple_hall_post6" type="Node3D" parent="." unique_id=1367679382 instance=ExtResource("11_mt0kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.14, 0.52, -10.53)
+metadata/module_id = "temple_hall_post"
+
+[node name="temple_hall_post7" type="Node3D" parent="." unique_id=986569312 instance=ExtResource("11_mt0kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.48, 0.52, -4.81)
+metadata/module_id = "temple_hall_post"
+
+[node name="temple_hall_post8" type="Node3D" parent="." unique_id=1035184953 instance=ExtResource("11_mt0kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.48, 0.52, -4.81)
+metadata/module_id = "temple_hall_post"
+
+[node name="temple_hall_post9" type="Node3D" parent="." unique_id=943407165 instance=ExtResource("11_mt0kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.48, 0.52, -10.53)
+metadata/module_id = "temple_hall_post"
+
+[node name="temple_hall_post10" type="Node3D" parent="." unique_id=1363486630 instance=ExtResource("11_mt0kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.48, 0.52, -10.53)
+metadata/module_id = "temple_hall_post"
+
+[node name="temple_closed_bay" type="Node3D" parent="." unique_id=566206500 instance=ExtResource("12_fk5f1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.79, 0.52, -4.86)
+metadata/module_id = "temple_closed_bay"
+
+[node name="temple_closed_bay2" type="Node3D" parent="." unique_id=1945286932 instance=ExtResource("12_fk5f1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.79, 0.52, -4.86)
+metadata/module_id = "temple_closed_bay"
+
+[node name="temple_hall_wall_3m" type="Node3D" parent="." unique_id=63174987 instance=ExtResource("13_ofusw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.52, -10.55)
+metadata/module_id = "temple_hall_wall_3m"
+
+[node name="temple_hall_wall_3m2" type="Node3D" parent="." unique_id=1263574200 instance=ExtResource("13_ofusw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, -10.55)
+metadata/module_id = "temple_hall_wall_3m"
+
+[node name="temple_hall_wall_3m3" type="Node3D" parent="." unique_id=1029338801 instance=ExtResource("13_ofusw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.52, -10.55)
+metadata/module_id = "temple_hall_wall_3m"
+
+[node name="temple_hall_wall_3m4" type="Node3D" parent="." unique_id=525354061 instance=ExtResource("13_ofusw")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.14, 0.52, -6.27)
+metadata/module_id = "temple_hall_wall_3m"
+
+[node name="temple_hall_wall_3m5" type="Node3D" parent="." unique_id=874310066 instance=ExtResource("13_ofusw")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.14, 0.52, -9.27)
+metadata/module_id = "temple_hall_wall_3m"
+
+[node name="temple_hall_wall_3m6" type="Node3D" parent="." unique_id=1843202517 instance=ExtResource("13_ofusw")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4.14, 0.52, -6.27)
+metadata/module_id = "temple_hall_wall_3m"
+
+[node name="temple_hall_wall_3m7" type="Node3D" parent="." unique_id=1842820412 instance=ExtResource("13_ofusw")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4.14, 0.52, -9.27)
+metadata/module_id = "temple_hall_wall_3m"
+
+[node name="temple_hall_beams" type="Node3D" parent="." unique_id=655555729 instance=ExtResource("14_t2pjq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, -7.68)
+metadata/module_id = "temple_hall_beams"
+
+[node name="temple_hall_roof_ruined" type="Node3D" parent="." unique_id=175146543 instance=ExtResource("15_egfej")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, -7.68)
+metadata/module_id = "temple_hall_roof_ruined"
+
+[node name="temple_altar" type="Node3D" parent="." unique_id=1101039833 instance=ExtResource("16_nwv3t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, -9.44)
+metadata/module_id = "temple_altar"
+
+[node name="temple_stone_lantern" type="Node3D" parent="." unique_id=2105472249 instance=ExtResource("17_anksg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.32, 0, -3.69)
+metadata/module_id = "temple_stone_lantern"
+
+[node name="temple_stone_lantern2" type="Node3D" parent="." unique_id=1689314621 instance=ExtResource("17_anksg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.32, 0, -3.69)
+metadata/module_id = "temple_stone_lantern"
+
+[node name="temple_censer" type="Node3D" parent="." unique_id=1215123841 instance=ExtResource("18_r1ngo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.35)
+metadata/module_id = "temple_censer"
+
+[node name="temple_well" type="Node3D" parent="." unique_id=410942018 instance=ExtResource("19_2hlf0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.94, 0, 6.05)
+metadata/module_id = "temple_well"
+
+[node name="temple_old_tree" type="Node3D" parent="." unique_id=310374355 instance=ExtResource("20_1bmbf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -1.05)
+metadata/module_id = "temple_old_tree"
+
+[node name="temple_wall_broken_3m3" type="Node3D" parent="." unique_id=1265872639 instance=ExtResource("4_cc6kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.89, 0, -2.54)
+metadata/module_id = "temple_wall_broken_3m"
+
+[node name="temple_wall_broken_3m4" type="Node3D" parent="." unique_id=113917756 instance=ExtResource("4_cc6kb")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.35, 0, -4.01)
+metadata/module_id = "temple_wall_broken_3m"
+
+[node name="temple_wall_broken_3m5" type="Node3D" parent="." unique_id=1924414966 instance=ExtResource("4_cc6kb")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.89, 0, -5.46)
+metadata/module_id = "temple_wall_broken_3m"
+
+[node name="temple_rubble" type="Node3D" parent="." unique_id=2023565582 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(-0.9999999, 0, -0.0004924218, 0, 1, 0, 0.0004924218, 0, -0.9999999, -8.69, 0, -3.74)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_rubble2" type="Node3D" parent="." unique_id=513199394 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(0.6388028, 0, -0.7693705, 0, 1, 0, 0.7693705, 0, 0.6388028, -8.91, 0, -5.1)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_rubble3" type="Node3D" parent="." unique_id=145230040 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(-0.9994628, 0, 0.03277493, 0, 1, 0, -0.03277493, 0, -0.9994628, -7.14, 0, -1.9)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_rubble4" type="Node3D" parent="." unique_id=788318141 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(-0.10313638, 0, -0.99466723, 0, 1, 0, 0.99466723, 0, -0.10313638, 7.9, 0, 6.41)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_rubble5" type="Node3D" parent="." unique_id=260241124 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(-0.8139789, 0, -0.5808945, 0, 1, 0, 0.5808945, 0, -0.8139789, 3.1, 0, -4.78)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_rubble6" type="Node3D" parent="." unique_id=638657640 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(-0.11394304, 0, -0.9934873, 0, 1, 0, 0.9934873, 0, -0.11394304, 8.62, 0, 7.17)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_paving_2" type="Node3D" parent="." unique_id=1774311782 instance=ExtResource("22_gf5so")]
+transform = Transform3D(0.9996459, 0, -0.02661037, 0, 1, 0, 0.02661037, 0, 0.9996459, 0, 0, 14.02)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_1" type="Node3D" parent="." unique_id=1767064839 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9968133, 0, 0.079769775, 0, 1, 0, -0.079769775, 0, 0.9968133, 0, 0, 11.02)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_3" type="Node3D" parent="." unique_id=1710101273 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.99520504, 0, -0.09781092, 0, 1, 0, 0.09781092, 0, 0.99520504, 0, 0, 8.02)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_4" type="Node3D" parent="." unique_id=1572435747 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9984806, 0, 0.055104423, 0, 1, 0, -0.055104423, 0, 0.9984806, 0, 0, 5.02)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_5" type="Node3D" parent="." unique_id=1384167102 instance=ExtResource("22_gf5so")]
+transform = Transform3D(0.9999679, 0, 0.0080148075, 0, 1, 0, -0.0080148075, 0, 0.9999679, -1.27, 0, 2.19)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_6" type="Node3D" parent="." unique_id=694866625 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.999624, 0, -0.027419856, 0, 1, 0, 0.027419856, 0, 0.999624, 1.31, 0, 2.17)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_7" type="Node3D" parent="." unique_id=1861798562 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9960856, 0, -0.08839394, 0, 1, 0, 0.08839394, 0, 0.9960856, 0, 0, -0.56)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_8" type="Node3D" parent="." unique_id=551782188 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.99934995, 0, -0.03605063, 0, 1, 0, 0.03605063, 0, 0.99934995, 0, 0, -3.08)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_9" type="Node3D" parent="." unique_id=1528611352 instance=ExtResource("22_gf5so")]
+transform = Transform3D(0.9956222, 0, -0.09346852, 0, 1, 0, 0.09346852, 0, 0.9956222, -3.09, 0, 4.72)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_10" type="Node3D" parent="." unique_id=932818078 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.99625504, 0, 0.08646302, 0, 1, 0, -0.08646302, 0, 0.99625504, 2.94, 0, 4.85)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_11" type="Node3D" parent="." unique_id=339290589 instance=ExtResource("22_gf5so")]
+transform = Transform3D(0.9987118, 0, 0.050741844, 0, 1, 0, -0.050741844, 0, 0.9987118, 5.76, 0, 4.97)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_12" type="Node3D" parent="." unique_id=340809270 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.99861205, 0, -0.052668404, 0, 1, 0, 0.052668404, 0, 0.99861205, -5.91, 0, -0.53)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_13" type="Node3D" parent="." unique_id=892900976 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.99852216, 0, -0.05434604, 0, 1, 0, 0.05434604, 0, 0.99852216, -4.33, 0, -0.46)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_14" type="Node3D" parent="." unique_id=53428187 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.99999666, 0, -0.0025852562, 0, 1, 0, 0.0025852562, 0, 0.99999666, 4.71, 0, -0.71)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_15" type="Node3D" parent="." unique_id=905141283 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9995191, 0, 0.031008549, 0, 1, 0, -0.031008549, 0, 0.9995191, -3.13, 0, 7.8)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_16" type="Node3D" parent="." unique_id=691062381 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9999471, 0, -0.010289778, 0, 1, 0, 0.010289778, 0, 0.9999471, 3.11, 0, 8.15)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_17" type="Node3D" parent="." unique_id=1815961865 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9987101, 0, 0.050776, 0, 1, 0, -0.050776, 0, 0.9987101, -5.92, 0, 7.48)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_18" type="Node3D" parent="." unique_id=1834729228 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9985138, 0, -0.05449919, 0, 1, 0, 0.05449919, 0, 0.9985138, 6.08, 0, 8.14)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_19" type="Node3D" parent="." unique_id=20239439 instance=ExtResource("22_gf5so")]
+transform = Transform3D(0.9969863, 0, -0.07757706, 0, 1, 0, 0.07757706, 0, 0.9969863, -6.04, 0, 4.6)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_20" type="Node3D" parent="." unique_id=481786116 instance=ExtResource("22_gf5so")]
+transform = Transform3D(0.9999913, 0, -0.004171576, 0, 1, 0, 0.004171576, 0, 0.9999913, -3.17, 0, 1.79)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_21" type="Node3D" parent="." unique_id=174485470 instance=ExtResource("22_gf5so")]
+transform = Transform3D(0.9951098, 0, -0.09877484, 0, 1, 0, 0.09877484, 0, 0.9951098, 3.18, 0, 1.89)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_22" type="Node3D" parent="." unique_id=272465877 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.995259, 0, -0.09726006, 0, 1, 0, 0.09726006, 0, 0.995259, 5.93, 0, 2.22)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_23" type="Node3D" parent="." unique_id=138818368 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.99622864, 0, 0.086766906, 0, 1, 0, -0.086766906, 0, 0.99622864, -3.34, 0, -2.97)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_24" type="Node3D" parent="." unique_id=2017670869 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9999381, 0, -0.011126595, 0, 1, 0, 0.011126595, 0, 0.9999381, 3.17, 0, -3.42)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_25" type="Node3D" parent="." unique_id=1135786494 instance=ExtResource("22_gf5so")]
+transform = Transform3D(0.9975151, 0, -0.070453405, 0, 1, 0, 0.070453405, 0, 0.9975151, -6.13, 0, 10.43)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_26" type="Node3D" parent="." unique_id=27480637 instance=ExtResource("22_gf5so")]
+transform = Transform3D(0.99584985, 0, -0.09101149, 0, 1, 0, 0.09101149, 0, 0.99584985, 5.98, 0, 10.58)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_27" type="Node3D" parent="." unique_id=1347414624 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9987845, 0, 0.049290527, 0, 1, 0, -0.049290527, 0, 0.9987845, 6.17, 0, -3.99)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_28" type="Node3D" parent="." unique_id=1911895126 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9950288, 0, 0.09958774, 0, 1, 0, -0.09958774, 0, 0.9950288, 8.92, 0, -6.96)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_29" type="Node3D" parent="." unique_id=1399076290 instance=ExtResource("22_gf5so")]
+transform = Transform3D(0.9950337, 0, -0.099538974, 0, 1, 0, 0.099538974, 0, 0.9950337, -7.12, 0, -8.86)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_weeds" type="Node3D" parent="." unique_id=1336634454 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.5156872, 0, -0.85677695, 0, 1, 0, 0.85677695, 0, -0.5156872, -9.85, 0, 7.7)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds2" type="Node3D" parent="." unique_id=749253873 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.9705847, 0, 0.24075991, 0, 1, 0, -0.24075991, 0, -0.9705847, -9.87, 0, 4.2)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds3" type="Node3D" parent="." unique_id=166121124 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.8887805, 0, -0.45833316, 0, 1, 0, 0.45833316, 0, 0.8887805, -9.87, 0, 1.8)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds4" type="Node3D" parent="." unique_id=748640877 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.766475, 0, 0.64227414, 0, 1, 0, -0.64227414, 0, 0.766475, -8.2, 0, -2.2)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds5" type="Node3D" parent="." unique_id=1728844098 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.34536985, 0, 0.93846667, 0, 1, 0, -0.93846667, 0, 0.34536985, -7.3, 0, 4.2)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds6" type="Node3D" parent="." unique_id=1840406751 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.17531526, 0, 0.9845123, 0, 1, 0, -0.9845123, 0, 0.17531526, -6, 0, -5.7)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds7" type="Node3D" parent="." unique_id=186525441 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.05849788, 0, -0.99828756, 0, 1, 0, 0.99828756, 0, 0.05849788, -5.86, 0, -8.9)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds8" type="Node3D" parent="." unique_id=1002804551 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.21399646, 0, -0.9768344, 0, 1, 0, 0.9768344, 0, -0.21399646, -4.68, 0, -2.9)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds9" type="Node3D" parent="." unique_id=1137277009 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.7499297, 0, 0.6615175, 0, 1, 0, -0.6615175, 0, -0.7499297, -3.79, 0, 2.79)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds10" type="Node3D" parent="." unique_id=1815172008 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.7227015, 0, -0.69116026, 0, 1, 0, 0.69116026, 0, 0.7227015, -2.62, 0, 7.39)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds11" type="Node3D" parent="." unique_id=758680631 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.82559794, 0, -0.5642589, 0, 1, 0, 0.5642589, 0, 0.82559794, 2.68, 0, 8.43)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds12" type="Node3D" parent="." unique_id=1280778237 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.14962828, 0, 0.98874235, 0, 1, 0, -0.98874235, 0, -0.14962828, 4.18, 0, 2.14)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds13" type="Node3D" parent="." unique_id=494175386 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.99144083, 0, -0.13055675, 0, 1, 0, 0.13055675, 0, -0.99144083, 5.74, 0, -2.64)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds14" type="Node3D" parent="." unique_id=451260593 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.18677571, 0, -0.98240256, 0, 1, 0, 0.98240256, 0, -0.18677571, 6.9, 0, -1.17)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds15" type="Node3D" parent="." unique_id=1104448626 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.99183744, 0, -0.12750897, 0, 1, 0, 0.12750897, 0, 0.99183744, 8.57, 0, -2.64)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds16" type="Node3D" parent="." unique_id=1297572888 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.64874315, 0, -0.7610075, 0, 1, 0, 0.7610075, 0, 0.64874315, 9.76, 0, -4.3)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds17" type="Node3D" parent="." unique_id=1689265264 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.6336921, 0, 0.7735854, 0, 1, 0, -0.7735854, 0, -0.6336921, 9.68, 0, -7.28)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds18" type="Node3D" parent="." unique_id=1477879140 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.354123, 0, -0.93519884, 0, 1, 0, 0.93519884, 0, -0.354123, 8.3, 0, 6.32)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds19" type="Node3D" parent="." unique_id=787391850 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.7664753, 0, 0.6422738, 0, 1, 0, -0.6422738, 0, 0.7664753, 9.75, 0, 7.61)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds20" type="Node3D" parent="." unique_id=831769583 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.87025726, 0, 0.49259752, 0, 1, 0, -0.49259752, 0, -0.87025726, -8.15, 0, -9.14)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_wall_3m20" type="Node3D" parent="." unique_id=242267424 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, 25)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m21" type="Node3D" parent="." unique_id=1410449972 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, 22)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m22" type="Node3D" parent="." unique_id=832987074 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, 19)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_broken_3m6" type="Node3D" parent="." unique_id=661659368 instance=ExtResource("4_cc6kb")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, 16)
+metadata/module_id = "temple_wall_broken_3m"
+
+[node name="temple_wall_3m23" type="Node3D" parent="." unique_id=1333302278 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, 13)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m24" type="Node3D" parent="." unique_id=1604836094 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, 10)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m25" type="Node3D" parent="." unique_id=293276030 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, 7)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m26" type="Node3D" parent="." unique_id=520479174 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, 4)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m27" type="Node3D" parent="." unique_id=1261287405 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, 1)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m28" type="Node3D" parent="." unique_id=1431675709 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, -2)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m29" type="Node3D" parent="." unique_id=1455108807 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, -5)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m30" type="Node3D" parent="." unique_id=1029901708 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, -8)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_broken_3m7" type="Node3D" parent="." unique_id=1556808833 instance=ExtResource("4_cc6kb")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, -11)
+metadata/module_id = "temple_wall_broken_3m"
+
+[node name="temple_wall_3m31" type="Node3D" parent="." unique_id=1114542176 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, -14)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m32" type="Node3D" parent="." unique_id=231821761 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, -17)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_broken_3m8" type="Node3D" parent="." unique_id=734540727 instance=ExtResource("4_cc6kb")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, -20)
+metadata/module_id = "temple_wall_broken_3m"
+
+[node name="temple_wall_3m33" type="Node3D" parent="." unique_id=2079758386 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, -23)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m34" type="Node3D" parent="." unique_id=1204814725 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, -26)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_pier7" type="Node3D" parent="." unique_id=219571256 instance=ExtResource("3_bi7e5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -22.36, 0, -26.48)
+metadata/module_id = "temple_wall_pier"
+
+[node name="temple_wall_3m35" type="Node3D" parent="." unique_id=613185940 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.36, 0, 26.5)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m36" type="Node3D" parent="." unique_id=941239013 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.36, 0, 26.5)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m37" type="Node3D" parent="." unique_id=2036027969 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.36, 0, 26.5)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m38" type="Node3D" parent="." unique_id=1276375630 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.36, 0, 26.5)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m39" type="Node3D" parent="." unique_id=1132119733 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.36, 0, 26.5)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m40" type="Node3D" parent="." unique_id=1310245264 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.36, 0, 26.5)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_pier8" type="Node3D" parent="." unique_id=1414288415 instance=ExtResource("3_bi7e5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.32, 0, 26.5)
+metadata/module_id = "temple_wall_pier"
+
+[node name="temple_wall_pier9" type="Node3D" parent="." unique_id=425404459 instance=ExtResource("3_bi7e5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.25, 0, 26.5)
+metadata/module_id = "temple_wall_pier"
+
+[node name="temple_wall_3m41" type="Node3D" parent="." unique_id=784822421 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.36, 0, 11.84)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m42" type="Node3D" parent="." unique_id=1804209358 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.36, 0, 11.84)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m43" type="Node3D" parent="." unique_id=1981695186 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.36, 0, 11.84)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m44" type="Node3D" parent="." unique_id=689987935 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.36, 0, 11.84)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_broken_3m9" type="Node3D" parent="." unique_id=1480761354 instance=ExtResource("4_cc6kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.38, 0, -12.15)
+metadata/module_id = "temple_wall_broken_3m"
+
+[node name="temple_wall_broken_3m10" type="Node3D" parent="." unique_id=1006603539 instance=ExtResource("4_cc6kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.22, 0, -12.15)
+metadata/module_id = "temple_wall_broken_3m"
+
+[node name="temple_gate_post9" type="Node3D" parent="." unique_id=650995453 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.48, 0, 27.46)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_gate_post10" type="Node3D" parent="." unique_id=585037827 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.48, 0, 25.55)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_gate_post11" type="Node3D" parent="." unique_id=890101841 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0, 27.46)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_gate_post12" type="Node3D" parent="." unique_id=202506416 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0, 25.55)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_door_wing3" type="Node3D" parent="." unique_id=490361159 instance=ExtResource("6_l4pdr")]
+transform = Transform3D(0.57352, 0, -0.8191916, 0, 1, 0, 0.8191916, 0, 0.57352, -1.096, 0, 25.94)
+metadata/module_id = "temple_door_wing"
+
+[node name="temple_wall_3m45" type="Node3D" parent="." unique_id=1750639807 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, 25)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m46" type="Node3D" parent="." unique_id=680653880 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, 22)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m47" type="Node3D" parent="." unique_id=75325164 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, 19)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_broken_3m11" type="Node3D" parent="." unique_id=117647085 instance=ExtResource("4_cc6kb")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, 16)
+metadata/module_id = "temple_wall_broken_3m"
+
+[node name="temple_wall_3m48" type="Node3D" parent="." unique_id=1721040428 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, 13)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m49" type="Node3D" parent="." unique_id=800170113 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, 10)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m50" type="Node3D" parent="." unique_id=487850510 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, 7)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m51" type="Node3D" parent="." unique_id=1228539041 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, 4)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m52" type="Node3D" parent="." unique_id=1613247985 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, 1)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m53" type="Node3D" parent="." unique_id=314807634 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, -2)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m54" type="Node3D" parent="." unique_id=652776834 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, -5)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m55" type="Node3D" parent="." unique_id=2050765136 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, -8)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_broken_3m12" type="Node3D" parent="." unique_id=509874722 instance=ExtResource("4_cc6kb")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, -11)
+metadata/module_id = "temple_wall_broken_3m"
+
+[node name="temple_wall_3m56" type="Node3D" parent="." unique_id=114216141 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, -14)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m57" type="Node3D" parent="." unique_id=61862279 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, -17)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_broken_3m13" type="Node3D" parent="." unique_id=1609247199 instance=ExtResource("4_cc6kb")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, -20)
+metadata/module_id = "temple_wall_broken_3m"
+
+[node name="temple_wall_3m58" type="Node3D" parent="." unique_id=567854276 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, -23)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m59" type="Node3D" parent="." unique_id=12570573 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, -26)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_pier10" type="Node3D" parent="." unique_id=397854781 instance=ExtResource("3_bi7e5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 22.36, 0, -26.48)
+metadata/module_id = "temple_wall_pier"
+
+[node name="temple_wall_3m60" type="Node3D" parent="." unique_id=462438434 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.36, 0, 26.5)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m61" type="Node3D" parent="." unique_id=640841583 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.36, 0, 26.5)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m62" type="Node3D" parent="." unique_id=406060481 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.36, 0, 26.5)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m63" type="Node3D" parent="." unique_id=285025482 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.36, 0, 26.5)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m64" type="Node3D" parent="." unique_id=1641780579 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.36, 0, 26.5)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m65" type="Node3D" parent="." unique_id=143296988 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.36, 0, 26.5)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_pier11" type="Node3D" parent="." unique_id=1801336467 instance=ExtResource("3_bi7e5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.32, 0, 26.5)
+metadata/module_id = "temple_wall_pier"
+
+[node name="temple_wall_pier12" type="Node3D" parent="." unique_id=545632083 instance=ExtResource("3_bi7e5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.25, 0, 26.5)
+metadata/module_id = "temple_wall_pier"
+
+[node name="temple_wall_3m66" type="Node3D" parent="." unique_id=854999760 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.36, 0, 11.84)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m67" type="Node3D" parent="." unique_id=449294876 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.36, 0, 11.84)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m68" type="Node3D" parent="." unique_id=929387738 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.36, 0, 11.84)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m69" type="Node3D" parent="." unique_id=1996590210 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.36, 0, 11.84)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m70" type="Node3D" parent="." unique_id=269858583 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.38, 0, -12.15)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m71" type="Node3D" parent="." unique_id=1050046548 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.22, 0, -12.15)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_gate_post13" type="Node3D" parent="." unique_id=1359872109 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.48, 0, 27.46)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_gate_post14" type="Node3D" parent="." unique_id=997744157 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.48, 0, 25.55)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_gate_post15" type="Node3D" parent="." unique_id=1761143733 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0, 27.46)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_gate_post16" type="Node3D" parent="." unique_id=1288438022 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0, 25.55)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_door_wing4" type="Node3D" parent="." unique_id=609609690 instance=ExtResource("6_l4pdr")]
+transform = Transform3D(0.57352, 0, 0.8191916, 0, 1, 0, -0.8191916, 0, 0.57352, 1.096, 0, 25.94)
+metadata/module_id = "temple_door_wing"
+
+[node name="temple_wall_3m72" type="Node3D" parent="." unique_id=1679749184 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -26.98)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m73" type="Node3D" parent="." unique_id=323966638 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -26.98)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m74" type="Node3D" parent="." unique_id=70191688 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -26.98)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m75" type="Node3D" parent="." unique_id=278744375 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -26.98)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m76" type="Node3D" parent="." unique_id=1115229926 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -26.98)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m77" type="Node3D" parent="." unique_id=797846321 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -26.98)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m78" type="Node3D" parent="." unique_id=955154418 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -26.98)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m79" type="Node3D" parent="." unique_id=1825008675 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -26.98)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m80" type="Node3D" parent="." unique_id=56377817 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -26.98)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m81" type="Node3D" parent="." unique_id=1427425674 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -26.98)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m82" type="Node3D" parent="." unique_id=1544561476 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -26.98)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m83" type="Node3D" parent="." unique_id=2133447481 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -26.98)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m84" type="Node3D" parent="." unique_id=961895423 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -26.98)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m85" type="Node3D" parent="." unique_id=937051454 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -26.98)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_wall_3m86" type="Node3D" parent="." unique_id=315264653 instance=ExtResource("2_0xwo5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -26.98)
+metadata/module_id = "temple_wall_3m"
+
+[node name="temple_gate_beams2" type="Node3D" parent="." unique_id=1921750497 instance=ExtResource("7_t7fn8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 26.5)
+metadata/module_id = "temple_gate_beams"
+
+[node name="temple_gate_roof2" type="Node3D" parent="." unique_id=19253647 instance=ExtResource("8_bmsp5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 26.5)
+metadata/module_id = "temple_gate_roof"
+
+[node name="temple_side_doorway" type="Node3D" parent="." unique_id=510994177 instance=ExtResource("26_hkv4f")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.88, 0, 4.35)
+metadata/module_id = "temple_side_doorway"
+
+[node name="temple_side_doorway_roof" type="Node3D" parent="." unique_id=1265653078 instance=ExtResource("27_m7q8u")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.88, 0, 4.35)
+metadata/module_id = "temple_side_doorway_roof"
+
+[node name="temple_side_doorway2" type="Node3D" parent="." unique_id=1878035888 instance=ExtResource("26_hkv4f")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10.88, 0, 4.35)
+metadata/module_id = "temple_side_doorway"
+
+[node name="temple_side_doorway_roof2" type="Node3D" parent="." unique_id=1756267227 instance=ExtResource("27_m7q8u")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10.88, 0, 4.35)
+metadata/module_id = "temple_side_doorway_roof"
+
+[node name="temple_side_doorway3" type="Node3D" parent="." unique_id=1847170078 instance=ExtResource("26_hkv4f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -12.15)
+metadata/module_id = "temple_side_doorway"
+
+[node name="temple_side_doorway_roof3" type="Node3D" parent="." unique_id=2032908431 instance=ExtResource("27_m7q8u")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -12.15)
+metadata/module_id = "temple_side_doorway_roof"
+
+[node name="temple_side_doorway4" type="Node3D" parent="." unique_id=225973149 instance=ExtResource("26_hkv4f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -12.15)
+metadata/module_id = "temple_side_doorway"
+
+[node name="temple_side_doorway_roof4" type="Node3D" parent="." unique_id=2085222668 instance=ExtResource("27_m7q8u")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -12.15)
+metadata/module_id = "temple_side_doorway_roof"
+
+[node name="temple_spirit_screen" type="Node3D" parent="." unique_id=1418854898 instance=ExtResource("28_kjfnb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.45, 0, 18.25)
+metadata/module_id = "temple_spirit_screen"
+
+[node name="temple_screen_coping" type="Node3D" parent="." unique_id=144309909 instance=ExtResource("29_af041")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.45, 0, 18.25)
+metadata/module_id = "temple_screen_coping"
+
+[node name="temple_water_basin" type="Node3D" parent="." unique_id=1075684878 instance=ExtResource("30_suhe6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.55, 0, 18.54)
+metadata/module_id = "temple_water_basin"
+
+[node name="temple_old_tree2" type="Node3D" parent="." unique_id=1337696261 instance=ExtResource("20_1bmbf")]
+transform = Transform3D(-0.48748204, 0, 0.873133, 0, 1, 0, -0.873133, 0, -0.48748204, 12.57, 0, 18.57)
+metadata/module_id = "temple_old_tree"
+
+[node name="temple_rear_tree_short" type="Node3D" parent="." unique_id=202749973 instance=ExtResource("31_qjk7p")]
+transform = Transform3D(0.8570987, 0, 0.5151522, 0, 1, 0, -0.5151522, 0, 0.8570987, -9.9, 0, 21.2)
+metadata/module_id = "temple_rear_tree_short"
+
+[node name="temple_rear_tree_tall" type="Node3D" parent="." unique_id=295781419 instance=ExtResource("32_1fntf")]
+transform = Transform3D(-0.99830556, 0, 0.058188953, 0, 1, 0, -0.058188953, 0, -0.99830556, -16.35, 0, -21.71)
+metadata/module_id = "temple_rear_tree_tall"
+
+[node name="temple_rear_tree_short2" type="Node3D" parent="." unique_id=799020532 instance=ExtResource("31_qjk7p")]
+transform = Transform3D(-0.9894738, 0, -0.14471184, 0, 1, 0, 0.14471184, 0, -0.9894738, 16.5, 0, -22.26)
+metadata/module_id = "temple_rear_tree_short"
+
+[node name="temple_rear_tree_tall2" type="Node3D" parent="." unique_id=1059883324 instance=ExtResource("32_1fntf")]
+transform = Transform3D(0.7573083, 0, 0.6530575, 0, 1, 0, -0.6530575, 0, 0.7573083, 12.06, 0, -23.95)
+metadata/module_id = "temple_rear_tree_tall"
+
+[node name="temple_stone_lantern3" type="Node3D" parent="." unique_id=1606009463 instance=ExtResource("17_anksg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.74, 0, 22.34)
+metadata/module_id = "temple_stone_lantern"
+
+[node name="temple_stone_lantern4" type="Node3D" parent="." unique_id=229051203 instance=ExtResource("17_anksg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.74, 0, -16.46)
+metadata/module_id = "temple_stone_lantern"
+
+[node name="temple_stone_lantern5" type="Node3D" parent="." unique_id=188510586 instance=ExtResource("17_anksg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.74, 0, 22.34)
+metadata/module_id = "temple_stone_lantern"
+
+[node name="temple_stone_lantern6" type="Node3D" parent="." unique_id=857911065 instance=ExtResource("17_anksg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.74, 0, -16.46)
+metadata/module_id = "temple_stone_lantern"
+
+[node name="temple_stele" type="Node3D" parent="." unique_id=1042568381 instance=ExtResource("33_pbpkk")]
+transform = Transform3D(0.0707372, 0, -0.997495, 0, 1, 0, 0.997495, 0, 0.0707372, -15, 0, 3.32)
+metadata/module_id = "temple_stele"
+
+[node name="temple_stele2" type="Node3D" parent="." unique_id=367655453 instance=ExtResource("33_pbpkk")]
+transform = Transform3D(-0.28327158, 0, -0.95903975, 0, 1, 0, 0.95903975, 0, -0.28327158, -18.58, 0, 1.24)
+metadata/module_id = "temple_stele"
+
+[node name="temple_stele3" type="Node3D" parent="." unique_id=577532840 instance=ExtResource("33_pbpkk")]
+transform = Transform3D(0.16010435, 0, -0.9871001, 0, 1, 0, 0.9871001, 0, 0.16010435, -14.1, 0, -3.24)
+metadata/module_id = "temple_stele"
+
+[node name="temple_stele4" type="Node3D" parent="." unique_id=1349612182 instance=ExtResource("33_pbpkk")]
+transform = Transform3D(-0.16839746, 0, -0.9857192, 0, 1, 0, 0.9857192, 0, -0.16839746, -17.4, 0, -5.55)
+metadata/module_id = "temple_stele"
+
+[node name="temple_stele5" type="Node3D" parent="." unique_id=138693658 instance=ExtResource("33_pbpkk")]
+transform = Transform3D(-0.41068354, 0, -0.9117779, 0, 1, 0, 0.9117779, 0, -0.41068354, -19.94, 0, -3.45)
+metadata/module_id = "temple_stele"
+
+[node name="temple_stele6" type="Node3D" parent="." unique_id=631034114 instance=ExtResource("33_pbpkk")]
+transform = Transform3D(-0.14469393, 0, -0.98947644, 0, 1, 0, 0.98947644, 0, -0.14469393, -17.16, 0, -1.13)
+metadata/module_id = "temple_stele"
+
+[node name="temple_stone_arcade" type="Node3D" parent="." unique_id=1502974375 instance=ExtResource("34_r6j62")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -20.39, 0, 8)
+metadata/module_id = "temple_stone_arcade"
+
+[node name="temple_rubble7" type="Node3D" parent="." unique_id=1398572051 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.1, 0, 7.33)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_cloister_ruin" type="Node3D" parent="." unique_id=1369451881 instance=ExtResource("35_ujti7")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -20.39, 0, 5)
+metadata/module_id = "temple_cloister_ruin"
+
+[node name="temple_rubble8" type="Node3D" parent="." unique_id=205939171 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(0.8364627, 0, 0.54802394, 0, 1, 0, -0.54802394, 0, 0.8364627, -20.1, 0, 4.33)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_stone_arcade2" type="Node3D" parent="." unique_id=1207883837 instance=ExtResource("34_r6j62")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -20.39, 0, 2)
+metadata/module_id = "temple_stone_arcade"
+
+[node name="temple_rubble9" type="Node3D" parent="." unique_id=1601971339 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(0.39933956, 0, 0.9168031, 0, 1, 0, -0.9168031, 0, 0.39933956, -20.1, 0, 1.33)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_stone_arcade3" type="Node3D" parent="." unique_id=392495591 instance=ExtResource("34_r6j62")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -20.39, 0, -1)
+metadata/module_id = "temple_stone_arcade"
+
+[node name="temple_rubble10" type="Node3D" parent="." unique_id=1114054773 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(-0.16839746, 0, 0.9857192, 0, 1, 0, -0.9857192, 0, -0.16839746, -20.1, 0, -1.67)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_stone_arcade4" type="Node3D" parent="." unique_id=712439668 instance=ExtResource("34_r6j62")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -20.39, 0, -4)
+metadata/module_id = "temple_stone_arcade"
+
+[node name="temple_rubble11" type="Node3D" parent="." unique_id=1040608448 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(-0.68105584, 0, 0.7322315, 0, 1, 0, -0.7322315, 0, -0.68105584, -20.1, 0, -4.67)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_cloister_ruin2" type="Node3D" parent="." unique_id=868121814 instance=ExtResource("35_ujti7")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -20.39, 0, -7)
+metadata/module_id = "temple_cloister_ruin"
+
+[node name="temple_rubble12" type="Node3D" parent="." unique_id=583552396 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(-0.9709582, 0, 0.23924924, 0, 1, 0, -0.23924924, 0, -0.9709582, -20.1, 0, -7.67)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_stone_arcade5" type="Node3D" parent="." unique_id=1475311933 instance=ExtResource("34_r6j62")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -20.39, 0, -10)
+metadata/module_id = "temple_stone_arcade"
+
+[node name="temple_rubble13" type="Node3D" parent="." unique_id=124197103 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(-0.9432846, 0, -0.3319852, 0, 1, 0, 0.3319852, 0, -0.9432846, -20.1, 0, -10.67)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_gate_post17" type="Node3D" parent="." unique_id=754498069 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.21, 0, -11.4)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_gate_post18" type="Node3D" parent="." unique_id=489676343 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.57, 0, -11.4)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_cloister_bay" type="Node3D" parent="." unique_id=1683507032 instance=ExtResource("36_xnw3v")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20.39, 0, 8)
+metadata/module_id = "temple_cloister_bay"
+
+[node name="temple_cloister_bay2" type="Node3D" parent="." unique_id=1218798361 instance=ExtResource("36_xnw3v")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20.39, 0, 5)
+metadata/module_id = "temple_cloister_bay"
+
+[node name="temple_cloister_ruin3" type="Node3D" parent="." unique_id=363386831 instance=ExtResource("35_ujti7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20.39, 0, 2)
+metadata/module_id = "temple_cloister_ruin"
+
+[node name="temple_rubble14" type="Node3D" parent="." unique_id=1679226984 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(0.39933956, 0, 0.9168031, 0, 1, 0, -0.9168031, 0, 0.39933956, 20.1, 0, 1.33)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_cloister_bay3" type="Node3D" parent="." unique_id=2133314016 instance=ExtResource("36_xnw3v")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20.39, 0, -1)
+metadata/module_id = "temple_cloister_bay"
+
+[node name="temple_cloister_bay4" type="Node3D" parent="." unique_id=1363254204 instance=ExtResource("36_xnw3v")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20.39, 0, -4)
+metadata/module_id = "temple_cloister_bay"
+
+[node name="temple_cloister_ruin4" type="Node3D" parent="." unique_id=2113577911 instance=ExtResource("35_ujti7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20.39, 0, -7)
+metadata/module_id = "temple_cloister_ruin"
+
+[node name="temple_rubble15" type="Node3D" parent="." unique_id=989753062 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(-0.9709582, 0, 0.23924924, 0, 1, 0, -0.23924924, 0, -0.9709582, 20.1, 0, -7.67)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_cloister_bay5" type="Node3D" parent="." unique_id=862122503 instance=ExtResource("36_xnw3v")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20.39, 0, -10)
+metadata/module_id = "temple_cloister_bay"
+
+[node name="temple_gate_post19" type="Node3D" parent="." unique_id=193090873 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.57, 0, -11.4)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_gate_post20" type="Node3D" parent="." unique_id=51946391 instance=ExtResource("5_fnw28")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.21, 0, -11.4)
+metadata/module_id = "temple_gate_post"
+
+[node name="temple_bell_pavilion" type="Node3D" parent="." unique_id=654195710 instance=ExtResource("37_d7aty")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.77, 0, -1.7)
+metadata/module_id = "temple_bell_pavilion"
+
+[node name="temple_bell_roof" type="Node3D" parent="." unique_id=2003761021 instance=ExtResource("38_mqmdi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.77, 0, -1.7)
+metadata/module_id = "temple_bell_roof"
+
+[node name="temple_bronze_bell" type="Node3D" parent="." unique_id=563672780 instance=ExtResource("39_y061j")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.77, 0, -1.7)
+metadata/module_id = "temple_bronze_bell"
+
+[node name="temple_water_basin2" type="Node3D" parent="." unique_id=335179185 instance=ExtResource("30_suhe6")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.9, 0, -19.11)
+metadata/module_id = "temple_water_basin"
+
+[node name="temple_hall_plinth2" type="Node3D" parent="." unique_id=826350047 instance=ExtResource("9_dlv71")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -22.7)
+metadata/module_id = "temple_hall_plinth"
+
+[node name="temple_stairs2" type="Node3D" parent="." unique_id=982538848 instance=ExtResource("10_c0par")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18.49)
+metadata/module_id = "temple_stairs"
+
+[node name="temple_hall_post11" type="Node3D" parent="." unique_id=235813405 instance=ExtResource("11_mt0kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.14, 0.52, -19.87)
+metadata/module_id = "temple_hall_post"
+
+[node name="temple_hall_post12" type="Node3D" parent="." unique_id=1902065525 instance=ExtResource("11_mt0kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.48, 0.52, -19.87)
+metadata/module_id = "temple_hall_post"
+
+[node name="temple_hall_post13" type="Node3D" parent="." unique_id=1790111797 instance=ExtResource("11_mt0kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.48, 0.52, -19.87)
+metadata/module_id = "temple_hall_post"
+
+[node name="temple_hall_post14" type="Node3D" parent="." unique_id=825101156 instance=ExtResource("11_mt0kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.14, 0.52, -19.87)
+metadata/module_id = "temple_hall_post"
+
+[node name="temple_hall_post15" type="Node3D" parent="." unique_id=1769478764 instance=ExtResource("11_mt0kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.14, 0.52, -25.55)
+metadata/module_id = "temple_hall_post"
+
+[node name="temple_hall_post16" type="Node3D" parent="." unique_id=1360505168 instance=ExtResource("11_mt0kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.48, 0.52, -25.55)
+metadata/module_id = "temple_hall_post"
+
+[node name="temple_hall_post17" type="Node3D" parent="." unique_id=1403590369 instance=ExtResource("11_mt0kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.48, 0.52, -25.55)
+metadata/module_id = "temple_hall_post"
+
+[node name="temple_hall_post18" type="Node3D" parent="." unique_id=1093024488 instance=ExtResource("11_mt0kb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.14, 0.52, -25.55)
+metadata/module_id = "temple_hall_post"
+
+[node name="temple_closed_bay3" type="Node3D" parent="." unique_id=646620181 instance=ExtResource("12_fk5f1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.79, 0.52, -19.88)
+metadata/module_id = "temple_closed_bay"
+
+[node name="temple_closed_bay4" type="Node3D" parent="." unique_id=1617417577 instance=ExtResource("12_fk5f1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.79, 0.52, -19.88)
+metadata/module_id = "temple_closed_bay"
+
+[node name="temple_hall_wall_3m8" type="Node3D" parent="." unique_id=1967967425 instance=ExtResource("13_ofusw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.52, -25.55)
+metadata/module_id = "temple_hall_wall_3m"
+
+[node name="temple_hall_wall_3m9" type="Node3D" parent="." unique_id=388560403 instance=ExtResource("13_ofusw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, -25.55)
+metadata/module_id = "temple_hall_wall_3m"
+
+[node name="temple_hall_wall_3m10" type="Node3D" parent="." unique_id=1870570559 instance=ExtResource("13_ofusw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.52, -25.55)
+metadata/module_id = "temple_hall_wall_3m"
+
+[node name="temple_hall_wall_3m11" type="Node3D" parent="." unique_id=1327860046 instance=ExtResource("13_ofusw")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.14, 0.52, -21.2)
+metadata/module_id = "temple_hall_wall_3m"
+
+[node name="temple_hall_wall_3m12" type="Node3D" parent="." unique_id=1724768757 instance=ExtResource("13_ofusw")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.14, 0.52, -24.2)
+metadata/module_id = "temple_hall_wall_3m"
+
+[node name="temple_hall_wall_3m13" type="Node3D" parent="." unique_id=2039575032 instance=ExtResource("13_ofusw")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4.14, 0.52, -21.2)
+metadata/module_id = "temple_hall_wall_3m"
+
+[node name="temple_hall_wall_3m14" type="Node3D" parent="." unique_id=115426538 instance=ExtResource("13_ofusw")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4.14, 0.52, -24.2)
+metadata/module_id = "temple_hall_wall_3m"
+
+[node name="temple_hall_beams2" type="Node3D" parent="." unique_id=551446134 instance=ExtResource("14_t2pjq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, -22.7)
+metadata/module_id = "temple_hall_beams"
+
+[node name="temple_archive_lower_roof" type="Node3D" parent="." unique_id=215317280 instance=ExtResource("40_tbta8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, -22.7)
+metadata/module_id = "temple_archive_lower_roof"
+
+[node name="temple_archive_upper" type="Node3D" parent="." unique_id=1675232979 instance=ExtResource("41_afd5v")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, -22.7)
+metadata/module_id = "temple_archive_upper"
+
+[node name="temple_archive_upper_roof" type="Node3D" parent="." unique_id=864482473 instance=ExtResource("42_tw8ky")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, -22.7)
+metadata/module_id = "temple_archive_upper_roof"
+
+[node name="temple_scroll_shelf" type="Node3D" parent="." unique_id=2127314997 instance=ExtResource("43_ec2jd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.53, 0.54, -24.83)
+metadata/module_id = "temple_scroll_shelf"
+
+[node name="temple_scroll_shelf2" type="Node3D" parent="." unique_id=1825725564 instance=ExtResource("43_ec2jd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.54, -24.83)
+metadata/module_id = "temple_scroll_shelf"
+
+[node name="temple_scroll_shelf3" type="Node3D" parent="." unique_id=1692455564 instance=ExtResource("43_ec2jd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.03, 0.54, -24.83)
+metadata/module_id = "temple_scroll_shelf"
+
+[node name="temple_scroll_shelf4" type="Node3D" parent="." unique_id=590096801 instance=ExtResource("43_ec2jd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.81, 0.54, -24.83)
+metadata/module_id = "temple_scroll_shelf"
+
+[node name="temple_scroll_shelf5" type="Node3D" parent="." unique_id=1813482227 instance=ExtResource("43_ec2jd")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.25, 0.54, -22.9)
+metadata/module_id = "temple_scroll_shelf"
+
+[node name="temple_scroll_shelf6" type="Node3D" parent="." unique_id=1975981118 instance=ExtResource("43_ec2jd")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.25, 0.54, -22.9)
+metadata/module_id = "temple_scroll_shelf"
+
+[node name="temple_paving_30" type="Node3D" parent="." unique_id=633248623 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, 0, 0, 29)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_31" type="Node3D" parent="." unique_id=1559409593 instance=ExtResource("22_gf5so")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 24)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_32" type="Node3D" parent="." unique_id=215809230 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, 0, 0, 21)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_33" type="Node3D" parent="." unique_id=2043294087 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, 0, 0, 18)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_34" type="Node3D" parent="." unique_id=1635135802 instance=ExtResource("22_gf5so")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 15)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_35" type="Node3D" parent="." unique_id=2139238378 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, 0, 0, -15.25)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_36" type="Node3D" parent="." unique_id=105133384 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, 0, 0, -18.25)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_37" type="Node3D" parent="." unique_id=842650997 instance=ExtResource("22_gf5so")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6, 0, 4.35)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_38" type="Node3D" parent="." unique_id=763928680 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, -16.6, 0, -7.65)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_39" type="Node3D" parent="." unique_id=1053397797 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, -12, 0, 4.35)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_40" type="Node3D" parent="." unique_id=1914536733 instance=ExtResource("22_gf5so")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -7.65)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_41" type="Node3D" parent="." unique_id=576998917 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, 12, 0, 4.35)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_42" type="Node3D" parent="." unique_id=301597143 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, 12, 0, -7.65)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_43" type="Node3D" parent="." unique_id=1287906996 instance=ExtResource("22_gf5so")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6, 0, 4.35)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_44" type="Node3D" parent="." unique_id=1067450192 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, 16.6, 0, -7.65)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_45" type="Node3D" parent="." unique_id=910516100 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, -16.5, 0, 1.5)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_46" type="Node3D" parent="." unique_id=235848957 instance=ExtResource("22_gf5so")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.7, 0, -4.65)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_47" type="Node3D" parent="." unique_id=96837840 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, -16.9, 0, -10.65)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_48" type="Node3D" parent="." unique_id=346435928 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, -16.8, 0, -13.65)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_49" type="Node3D" parent="." unique_id=493285369 instance=ExtResource("22_gf5so")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 0, -16.65)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_50" type="Node3D" parent="." unique_id=1573939721 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, -13.8, 0, -17.6)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_51" type="Node3D" parent="." unique_id=1232481065 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, -10.8, 0, -17.6)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_52" type="Node3D" parent="." unique_id=130933407 instance=ExtResource("22_gf5so")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0, -17.15)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_53" type="Node3D" parent="." unique_id=754747217 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, -5.1, 0, -16.94)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_54" type="Node3D" parent="." unique_id=371108656 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, -7, 0, -13.66)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_55" type="Node3D" parent="." unique_id=1294422485 instance=ExtResource("22_gf5so")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0, -10.92)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_56" type="Node3D" parent="." unique_id=1102065726 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, -3.34, 0, 15.4)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_57" type="Node3D" parent="." unique_id=1183935524 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, -3.5, 0, 21)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_58" type="Node3D" parent="." unique_id=155254317 instance=ExtResource("22_gf5so")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.36, 0, 22.26)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_59" type="Node3D" parent="." unique_id=642173429 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, -9.3, 0, 21.58)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_60" type="Node3D" parent="." unique_id=798413278 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, 16.5, 0, 1.5)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_61" type="Node3D" parent="." unique_id=699265667 instance=ExtResource("22_gf5so")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.7, 0, -4.65)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_62" type="Node3D" parent="." unique_id=596579231 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, 16.9, 0, -10.65)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_63" type="Node3D" parent="." unique_id=804860159 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, 16.8, 0, -13.65)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_64" type="Node3D" parent="." unique_id=2137574546 instance=ExtResource("22_gf5so")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 0, -16.65)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_65" type="Node3D" parent="." unique_id=1340161054 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, 13.8, 0, -17.6)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_66" type="Node3D" parent="." unique_id=1742296886 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, 10.8, 0, -17.6)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_67" type="Node3D" parent="." unique_id=1391883141 instance=ExtResource("22_gf5so")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 0, -17.15)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_68" type="Node3D" parent="." unique_id=1604896937 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, 5.1, 0, -16.94)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_69" type="Node3D" parent="." unique_id=341878630 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, 7, 0, -13.66)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_70" type="Node3D" parent="." unique_id=2021828277 instance=ExtResource("22_gf5so")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, -10.92)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_71" type="Node3D" parent="." unique_id=338638302 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, 3.34, 0, 15.4)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_paving_72" type="Node3D" parent="." unique_id=2116192290 instance=ExtResource("23_cq7wu")]
+transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, 3.5, 0, 21)
+metadata/module_id = "temple_paving_1"
+
+[node name="temple_paving_73" type="Node3D" parent="." unique_id=267831362 instance=ExtResource("22_gf5so")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.36, 0, 22.26)
+metadata/module_id = "temple_paving_2"
+
+[node name="temple_paving_74" type="Node3D" parent="." unique_id=865506891 instance=ExtResource("24_fn0w1")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, 9.3, 0, 21.58)
+metadata/module_id = "temple_paving_3"
+
+[node name="temple_weeds21" type="Node3D" parent="." unique_id=107202444 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.44, 0, 24)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds22" type="Node3D" parent="." unique_id=1723641675 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.68222123, 0, 0.7311458, 0, 1, 0, -0.7311458, 0, 0.68222123, -21, 0, 19.1)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds23" type="Node3D" parent="." unique_id=172212769 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.069148436, 0, 0.9976064, 0, 1, 0, -0.9976064, 0, -0.069148436, -20.92, 0, 13.8)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds24" type="Node3D" parent="." unique_id=741943525 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.7765703, 0, 0.6300306, 0, 1, 0, -0.6300306, 0, -0.7765703, -10.4, 0, 19.75)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds25" type="Node3D" parent="." unique_id=604380097 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.990437, 0, -0.13796584, 0, 1, 0, 0.13796584, 0, -0.990437, -6.2, 0, 25.6)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds26" type="Node3D" parent="." unique_id=1092416440 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.57482404, 0, -0.81827706, 0, 1, 0, 0.81827706, 0, -0.57482404, -13.6, 0, 24.45)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds27" type="Node3D" parent="." unique_id=758515123 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.20612289, 0, -0.9785261, 0, 1, 0, 0.9785261, 0, 0.20612289, -18.56, 0, 10.7)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds28" type="Node3D" parent="." unique_id=779161328 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.8560665, 0, -0.5168656, 0, 1, 0, 0.5168656, 0, 0.8560665, -21.03, 0, 1.95)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds29" type="Node3D" parent="." unique_id=2010508262 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.9619309, 0, 0.27329293, 0, 1, 0, -0.27329293, 0, 0.9619309, -12.3, 0, 1.6)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds30" type="Node3D" parent="." unique_id=841213879 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.4564325, 0, 0.88975805, 0, 1, 0, -0.88975805, 0, 0.4564325, -16.1, 0, -10.6)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds31" type="Node3D" parent="." unique_id=583560549 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.3391547, 0, 0.94073063, 0, 1, 0, -0.94073063, 0, -0.3391547, -18.7, 0, -11.15)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds32" type="Node3D" parent="." unique_id=1283223053 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.91919005, 0, 0.39381427, 0, 1, 0, -0.39381427, 0, -0.91919005, -20.5, 0, -16)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds33" type="Node3D" parent="." unique_id=2044093020 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.9150267, 0, -0.40339324, 0, 1, 0, 0.40339324, 0, -0.9150267, -20.9, 0, -24.9)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds34" type="Node3D" parent="." unique_id=1550764415 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.3293116, 0, -0.9442213, 0, 1, 0, 0.9442213, 0, -0.3293116, -14.8, 0, -25.4)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds35" type="Node3D" parent="." unique_id=1787777260 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.46569982, 0, -0.88494277, 0, 1, 0, 0.88494277, 0, 0.46569982, -9.2, 0, -24.9)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds36" type="Node3D" parent="." unique_id=1814211032 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.96473265, 0, -0.2632316, 0, 1, 0, 0.2632316, 0, 0.96473265, -5.77, 0, -21.65)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds37" type="Node3D" parent="." unique_id=721876508 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.85062194, 0, 0.5257778, 0, 1, 0, -0.5257778, 0, 0.85062194, 21.44, 0, 24)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds38" type="Node3D" parent="." unique_id=62451982 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.19589236, 0, 0.9806254, 0, 1, 0, -0.9806254, 0, 0.19589236, 21, 0, 19.1)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds39" type="Node3D" parent="." unique_id=2048889515 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.5833388, 0, 0.812229, 0, 1, 0, -0.812229, 0, -0.5833388, 20.92, 0, 13.8)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds40" type="Node3D" parent="." unique_id=973185744 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.99182385, 0, 0.12761441, 0, 1, 0, -0.12761441, 0, -0.99182385, 10.4, 0, 19.75)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds41" type="Node3D" parent="." unique_id=558140102 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.7699482, 0, -0.6381064, 0, 1, 0, 0.6381064, 0, -0.7699482, 6.2, 0, 25.6)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds42" type="Node3D" parent="." unique_id=137227856 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.058726475, 0, -0.9982741, 0, 1, 0, 0.9982741, 0, -0.058726475, 13.6, 0, 24.45)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds43" type="Node3D" parent="." unique_id=241372438 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.68982065, 0, -0.7239803, 0, 1, 0, 0.7239803, 0, 0.68982065, 18.56, 0, 10.7)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds44" type="Node3D" parent="." unique_id=2102331738 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.99994546, 0, 0.010444499, 0, 1, 0, -0.010444499, 0, 0.99994546, 21.03, 0, 1.95)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds45" type="Node3D" parent="." unique_id=1309762812 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.6745478, 0, 0.7382312, 0, 1, 0, -0.7382312, 0, 0.6745478, 12.3, 0, 1.6)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds46" type="Node3D" parent="." unique_id=924442503 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.079563566, 0, 0.9968298, 0, 1, 0, -0.9968298, 0, -0.079563566, 16.1, 0, -10.6)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds47" type="Node3D" parent="." unique_id=1487540279 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.7831077, 0, 0.6218861, 0, 1, 0, -0.6218861, 0, -0.7831077, 18.7, 0, -11.15)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds48" type="Node3D" parent="." unique_id=268399638 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.98894215, 0, -0.14830175, 0, 1, 0, 0.14830175, 0, -0.98894215, 20.5, 0, -16)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds49" type="Node3D" parent="." unique_id=1865132672 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(-0.56624734, 0, -0.8242354, 0, 1, 0, 0.8242354, 0, -0.56624734, 20.9, 0, -24.9)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds50" type="Node3D" parent="." unique_id=328859504 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.21633185, 0, -0.9763199, 0, 1, 0, 0.9763199, 0, 0.21633185, 14.8, 0, -25.4)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds51" type="Node3D" parent="." unique_id=141775324 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.86141825, 0, -0.50789624, 0, 1, 0, 0.50789624, 0, 0.86141825, 9.2, 0, -24.9)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_weeds52" type="Node3D" parent="." unique_id=1381971140 instance=ExtResource("25_6q4o8")]
+transform = Transform3D(0.95902413, 0, 0.28332445, 0, 1, 0, -0.28332445, 0, 0.95902413, 5.77, 0, -21.65)
+metadata/module_id = "temple_weeds"
+
+[node name="temple_rubble16" type="Node3D" parent="." unique_id=1023163033 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(0.4249797, 0, 0.90520287, 0, 1, 0, -0.90520287, 0, 0.4249797, -19.47, 0, 20.29)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_rubble17" type="Node3D" parent="." unique_id=1145937281 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(-0.7227401, 0, 0.6911199, 0, 1, 0, -0.6911199, 0, -0.7227401, -18.1, 0, -8.04)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_rubble18" type="Node3D" parent="." unique_id=1733772817 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(0.96447253, 0, 0.2641831, 0, 1, 0, -0.2641831, 0, 0.96447253, -20.42, 0, -14.76)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_rubble19" type="Node3D" parent="." unique_id=75508512 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(-0.99988174, 0, -0.015377369, 0, 1, 0, 0.015377369, 0, -0.99988174, -10.34, 0, -21.7)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_rubble20" type="Node3D" parent="." unique_id=1689873251 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(0.37494707, 0, -0.92704624, 0, 1, 0, 0.92704624, 0, 0.37494707, 19.41, 0, 20.61)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_rubble21" type="Node3D" parent="." unique_id=656951658 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(-0.33693442, 0, -0.94152814, 0, 1, 0, 0.94152814, 0, -0.33693442, 18.61, 0, -5.34)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_rubble22" type="Node3D" parent="." unique_id=1808960694 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(0.9122486, 0, -0.40963703, 0, 1, 0, 0.40963703, 0, 0.9122486, 20.25, 0, -13.91)
+metadata/module_id = "temple_rubble"
+
+[node name="temple_rubble23" type="Node3D" parent="." unique_id=685016059 instance=ExtResource("21_sjcvk")]
+transform = Transform3D(-0.80760187, 0, -0.58972806, 0, 1, 0, 0.58972806, 0, -0.80760187, 11.05, 0, -24.9)
+metadata/module_id = "temple_rubble"
+
+[node name="Markers" type="Node3D" parent="." unique_id=1079741817]
+
+[node name="InnerGate" type="Marker3D" parent="Markers" unique_id=1864964478]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 13.7)
+
+[node name="Incense" type="Marker3D" parent="Markers" unique_id=129831241]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 2.67)
+
+[node name="HallEntrance" type="Marker3D" parent="Markers" unique_id=2033309802]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -5.2)
+
+[node name="AltarApproach" type="Marker3D" parent="Markers" unique_id=40564029]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -8.2)
+
+[node name="WellApproach" type="Marker3D" parent="Markers" unique_id=1926609874]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.94, 0.04, 7.35)
+
+[node name="GateApproach" type="Marker3D" parent="Markers" unique_id=1772541046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 28.9)
+
+[node name="OuterCourt" type="Marker3D" parent="Markers" unique_id=1117304758]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 20)
+
+[node name="WestStelae" type="Marker3D" parent="Markers" unique_id=798204737]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0.04, 4.35)
+
+[node name="EastBellCourt" type="Marker3D" parent="Markers" unique_id=1439236868]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.04, 3.6)
+
+[node name="WestRearPassage" type="Marker3D" parent="Markers" unique_id=1633110083]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.04, -13.2)
+
+[node name="EastRearPassage" type="Marker3D" parent="Markers" unique_id=1354195537]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.04, -13.2)
+
+[node name="ArchiveDoor" type="Marker3D" parent="Markers" unique_id=163418520]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -20.1)
+
+[node name="ArchiveInterior" type="Marker3D" parent="Markers" unique_id=1953322381]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -22.8)

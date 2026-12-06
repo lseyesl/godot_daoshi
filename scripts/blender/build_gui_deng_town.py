@@ -12,6 +12,11 @@ OUT = Path(sys.argv[sys.argv.index("--") + 1])
 REVIEW = Path(sys.argv[sys.argv.index("--") + 2])
 OUT.mkdir(parents=True, exist_ok=True)
 REVIEW.mkdir(parents=True, exist_ok=True)
+EXPANSION = "--expansion" in sys.argv
+if EXPANSION:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import gui_deng_expansion
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.unit_settings.system = "METRIC"
@@ -29,6 +34,10 @@ palette = {
     "paper": ["d6b980","c19255"], "fabric": ["706254","837460","6a5e59"],
     "amber": ["e6a34e"],
 }
+
+if EXPANSION:
+    palette.update(gui_deng_expansion.PALETTE)
+
 
 def linear(s):
     u = int(s, 16)/255
@@ -605,8 +614,7 @@ for y in (4,7,10):
     put("court_wall",-12,y,0,math.pi/2)
 for x in (-12,-9):
     put("court_wall",x,13)
-for x in (-12,-9):
-    put("court_wall",x,1.75)
+# The night quarter installs a pair of shorter walls around the workshop entrance.
 put("court_gate",-12,4,0)
 put("well",-10.15,7.72)
 put("shed",-10.5,10.1)
@@ -660,6 +668,17 @@ for y in (.42,2.60):
 for y in range(16,37,3):
     put("gutter_3m",.46,y)
 
+expansion = None
+expansion_collection = None
+if EXPANSION:
+    module_names = set(geometries)
+    expansion = gui_deng_expansion.build_expansion(Geometry, register, beam, plaster, opening_frame)
+    expansion["modules"] = {
+        name: definition for name, definition in modules.items() if name not in module_names
+    }
+    expansion_collection = collection("East bank expansion", town)
+
+
 def new_object(name,mesh,group):
     ob=bpy.data.objects.new(name,mesh)
     group.objects.link(ob)
@@ -679,6 +698,23 @@ for index, instance in enumerate(placements):
     ob.location=instance["p"]
     ob.rotation_euler.z=instance["yaw"]
     ob["module_id"]=name
+
+if expansion:
+    for placement in expansion["placements"]:
+        ob = new_object(placement["part"], meshes[placement["part"]], expansion_collection)
+        ob.location = placement["p"]
+        ob.rotation_euler.z = placement["yaw"]
+    for instance in expansion["buildings"]:
+        name = instance["assembly"]
+        building = collection(name, expansion_collection)
+        origin = Vector(instance["p"])
+        yaw = instance["yaw"]
+        c, sn = math.cos(yaw), math.sin(yaw)
+        for placement in expansion["assemblies"][name]:
+            ob = new_object(placement["part"], meshes[placement["part"]], building)
+            x, y, z = placement["p"]
+            ob.location = origin + Vector((x*c-y*sn, x*sn+y*c, z))
+            ob.rotation_euler.z = yaw + placement["yaw"]
 
 # Perspective concepts are packed as reference images. Construction uses the approved metric kit.
 for i,name in enumerate(("town-overview","town-building-kit")):
@@ -758,20 +794,28 @@ scene["Module orientation"]="Blender +X along span, -Y outside, +Z up. Godot +X 
 scene["Module spacing"]="3 m full bay; 1.5 m half bay; 3 m floor-to-floor."
 scene["Reference scope"]="Approved perspective overview and parts sheet. Exact construction dimensions are authored."
 bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=str(REVIEW/"gui-deng-town.blend"))
+blend_name = "gui-deng-town-east-bank.blend" if expansion else "gui-deng-town.blend"
+bpy.ops.wm.save_as_mainfile(filepath=str(REVIEW / blend_name))
 
 library.hide_viewport=False
 library.hide_render=False
 town.hide_viewport=True
-for ob in catalog_objects:
-    ob.location=(0,0,0)
+export_objects = (
+    [ob for ob in catalog_objects if ob["module_id"] in expansion["modules"]] if expansion else catalog_objects
+)
+for ob in export_objects:
+    ob.location = (0, 0, 0)
     ob.select_set(True)
-bpy.context.view_layer.objects.active=catalog_objects[0]
+bpy.context.view_layer.objects.active = export_objects[0]
 # One import library, with one individually named root child per module.
-bpy.ops.export_scene.gltf(filepath=str(OUT/"town-kit.glb"),export_format="GLB",
+glb_name = "east-bank-kit.glb" if expansion else "town-kit.glb"
+bpy.ops.export_scene.gltf(filepath=str(OUT / glb_name),export_format="GLB",
                           use_selection=True,export_animations=False,export_extras=True)
 recipe={"modules":modules,"placements":placements,"anchors":anchors}
-(OUT/"town-recipe.json").write_text(json.dumps(recipe,ensure_ascii=False,indent=2)+"\n")
+if expansion:
+    (OUT / "east-bank-recipe.json").write_text(json.dumps(expansion, ensure_ascii=False, indent=2) + "\n")
+else:
+    (OUT / "town-recipe.json").write_text(json.dumps(recipe, ensure_ascii=False, indent=2) + "\n")
 ( REVIEW/"audit.json").write_text(json.dumps({
     "modules":len(meshes),
     "instances":len(placements),
@@ -782,7 +826,7 @@ library.hide_viewport=True
 library.hide_render=True
 town.hide_viewport=False
 
-if "--no-render" not in sys.argv:
+if not expansion and "--no-render" not in sys.argv:
     for view,name in ((main,"town-street"),(court,"town-court"),(bridge,"town-bridge")):
         scene.camera=view
         scene.render.filepath=str(REVIEW/f"{name}.png")

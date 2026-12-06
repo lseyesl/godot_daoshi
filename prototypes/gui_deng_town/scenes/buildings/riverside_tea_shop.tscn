@@ -1,0 +1,300 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/parts/post_corner.tscn" id="1_dtfl0"]
+[ext_resource type="PackedScene" path="res://scenes/parts/header_3m.tscn" id="2_fxten"]
+[ext_resource type="PackedScene" path="res://scenes/parts/foundation_3m.tscn" id="3_ye6vh"]
+[ext_resource type="PackedScene" path="res://scenes/parts/wall_tea_open.tscn" id="4_eigdl"]
+[ext_resource type="PackedScene" path="res://scenes/parts/post.tscn" id="5_1ck5v"]
+[ext_resource type="PackedScene" path="res://scenes/parts/wall_window.tscn" id="6_jo8hf"]
+[ext_resource type="PackedScene" path="res://scenes/parts/wall_solid_3m.tscn" id="7_upodw"]
+[ext_resource type="PackedScene" path="res://scenes/parts/floor_3m.tscn" id="8_pyiwx"]
+[ext_resource type="PackedScene" path="res://scenes/parts/roof_slope_3m.tscn" id="9_ae8h0"]
+[ext_resource type="PackedScene" path="res://scenes/parts/ridge_3m.tscn" id="10_nfrjp"]
+[ext_resource type="PackedScene" path="res://scenes/parts/eave_3m.tscn" id="11_0ek7v"]
+[ext_resource type="PackedScene" path="res://scenes/parts/gable.tscn" id="12_h8eqq"]
+[ext_resource type="PackedScene" path="res://scenes/parts/ridge_cap.tscn" id="13_b0uar"]
+[ext_resource type="PackedScene" path="res://scenes/parts/awning.tscn" id="14_wbk3w"]
+[ext_resource type="PackedScene" path="res://scenes/parts/tea_valance.tscn" id="15_k4kof"]
+[ext_resource type="PackedScene" path="res://scenes/parts/prop_shop_banner.tscn" id="16_0l0rq"]
+[ext_resource type="PackedScene" path="res://scenes/parts/prop_oil_lamp.tscn" id="17_fj5b1"]
+
+[node name="riverside_tea_shop" type="Node3D" unique_id=1446466017]
+
+[node name="post_corner" type="Node3D" parent="." unique_id=817956431 instance=ExtResource("1_dtfl0")]
+metadata/module_id = "post_corner"
+
+[node name="header_3m" type="Node3D" parent="." unique_id=355877529 instance=ExtResource("2_fxten")]
+metadata/module_id = "header_3m"
+
+[node name="foundation_3m" type="Node3D" parent="." unique_id=1896297001 instance=ExtResource("3_ye6vh")]
+metadata/module_id = "foundation_3m"
+
+[node name="wall_tea_open" type="Node3D" parent="." unique_id=275767229 instance=ExtResource("4_eigdl")]
+metadata/module_id = "wall_tea_open"
+
+[node name="post" type="Node3D" parent="." unique_id=548912 instance=ExtResource("5_1ck5v")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0)
+metadata/module_id = "post"
+
+[node name="header_3m2" type="Node3D" parent="." unique_id=1914554695 instance=ExtResource("2_fxten")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0)
+metadata/module_id = "header_3m"
+
+[node name="foundation_3m2" type="Node3D" parent="." unique_id=839104241 instance=ExtResource("3_ye6vh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0)
+metadata/module_id = "foundation_3m"
+
+[node name="wall_tea_open2" type="Node3D" parent="." unique_id=1275099623 instance=ExtResource("4_eigdl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0)
+metadata/module_id = "wall_tea_open"
+
+[node name="post2" type="Node3D" parent="." unique_id=1026870306 instance=ExtResource("5_1ck5v")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
+metadata/module_id = "post"
+
+[node name="header_3m3" type="Node3D" parent="." unique_id=2094398648 instance=ExtResource("2_fxten")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
+metadata/module_id = "header_3m"
+
+[node name="foundation_3m3" type="Node3D" parent="." unique_id=1652075161 instance=ExtResource("3_ye6vh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
+metadata/module_id = "foundation_3m"
+
+[node name="wall_window" type="Node3D" parent="." unique_id=1492264827 instance=ExtResource("6_jo8hf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
+metadata/module_id = "wall_window"
+
+[node name="post_corner2" type="Node3D" parent="." unique_id=1078228068 instance=ExtResource("1_dtfl0")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9, 0, 0)
+metadata/module_id = "post_corner"
+
+[node name="header_3m4" type="Node3D" parent="." unique_id=1231752842 instance=ExtResource("2_fxten")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9, 0, 0)
+metadata/module_id = "header_3m"
+
+[node name="foundation_3m4" type="Node3D" parent="." unique_id=1647107950 instance=ExtResource("3_ye6vh")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9, 0, 0)
+metadata/module_id = "foundation_3m"
+
+[node name="wall_solid_3m" type="Node3D" parent="." unique_id=1227192518 instance=ExtResource("7_upodw")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9, 0, 0)
+metadata/module_id = "wall_solid_3m"
+
+[node name="post3" type="Node3D" parent="." unique_id=279688706 instance=ExtResource("5_1ck5v")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9, 0, -3)
+metadata/module_id = "post"
+
+[node name="header_3m5" type="Node3D" parent="." unique_id=1639466907 instance=ExtResource("2_fxten")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9, 0, -3)
+metadata/module_id = "header_3m"
+
+[node name="foundation_3m5" type="Node3D" parent="." unique_id=333364583 instance=ExtResource("3_ye6vh")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9, 0, -3)
+metadata/module_id = "foundation_3m"
+
+[node name="wall_solid_3m2" type="Node3D" parent="." unique_id=392905143 instance=ExtResource("7_upodw")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9, 0, -3)
+metadata/module_id = "wall_solid_3m"
+
+[node name="post_corner3" type="Node3D" parent="." unique_id=252045206 instance=ExtResource("1_dtfl0")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9, 0, -6)
+metadata/module_id = "post_corner"
+
+[node name="header_3m6" type="Node3D" parent="." unique_id=1012622279 instance=ExtResource("2_fxten")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9, 0, -6)
+metadata/module_id = "header_3m"
+
+[node name="foundation_3m6" type="Node3D" parent="." unique_id=1002253513 instance=ExtResource("3_ye6vh")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9, 0, -6)
+metadata/module_id = "foundation_3m"
+
+[node name="wall_solid_3m3" type="Node3D" parent="." unique_id=1806882135 instance=ExtResource("7_upodw")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9, 0, -6)
+metadata/module_id = "wall_solid_3m"
+
+[node name="post4" type="Node3D" parent="." unique_id=806247152 instance=ExtResource("5_1ck5v")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6, 0, -6)
+metadata/module_id = "post"
+
+[node name="header_3m7" type="Node3D" parent="." unique_id=1835173529 instance=ExtResource("2_fxten")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6, 0, -6)
+metadata/module_id = "header_3m"
+
+[node name="foundation_3m7" type="Node3D" parent="." unique_id=1089375265 instance=ExtResource("3_ye6vh")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6, 0, -6)
+metadata/module_id = "foundation_3m"
+
+[node name="wall_solid_3m4" type="Node3D" parent="." unique_id=1488254227 instance=ExtResource("7_upodw")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6, 0, -6)
+metadata/module_id = "wall_solid_3m"
+
+[node name="post5" type="Node3D" parent="." unique_id=1503216966 instance=ExtResource("5_1ck5v")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3, 0, -6)
+metadata/module_id = "post"
+
+[node name="header_3m8" type="Node3D" parent="." unique_id=64146913 instance=ExtResource("2_fxten")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3, 0, -6)
+metadata/module_id = "header_3m"
+
+[node name="foundation_3m8" type="Node3D" parent="." unique_id=1472155942 instance=ExtResource("3_ye6vh")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3, 0, -6)
+metadata/module_id = "foundation_3m"
+
+[node name="wall_solid_3m5" type="Node3D" parent="." unique_id=1989927620 instance=ExtResource("7_upodw")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3, 0, -6)
+metadata/module_id = "wall_solid_3m"
+
+[node name="post_corner4" type="Node3D" parent="." unique_id=1974842519 instance=ExtResource("1_dtfl0")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, -6)
+metadata/module_id = "post_corner"
+
+[node name="header_3m9" type="Node3D" parent="." unique_id=878666914 instance=ExtResource("2_fxten")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, -6)
+metadata/module_id = "header_3m"
+
+[node name="foundation_3m9" type="Node3D" parent="." unique_id=469114290 instance=ExtResource("3_ye6vh")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, -6)
+metadata/module_id = "foundation_3m"
+
+[node name="wall_solid_3m6" type="Node3D" parent="." unique_id=140849877 instance=ExtResource("7_upodw")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, -6)
+metadata/module_id = "wall_solid_3m"
+
+[node name="post6" type="Node3D" parent="." unique_id=1332043021 instance=ExtResource("5_1ck5v")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.8369701e-16, 0, -3)
+metadata/module_id = "post"
+
+[node name="header_3m10" type="Node3D" parent="." unique_id=1407858664 instance=ExtResource("2_fxten")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.8369701e-16, 0, -3)
+metadata/module_id = "header_3m"
+
+[node name="foundation_3m10" type="Node3D" parent="." unique_id=1343829278 instance=ExtResource("3_ye6vh")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.8369701e-16, 0, -3)
+metadata/module_id = "foundation_3m"
+
+[node name="wall_solid_3m7" type="Node3D" parent="." unique_id=171611411 instance=ExtResource("7_upodw")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.8369701e-16, 0, -3)
+metadata/module_id = "wall_solid_3m"
+
+[node name="floor_3m" type="Node3D" parent="." unique_id=600883957 instance=ExtResource("8_pyiwx")]
+metadata/module_id = "floor_3m"
+
+[node name="floor_3m2" type="Node3D" parent="." unique_id=833814790 instance=ExtResource("8_pyiwx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+metadata/module_id = "floor_3m"
+
+[node name="roof_slope_3m" type="Node3D" parent="." unique_id=2016971975 instance=ExtResource("9_ae8h0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -3)
+metadata/module_id = "roof_slope_3m"
+
+[node name="roof_slope_3m2" type="Node3D" parent="." unique_id=1940652140 instance=ExtResource("9_ae8h0")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3, 3, -3)
+metadata/module_id = "roof_slope_3m"
+
+[node name="ridge_3m" type="Node3D" parent="." unique_id=1720210633 instance=ExtResource("10_nfrjp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -3)
+metadata/module_id = "ridge_3m"
+
+[node name="eave_3m" type="Node3D" parent="." unique_id=1053287394 instance=ExtResource("11_0ek7v")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -3)
+metadata/module_id = "eave_3m"
+
+[node name="eave_3m2" type="Node3D" parent="." unique_id=850343437 instance=ExtResource("11_0ek7v")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3, 3, -3)
+metadata/module_id = "eave_3m"
+
+[node name="floor_3m3" type="Node3D" parent="." unique_id=307579772 instance=ExtResource("8_pyiwx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0)
+metadata/module_id = "floor_3m"
+
+[node name="floor_3m4" type="Node3D" parent="." unique_id=722747754 instance=ExtResource("8_pyiwx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -3)
+metadata/module_id = "floor_3m"
+
+[node name="roof_slope_3m3" type="Node3D" parent="." unique_id=1023171903 instance=ExtResource("9_ae8h0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3, -3)
+metadata/module_id = "roof_slope_3m"
+
+[node name="roof_slope_3m4" type="Node3D" parent="." unique_id=364718475 instance=ExtResource("9_ae8h0")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6, 3, -3)
+metadata/module_id = "roof_slope_3m"
+
+[node name="ridge_3m2" type="Node3D" parent="." unique_id=2050233591 instance=ExtResource("10_nfrjp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3, -3)
+metadata/module_id = "ridge_3m"
+
+[node name="eave_3m3" type="Node3D" parent="." unique_id=1655074273 instance=ExtResource("11_0ek7v")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3, -3)
+metadata/module_id = "eave_3m"
+
+[node name="eave_3m4" type="Node3D" parent="." unique_id=1135151164 instance=ExtResource("11_0ek7v")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6, 3, -3)
+metadata/module_id = "eave_3m"
+
+[node name="floor_3m5" type="Node3D" parent="." unique_id=1813889514 instance=ExtResource("8_pyiwx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
+metadata/module_id = "floor_3m"
+
+[node name="floor_3m6" type="Node3D" parent="." unique_id=1360361252 instance=ExtResource("8_pyiwx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -3)
+metadata/module_id = "floor_3m"
+
+[node name="roof_slope_3m5" type="Node3D" parent="." unique_id=1547218255 instance=ExtResource("9_ae8h0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3, -3)
+metadata/module_id = "roof_slope_3m"
+
+[node name="roof_slope_3m6" type="Node3D" parent="." unique_id=1495936834 instance=ExtResource("9_ae8h0")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9, 3, -3)
+metadata/module_id = "roof_slope_3m"
+
+[node name="ridge_3m3" type="Node3D" parent="." unique_id=1483139559 instance=ExtResource("10_nfrjp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3, -3)
+metadata/module_id = "ridge_3m"
+
+[node name="eave_3m5" type="Node3D" parent="." unique_id=164901791 instance=ExtResource("11_0ek7v")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3, -3)
+metadata/module_id = "eave_3m"
+
+[node name="eave_3m6" type="Node3D" parent="." unique_id=345159082 instance=ExtResource("11_0ek7v")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9, 3, -3)
+metadata/module_id = "eave_3m"
+
+[node name="gable" type="Node3D" parent="." unique_id=293611847 instance=ExtResource("12_h8eqq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -3)
+metadata/module_id = "gable"
+
+[node name="gable2" type="Node3D" parent="." unique_id=2092023671 instance=ExtResource("12_h8eqq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3, -3)
+metadata/module_id = "gable"
+
+[node name="ridge_cap" type="Node3D" parent="." unique_id=264107493 instance=ExtResource("13_b0uar")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 3, -3)
+metadata/module_id = "ridge_cap"
+
+[node name="ridge_cap2" type="Node3D" parent="." unique_id=1851437122 instance=ExtResource("13_b0uar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 3, -3)
+metadata/module_id = "ridge_cap"
+
+[node name="awning" type="Node3D" parent="." unique_id=1421968043 instance=ExtResource("14_wbk3w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.74, 0.035)
+metadata/module_id = "awning"
+
+[node name="tea_valance" type="Node3D" parent="." unique_id=1876218698 instance=ExtResource("15_k4kof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.42, 1.13)
+metadata/module_id = "tea_valance"
+
+[node name="awning2" type="Node3D" parent="." unique_id=1551039690 instance=ExtResource("14_wbk3w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.74, 0.035)
+metadata/module_id = "awning"
+
+[node name="tea_valance2" type="Node3D" parent="." unique_id=1221894045 instance=ExtResource("15_k4kof")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.42, 1.13)
+metadata/module_id = "tea_valance"
+
+[node name="prop_shop_banner" type="Node3D" parent="." unique_id=67538406 instance=ExtResource("16_0l0rq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.55, 2.44, 0.23)
+metadata/module_id = "prop_shop_banner"
+
+[node name="prop_oil_lamp" type="Node3D" parent="." unique_id=1388779093 instance=ExtResource("17_fj5b1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.81, 0.9, 0.24)
+metadata/module_id = "prop_oil_lamp"

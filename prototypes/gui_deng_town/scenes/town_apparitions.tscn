@@ -1,0 +1,78 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/apparition.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/paper-effigy-apparition.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/river-light-apparition.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/temple-keeper-apparition.glb" id="4"]
+
+[node name="Apparitions" type="Node3D"]
+
+[node name="PaperEffigy" type="Node3D" parent="."]
+position = Vector3(-9.94, 0.015, 0.78)
+script = ExtResource("1")
+radius = 6.15
+sight_height = 1.365
+dwell = 3.1
+drift = Vector3(-0.33, 0.03, 0.51)
+turn = -0.39
+sway = 0.105
+hover = 0.018
+tint = Color(0.85, 0.67, 0.46, 1)
+glow = 0.71
+tint_mix = 0.10
+light_offset = Vector3(0.31, 0.24, -0.76)
+
+[node name="Figure" parent="PaperEffigy" instance=ExtResource("2")]
+rotation = Vector3(0, 2.95, 0)
+
+[node name="SpiritLight" type="OmniLight3D" parent="PaperEffigy"]
+light_color = Color(0.94, 0.70, 0.48, 1)
+light_energy = 0.52
+omni_range = 2.25
+
+[node name="RiverLight" type="Node3D" parent="."]
+position = Vector3(7.51, -0.855, -30.60)
+script = ExtResource("1")
+radius = 10.0
+sight_height = 1.39
+dwell = 5.1
+drift = Vector3(1.30, 0.05, -3.25)
+turn = 0.56
+sway = 0.043
+hover = 0.024
+tint = Color(0.37, 0.78, 0.59, 1)
+glow = 0.61
+tint_mix = 0.10
+light_offset = Vector3(0, -0.22, 0)
+
+[node name="Figure" parent="RiverLight" instance=ExtResource("3")]
+
+[node name="SpiritLight" type="OmniLight3D" parent="RiverLight"]
+position = Vector3(0, 1.14, 0)
+light_color = Color(0.34, 0.84, 0.59, 1)
+light_energy = 0.88
+omni_range = 3.6
+omni_attenuation = 1.58
+
+[node name="TempleKeeper" type="Node3D" parent="."]
+position = Vector3(100.38, 4.82, -43.55)
+script = ExtResource("1")
+radius = 9.4
+sight_height = 1.55
+dwell = 4.15
+drift = Vector3(1.45, 0, -0.51)
+turn = 2.19
+hover = 0.017
+tint = Color(0.62, 0.67, 0.56, 1)
+glow = 0.65
+tint_mix = 0.13
+hem_erosion = 0.76
+light_offset = Vector3(-0.72, 0.26, -0.24)
+
+[node name="Figure" parent="TempleKeeper" instance=ExtResource("4")]
+rotation = Vector3(0, -1.34, 0)
+
+[node name="SpiritLight" type="OmniLight3D" parent="TempleKeeper"]
+light_color = Color(0.77, 0.69, 0.53, 1)
+light_energy = 0.50
+omni_range = 2.90

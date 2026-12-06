@@ -1,0 +1,29 @@
+{
+  "Walk": {
+    "frames": 32,
+    "loop": true,
+    "speed_m_s": 1.05,
+    "duty": 0.61,
+    "swing_height": 0.152,
+    "duration_s": 1.0666666666666667,
+    "action": "Walk \u00b7 IK controls"
+  },
+  "Run": {
+    "frames": 22,
+    "loop": true,
+    "speed_m_s": 2.85,
+    "duty": 0.38,
+    "swing_height": 0.312,
+    "duration_s": 0.7333333333333333,
+    "action": "Run \u00b7 IK controls"
+  },
+  "Jump": {
+    "frames": 44,
+    "loop": false,
+    "takeoff": 11,
+    "land": 31,
+    "gravity_m_s2": 9.8,
+    "duration_s": 1.4666666666666666,
+    "action": "Jump \u00b7 IK controls"
+  }
+}

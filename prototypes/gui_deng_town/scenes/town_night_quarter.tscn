@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/buildings/night_watch_gate.tscn" id="1_o50ac"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/paper_workshop.tscn" id="2_l3mwi"]
+[ext_resource type="PackedScene" path="res://scenes/parts/court_wall.tscn" id="3_0s7vx"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/ferry_waiting_shelter.tscn" id="4_opt7i"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/shuttered_tall_house.tscn" id="5_7ukbf"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/shuttered_single_house.tscn" id="6_ahb6d"]
+[ext_resource type="PackedScene" path="res://scenes/parts/court_paving.tscn" id="7_gf5wb"]
+[ext_resource type="PackedScene" path="res://scenes/parts/earth.tscn" id="8_38x50"]
+[ext_resource type="PackedScene" path="res://scenes/parts/prop_grain_sack.tscn" id="9_xpwig"]
+[ext_resource type="PackedScene" path="res://scenes/parts/barrel.tscn" id="10_7kodg"]
+[ext_resource type="PackedScene" path="res://scenes/parts/crate.tscn" id="11_g1jo4"]
+[ext_resource type="Shader" path="res://assets/temple-ground-mist.gdshader" id="12_c2ddw"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_r4iu2"]
+render_priority = 0
+shader = ExtResource("12_c2ddw")
+shader_parameter/mist_color = Color(0.35, 0.43, 0.49, 0.38)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_06qxb"]
+size = Vector2(7.8, 20)
+
+[node name="NightQuarter" type="Node3D" unique_id=1559018126]
+
+[node name="NightWatchGate" type="Node3D" parent="." unique_id=1428783055 instance=ExtResource("1_o50ac")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0, 2.7)
+
+[node name="PaperLanternWorkshop" type="Node3D" parent="." unique_id=131422756 instance=ExtResource("2_l3mwi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.15, 0, 0.86)
+
+[node name="court_wall" type="Node3D" parent="." unique_id=423312589 instance=ExtResource("3_0s7vx")]
+transform = Transform3D(0.59, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -1.75)
+metadata/module_id = "court_wall"
+
+[node name="court_wall2" type="Node3D" parent="." unique_id=349466395 instance=ExtResource("3_0s7vx")]
+transform = Transform3D(0.71, 0, 0, 0, 1, 0, 0, 0, 1, -8.12, 0, -1.75)
+metadata/module_id = "court_wall"
+
+[node name="FerryWaitingShelter" type="Node3D" parent="." unique_id=2117861911 instance=ExtResource("4_opt7i")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.96, 0, -28.47)
+
+[node name="ShutteredTallHouse" type="Node3D" parent="." unique_id=1306250555 instance=ExtResource("5_7ukbf")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 19.38, 0, 8.34)
+
+[node name="ShutteredSingleHouse" type="Node3D" parent="." unique_id=1026220181 instance=ExtResource("6_ahb6d")]
+transform = Transform3D(-0.07991466, 0, 0.99680173, 0, 1, 0, -0.99680173, 0, -0.07991466, 22.14, 0, 12.57)
+
+[node name="court_paving" type="Node3D" parent="." unique_id=2085974311 instance=ExtResource("7_gf5wb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.25, 0, 7.12)
+metadata/module_id = "court_paving"
+
+[node name="court_paving2" type="Node3D" parent="." unique_id=2060824044 instance=ExtResource("7_gf5wb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.25, 0, 10.12)
+metadata/module_id = "court_paving"
+
+[node name="earth" type="Node3D" parent="." unique_id=1139925928 instance=ExtResource("8_38x50")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, -0.008, 12)
+metadata/module_id = "earth"
+
+[node name="earth2" type="Node3D" parent="." unique_id=1839638613 instance=ExtResource("8_38x50")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, -0.008, 15)
+metadata/module_id = "earth"
+
+[node name="earth3" type="Node3D" parent="." unique_id=1402548294 instance=ExtResource("8_38x50")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, -0.008, 12)
+metadata/module_id = "earth"
+
+[node name="earth4" type="Node3D" parent="." unique_id=741332468 instance=ExtResource("8_38x50")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, -0.008, 15)
+metadata/module_id = "earth"
+
+[node name="earth5" type="Node3D" parent="." unique_id=994938748 instance=ExtResource("8_38x50")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -0.008, 12)
+metadata/module_id = "earth"
+
+[node name="earth6" type="Node3D" parent="." unique_id=39242842 instance=ExtResource("8_38x50")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -0.008, 15)
+metadata/module_id = "earth"
+
+[node name="court_paving3" type="Node3D" parent="." unique_id=2121546352 instance=ExtResource("7_gf5wb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, -0.006, 13.1)
+metadata/module_id = "court_paving"
+
+[node name="court_paving4" type="Node3D" parent="." unique_id=1711229379 instance=ExtResource("7_gf5wb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0.003, 13.1)
+metadata/module_id = "court_paving"
+
+[node name="prop_grain_sack" type="Node3D" parent="." unique_id=1987878516 instance=ExtResource("9_xpwig")]
+transform = Transform3D(0.95233357, 0, 0.30505863, 0, 1, 0, -0.30505863, 0, 0.95233357, 16.93, 0, 8.94)
+metadata/module_id = "prop_grain_sack"
+
+[node name="barrel" type="Node3D" parent="." unique_id=487318645 instance=ExtResource("10_7kodg")]
+transform = Transform3D(0.9800666, 0, 0.19866933, 0, 1, 0, -0.19866933, 0, 0.9800666, 17.04, 0, 6.88)
+metadata/module_id = "barrel"
+
+[node name="crate" type="Node3D" parent="." unique_id=1144864120 instance=ExtResource("11_g1jo4")]
+transform = Transform3D(0.9582439, 0, -0.2859522, 0, 1, 0, 0.2859522, 0, 0.9582439, 21.13, 0, 11.34)
+metadata/module_id = "crate"
+
+[node name="CanalMist" type="MeshInstance3D" parent="." unique_id=57520684]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, -0.39, -3.5)
+material_override = SubResource("ShaderMaterial_r4iu2")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_06qxb")
+
+[node name="CanalMist2" type="MeshInstance3D" parent="." unique_id=2125905216]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.41, -16)
+material_override = SubResource("ShaderMaterial_r4iu2")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_06qxb")
+
+[node name="CanalMist3" type="MeshInstance3D" parent="." unique_id=1308098224]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.65, -0.35, -30)
+material_override = SubResource("ShaderMaterial_r4iu2")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_06qxb")

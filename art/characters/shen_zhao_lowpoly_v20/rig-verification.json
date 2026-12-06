@@ -1,0 +1,18 @@
+{
+  "weighted_meshes": 86,
+  "deform_bones": 22,
+  "control_bones": 22,
+  "maximum_rest_delta_m": 2.544403272350011e-07,
+  "covered_lining_faces": 329,
+  "weights_valid": true,
+  "wrist_skin_delta_m": 0.06292976296661275,
+  "arm_cuff_delta_m": 0.31413629368307977,
+  "reset_maximum_delta_m": 0.0,
+  "blender_glb_rest_alpha_iou": 1.0,
+  "godot_import": {
+    "version": "4.7.2",
+    "meshes": 3,
+    "bones": 22,
+    "independent_hand_r_passed": true
+  }
+}

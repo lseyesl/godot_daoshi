@@ -2,10 +2,21 @@ extends Node3D
 
 const PLAYER := preload("res://scripts/player.gd")
 const LANTERN := preload("res://scenes/parts/lantern.tscn")
+const TOWN_SKY := Color("#202e3d")
+const TOWN_AMBIENT_ENERGY := .165
+const TOWN_MOON_ENERGY := .23
+const TOWN_FOG_DENSITY := .020
+const TOWN_FOG := Color("#374956")
+const TOWN_AMBIENT := Color("#9fb7c8")
+const HILLSIDE_SKY := Color("#192431")
+const HILLSIDE_FOG := Color("#2d414a")
+const HILLSIDE_AMBIENT := Color("#8ea6b6")
 const ITEMS := {"ledger":"账簿","letter":"字条","old_lantern":"旧灯笼"}
 
 @onready var town: Node3D = $Town
 @onready var markers: Node3D = $Town/Markers
+@onready var hillside = $Town/TempleHillside
+@onready var apparitions: Node3D = $Apparitions
 var player: CharacterBody3D
 var item_nodes: Dictionary = {}
 var found: Dictionary = {}
@@ -16,6 +27,10 @@ var journal := Label.new()
 var controls := Label.new()
 var target: String
 var using_gamepad := false
+var town_environment: Environment
+var moon: DirectionalLight3D
+var hillside_night := 0.0
+var creek_mist := 0.0
 
 func _ready() -> void:
 	batch_static_visuals()
@@ -69,27 +84,48 @@ func light_town() -> void:
 	var atmosphere := WorldEnvironment.new()
 	var settings := Environment.new()
 	settings.background_mode=Environment.BG_COLOR
-	settings.background_color=Color("#3e5068")
+	settings.background_color=TOWN_SKY
 	settings.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	settings.ambient_light_color=Color("#b4c6e4")
-	settings.ambient_light_energy=.34
+	settings.ambient_light_color=TOWN_AMBIENT
+	settings.ambient_light_energy=TOWN_AMBIENT_ENERGY
 	settings.tonemap_mode=Environment.TONE_MAPPER_FILMIC
 	settings.fog_enabled=true
-	settings.fog_light_color=Color("#556980")
-	settings.fog_density=.014
+	settings.fog_light_color=TOWN_FOG
+	settings.fog_density=TOWN_FOG_DENSITY
 	settings.fog_sky_affect=.32
+	town_environment=settings
 	atmosphere.environment=settings
 	add_child(atmosphere)
-	var moon:=DirectionalLight3D.new()
+	moon=DirectionalLight3D.new()
 	moon.rotation_degrees=Vector3(-51,-36,0)
 	moon.light_color=Color("#b5c6e5")
-	moon.light_energy=.46
+	moon.light_energy=TOWN_MOON_ENERGY
 	moon.shadow_enabled=true
 	moon.directional_shadow_max_distance=42
 	add_child(moon)
 	point_light(Vector3(.95,2.16,-8.5),Color("#ffc272"),1.9,5.5)
 	point_light(Vector3(-2.35,2.50,-8.5),Color("#e49856"),1.1,5)
 	point_light(Vector3(-8.26,1.54,-11.48),Color("#efc080"),.56,2.4)
+	point_light(Vector3(-3.82,1.95,-2.85),Color("#8dabc1"),.39,5.2)
+	point_light(Vector3(3.40,1.23,-21.05),Color("#9dbacb"),.54,6.8)
+	point_light(Vector3(10.64,1.65,-22.8),Color("#7392aa"),.38,5.5)
+
+func update_hillside_lighting() -> void:
+	hillside.update_ambience(player.global_position)
+	# Darken gradually after leaving the east bank. Fog pools lower down by the creek.
+	var east := player.global_position.x
+	var night := smoothstep(20.0, 33.0, east)
+	var valley := night * (1.0 - smoothstep(5.0, 20.0, absf(east - 40.0)))
+	if is_equal_approx(night, hillside_night) and is_equal_approx(valley, creek_mist):
+		return
+	hillside_night = night
+	creek_mist = valley
+	town_environment.background_color = TOWN_SKY.lerp(HILLSIDE_SKY, night)
+	town_environment.fog_light_color = TOWN_FOG.lerp(HILLSIDE_FOG, night)
+	town_environment.fog_density = lerpf(TOWN_FOG_DENSITY, .023, night) + .012 * valley
+	town_environment.ambient_light_color = TOWN_AMBIENT.lerp(HILLSIDE_AMBIENT, night)
+	town_environment.ambient_light_energy = lerpf(TOWN_AMBIENT_ENERGY, .145, night)
+	moon.light_energy = lerpf(TOWN_MOON_ENERGY, .16, night)
 
 func point_light(at: Vector3, color: Color, energy: float, distance: float) -> OmniLight3D:
 	var light := OmniLight3D.new()
@@ -198,7 +234,10 @@ func interact(key: String) -> void:
 		ritual_done=true
 	refresh_journal()
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	update_hillside_lighting()
+	for apparition in apparitions.get_children():
+		apparition.advance(player.global_position, player.camera, delta)
 	target=choose_target()
 	var interact_button := "X" if using_gamepad else "E"
 	if target=="hook":

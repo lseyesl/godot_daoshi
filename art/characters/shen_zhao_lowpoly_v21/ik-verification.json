@@ -1,0 +1,41 @@
+{
+  "rest_ik_joint_delta_m": {
+    "Thigh.R": 3.725290298461914e-09,
+    "Shin.R": 1.5451121481787842e-06,
+    "Foot.R": 4.2358696694685155e-07,
+    "UpperArm.R": 1.2290988320938242e-07,
+    "Forearm.R": 2.039800553690152e-06,
+    "Hand.R": 3.1101712246662355e-07,
+    "Thigh.L": 3.725290298461914e-09,
+    "Shin.L": 1.5451121481787842e-06,
+    "Foot.L": 4.2358696694685155e-07,
+    "UpperArm.L": 1.2290988320938242e-07,
+    "Forearm.L": 1.4125495705649708e-06,
+    "Hand.L": 3.162824117235711e-07
+  },
+  "fk_rest_mesh_delta_m": 0.0,
+  "switches": [
+    "Leg_R_IK",
+    "Arm_R_IK",
+    "Leg_L_IK",
+    "Arm_L_IK"
+  ],
+  "rest_switch_max_mesh_m": 7.155490437772804e-06,
+  "planted_feet_mesh_drift_m": 4.7690460447062035e-05,
+  "leg_goal_error_m": 4.4473332257594775e-05,
+  "knee_pole_reposition_m": 0.04351251585041228,
+  "left_foot_step_goal_error_m": 1.6781314343288772e-05,
+  "rotated_wrist_goal_drift_m": 0.0,
+  "wrist_goal_rotation_error_rad": 0.0,
+  "elbow_pole_reposition_m": 0.022205460257664143,
+  "right_hand_goal_error_m": 1.6455470443826758e-05,
+  "left_hand_goal_error_m": 1.651366019131459e-05,
+  "root_transport_error_m": 2.698972178500884e-07,
+  "pose_reset_delta_m": 0.0,
+  "godot_import": {
+    "version": "4.7.2",
+    "skeletal_meshes": 3,
+    "deform_bones": 22,
+    "triangle_count": 18486
+  }
+}

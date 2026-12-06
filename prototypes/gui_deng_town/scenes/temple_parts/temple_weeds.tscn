@@ -1,0 +1,148 @@
+[gd_scene format=4]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_12wit"]
+resource_name = "grass_0"
+cull_mode = 2
+albedo_color = Color(0.39607844, 0.43137258, 0.27058822, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fi0xf"]
+resource_name = "grass_2"
+cull_mode = 2
+albedo_color = Color(0.47843137, 0.47058827, 0.2901961, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iyp3t"]
+resource_name = "grass_3"
+cull_mode = 2
+albedo_color = Color(0.5372549, 0.50196075, 0.3215686, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dtbyi"]
+resource_name = "grass_1"
+cull_mode = 2
+albedo_color = Color(0.3215686, 0.35686275, 0.23529413, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_itw6o"]
+resource_name = "moss_0"
+cull_mode = 2
+albedo_color = Color(0.35686275, 0.40392157, 0.27058822, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jfqkl"]
+resource_name = "moss_2"
+cull_mode = 2
+albedo_color = Color(0.4627451, 0.4745098, 0.3137255, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xkwy2"]
+resource_name = "moss_3"
+cull_mode = 2
+albedo_color = Color(0.3137255, 0.3647059, 0.2588235, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_edjf3"]
+resource_name = "moss_1"
+cull_mode = 2
+albedo_color = Color(0.39215687, 0.36862746, 0.2509804, 1)
+roughness = 0.88
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_kp3mq"]
+resource_name = "寺院庭院_temple_weeds"
+_surfaces = [{
+"aabb": AABB(-0.6680327, 0.01, -0.5642932, 1.5237756, 0.25745568, 1.1723233),
+"format": 34896613383,
+"index_count": 75,
+"index_data": PackedByteArray("AAACAAEAAwAFAAQABgAIAAcACQALAAoADAAOAA0ADwARABAAEgAUABMAFQAXABYAGAAaABkAGwAdABwAHgAgAB8AIQAjACIAJAAmACUAJwApACgAKgAsACsALQAvAC4AMAAyADEAMwA1ADQANgA4ADcAOQA7ADoAPAA+AD0APwBBAEAAQgBEAEMARQBHAEYASABKAEkA"),
+"material": SubResource("StandardMaterial3D_12wit"),
+"name": "grass_0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 75,
+"vertex_data": PackedByteArray("dQYAAHpcWsCeEQAAelxawK0QvlD2XVrAcQcAAN4JNcQWEgAA3gk1xCAIU5cAADXEAAAAACgNrsFxBQAAKA2uwZcIleL/A67ByG0AAFsmEsFoeQAAWyYSwYltJv4tHhLBlL8AAFPKScIFxQAAU8pJwtvEY8fF00nCp5wAAOCx+caAogAA4LH5xiyc9I87vvnG4JcAAPqo38HtoAAA+qjfwZybiJEyr9/BcB8AAArEccDaKQAACsRxwM0fW+dHv3HAVSsAAOTva8ALNAAA5O9rwOg6//++6mvAijsAAD7TysHsQgAAPtPKwW9Ae3pb2MrBdCoAAM7O8cBqMAAAzs7xwAYgXdNuyPHAK1AAAFbq+sMDWgAAVur6w3ZOpXXI8frDXVEAAADDnsOaVgAAAMOew99I1O+RtJ7Dhk8AANTyE8BgWgAA1PITwPZfDo4S9BPAlkkAAN7v0MZRVAAA3u/Qxi1aTr7//9DGYTMAAMuYUckuOQAAy5hRyQ89wYwMp1HJEUMAAGqAjNT1TgAAaoCM1BZWD2fNkYzUsjkAALF1qsFYQAAAsXWqwf035OTmfqrBmPcAAGe/vsD//wAAZ7++wND9m/fJuL7AbeEAAHPQUMBn7AAAc9BQwILm2dEY1FDAmG4AAMtxoMzlcwAAy3GgzKxwzIdLYaDMn2QAALts8sRJbgAAu2zyxIRjccPVXvLELXUAAOV/EMTefgAA5X8QxFN887n9cxDEhXoAAKatudV2gQAApq251dGDnVbivLnVQBkAAEa1+cTgIwAARrX5xLEYsF4IvPnEFXsNexV7DXsVew17Xo2Ljl6Ni45ejYuOlInniZSJ54mUieeJ+ocmiPqHJoj6hyaINHWzdDR1s3Q0dbN0g3AmboNwJm6DcCZu/3Wedf91nnX/dZ51bIV5hWyFeYVshXmFUIVbhVCFW4VQhVuFLXbSdS120nUtdtJ1joezh46Hs4eOh7OH33LIcd9yyHHfcshxt4yrjbeMq423jKuNjX2MfY19jH2NfYx9mnBRbppwUW6acFFucW/xa3Fv8Wtxb/FrN24NZDduDWQ3bg1kdHYidnR2InZ0diJ20obshtKG7IbShuyGWHtQe1h7UHtYe1B7aZGwlmmRsJZpkbCWD46Ijw+OiI8PjoiPN41XjjeNV443jVeOS25VY0tuVWNLblVj6HFscOhxbHDocWxw")
+}, {
+"aabb": AABB(-0.77647895, 0.01, -0.69090784, 1.5976776, 0.25536934, 1.4220067),
+"format": 34896613383,
+"index_count": 69,
+"index_data": PackedByteArray("AAACAAEAAwAFAAQABgAIAAcACQALAAoADAAOAA0ADwARABAAEgAUABMAFQAXABYAGAAaABkAGwAdABwAHgAgAB8AIQAjACIAJAAmACUAJwApACgAKgAsACsALQAvAC4AMAAyADEAMwA1ADQANgA4ADcAOQA7ADoAPAA+AD0APwBBAEAAQgBEAEMA"),
+"material": SubResource("StandardMaterial3D_fi0xf"),
+"name": "grass_2",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 69,
+"vertex_data": PackedByteArray("nAMAAFlgr8XXDQAAWWCvxYMUqVMaW6/FfSMAAPJ0JMBwLgAA8nQkwMEvMYaqcyTA2wMAADsVLsAvDgAAOxUuwAAAOWlfFi7A928AALdccMFldwAAt1xwwa52S9YtVnDB4nMAADBaycW7eQAAMFrJxap3VMABTsnFnY4AAHMEt8FalQAAcwS3wd6HRoUAALfBImQAAHlchsWFaQAAeVyGxa5hu2bRYobFxboAAPy9IcJSwwAA/L0hwom1B/yRtCHCOS0AADvSRsB9NQAAO9JGwK82jq3rz0bA9jwAAFLqF8CMRwAAUuoXwAA5S9oF7BfAoEQAANXUFcCPSgAA1dQVwPg9e//00hXAImAAAHrHT8LfagAAesdPwkJc+dsK0E/CXzoAAP//aseKQgAA//9qx81CrMPG8WrHbkoAADLqnsHiUQAAMuqewVJCR8Ht457BmGEAAPfXQsDkZwAA99dCwMxg//9E20LAEE8AANuOvNLiUwAA24680rRF0G2ygLzS6/IAAPSeHcHl9wAA9J4dwf//kOHnmB3BDOoAAJih0MFC8AAAmKHQwerppse7mtDBsXcAAI+PEcCagAAAj48RwJGGbadtjhHAfp8AAOeE68NrqAAA54Trw+6kilpBgOvD+hgAAOGqBcAoIgAA4aoFwMsZ2+/5qQXAgDAAANeXPsVnOgAA15c+xZZBVZj8oD7FIQkAAAOresHCEwAAA6t6wd4SMPvJsnrBpo5ukKaObpCmjm6QN4M6gzeDOoM3gzqDYXxdfGF8XXxhfF18/4hCif+IQon/iEKJuY6NkLmOjZC5jo2QqIn9iaiJ/Ymoif2JdnG/b3Zxv292cb9vgor2ioKK9oqCivaKZYRrhGWEa4RlhGuEWH1XfVh9V31YfVd9goKDgoKCg4KCgoOCKnWodCp1qHQqdah0uY9KkrmPSpK5j0qSb4m+iW+Jvolvib6Ju3u1e7t7tXu7e7V715HRmteR0ZrXkdGaGohJiBqISYgaiEmI3ok7it6JO4reiTuKUIJRglCCUYJQglGCD40gjg+NII4PjSCOUYFSgVGBUoFRgVKBr3EWcK9xFnCvcRZw5XagduV2oHbldqB2")
+}, {
+"aabb": AABB(-0.8304714, 0.01, -0.5562359, 1.1507761, 0.2578703, 1.0661137),
+"format": 34896613383,
+"index_count": 48,
+"index_data": PackedByteArray("AAACAAEAAwAFAAQABgAIAAcACQALAAoADAAOAA0ADwARABAAEgAUABMAFQAXABYAGAAaABkAGwAdABwAHgAgAB8AIQAjACIAJAAmACUAJwApACgAKgAsACsALQAvAC4A"),
+"material": SubResource("StandardMaterial3D_iyp3t"),
+"name": "grass_3",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("60QAAFWFSMDXVAAAVYVIwAJPyZL/h0jAMhgAAAJiB8DSJwAAAmIHwEghS9WvYAfAckcAAM8YXMGdUgAAzxhcwXhYyWPMHFzBjgMAAAAAycD2DwAAAADJwAAA///AB8nAkH0AALcnEcNoiAAAtycRw3KUT90sNRHDCdgAAJcdUcLS3gAAlx1Rwp3PL3XAI1HCavgAAM8VisHG/wAAzxWKwf//j9iXDIrBIZMAAE1bBMC5nwAATVsEwESYDqlzWgTAcZwAAPFkWstXpgAA8WRay/2u324KV1rLOtQAAC9kAcBD4QAAL2QBwNLU2sKHYwHAIJEAAJX+CsDxmgAAlf4KwA6LhMn//wrAZOUAAMqD08Ai7AAAyoPTwPnXZcLUidPAKdAAALVxksA+3AAAtXGSwNrfDoADdZLANLcAAAvBxMB2vgAAC8HEwB+wI9JVx8TA2eYAAC2TZcgA7gAALZNlyBf7QrCqgGXI8loAAHKqe8sxagAAcqp7y7ldY1vpnnvLj3uJe497iXuPe4l7mYGagZmBmoGZgZqBMXf0djF39HYxd/R2AXnleAF55XgBeeV4+3M5c/tzOXP7czlzJnWjdCZ1o3QmdaN0QImJiUCJiYlAiYmJToFOgU6BToFOgU6BJpG5lSaRuZUmkbmV4IDggOCA4IDggOCAM34zfjN+M34zfjN+2Xi7eNl4u3jZeLt46HnXeeh513noedd5E3n4eBN5+HgTefh4MJA6kzCQOpMwkDqTLpHTlS6R05UukdOV")
+}, {
+"aabb": AABB(-0.72057796, 0.01, -0.7276615, 1.5483596, 0.25878945, 1.3415961),
+"format": 34896613383,
+"index_count": 60,
+"index_data": PackedByteArray("AAACAAEAAwAFAAQABgAIAAcACQALAAoADAAOAA0ADwARABAAEgAUABMAFQAXABYAGAAaABkAGwAdABwAHgAgAB8AIQAjACIAJAAmACUAJwApACgAKgAsACsALQAvAC4AMAAyADEAMwA1ADQANgA4ADcAOQA7ADoA"),
+"material": SubResource("StandardMaterial3D_dtbyi"),
+"name": "grass_1",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 60,
+"vertex_data": PackedByteArray("lBoAAO+MrMFJIQAA74ysweMjnPJWhKzBZxIAAOY63cOjGwAA5jrdwwQaMmoWNd3DBlEAAL5yCMCpWgAAvnIIwPddQqedcwjA4nIAAFlbiMAZewAAWVuIwKl6VYDMWIjAK4oAAGwkA8DJkQAAbCQDwLmJi6L7JAPAXpAAADInuMFSmQAAMie4wQmRusM7LrjBmJEAAKsEC8EklwAAqwQLwQGJZacAAAvBN4IAANdjwsG4jAAA12PCwTaRysUIa8LBYGEAAC49FcCoaQAALj0VwMJs6s3RPhXAtKkAAH2wIMAErwAAfbAgwBSlOpAWryDAoboAAEm1Q8HdvwAASbVDwcW1an4ruUPBpUMAAGry2cG/SwAAavLZwYtIK8rz+dnBbV8AAPnzackdaQAA+fNpybhYXYb//2nJUjQAAFqqrsyDPwAAWqquzHZCuoAhuK7MDUUAAAWyqcYFSwAABbKpxmZG2Xc1qanG7OYAAI/P0sEQ7gAAj8/SwWfrYeURx9LBA+4AAIvJhMQy+AAAi8mExP////9QuoTECpcAACGlOcAVnAAAIaU5wMeUTuILqDnAfoAAAMG9p8hBigAAwb2nyO6QjGVoxqfIyAAAAHGhIcf4CAAAcaEhxwAAa59GlSHHj4nhiY+J4YmPieGJAI0MjgCNDI4AjQyOUH5QflB+UH5QflB+5YX1heWF9YXlhfWF4X7gfuF+4H7hfuB+U3b9dVN2/XVTdv115IcOiOSHDojkhw6IPnbldT525XU+duV1eH12fXh9dn14fXZ9DoMQgw6DEIMOgxCDdXc+d3V3Pnd1dz53DXaudQ12rnUNdq51aW/da2lv3Wtpb91rkm5DaZJuQ2mSbkNpTY+EkU2PhJFNj4SR44lBiuOJQYrjiUGKq434jquN+I6rjfiOAnz9ewJ8/XsCfP17s2+IbLNviGyzb4hsko8AkpKPAJKSjwCS")
+}, {
+"aabb": AABB(-0.37149727, 0.012, -0.32181516, 1.289053, 0.0010000002, 0.8951181),
+"format": 34896613383,
+"index_count": 24,
+"index_data": PackedByteArray("AAACAAEAAAADAAIABAAGAAUABAAHAAYACAAKAAkACAALAAoADAAOAA0ADAAPAA4A"),
+"material": SubResource("StandardMaterial3D_itw6o"),
+"name": "moss_0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("qaEAAL+a3f/U0P//6bfd////AACYk93/1NAAAJR93f95owAAiV67//LO//8vbbv/bPoAAGJXu//yzgAA40+7/wAAAAAx5Nz/Th//////3P+dPgAACt3c/04fAABjyNz/k6YAAEoZ2P8by///lTLY/6LvAAAkEtj/G8sAAAAA2P/svyoA7L8qAOy/KgDsvyoA2b9VANm/VQDZv1UA2b9VAOy/LADsvywA7L8sAOy/LADpvzIA6b8yAOm/MgDpvzIA")
+}, {
+"aabb": AABB(-0.71599394, 0.012, -0.35692403, 1.3017182, 0.0010000002, 0.7308772),
+"format": 34896613383,
+"index_count": 24,
+"index_data": PackedByteArray("AAACAAEAAAADAAIABAAGAAUABAAHAAYACAAKAAkACAALAAoADAAOAA0ADAAPAA4A"),
+"material": SubResource("StandardMaterial3D_jfqkl"),
+"name": "moss_2",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("SnMAAGm04P9Oi///ttng/1KjAACnq+D/TosAAB2P4P/lLwAADdbj/69C/////+P/eFUAAEvN4/+vQgAAG6zj/9GlAACEmN7/6NL//3G93v///wAAwo/e/+jSAACXc97/AAAAABkp4P/IK///MlLg/5FXAABXIOD/yCsAAAAA4P/uvyoA7r8qAO6/KgDuvyoA8L8mAPC/JgDwvyYA8L8mAO2/KADtvygA7b8oAO2/KADuvyQA7r8kAO6/JADuvyQA")
+}, {
+"aabb": AABB(-0.48234433, 0.012, -0.6063443, 0.7292903, 0.0010000002, 1.1397682),
+"format": 34896613383,
+"index_count": 24,
+"index_data": PackedByteArray("AAACAAEAAAADAAIABAAGAAUABAAHAAYACAAKAAkACAALAAoADAAOAA0ADAAPAA4A"),
+"material": SubResource("StandardMaterial3D_xkwy2"),
+"name": "moss_3",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("e5sAAPnZ4/+9zf//W/Xj////AABc1OP/vc0AAJi+4//8HwAAQZDd/xxE//+wpd3/PWgAAKSK3f8cRAAA0nrd/wAAAAD1F97/BEr//+sv3v8IlAAAWBLe/wRKAAAAAN7/WwMAANHr2P+yO//////Y/wl0AAA05tj/sjsAAKTX2P/wvyQA8L8kAPC/JADwvyQA7L8vAOy/LwDsvy8A7L8vAO2/KADtvygA7b8oAO2/KADpvzEA6b8xAOm/MQDpvzEA")
+}, {
+"aabb": AABB(-0.2489197, 0.012, -0.03652181, 0.47022778, 0.0010000002, 0.5406527),
+"format": 34896613383,
+"index_count": 12,
+"index_data": PackedByteArray("AAACAAEAAAADAAIABAAGAAUABAAHAAYA"),
+"material": SubResource("StandardMaterial3D_edjf3"),
+"name": "moss_1",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("AAAAAHHG4/8+bf/////j/3zaAACbuuP/Pm0AAOSM4/8xYAAASiva/xiw//+VVtr///8AAHQf2v8YsAAAAADa/++/JADvvyQA778kAO+/JADqvzEA6r8xAOq/MQDqvzEA")
+}]
+blend_shape_mode = 0
+
+[node name="temple_weeds" type="Node3D" unique_id=1336634454]
+metadata/module_id = "temple_weeds"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1464131137]
+mesh = SubResource("ArrayMesh_kp3mq")

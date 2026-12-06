@@ -1,0 +1,176 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/buildings/riverside_tea_shop.tscn" id="1_7pp03"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/grain_store.tscn" id="2_qc7sa"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/watch_pavilion.tscn" id="3_x5wpe"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/market_gate.tscn" id="4_ciovw"]
+[ext_resource type="PackedScene" path="res://scenes/parts/tree_willow.tscn" id="5_cvbcn"]
+[ext_resource type="PackedScene" path="res://scenes/parts/tree_black_pine.tscn" id="6_b8hwy"]
+[ext_resource type="PackedScene" path="res://scenes/parts/tree_ginkgo.tscn" id="7_68foo"]
+[ext_resource type="PackedScene" path="res://scenes/parts/tree_dead_locust.tscn" id="8_lw05m"]
+[ext_resource type="PackedScene" path="res://scenes/parts/prop_ceramic_jar.tscn" id="9_gcu0w"]
+[ext_resource type="PackedScene" path="res://scenes/parts/prop_woven_basket.tscn" id="10_iq0i0"]
+[ext_resource type="PackedScene" path="res://scenes/parts/prop_bamboo_fish_trap.tscn" id="11_n8v4s"]
+[ext_resource type="PackedScene" path="res://scenes/parts/prop_grain_sack.tscn" id="12_csqfg"]
+[ext_resource type="PackedScene" path="res://scenes/parts/prop_handcart.tscn" id="13_iypbk"]
+[ext_resource type="PackedScene" path="res://scenes/parts/prop_mooring_post.tscn" id="14_gjsx0"]
+[ext_resource type="PackedScene" path="res://scenes/parts/prop_wash_basin.tscn" id="15_12yot"]
+[ext_resource type="PackedScene" path="res://scenes/parts/earth.tscn" id="16_2dyyt"]
+
+[node name="EastBank" type="Node3D" unique_id=1272579029]
+
+[node name="riverside_tea_shop" type="Node3D" parent="." unique_id=1446466017 instance=ExtResource("1_7pp03")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 16.85, 0, -10.5)
+
+[node name="grain_store" type="Node3D" parent="." unique_id=180374794 instance=ExtResource("2_qc7sa")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 16.85, 0, -0.5)
+
+[node name="watch_pavilion" type="Node3D" parent="." unique_id=500821866 instance=ExtResource("3_x5wpe")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13.1, 0, -17.5)
+
+[node name="market_gate" type="Node3D" parent="." unique_id=1879133401 instance=ExtResource("4_ciovw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.65, 0, -10.65)
+
+[node name="tree_willow" type="Node3D" parent="." unique_id=1223730635 instance=ExtResource("5_cvbcn")]
+transform = Transform3D(0.9800666, 0, 0.19866933, 0, 1, 0, -0.19866933, 0, 0.9800666, 12.19, 0, -12)
+metadata/module_id = "tree_willow"
+
+[node name="tree_willow2" type="Node3D" parent="." unique_id=33069349 instance=ExtResource("5_cvbcn")]
+transform = Transform3D(0.020794876, 0, 0.99978375, 0, 1, 0, -0.99978375, 0, 0.020794876, 3.94, 0, -28.3)
+metadata/module_id = "tree_willow"
+
+[node name="tree_black_pine" type="Node3D" parent="." unique_id=850887545 instance=ExtResource("6_b8hwy")]
+transform = Transform3D(0.8472551, 0, -0.5311862, 0, 1, 0, 0.5311862, 0, 0.8472551, 18.52, 0, -15.35)
+metadata/module_id = "tree_black_pine"
+
+[node name="tree_black_pine2" type="Node3D" parent="." unique_id=298944474 instance=ExtResource("6_b8hwy")]
+transform = Transform3D(0.771246, 0, 0.6365372, 0, 1, 0, -0.6365372, 0, 0.771246, -9.35, 0, -16.5)
+metadata/module_id = "tree_black_pine"
+
+[node name="tree_ginkgo" type="Node3D" parent="." unique_id=995645122 instance=ExtResource("7_68foo")]
+transform = Transform3D(0.90044713, 0, 0.43496552, 0, 1, 0, -0.43496552, 0, 0.90044713, 16.21, 0, -24.48)
+metadata/module_id = "tree_ginkgo"
+
+[node name="tree_ginkgo2" type="Node3D" parent="." unique_id=98726391 instance=ExtResource("7_68foo")]
+transform = Transform3D(0.90044713, 0, 0.43496552, 0, 1, 0, -0.43496552, 0, 0.90044713, -12.6, 0, -8)
+metadata/module_id = "tree_ginkgo"
+
+[node name="tree_dead_locust" type="Node3D" parent="." unique_id=473894593 instance=ExtResource("8_lw05m")]
+transform = Transform3D(0.7179107, 0, 0.6961352, 0, 1, 0, -0.6961352, 0, 0.7179107, 17.6, 0, 7.85)
+metadata/module_id = "tree_dead_locust"
+
+[node name="tree_dead_locust2" type="Node3D" parent="." unique_id=1224742257 instance=ExtResource("8_lw05m")]
+transform = Transform3D(0.43568245, 0, 0.90010047, 0, 1, 0, -0.90010047, 0, 0.43568245, -11.66, 0, -6.16)
+metadata/module_id = "tree_dead_locust"
+
+[node name="prop_ceramic_jar" type="Node3D" parent="." unique_id=117671707 instance=ExtResource("9_gcu0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.47, 0, -13.15)
+metadata/module_id = "prop_ceramic_jar"
+
+[node name="prop_ceramic_jar2" type="Node3D" parent="." unique_id=1801995835 instance=ExtResource("9_gcu0w")]
+transform = Transform3D(0.3623577, 0, 0.9320391, 0, 1, 0, -0.9320391, 0, 0.3623577, 16.19, 0, -6.63)
+metadata/module_id = "prop_ceramic_jar"
+
+[node name="prop_woven_basket" type="Node3D" parent="." unique_id=1802911934 instance=ExtResource("10_iq0i0")]
+transform = Transform3D(0.7648422, 0, 0.64421767, 0, 1, 0, -0.64421767, 0, 0.7648422, 16.22, 0, -5.56)
+metadata/module_id = "prop_woven_basket"
+
+[node name="prop_woven_basket2" type="Node3D" parent="." unique_id=704539033 instance=ExtResource("10_iq0i0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -11.25)
+metadata/module_id = "prop_woven_basket"
+
+[node name="prop_bamboo_fish_trap" type="Node3D" parent="." unique_id=79806960 instance=ExtResource("11_n8v4s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 0, -13.14)
+metadata/module_id = "prop_bamboo_fish_trap"
+
+[node name="prop_bamboo_fish_trap2" type="Node3D" parent="." unique_id=1840002063 instance=ExtResource("11_n8v4s")]
+transform = Transform3D(0.6674628, 0, 0.7446431, 0, 1, 0, -0.7446431, 0, 0.6674628, 4.01, 0, -26.9)
+metadata/module_id = "prop_bamboo_fish_trap"
+
+[node name="prop_grain_sack" type="Node3D" parent="." unique_id=1987878516 instance=ExtResource("12_csqfg")]
+transform = Transform3D(0.7648422, 0, 0.64421767, 0, 1, 0, -0.64421767, 0, 0.7648422, 16.05, 0, 1.8)
+metadata/module_id = "prop_grain_sack"
+
+[node name="prop_grain_sack2" type="Node3D" parent="." unique_id=680785593 instance=ExtResource("12_csqfg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.15, 0, 2.37)
+metadata/module_id = "prop_grain_sack"
+
+[node name="prop_handcart" type="Node3D" parent="." unique_id=1610478175 instance=ExtResource("13_iypbk")]
+transform = Transform3D(0.15643449, 0, 0.98768836, 0, 1, 0, -0.98768836, 0, 0.15643449, 15.2, 0, -1)
+metadata/module_id = "prop_handcart"
+
+[node name="prop_mooring_post" type="Node3D" parent="." unique_id=534982088 instance=ExtResource("14_gjsx0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.66, 0, -17.9)
+metadata/module_id = "prop_mooring_post"
+
+[node name="prop_mooring_post2" type="Node3D" parent="." unique_id=1574221770 instance=ExtResource("14_gjsx0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0, -27.8)
+metadata/module_id = "prop_mooring_post"
+
+[node name="prop_wash_basin" type="Node3D" parent="." unique_id=1416697532 instance=ExtResource("15_12yot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.53, 0, -10.71)
+metadata/module_id = "prop_wash_basin"
+
+[node name="earth" type="Node3D" parent="." unique_id=1139925928 instance=ExtResource("16_2dyyt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 9)
+metadata/module_id = "earth"
+
+[node name="earth2" type="Node3D" parent="." unique_id=1395463906 instance=ExtResource("16_2dyyt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 6)
+metadata/module_id = "earth"
+
+[node name="earth3" type="Node3D" parent="." unique_id=1519535017 instance=ExtResource("16_2dyyt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 3)
+metadata/module_id = "earth"
+
+[node name="earth4" type="Node3D" parent="." unique_id=1485757465 instance=ExtResource("16_2dyyt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 0)
+metadata/module_id = "earth"
+
+[node name="earth5" type="Node3D" parent="." unique_id=100948659 instance=ExtResource("16_2dyyt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -3)
+metadata/module_id = "earth"
+
+[node name="earth6" type="Node3D" parent="." unique_id=9361204 instance=ExtResource("16_2dyyt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -6)
+metadata/module_id = "earth"
+
+[node name="earth7" type="Node3D" parent="." unique_id=2009242556 instance=ExtResource("16_2dyyt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -9)
+metadata/module_id = "earth"
+
+[node name="earth8" type="Node3D" parent="." unique_id=921426551 instance=ExtResource("16_2dyyt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -12)
+metadata/module_id = "earth"
+
+[node name="earth9" type="Node3D" parent="." unique_id=1040051926 instance=ExtResource("16_2dyyt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 9)
+metadata/module_id = "earth"
+
+[node name="earth10" type="Node3D" parent="." unique_id=1864781804 instance=ExtResource("16_2dyyt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 6)
+metadata/module_id = "earth"
+
+[node name="earth11" type="Node3D" parent="." unique_id=81264593 instance=ExtResource("16_2dyyt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 3)
+metadata/module_id = "earth"
+
+[node name="earth12" type="Node3D" parent="." unique_id=791851751 instance=ExtResource("16_2dyyt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 0)
+metadata/module_id = "earth"
+
+[node name="earth13" type="Node3D" parent="." unique_id=2118396121 instance=ExtResource("16_2dyyt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -3)
+metadata/module_id = "earth"
+
+[node name="earth14" type="Node3D" parent="." unique_id=1809239568 instance=ExtResource("16_2dyyt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -6)
+metadata/module_id = "earth"
+
+[node name="earth15" type="Node3D" parent="." unique_id=110347346 instance=ExtResource("16_2dyyt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -9)
+metadata/module_id = "earth"
+
+[node name="earth16" type="Node3D" parent="." unique_id=1780457047 instance=ExtResource("16_2dyyt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -12)
+metadata/module_id = "earth"

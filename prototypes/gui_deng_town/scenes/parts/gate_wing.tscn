@@ -1,0 +1,73 @@
+[gd_scene format=4]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_11fdg"]
+resource_name = "lime_0"
+cull_mode = 2
+albedo_color = Color(0.6509804, 0.61176467, 0.5254902, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5owdh"]
+resource_name = "tile_2"
+cull_mode = 2
+albedo_color = Color(0.29411766, 0.3215686, 0.3529412, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7af4v"]
+resource_name = "stone_4"
+cull_mode = 2
+albedo_color = Color(0.43137258, 0.41960785, 0.37647057, 1)
+roughness = 0.91
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_xttkd"]
+resource_name = "east-bank-kit_gate_wing"
+_surfaces = [{
+"aabb": AABB(0, 0.01, -0.115, 0.44, 1.86, 0.23),
+"format": 34896613383,
+"index_count": 84,
+"index_data": PackedByteArray("AQASABUAEgANABAADQAGAAkABgABAAQAAQANABIADQABAAYALQAcABkAHAAhAB4AIQAoACUAKAAtACoALQAhABwAIQAtACgAAAAbAAMAAAAYABsABQAfAAcABQAdAB8ACAAjAAsACAAgACMACgAmAA4ACgAiACYADAAnAA8ADAAkACcAEQArABMAEQApACsAFAAvABcAFAAsAC8AFgAaAAIAFgAuABoA"),
+"material": SubResource("StandardMaterial3D_11fdg"),
+"name": "lime_0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("9g0AAP///7/2DQAA//////YNAAD//z+oCPIAAP///78I8gAA/////wjyAAD//+Lo//8AAEjl/////wAASOXi6P//AABI5f////8AALYa/////wAAthqH9v//AAC2Gv//CPIAAAAA//8I8gAAAAD//wjyAAAAAIf29g0AAAAA///2DQAAAAD///YNAAAAAJPhAAAAALYa//8AAAAAthqT4QAAAAC2Gv+/AAAAAEjl//8AAAAASOU/qAAAAABI5f+/9g3//////7/2Df////////YN/////z+oCPL//////78I8v///////wjy/////+Lo/////0jl////////SOXi6P////9I5f///////7Ya////////thqH9v////+2Gv//CPL//wAA//8I8v//AAD//wjy//8AAIf29g3//wAA///2Df//AAD///YN//8AAJPhAAD//7Ya//8AAP//thqT4QAA//+2Gv+/AAD//0jl//8AAP//SOU/qAAA//9I5f+//3//f/9//z98bGK9/3//f/9//z9Lohh1/3//P0uiGHX/v/9//3//P+XJgmj/v/9//z//v/9//z/lyYJo/z//v/9//z/uY03Y/3//P+5jTdj/f////3//P3xsYr3/f////3//f/9//798bGK9/3//f/9//79Lohh1/3//v0uiGHX/v/9//3//v+XJgmj/v/9//z//v/9//7/lyYJo/z//v/9//7/uY03Y/3//v+5jTdj/f////3//v3xsYr3/f///")
+}, {
+"aabb": AABB(-0.015, 1.85, -0.165, 0.47, 0.120000005, 0.33),
+"format": 34896613383,
+"index_count": 84,
+"index_data": PackedByteArray("AQASABUAEgANABAADQAGAAkABgABAAQAAQANABIADQABAAYALQAcABkAHAAhAB4AIQAoACUAKAAtACoALQAhABwAIQAtACgAAAAbAAMAAAAYABsABQAfAAcABQAdAB8ACAAjAAsACAAgACMACgAmAA4ACgAiACYADAAnAA8ADAAkACcAEQArABMAEQApACsAFAAvABcAFAAsAC8AFgAaAAIAFgAuABoA"),
+"material": SubResource("StandardMaterial3D_5owdh"),
+"name": "tile_2",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("5AoAAP///7/kCgAA/////+QKAAD//z+oGvUAAP///78a9QAA/////xr1AAD//+Lo//8AAHvw/////wAAe/Di6P//AAB78P////8AAIMP/////wAAgw+H9v//AACDD///GvUAAAAA//8a9QAAAAD//xr1AAAAAIf25AoAAAAA///kCgAAAAD//+QKAAAAAJPhAAAAAIMP//8AAAAAgw+T4QAAAACDD/+/AAAAAHvw//8AAAAAe/A/qAAAAAB78P+/5Ar//////7/kCv///////+QK/////z+oGvX//////78a9f///////xr1/////+Lo/////3vw////////e/Di6P////978P///////4MP////////gw+H9v////+DD///GvX//wAA//8a9f//AAD//xr1//8AAIf25Ar//wAA///kCv//AAD//+QK//8AAJPhAAD//4MP//8AAP//gw+T4QAA//+DD/+/AAD//3vw//8AAP//e/A/qAAA//978P+//3//f/9//z98bGK9/3//f/9//z9Lohh1/3//P0uiGHX/v/9//3//P+XJgmj/v/9//z//v/9//z/lyYJo/z//v/9//z/uY03Y/3//P+5jTdj/f////3//P3xsYr3/f////3//f/9//798bGK9/3//f/9//79Lohh1/3//v0uiGHX/v/9//3//v+XJgmj/v/9//z//v/9//7/lyYJo/z//v/9//7/uY03Y/3//v+5jTdj/f////3//v3xsYr3/f///")
+}, {
+"aabb": AABB(-0.01, -0.005, -0.135, 0.45999998, 0.32999998, 0.27),
+"format": 34896613383,
+"index_count": 84,
+"index_data": PackedByteArray("AQASABUAEgANABAADQAGAAkABgABAAQAAQANABIADQABAAYALQAcABkAHAAhAB4AIQAoACUAKAAtACoALQAhABwAIQAtACgAAAAbAAMAAAAYABsABQAfAAcABQAdAB8ACAAjAAsACAAgACMACgAmAA4ACgAiACYADAAnAA8ADAAkACcAEQArABMAEQApACsAFAAvABcAFAAsAC8AFgAaAAIAFgAuABoA"),
+"material": SubResource("StandardMaterial3D_7af4v"),
+"name": "stone_4",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("BAoAAP///78ECgAA/////wQKAAD//z+o+vUAAP///7/69QAA//////r1AAD//+Lo//8AAO7u/////wAA7u7i6P//AADu7v////8AABER/////wAAERGH9v//AAAREf//+vUAAAAA///69QAAAAD///r1AAAAAIf2BAoAAAAA//8ECgAAAAD//wQKAAAAAJPhAAAAABER//8AAAAAERGT4QAAAAAREf+/AAAAAO7u//8AAAAA7u4/qAAAAADu7v+/BAr//////78ECv///////wQK/////z+o+vX//////7/69f////////r1/////+Lo/////+7u////////7u7i6P/////u7v///////xER////////ERGH9v////8REf//+vX//wAA///69f//AAD///r1//8AAIf2BAr//wAA//8ECv//AAD//wQK//8AAJPhAAD//xER//8AAP//ERGT4QAA//8REf+/AAD//+7u//8AAP//7u4/qAAA///u7v+//3//f/9//z98bGK9/3//f/9//z9Lohh1/3//P0uiGHX/v/9//3//P+XJgmj/v/9//z//v/9//z/lyYJo/z//v/9//z/uY03Y/3//P+5jTdj/f////3//P3xsYr3/f////3//f/9//798bGK9/3//f/9//79Lohh1/3//v0uiGHX/v/9//3//v+XJgmj/v/9//z//v/9//7/lyYJo/z//v/9//7/uY03Y/3//v+5jTdj/f////3//v3xsYr3/f///")
+}]
+blend_shape_mode = 0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6tekw"]
+size = Vector3(0.44, 1.86, 0.23)
+
+[node name="gate_wing" type="Node3D" unique_id=105113574]
+metadata/module_id = "gate_wing"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1559720904]
+mesh = SubResource("ArrayMesh_xttkd")
+
+[node name="WorldCollision" type="StaticBody3D" parent="." unique_id=783012450]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCollision" unique_id=1363701770]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.94, 0)
+shape = SubResource("BoxShape3D_6tekw")

@@ -1,0 +1,1674 @@
+{
+  "rig": "Innkeeper_FK",
+  "bones": {
+    "Root": null,
+    "Hips": "Root",
+    "Spine": "Hips",
+    "Chest": "Spine",
+    "UpperChest": "Chest",
+    "Neck": "UpperChest",
+    "Head": "Neck",
+    "LeftShoulder": "UpperChest",
+    "LeftUpperArm": "LeftShoulder",
+    "LeftLowerArm": "LeftUpperArm",
+    "LeftHand": "LeftLowerArm",
+    "LeftThumbMetacarpal": "LeftHand",
+    "LeftThumbProximal": "LeftThumbMetacarpal",
+    "LeftThumbDistal": "LeftThumbProximal",
+    "LeftIndexProximal": "LeftHand",
+    "LeftIndexIntermediate": "LeftIndexProximal",
+    "LeftIndexDistal": "LeftIndexIntermediate",
+    "LeftMiddleProximal": "LeftHand",
+    "LeftMiddleIntermediate": "LeftMiddleProximal",
+    "LeftMiddleDistal": "LeftMiddleIntermediate",
+    "LeftRingProximal": "LeftHand",
+    "LeftRingIntermediate": "LeftRingProximal",
+    "LeftRingDistal": "LeftRingIntermediate",
+    "LeftLittleProximal": "LeftHand",
+    "LeftLittleIntermediate": "LeftLittleProximal",
+    "LeftLittleDistal": "LeftLittleIntermediate",
+    "SocketLedger": "LeftLowerArm",
+    "RightShoulder": "UpperChest",
+    "RightUpperArm": "RightShoulder",
+    "RightLowerArm": "RightUpperArm",
+    "RightHand": "RightLowerArm",
+    "RightThumbMetacarpal": "RightHand",
+    "RightThumbProximal": "RightThumbMetacarpal",
+    "RightThumbDistal": "RightThumbProximal",
+    "RightIndexProximal": "RightHand",
+    "RightIndexIntermediate": "RightIndexProximal",
+    "RightIndexDistal": "RightIndexIntermediate",
+    "RightMiddleProximal": "RightHand",
+    "RightMiddleIntermediate": "RightMiddleProximal",
+    "RightMiddleDistal": "RightMiddleIntermediate",
+    "RightRingProximal": "RightHand",
+    "RightRingIntermediate": "RightRingProximal",
+    "RightRingDistal": "RightRingIntermediate",
+    "RightLittleProximal": "RightHand",
+    "RightLittleIntermediate": "RightLittleProximal",
+    "RightLittleDistal": "RightLittleIntermediate",
+    "SocketLampHook": "RightHand",
+    "LeftUpperLeg": "Hips",
+    "LeftLowerLeg": "LeftUpperLeg",
+    "LeftFoot": "LeftLowerLeg",
+    "LeftToes": "LeftFoot",
+    "RightUpperLeg": "Hips",
+    "RightLowerLeg": "RightUpperLeg",
+    "RightFoot": "RightLowerLeg",
+    "RightToes": "RightFoot"
+  },
+  "meshes": [
+    {
+      "object": "Innkeeper | continuous full body",
+      "armature": "Innkeeper_FK",
+      "vertices": 4022,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Dark inset eye.R",
+      "armature": "Innkeeper_FK",
+      "vertices": 42,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Dull pupil.R",
+      "armature": "Innkeeper_FK",
+      "vertices": 12,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Raised brow.R",
+      "armature": "Innkeeper_FK",
+      "vertices": 24,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Moustache.R",
+      "armature": "Innkeeper_FK",
+      "vertices": 20,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Short grey sideburn.R",
+      "armature": "Innkeeper_FK",
+      "vertices": 18,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Dark inset eye.L",
+      "armature": "Innkeeper_FK",
+      "vertices": 42,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Blue reflection.L",
+      "armature": "Innkeeper_FK",
+      "vertices": 12,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Raised brow.L",
+      "armature": "Innkeeper_FK",
+      "vertices": 24,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Moustache.L",
+      "armature": "Innkeeper_FK",
+      "vertices": 20,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Short grey sideburn.L",
+      "armature": "Innkeeper_FK",
+      "vertices": 18,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Small pointed beard core",
+      "armature": "Innkeeper_FK",
+      "vertices": 40,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Hair cap | swept into the knot",
+      "armature": "Innkeeper_FK",
+      "vertices": 100,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Faceted topknot",
+      "armature": "Innkeeper_FK",
+      "vertices": 42,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Copper-russet hair tie",
+      "armature": "Innkeeper_FK",
+      "vertices": 24,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Hair tie tail 1",
+      "armature": "Innkeeper_FK",
+      "vertices": 16,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Hair tie tail 2",
+      "armature": "Innkeeper_FK",
+      "vertices": 16,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Wrapped upper robe",
+      "armature": "Innkeeper_FK",
+      "vertices": 84,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Fitted inner tunic | underarm gussets",
+      "armature": "Innkeeper_FK",
+      "vertices": 607,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Continuous crossed collar and nape",
+      "armature": "Innkeeper_FK",
+      "vertices": 800,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Back collar wrapping seam",
+      "armature": "Innkeeper_FK",
+      "vertices": 820,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Double waist wrap",
+      "armature": "Innkeeper_FK",
+      "vertices": 70,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Inner long robe and wet torn hem",
+      "armature": "Innkeeper_FK",
+      "vertices": 152,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Outer right front panel",
+      "armature": "Innkeeper_FK",
+      "vertices": 64,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Outer left front panel",
+      "armature": "Innkeeper_FK",
+      "vertices": 64,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Outer back drape",
+      "armature": "Innkeeper_FK",
+      "vertices": 96,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Front sash knot",
+      "armature": "Innkeeper_FK",
+      "vertices": 42,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Sash wide tail",
+      "armature": "Innkeeper_FK",
+      "vertices": 68,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Sash long tapered tail",
+      "armature": "Innkeeper_FK",
+      "vertices": 68,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Wide sleeve and rolled inner rim.R",
+      "armature": "Innkeeper_FK",
+      "vertices": 80,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Ankle wrap from fitted calf.R",
+      "armature": "Innkeeper_FK",
+      "vertices": 72,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Low cloth shoe and continuous sole.R",
+      "armature": "Innkeeper_FK",
+      "vertices": 96,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Wide sleeve and rolled inner rim.L",
+      "armature": "Innkeeper_FK",
+      "vertices": 80,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Ankle wrap from fitted calf.L",
+      "armature": "Innkeeper_FK",
+      "vertices": 72,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Low cloth shoe and continuous sole.L",
+      "armature": "Innkeeper_FK",
+      "vertices": 96,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Low translucent shard 1",
+      "armature": "Innkeeper_FK",
+      "vertices": 5,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Low translucent shard 2",
+      "armature": "Innkeeper_FK",
+      "vertices": 5,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Low translucent shard 3",
+      "armature": "Innkeeper_FK",
+      "vertices": 5,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    },
+    {
+      "object": "Low translucent shard 4",
+      "armature": "Innkeeper_FK",
+      "vertices": 5,
+      "issues": {
+        "unweighted": [],
+        "sum_outside_tolerance": [],
+        "excess_influences": [],
+        "invalid_weights": []
+      },
+      "non_deform_groups": [],
+      "scope": "weight numbers only; inspect topology, bone axes and actual poses separately"
+    }
+  ],
+  "weights_valid": true,
+  "scope": "editable FK / neutral A pose / tested representative poses",
+  "rest_max_error_m": 1.3348812510944096e-07,
+  "joint_specs": [
+    {
+      "name": "Root",
+      "head": [
+        0,
+        0,
+        0.005
+      ],
+      "tail": [
+        0,
+        0,
+        0.18
+      ],
+      "parent": null,
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": false
+    },
+    {
+      "name": "Hips",
+      "head": [
+        0,
+        0.012,
+        0.846
+      ],
+      "tail": [
+        0,
+        0.005,
+        1.004
+      ],
+      "parent": "Root",
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "Spine",
+      "head": [
+        0,
+        0.005,
+        1.004
+      ],
+      "tail": [
+        0,
+        0.008,
+        1.157
+      ],
+      "parent": "Hips",
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "Chest",
+      "head": [
+        0,
+        0.008,
+        1.157
+      ],
+      "tail": [
+        0,
+        0.015,
+        1.278
+      ],
+      "parent": "Spine",
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "UpperChest",
+      "head": [
+        0,
+        0.015,
+        1.278
+      ],
+      "tail": [
+        0,
+        0.011,
+        1.395
+      ],
+      "parent": "Chest",
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "Neck",
+      "head": [
+        0,
+        0.011,
+        1.395
+      ],
+      "tail": [
+        0,
+        -0.025,
+        1.505
+      ],
+      "parent": "UpperChest",
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "Head",
+      "head": [
+        0,
+        -0.025,
+        1.505
+      ],
+      "tail": [
+        0,
+        -0.007,
+        1.7
+      ],
+      "parent": "Neck",
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftShoulder",
+      "head": [
+        0.04,
+        0.012,
+        1.373
+      ],
+      "tail": [
+        0.171,
+        0.007,
+        1.363
+      ],
+      "parent": "UpperChest",
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftUpperArm",
+      "head": [
+        0.171,
+        0.007,
+        1.363
+      ],
+      "tail": [
+        0.291,
+        0.024,
+        1.132
+      ],
+      "parent": "LeftShoulder",
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftLowerArm",
+      "head": [
+        0.291,
+        0.024,
+        1.132
+      ],
+      "tail": [
+        0.426,
+        -0.004,
+        0.888
+      ],
+      "parent": "LeftUpperArm",
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftHand",
+      "head": [
+        0.426,
+        -0.004,
+        0.888
+      ],
+      "tail": [
+        0.468,
+        -0.013,
+        0.814
+      ],
+      "parent": "LeftLowerArm",
+      "forward": [
+        1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftUpperLeg",
+      "head": [
+        0.091,
+        0.006,
+        0.852
+      ],
+      "tail": [
+        0.09,
+        -0.026,
+        0.469
+      ],
+      "parent": "Hips",
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftLowerLeg",
+      "head": [
+        0.09,
+        -0.026,
+        0.469
+      ],
+      "tail": [
+        0.123,
+        0.013,
+        0.128
+      ],
+      "parent": "LeftUpperLeg",
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftFoot",
+      "head": [
+        0.123,
+        0.013,
+        0.128
+      ],
+      "tail": [
+        0.144,
+        -0.093,
+        0.035
+      ],
+      "parent": "LeftLowerLeg",
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftToes",
+      "head": [
+        0.144,
+        -0.093,
+        0.035
+      ],
+      "tail": [
+        0.154,
+        -0.155,
+        0.021
+      ],
+      "parent": "LeftFoot",
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftThumbMetacarpal",
+      "head": [
+        0.444,
+        -0.018,
+        0.871
+      ],
+      "tail": [
+        0.442,
+        -0.038,
+        0.851
+      ],
+      "parent": "LeftHand",
+      "forward": [
+        1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftThumbProximal",
+      "head": [
+        0.442,
+        -0.038,
+        0.851
+      ],
+      "tail": [
+        0.436,
+        -0.062,
+        0.837
+      ],
+      "parent": "LeftThumbMetacarpal",
+      "forward": [
+        1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftThumbDistal",
+      "head": [
+        0.436,
+        -0.062,
+        0.837
+      ],
+      "tail": [
+        0.437,
+        -0.079,
+        0.824
+      ],
+      "parent": "LeftThumbProximal",
+      "forward": [
+        1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftIndexProximal",
+      "head": [
+        0.482,
+        -0.041,
+        0.816
+      ],
+      "tail": [
+        0.477,
+        -0.058,
+        0.797
+      ],
+      "parent": "LeftHand",
+      "forward": [
+        1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftIndexIntermediate",
+      "head": [
+        0.477,
+        -0.058,
+        0.797
+      ],
+      "tail": [
+        0.471,
+        -0.065,
+        0.781
+      ],
+      "parent": "LeftIndexProximal",
+      "forward": [
+        1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftIndexDistal",
+      "head": [
+        0.471,
+        -0.065,
+        0.781
+      ],
+      "tail": [
+        0.473,
+        -0.074,
+        0.769
+      ],
+      "parent": "LeftIndexIntermediate",
+      "forward": [
+        1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftMiddleProximal",
+      "head": [
+        0.484,
+        -0.024,
+        0.807
+      ],
+      "tail": [
+        0.485,
+        -0.039,
+        0.785
+      ],
+      "parent": "LeftHand",
+      "forward": [
+        1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftMiddleIntermediate",
+      "head": [
+        0.485,
+        -0.039,
+        0.785
+      ],
+      "tail": [
+        0.485,
+        -0.049,
+        0.766
+      ],
+      "parent": "LeftMiddleProximal",
+      "forward": [
+        1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftMiddleDistal",
+      "head": [
+        0.485,
+        -0.049,
+        0.766
+      ],
+      "tail": [
+        0.486,
+        -0.057,
+        0.744
+      ],
+      "parent": "LeftMiddleIntermediate",
+      "forward": [
+        1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftRingProximal",
+      "head": [
+        0.475,
+        -0.005,
+        0.802
+      ],
+      "tail": [
+        0.482,
+        -0.017,
+        0.781
+      ],
+      "parent": "LeftHand",
+      "forward": [
+        1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftRingIntermediate",
+      "head": [
+        0.482,
+        -0.017,
+        0.781
+      ],
+      "tail": [
+        0.481,
+        -0.025,
+        0.761
+      ],
+      "parent": "LeftRingProximal",
+      "forward": [
+        1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftRingDistal",
+      "head": [
+        0.481,
+        -0.025,
+        0.761
+      ],
+      "tail": [
+        0.48,
+        -0.032,
+        0.741
+      ],
+      "parent": "LeftRingIntermediate",
+      "forward": [
+        1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftLittleProximal",
+      "head": [
+        0.469,
+        0.008,
+        0.8
+      ],
+      "tail": [
+        0.472,
+        0.007,
+        0.783
+      ],
+      "parent": "LeftHand",
+      "forward": [
+        1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftLittleIntermediate",
+      "head": [
+        0.472,
+        0.007,
+        0.783
+      ],
+      "tail": [
+        0.475,
+        0.007,
+        0.766
+      ],
+      "parent": "LeftLittleProximal",
+      "forward": [
+        1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "LeftLittleDistal",
+      "head": [
+        0.475,
+        0.007,
+        0.766
+      ],
+      "tail": [
+        0.478,
+        0.007,
+        0.748
+      ],
+      "parent": "LeftLittleIntermediate",
+      "forward": [
+        1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightShoulder",
+      "head": [
+        -0.04,
+        0.012,
+        1.373
+      ],
+      "tail": [
+        -0.171,
+        0.007,
+        1.363
+      ],
+      "parent": "UpperChest",
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightUpperArm",
+      "head": [
+        -0.171,
+        0.007,
+        1.363
+      ],
+      "tail": [
+        -0.291,
+        0.024,
+        1.132
+      ],
+      "parent": "RightShoulder",
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightLowerArm",
+      "head": [
+        -0.291,
+        0.024,
+        1.132
+      ],
+      "tail": [
+        -0.426,
+        -0.004,
+        0.888
+      ],
+      "parent": "RightUpperArm",
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightHand",
+      "head": [
+        -0.426,
+        -0.004,
+        0.888
+      ],
+      "tail": [
+        -0.468,
+        -0.013,
+        0.814
+      ],
+      "parent": "RightLowerArm",
+      "forward": [
+        -1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightUpperLeg",
+      "head": [
+        -0.091,
+        0.006,
+        0.852
+      ],
+      "tail": [
+        -0.09,
+        -0.026,
+        0.469
+      ],
+      "parent": "Hips",
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightLowerLeg",
+      "head": [
+        -0.09,
+        -0.026,
+        0.469
+      ],
+      "tail": [
+        -0.123,
+        0.013,
+        0.128
+      ],
+      "parent": "RightUpperLeg",
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightFoot",
+      "head": [
+        -0.123,
+        0.013,
+        0.128
+      ],
+      "tail": [
+        -0.144,
+        -0.093,
+        0.035
+      ],
+      "parent": "RightLowerLeg",
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightToes",
+      "head": [
+        -0.144,
+        -0.093,
+        0.035
+      ],
+      "tail": [
+        -0.154,
+        -0.155,
+        0.021
+      ],
+      "parent": "RightFoot",
+      "forward": [
+        0,
+        0,
+        1
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightThumbMetacarpal",
+      "head": [
+        -0.444,
+        -0.018,
+        0.871
+      ],
+      "tail": [
+        -0.442,
+        -0.038,
+        0.851
+      ],
+      "parent": "RightHand",
+      "forward": [
+        -1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightThumbProximal",
+      "head": [
+        -0.442,
+        -0.038,
+        0.851
+      ],
+      "tail": [
+        -0.436,
+        -0.062,
+        0.837
+      ],
+      "parent": "RightThumbMetacarpal",
+      "forward": [
+        -1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightThumbDistal",
+      "head": [
+        -0.436,
+        -0.062,
+        0.837
+      ],
+      "tail": [
+        -0.437,
+        -0.079,
+        0.824
+      ],
+      "parent": "RightThumbProximal",
+      "forward": [
+        -1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightIndexProximal",
+      "head": [
+        -0.482,
+        -0.041,
+        0.816
+      ],
+      "tail": [
+        -0.477,
+        -0.058,
+        0.797
+      ],
+      "parent": "RightHand",
+      "forward": [
+        -1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightIndexIntermediate",
+      "head": [
+        -0.477,
+        -0.058,
+        0.797
+      ],
+      "tail": [
+        -0.471,
+        -0.065,
+        0.781
+      ],
+      "parent": "RightIndexProximal",
+      "forward": [
+        -1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightIndexDistal",
+      "head": [
+        -0.471,
+        -0.065,
+        0.781
+      ],
+      "tail": [
+        -0.473,
+        -0.074,
+        0.769
+      ],
+      "parent": "RightIndexIntermediate",
+      "forward": [
+        -1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightMiddleProximal",
+      "head": [
+        -0.484,
+        -0.024,
+        0.807
+      ],
+      "tail": [
+        -0.485,
+        -0.039,
+        0.785
+      ],
+      "parent": "RightHand",
+      "forward": [
+        -1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightMiddleIntermediate",
+      "head": [
+        -0.485,
+        -0.039,
+        0.785
+      ],
+      "tail": [
+        -0.485,
+        -0.049,
+        0.766
+      ],
+      "parent": "RightMiddleProximal",
+      "forward": [
+        -1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightMiddleDistal",
+      "head": [
+        -0.485,
+        -0.049,
+        0.766
+      ],
+      "tail": [
+        -0.486,
+        -0.057,
+        0.744
+      ],
+      "parent": "RightMiddleIntermediate",
+      "forward": [
+        -1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightRingProximal",
+      "head": [
+        -0.475,
+        -0.005,
+        0.802
+      ],
+      "tail": [
+        -0.482,
+        -0.017,
+        0.781
+      ],
+      "parent": "RightHand",
+      "forward": [
+        -1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightRingIntermediate",
+      "head": [
+        -0.482,
+        -0.017,
+        0.781
+      ],
+      "tail": [
+        -0.481,
+        -0.025,
+        0.761
+      ],
+      "parent": "RightRingProximal",
+      "forward": [
+        -1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightRingDistal",
+      "head": [
+        -0.481,
+        -0.025,
+        0.761
+      ],
+      "tail": [
+        -0.48,
+        -0.032,
+        0.741
+      ],
+      "parent": "RightRingIntermediate",
+      "forward": [
+        -1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightLittleProximal",
+      "head": [
+        -0.469,
+        0.008,
+        0.8
+      ],
+      "tail": [
+        -0.472,
+        0.007,
+        0.783
+      ],
+      "parent": "RightHand",
+      "forward": [
+        -1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightLittleIntermediate",
+      "head": [
+        -0.472,
+        0.007,
+        0.783
+      ],
+      "tail": [
+        -0.475,
+        0.007,
+        0.766
+      ],
+      "parent": "RightLittleProximal",
+      "forward": [
+        -1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "RightLittleDistal",
+      "head": [
+        -0.475,
+        0.007,
+        0.766
+      ],
+      "tail": [
+        -0.478,
+        0.007,
+        0.748
+      ],
+      "parent": "RightLittleIntermediate",
+      "forward": [
+        -1,
+        0,
+        0
+      ],
+      "deform": true
+    },
+    {
+      "name": "SocketLedger",
+      "head": [
+        0.365,
+        -0.04,
+        1.008
+      ],
+      "tail": [
+        0.394,
+        -0.048,
+        0.961
+      ],
+      "parent": "LeftLowerArm",
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": false
+    },
+    {
+      "name": "SocketLampHook",
+      "head": [
+        -0.466,
+        -0.021,
+        0.828
+      ],
+      "tail": [
+        -0.468,
+        -0.022,
+        0.771
+      ],
+      "parent": "RightHand",
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "deform": false
+    }
+  ]
+}

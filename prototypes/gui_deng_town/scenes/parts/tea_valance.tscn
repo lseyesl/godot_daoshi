@@ -1,0 +1,97 @@
+[gd_scene format=4]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cksih"]
+resource_name = "cloth_0"
+cull_mode = 2
+albedo_color = Color(0.44313726, 0.32941177, 0.28627452, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2xvlw"]
+resource_name = "cloth_1"
+cull_mode = 2
+albedo_color = Color(0.54509807, 0.42352942, 0.3372549, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bgg1y"]
+resource_name = "cloth_2"
+cull_mode = 2
+albedo_color = Color(0.5254902, 0.49411762, 0.41568628, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_id2t1"]
+resource_name = "cloth_3"
+cull_mode = 2
+albedo_color = Color(0.627451, 0.5764706, 0.4509804, 1)
+roughness = 0.91
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ua3r3"]
+resource_name = "wood_1"
+cull_mode = 2
+albedo_color = Color(0.33333334, 0.26666665, 0.2117647, 1)
+roughness = 0.91
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_u5bd3"]
+resource_name = "east-bank-kit_tea_valance"
+_surfaces = [{
+"aabb": AABB(0, -0.14921314, 0.03, 0.286, 0.14921314, 0.038000003),
+"format": 34896613383,
+"index_count": 6,
+"index_data": PackedByteArray("AAACAAEAAAADAAIA"),
+"material": SubResource("StandardMaterial3D_cksih"),
+"name": "cloth_0",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray("AAD//wAAVvn/////AABW+f//AAD//1b5AABgSmuoVvnTPXbF0z12xdM9dsXTPXbF")
+}, {
+"aabb": AABB(0.3, -0.1603266, 0.03, 2.686, 0.1603266, 0.038000003),
+"format": 34896613383,
+"index_count": 24,
+"index_data": PackedByteArray("AAACAAEAAAADAAIABAAGAAUABAAHAAYACAAKAAkACAALAAoADAAOAA0ADAAPAA4A"),
+"material": SubResource("StandardMaterial3D_2xvlw"),
+"name": "cloth_1",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 16,
+"vertex_data": PackedByteArray("AAD//wAAqPhCG///AACo+EIbeD3//6j4AADOX2uoqPiXHP//AADw+dk3//8AAPD52TfiGf//8PmXHAY4a6jw+V5y//8AAJr6oI3//wAAmvqgjQAA//+a+l5yNh5rqJr6vOT//wAAc/n/////AABz+f//4zX//3P5vORbQ2uoc/l1PVfGdT1XxnU9V8Z1PVfGWT3dxFk93cRZPd3EWT3dxF49LMRePSzEXj0sxF49LMQmPXDFJj1wxSY9cMUmPXDF")
+}, {
+"aabb": AABB(0.9, -0.15334414, 0.03, 1.186, 0.15334414, 0.038000003),
+"format": 34896613383,
+"index_count": 12,
+"index_data": PackedByteArray("AAACAAEAAAADAAIABAAGAAUABAAHAAYA"),
+"material": SubResource("StandardMaterial3D_bgg1y"),
+"name": "cloth_2",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 8,
+"vertex_data": PackedByteArray("AAD//wAAAfq7Pf//AAAB+rs9AAD//wH6AAAtMWuoAfpDwv//AAAU+f////8AABT5///tdf//FPlDwocra6gU+Ys9xMSLPcTEiz3ExIs9xMT6OxXG+jsVxvo7Fcb6OxXG")
+}, {
+"aabb": AABB(1.2, -0.17498481, 0.03, 1.4860001, 0.17498481, 0.038000003),
+"format": 34896613383,
+"index_count": 18,
+"index_data": PackedByteArray("AAACAAEAAAADAAIABAAGAAUABAAHAAYACAAKAAkACAALAAoA"),
+"material": SubResource("StandardMaterial3D_id2t1"),
+"name": "cloth_3",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 12,
+"vertex_data": PackedByteArray("AAD//wAALflFMf//AAAt+UUxvX3//y35AABjRmuoLfkLm///AADt+VDM//8AAO35UMzPZf//7fkLm7kza6jt+bnO//8AAJ/6/////wAAn/r//wAA//+f+rnOSDdrqJ/6JTzuxSU87sUlPO7FJTzuxUs8BcVLPAXFSzwFxUs8BcWuPR7Erj0exK49HsSuPR7E")
+}, {
+"aabb": AABB(0, 0.0015, -0.036, 3, 0.037, 0.06),
+"format": 34896613383,
+"index_count": 84,
+"index_data": PackedByteArray("AQASABUAEgANABAADQAGAAkABgABAAQAAQANABIADQABAAYALQAcABkAHAAhAB4AIQAoACUAKAAtACoALQAhABwAIQAtACgAAAAbAAMAAAAYABsABQAfAAcABQAdAB8ACAAjAAsACAAgACMACgAmAA4ACgAiACYADAAnAA8ADAAkACcAEQArABMAEQApACsAFAAvABcAFAAsAC8AFgAaAAIAFgAuABoA"),
+"material": SubResource("StandardMaterial3D_ua3r3"),
+"name": "wood_1",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("bQAAAP///79tAAAA/////20AAAD//z+okf8AAP///7+R/wAA/////5H/AAD//+Lo//8AAKnq/////wAAqeri6P//AACp6v////8AAFUV/////wAAVRWH9v//AABVFf//kf8AAAAA//+R/wAAAAD//5H/AAAAAIf2bQAAAAAA//9tAAAAAAD//20AAAAAAJPhAAAAAFUV//8AAAAAVRWT4QAAAABVFf+/AAAAAKnq//8AAAAAqeo/qAAAAACp6v+/bQD//////79tAP///////20A/////z+okf///////7+R/////////5H//////+Lo/////6nq////////qeri6P////+p6v///////1UV////////VRWH9v////9VFf//kf///wAA//+R////AAD//5H///8AAIf2bQD//wAA//9tAP//AAD//20A//8AAJPhAAD//1UV//8AAP//VRWT4QAA//9VFf+/AAD//6nq//8AAP//qeo/qAAA//+p6v+//3//f/9//z98bGK9/3//f/9//z9Lohh1/3//P0uiGHX/v/9//3//P+XJgmj/v/9//z//v/9//z/lyYJo/z//v/9//z/uY03Y/3//P+5jTdj/f////3//P3xsYr3/f////3//f/9//798bGK9/3//f/9//79Lohh1/3//v0uiGHX/v/9//3//v+XJgmj/v/9//z//v/9//7/lyYJo/z//v/9//7/uY03Y/3//v+5jTdj/f////3//v3xsYr3/f///")
+}]
+blend_shape_mode = 0
+
+[node name="tea_valance" type="Node3D" unique_id=1876218698]
+metadata/module_id = "tea_valance"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=2110491008]
+mesh = SubResource("ArrayMesh_u5bd3")

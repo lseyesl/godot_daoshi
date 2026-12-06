@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/parts/floor_3m.tscn" id="1_lnfai"]
+[ext_resource type="PackedScene" path="res://scenes/parts/pavilion_roof_3m.tscn" id="2_arqag"]
+[ext_resource type="PackedScene" path="res://scenes/parts/post_corner.tscn" id="3_4jtto"]
+[ext_resource type="PackedScene" path="res://scenes/parts/header_3m.tscn" id="4_dpty2"]
+[ext_resource type="PackedScene" path="res://scenes/parts/pavilion_rail.tscn" id="5_750uo"]
+[ext_resource type="PackedScene" path="res://scenes/parts/lantern.tscn" id="6_qf0do"]
+[ext_resource type="PackedScene" path="res://scenes/parts/table.tscn" id="7_oyykm"]
+[ext_resource type="PackedScene" path="res://scenes/parts/prop_oil_lamp.tscn" id="8_rk3vs"]
+[ext_resource type="PackedScene" path="res://scenes/parts/prop_incense_burner.tscn" id="9_x5qdt"]
+
+[node name="watch_pavilion" type="Node3D" unique_id=500821866]
+
+[node name="floor_3m" type="Node3D" parent="." unique_id=600883957 instance=ExtResource("1_lnfai")]
+metadata/module_id = "floor_3m"
+
+[node name="pavilion_roof_3m" type="Node3D" parent="." unique_id=2076079318 instance=ExtResource("2_arqag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.96, 0)
+metadata/module_id = "pavilion_roof_3m"
+
+[node name="post_corner" type="Node3D" parent="." unique_id=817956431 instance=ExtResource("3_4jtto")]
+metadata/module_id = "post_corner"
+
+[node name="header_3m" type="Node3D" parent="." unique_id=355877529 instance=ExtResource("4_dpty2")]
+metadata/module_id = "header_3m"
+
+[node name="post_corner2" type="Node3D" parent="." unique_id=190635068 instance=ExtResource("3_4jtto")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3, 0, 0)
+metadata/module_id = "post_corner"
+
+[node name="header_3m2" type="Node3D" parent="." unique_id=1828399774 instance=ExtResource("4_dpty2")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3, 0, 0)
+metadata/module_id = "header_3m"
+
+[node name="post_corner3" type="Node3D" parent="." unique_id=766066861 instance=ExtResource("3_4jtto")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3, 0, -3)
+metadata/module_id = "post_corner"
+
+[node name="header_3m3" type="Node3D" parent="." unique_id=2092759377 instance=ExtResource("4_dpty2")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3, 0, -3)
+metadata/module_id = "header_3m"
+
+[node name="post_corner4" type="Node3D" parent="." unique_id=854611356 instance=ExtResource("3_4jtto")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, -3)
+metadata/module_id = "post_corner"
+
+[node name="header_3m4" type="Node3D" parent="." unique_id=850087075 instance=ExtResource("4_dpty2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, -3)
+metadata/module_id = "header_3m"
+
+[node name="pavilion_rail" type="Node3D" parent="." unique_id=422310022 instance=ExtResource("5_750uo")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3, 0, 0)
+metadata/module_id = "pavilion_rail"
+
+[node name="pavilion_rail2" type="Node3D" parent="." unique_id=2030835893 instance=ExtResource("5_750uo")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3, 0, -3)
+metadata/module_id = "pavilion_rail"
+
+[node name="pavilion_rail3" type="Node3D" parent="." unique_id=1570369561 instance=ExtResource("5_750uo")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, -3)
+metadata/module_id = "pavilion_rail"
+
+[node name="lantern" type="Node3D" parent="." unique_id=1690113088 instance=ExtResource("6_qf0do")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.73, -1.5)
+metadata/module_id = "lantern"
+
+[node name="table" type="Node3D" parent="." unique_id=307366452 instance=ExtResource("7_oyykm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -2.3)
+metadata/module_id = "table"
+
+[node name="prop_oil_lamp" type="Node3D" parent="." unique_id=1388779093 instance=ExtResource("8_rk3vs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.795, -2.31)
+metadata/module_id = "prop_oil_lamp"
+
+[node name="prop_incense_burner" type="Node3D" parent="." unique_id=1011123494 instance=ExtResource("9_x5qdt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 0.795, -2.29)
+metadata/module_id = "prop_incense_burner"

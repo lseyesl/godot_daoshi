@@ -1,9 +1,12 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/apparition.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/paper-effigy-apparition.glb" id="2"]
 [ext_resource type="PackedScene" path="res://assets/river-light-apparition.glb" id="3"]
-[ext_resource type="PackedScene" path="res://assets/temple-keeper-apparition.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/spirits/temple-keeper.glb" id="4"]
+
+[ext_resource type="PackedScene" path="res://assets/spirits/paper-artisan.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/spirits/ferry-worker.glb" id="6"]
 
 [node name="Apparitions" type="Node3D"]
 
@@ -69,10 +72,69 @@ tint_mix = 0.13
 hem_erosion = 0.76
 light_offset = Vector3(-0.72, 0.26, -0.24)
 
-[node name="Figure" parent="TempleKeeper" instance=ExtResource("4")]
+[node name="Figure" type="Node3D" parent="TempleKeeper"]
 rotation = Vector3(0, -1.34, 0)
+
+[node name="Model" parent="TempleKeeper/Figure" instance=ExtResource("4")]
+position = Vector3(0, 0.807, 0)
+scale = Vector3(1.61, 1.61, 1.61)
 
 [node name="SpiritLight" type="OmniLight3D" parent="TempleKeeper"]
 light_color = Color(0.77, 0.69, 0.53, 1)
 light_energy = 0.50
 omni_range = 2.90
+
+
+[node name="PaperArtisan" type="Node3D" parent="."]
+position = Vector3(-7.98, 0.012, 1.03)
+script = ExtResource("1")
+radius = 5.0
+sight_height = 1.28
+dwell = 4.05
+drift = Vector3(-0.16, 0.015, 0.08)
+turn = -0.19
+sway = 0.012
+hover = 0.010
+tint = Color(0.69, 0.74, 0.79, 1)
+glow = 0.72
+tint_mix = 0.08
+light_offset = Vector3(-0.25, 0.22, -0.84)
+
+[node name="Figure" type="Node3D" parent="PaperArtisan"]
+rotation = Vector3(0, 2.98, 0)
+
+[node name="Model" parent="PaperArtisan/Figure" instance=ExtResource("5")]
+position = Vector3(0, 0.812, 0)
+scale = Vector3(1.62, 1.62, 1.62)
+
+[node name="SpiritLight" type="OmniLight3D" parent="PaperArtisan"]
+light_color = Color(0.88, 0.76, 0.63, 1)
+light_energy = 0.78
+omni_range = 2.55
+
+[node name="FerryWorker" type="Node3D" parent="."]
+position = Vector3(5.82, 0.166, -28.85)
+script = ExtResource("1")
+radius = 6.5
+sight_height = 1.34
+dwell = 4.45
+drift = Vector3(0.11, 0.025, -0.24)
+turn = 0.38
+sway = 0.016
+hover = 0.013
+tint = Color(0.52, 0.70, 0.77, 1)
+glow = 0.74
+tint_mix = 0.10
+light_offset = Vector3(-0.78, 0.14, 0.24)
+
+[node name="Figure" type="Node3D" parent="FerryWorker"]
+rotation = Vector3(0, -1.38, 0)
+
+[node name="Model" parent="FerryWorker/Figure" instance=ExtResource("6")]
+position = Vector3(0, 0.882, 0)
+scale = Vector3(1.76, 1.76, 1.76)
+
+[node name="SpiritLight" type="OmniLight3D" parent="FerryWorker"]
+light_color = Color(0.62, 0.80, 0.90, 1)
+light_energy = 0.80
+omni_range = 3.10

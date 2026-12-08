@@ -46,11 +46,14 @@ func _ready() -> void:
 				pigment_glow = 1.52
 			elif original and (original.resource_name.begins_with("Jade") or original.resource_name == "PaleFire"):
 				pigment_glow = 1.72
-			var key := [color, pigment_glow]
+			var texture := original.albedo_texture if original else null
+			var key := [color, pigment_glow, texture]
 			if not shader_by_color.has(key):
 				var pigment := ShaderMaterial.new()
 				pigment.shader = SPECTRAL
 				pigment.set_shader_parameter("costume", color)
+				if texture:
+					pigment.set_shader_parameter("costume_texture", texture)
 				pigment.set_shader_parameter("spectral_tint", tint)
 				pigment.set_shader_parameter("hem_erosion", hem_erosion)
 				pigment.set_shader_parameter("stage_floor", global_position.y)

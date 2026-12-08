@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/town.tscn" id="2"]
 
 [ext_resource type="PackedScene" path="res://scenes/east_bank.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://assets/bridge-innkeeper-apparition.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/spirits/bridge-innkeeper.glb" id="4"]
 
 [ext_resource type="PackedScene" path="res://scenes/temple_hillside.tscn" id="5"]
 
@@ -35,9 +35,14 @@ tint = Color(0.78, 0.44, 0.27, 1)
 tint_mix = 0.09
 glow = 0.61
 sight_height = 0.75
-light_offset = Vector3(-0.56, 0.0, 0.05)
+light_offset = Vector3(-0.56, 0.26, 0.63)
 
-[node name="InnkeeperGhost" parent="InnkeeperSpawn" instance=ExtResource("4")]
+[node name="InnkeeperGhost" type="Node3D" parent="InnkeeperSpawn"]
+rotation = Vector3(0, 0.34, 0)
+
+[node name="Model" parent="InnkeeperSpawn/InnkeeperGhost" instance=ExtResource("4")]
+position = Vector3(0, 0.862, 0)
+scale = Vector3(1.72, 1.72, 1.72)
 
 [node name="SpiritLight" type="OmniLight3D" parent="InnkeeperSpawn"]
 light_color = Color(0.97, 0.57, 0.25, 1)

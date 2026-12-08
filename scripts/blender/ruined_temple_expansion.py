@@ -202,9 +202,6 @@ def layout(place):
         # End posts complete the repetitive bays.
         place("temple_gate_post", side*20.39-.82,11.4)
         place("temple_gate_post", side*20.39+.82,11.4)
-    place("temple_bell_pavilion",15.77,1.7)
-    place("temple_bell_roof",15.77,1.7)
-    place("temple_bronze_bell",15.77,1.7)
     place("temple_water_basin",6.90,19.11,yaw=math.pi/2)
 
     center_y = 22.70
@@ -250,7 +247,8 @@ def layout(place):
 
     return {
         "GateApproach": [0,-28.9,.04], "OuterCourt": [0,-20,.04],
-        "WestStelae": [-15.2,-4.35,.04], "EastBellCourt": [15.5,-3.6,.04],
+        "WestStelae": [-15.2,-4.35,.04], "EastBellCourt": [4.7,-11.15,.04],
+        "WestDrumCourt": [-4.7,-11.15,.04],
         "WestRearPassage": [-6,13.2,.04], "EastRearPassage": [6,13.2,.04],
         "ArchiveDoor": [0,20.1,.55], "ArchiveInterior": [0,22.8,.55],
     }

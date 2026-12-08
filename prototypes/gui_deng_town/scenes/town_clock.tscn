@@ -1,0 +1,161 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/town_clock.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/time/morning-bell.wav" id="2"]
+[ext_resource type="AudioStream" path="res://assets/time/evening-drum.wav" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_bell_pavilion.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_hall_roof_ruined.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_bronze_bell.tscn" id="6"]
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.22, 0.12, 0.085, 1)
+metallic = 0.0
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Rim"]
+albedo_color = Color(0.41, 0.34, 0.15, 1)
+metallic = 0.64
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="ClayRed"]
+albedo_color = Color(0.42, 0.185, 0.105, 1)
+metallic = 0.0
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Hide"]
+albedo_color = Color(0.72, 0.58, 0.37, 1)
+metallic = 0.0
+roughness = 0.82
+
+[sub_resource type="CylinderMesh" id="DrumBody"]
+material = SubResource("ClayRed")
+top_radius = 0.31
+bottom_radius = 0.31
+height = 0.51
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="DrumRim"]
+material = SubResource("Wood")
+top_radius = 0.327
+bottom_radius = 0.327
+height = 0.052
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="DrumHead"]
+material = SubResource("Hide")
+top_radius = 0.307
+bottom_radius = 0.307
+height = 0.025
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="DrumBelt"]
+material = SubResource("Rim")
+top_radius = 0.323
+bottom_radius = 0.323
+height = 0.058
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="WoodBox"]
+material = SubResource("Wood")
+
+[sub_resource type="BoxShape3D" id="DrumStandCollision"]
+size = Vector3(0.73, 1.15, 0.61)
+
+[node name="TownClock" type="Node3D"]
+script = ExtResource("1")
+
+[node name="BellPavilion" type="Node3D" parent="."]
+position = Vector3(4.7, 0, 8.55)
+scale = Vector3(0.84, 0.84, 0.84)
+
+[node name="Frame" parent="BellPavilion" instance=ExtResource("4")]
+
+[node name="BrokenTileRoof" parent="BellPavilion" instance=ExtResource("5")]
+position = Vector3(0, 0.862, 0)
+scale = Vector3(0.515, 0.8, 0.692)
+
+[node name="BronzeBell" parent="BellPavilion" instance=ExtResource("6")]
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="BellPavilion"]
+position = Vector3(0, 2.02, 0)
+stream = ExtResource("2")
+volume_db = -7.0
+unit_size = 25.0
+max_distance = 205.0
+
+[node name="DrumPavilion" type="Node3D" parent="."]
+position = Vector3(-4.7, 0, 8.55)
+scale = Vector3(0.84, 0.84, 0.84)
+
+[node name="Frame" parent="DrumPavilion" instance=ExtResource("4")]
+
+[node name="BrokenTileRoof" parent="DrumPavilion" instance=ExtResource("5")]
+position = Vector3(0, 0.862, 0)
+scale = Vector3(0.515, 0.8, 0.692)
+
+[node name="Drum" type="Node3D" parent="DrumPavilion"]
+position = Vector3(0, 0.233, 0)
+scale = Vector3(1.85, 1.85, 1.85)
+
+[node name="LeftLeg" type="MeshInstance3D" parent="DrumPavilion/Drum"]
+position = Vector3(-0.25, 0.365, 0)
+mesh = SubResource("WoodBox")
+scale = Vector3(0.105, 0.44, 0.5)
+
+[node name="RightLeg" type="MeshInstance3D" parent="DrumPavilion/Drum"]
+position = Vector3(0.25, 0.365, 0)
+mesh = SubResource("WoodBox")
+scale = Vector3(0.105, 0.44, 0.5)
+
+[node name="Stand" type="MeshInstance3D" parent="DrumPavilion/Drum"]
+position = Vector3(0, 0.53, 0)
+mesh = SubResource("WoodBox")
+scale = Vector3(0.715, 0.13, 0.59)
+
+[node name="Body" type="MeshInstance3D" parent="DrumPavilion/Drum"]
+position = Vector3(0, 0.86, 0)
+mesh = SubResource("DrumBody")
+rotation = Vector3(1.5707963, 0, 0)
+
+[node name="Belt" type="MeshInstance3D" parent="DrumPavilion/Drum"]
+position = Vector3(0, 0.86, 0)
+mesh = SubResource("DrumBelt")
+rotation = Vector3(1.5707963, 0, 0)
+
+[node name="FrontRim" type="MeshInstance3D" parent="DrumPavilion/Drum"]
+position = Vector3(0, 0.86, 0.253)
+mesh = SubResource("DrumRim")
+rotation = Vector3(1.5707963, 0, 0)
+
+[node name="BackRim" type="MeshInstance3D" parent="DrumPavilion/Drum"]
+position = Vector3(0, 0.86, -0.253)
+mesh = SubResource("DrumRim")
+rotation = Vector3(1.5707963, 0, 0)
+
+[node name="FrontHide" type="MeshInstance3D" parent="DrumPavilion/Drum"]
+position = Vector3(0, 0.86, 0.289)
+mesh = SubResource("DrumHead")
+rotation = Vector3(1.5707963, 0, 0)
+
+[node name="BackHide" type="MeshInstance3D" parent="DrumPavilion/Drum"]
+position = Vector3(0, 0.86, -0.289)
+mesh = SubResource("DrumHead")
+rotation = Vector3(1.5707963, 0, 0)
+
+[node name="StandCollision" type="StaticBody3D" parent="DrumPavilion/Drum"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="DrumPavilion/Drum/StandCollision"]
+position = Vector3(0, 0.58, 0)
+shape = SubResource("DrumStandCollision")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="DrumPavilion"]
+position = Vector3(0, 1.824, 0.536)
+stream = ExtResource("3")
+volume_db = -8.0
+unit_size = 22.0
+max_distance = 205.0

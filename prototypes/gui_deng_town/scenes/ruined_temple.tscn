@@ -36,9 +36,6 @@
 [ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_stone_arcade.tscn" id="34_r6j62"]
 [ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_cloister_ruin.tscn" id="35_ujti7"]
 [ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_cloister_bay.tscn" id="36_xnw3v"]
-[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_bell_pavilion.tscn" id="37_d7aty"]
-[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_bell_roof.tscn" id="38_mqmdi"]
-[ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_bronze_bell.tscn" id="39_y061j"]
 [ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_archive_lower_roof.tscn" id="40_tbta8"]
 [ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_archive_upper.tscn" id="41_afd5v"]
 [ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_archive_upper_roof.tscn" id="42_tw8ky"]
@@ -1137,18 +1134,6 @@ metadata/module_id = "temple_gate_post"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.21, 0, -11.4)
 metadata/module_id = "temple_gate_post"
 
-[node name="temple_bell_pavilion" type="Node3D" parent="." unique_id=654195710 instance=ExtResource("37_d7aty")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.77, 0, -1.7)
-metadata/module_id = "temple_bell_pavilion"
-
-[node name="temple_bell_roof" type="Node3D" parent="." unique_id=2003761021 instance=ExtResource("38_mqmdi")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.77, 0, -1.7)
-metadata/module_id = "temple_bell_roof"
-
-[node name="temple_bronze_bell" type="Node3D" parent="." unique_id=563672780 instance=ExtResource("39_y061j")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.77, 0, -1.7)
-metadata/module_id = "temple_bronze_bell"
-
 [node name="temple_water_basin2" type="Node3D" parent="." unique_id=335179185 instance=ExtResource("30_suhe6")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.9, 0, -19.11)
 metadata/module_id = "temple_water_basin"
@@ -1636,7 +1621,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 20)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0.04, 4.35)
 
 [node name="EastBellCourt" type="Marker3D" parent="Markers" unique_id=1439236868]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.04, 3.6)
+position = Vector3(4.7, 0.04, 11.15)
+
+[node name="WestDrumCourt" type="Marker3D" parent="Markers"]
+position = Vector3(-4.7, 0.04, 11.15)
 
 [node name="WestRearPassage" type="Marker3D" parent="Markers" unique_id=1633110083]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.04, -13.2)

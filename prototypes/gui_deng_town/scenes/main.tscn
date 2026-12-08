@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/town.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/town.tscn" id="2"]
@@ -14,6 +14,8 @@
 
 [ext_resource type="Script" path="res://scripts/apparition.gd" id="8"]
 
+[ext_resource type="AudioStream" path="res://assets/foley/innkeeper.ogg" id="innkeeper"]
+
 [node name="GuiDengTown" type="Node3D"]
 script = ExtResource("1")
 
@@ -28,6 +30,7 @@ script = ExtResource("1")
 [node name="InnkeeperSpawn" type="Marker3D" parent="."]
 position = Vector3(2.55, -0.01, -24.65)
 script = ExtResource("8")
+signature_sound = ExtResource("innkeeper")
 figure_path = NodePath("InnkeeperGhost")
 persistent = true
 hem_erosion = 0.48

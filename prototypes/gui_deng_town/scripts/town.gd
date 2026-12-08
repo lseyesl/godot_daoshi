@@ -1,5 +1,6 @@
 extends Node3D
 
+const AUDIO := preload("res://scripts/town_audio.gd")
 const PLAYER := preload("res://scripts/player.gd")
 const LANTERN := preload("res://scenes/parts/lantern.tscn")
 const TOWN_SKY := Color("#202e3d")
@@ -11,12 +12,20 @@ const TOWN_AMBIENT := Color("#9fb7c8")
 const HILLSIDE_SKY := Color("#192431")
 const HILLSIDE_FOG := Color("#2d414a")
 const HILLSIDE_AMBIENT := Color("#8ea6b6")
+const DAY_SKY := Color("#96b2c0")
+const DAY_FOG := Color("#bac9c9")
+const DAY_AMBIENT := Color("#c9d7dd")
+const SUN_COLOR := Color("#ffe6c2")
+const MOON_COLOR := Color("#b5c6e5")
 const ITEMS := {"ledger":"账簿","letter":"字条","old_lantern":"旧灯笼"}
+const ITEM_SOUNDS := {"ledger": AUDIO.LEDGER, "letter": AUDIO.LETTER, "old_lantern": AUDIO.LANTERN}
 
 @onready var town: Node3D = $Town
 @onready var markers: Node3D = $Town/Markers
 @onready var hillside = $Town/TempleHillside
 @onready var apparitions: Node3D = $Apparitions
+@onready var clock = $Town/TempleHillside/RuinedTemple/TownClock
+@onready var innkeeper = $InnkeeperSpawn
 var player: CharacterBody3D
 var item_nodes: Dictionary = {}
 var found: Dictionary = {}
@@ -25,12 +34,13 @@ var ritual_done := false
 var prompt := Label.new()
 var journal := Label.new()
 var controls := Label.new()
+var clock_label := Label.new()
+var phase_notice := 0.0
 var target: String
 var using_gamepad := false
 var town_environment: Environment
-var moon: DirectionalLight3D
-var hillside_night := 0.0
-var creek_mist := 0.0
+var sky_light: DirectionalLight3D
+var soundscape: AUDIO
 
 func _ready() -> void:
 	batch_static_visuals()
@@ -42,9 +52,19 @@ func _ready() -> void:
 	player.position=markers.get_node("spawn").position
 	player.spawn=player.position
 	add_child(player)
+	soundscape = AUDIO.new()
+	soundscape.name = "Soundscape"
+	add_child(soundscape)
+	if get_tree().has_meta("town_reset_cue"):
+		get_tree().remove_meta("town_reset_cue")
+		soundscape.play_feedback(AUDIO.RESET)
 	using_gamepad = not Input.get_connected_joypads().is_empty()
 	Input.joy_connection_changed.connect(on_joy_connection_changed)
 	make_hud()
+	clock.phase_changed.connect(on_phase_changed)
+	set_apparitions_night(clock.is_night())
+	refresh_clock(0.0)
+	update_hillside_lighting()
 	refresh_journal()
 	if not DisplayServer.get_name()=="headless":
 		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
@@ -96,13 +116,13 @@ func light_town() -> void:
 	town_environment=settings
 	atmosphere.environment=settings
 	add_child(atmosphere)
-	moon=DirectionalLight3D.new()
-	moon.rotation_degrees=Vector3(-51,-36,0)
-	moon.light_color=Color("#b5c6e5")
-	moon.light_energy=TOWN_MOON_ENERGY
-	moon.shadow_enabled=true
-	moon.directional_shadow_max_distance=42
-	add_child(moon)
+	sky_light=DirectionalLight3D.new()
+	sky_light.rotation_degrees=Vector3(-51,-36,0)
+	sky_light.light_color=MOON_COLOR
+	sky_light.light_energy=TOWN_MOON_ENERGY
+	sky_light.shadow_enabled=true
+	sky_light.directional_shadow_max_distance=42
+	add_child(sky_light)
 	point_light(Vector3(.95,2.16,-8.5),Color("#ffc272"),1.9,5.5)
 	point_light(Vector3(-2.35,2.50,-8.5),Color("#e49856"),1.1,5)
 	point_light(Vector3(-8.26,1.54,-11.48),Color("#efc080"),.56,2.4)
@@ -112,20 +132,40 @@ func light_town() -> void:
 
 func update_hillside_lighting() -> void:
 	hillside.update_ambience(player.global_position)
-	# Darken gradually after leaving the east bank. Fog pools lower down by the creek.
 	var east := player.global_position.x
-	var night := smoothstep(20.0, 33.0, east)
-	var valley := night * (1.0 - smoothstep(5.0, 20.0, absf(east - 40.0)))
-	if is_equal_approx(night, hillside_night) and is_equal_approx(valley, creek_mist):
-		return
-	hillside_night = night
-	creek_mist = valley
-	town_environment.background_color = TOWN_SKY.lerp(HILLSIDE_SKY, night)
-	town_environment.fog_light_color = TOWN_FOG.lerp(HILLSIDE_FOG, night)
-	town_environment.fog_density = lerpf(TOWN_FOG_DENSITY, .023, night) + .012 * valley
-	town_environment.ambient_light_color = TOWN_AMBIENT.lerp(HILLSIDE_AMBIENT, night)
-	town_environment.ambient_light_energy = lerpf(TOWN_AMBIENT_ENERGY, .145, night)
-	moon.light_energy = lerpf(TOWN_MOON_ENERGY, .16, night)
+	var hillside_blend := smoothstep(20.0, 33.0, east)
+	var valley := hillside_blend * (1.0 - smoothstep(5.0, 20.0, absf(east - 40.0)))
+	var day: float = clock.daylight()
+	town_environment.background_color = TOWN_SKY.lerp(HILLSIDE_SKY, hillside_blend).lerp(DAY_SKY, day)
+	town_environment.fog_light_color = TOWN_FOG.lerp(HILLSIDE_FOG, hillside_blend).lerp(DAY_FOG, day)
+	var night_fog := lerpf(TOWN_FOG_DENSITY, .023, hillside_blend) + .012 * valley
+	town_environment.fog_density = lerpf(night_fog, .008 + .003 * valley, day)
+	town_environment.ambient_light_color = TOWN_AMBIENT.lerp(HILLSIDE_AMBIENT, hillside_blend).lerp(DAY_AMBIENT, day)
+	town_environment.ambient_light_energy = lerpf(lerpf(TOWN_AMBIENT_ENERGY, .145, hillside_blend), .47, day)
+	sky_light.light_color = MOON_COLOR.lerp(SUN_COLOR, day)
+	sky_light.light_energy = lerpf(lerpf(TOWN_MOON_ENERGY, .16, hillside_blend), 1.05, day)
+	var sun_position := clampf((clock.hour - 6.0) / 12.0, 0.0, 1.0)
+	var sun := Vector3(-lerpf(15.0, 58.0, sin(PI * sun_position)), lerpf(-74.0, 28.0, sun_position), 0.0)
+	sky_light.rotation_degrees = Vector3(-51.0, -36.0, 0.0).lerp(sun, day)
+
+func set_apparitions_night(night: bool) -> void:
+	for apparition in apparitions.get_children():
+		apparition.set_night_active(night)
+	innkeeper.set_night_active(night)
+
+func on_phase_changed(night: bool) -> void:
+	set_apparitions_night(night)
+	phase_notice = 4.5
+
+func refresh_clock(delta: float) -> void:
+	phase_notice = maxf(phase_notice - delta, 0.0)
+	var minutes := floori(clock.hour * 60.0)
+	var phase := "黑夜" if clock.is_night() else "白天"
+	if phase_notice > 0.0:
+		phase = "暮鼓 · 入夜" if clock.is_night() else "晨钟 · 天明"
+	var text := "%02d:%02d  %s" % [floori(clock.hour), minutes % 60, phase]
+	if clock_label.text != text:
+		clock_label.text = text
 
 func point_light(at: Vector3, color: Color, energy: float, distance: float) -> OmniLight3D:
 	var light := OmniLight3D.new()
@@ -142,13 +182,19 @@ func make_hud() -> void:
 	add_child(hud)
 	var font:=SystemFont.new()
 	font.font_names=PackedStringArray(["Noto Sans CJK SC","Microsoft YaHei","PingFang SC","Heiti SC"])
-	for label: Label in [journal,controls,prompt]:
+	for label: Label in [journal,controls,prompt,clock_label]:
 		label.add_theme_font_override("font",font)
 		label.add_theme_color_override("font_color",Color("#ece2cc"))
 		label.add_theme_color_override("font_outline_color",Color("#171c20"))
 		label.add_theme_constant_override("outline_size",7)
 		label.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		hud.add_child(label)
+	clock_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	clock_label.offset_left = -232
+	clock_label.offset_right = -24
+	clock_label.offset_top = 18
+	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	clock_label.add_theme_font_size_override("font_size", 21)
 	journal.position=Vector2(24,18)
 	journal.add_theme_font_size_override("font_size",24)
 	controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -223,19 +269,28 @@ func choose_target() -> String:
 	return nearest
 
 func interact(key: String) -> void:
-	if ITEMS.has(key):
-		found[key]=true
-		item_nodes[key].hide()
+	if ITEMS.has(key) and not found.has(key):
+		var item: Node3D = item_nodes[key]
+		soundscape.play_prop(item.global_position, ITEM_SOUNDS[key], -9.)
+		found[key] = true
+		item.hide()
 	elif key=="hook" and found.size()==ITEMS.size() and not ritual_done:
 		hanging_lantern=LANTERN.instantiate()
 		hanging_lantern.position=markers.get_node("ritual_hook").position
 		add_child(hanging_lantern)
 		point_light(hanging_lantern.position-Vector3.UP*.22,Color("#ffd082"),2.15,5.3)
 		ritual_done=true
+		soundscape.play_prop(hanging_lantern.global_position, AUDIO.HANG, -8.)
+	elif key == "hook" and not ritual_done:
+		soundscape.play_feedback(AUDIO.BLOCKED)
 	refresh_journal()
 
 func _physics_process(delta: float) -> void:
+	clock.advance(delta)
+	refresh_clock(delta)
 	update_hillside_lighting()
+	soundscape.update_soundscape(player.global_position, clock.is_night(), delta)
+	innkeeper.advance(player.global_position, player.camera, delta)
 	for apparition in apparitions.get_children():
 		apparition.advance(player.global_position, player.camera, delta)
 	target=choose_target()
@@ -249,6 +304,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("interact"):
 		interact(target)
 	if Input.is_action_just_pressed("restart"):
+		get_tree().set_meta("town_reset_cue", true)
 		get_tree().reload_current_scene()
 
 func _unhandled_input(event: InputEvent) -> void:

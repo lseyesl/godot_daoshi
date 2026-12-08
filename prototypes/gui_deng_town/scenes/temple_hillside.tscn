@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/temple_hillside.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/temple-hillside.glb" id="2"]
@@ -9,6 +9,8 @@
 [ext_resource type="Shader" path="res://assets/temple-ground-mist.gdshader" id="6"]
 [ext_resource type="AudioStream" path="res://assets/ambience/creek-current.wav" id="7"]
 [ext_resource type="AudioStream" path="res://assets/ambience/bamboo-wind.wav" id="8"]
+
+[ext_resource type="PackedScene" path="res://scenes/town_clock.tscn" id="9"]
 
 [sub_resource type="ShaderMaterial" id="CreekMaterial"]
 shader = ExtResource("4")
@@ -38,6 +40,8 @@ water_surface = SubResource("CreekMaterial")
 [node name="RuinedTemple" parent="." instance=ExtResource("3")]
 position = Vector3(100, 4.8, -27)
 rotation = Vector3(0, -1.5707963, 0)
+
+[node name="TownClock" parent="RuinedTemple" instance=ExtResource("9")]
 
 [node name="TrailLantern" parent="." instance=ExtResource("5")]
 position = Vector3(20.75, 1.85, -11.66)

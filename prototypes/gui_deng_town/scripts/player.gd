@@ -2,6 +2,38 @@ extends CharacterBody3D
 
 const SKIN := preload("res://assets/shen-zhao.glb")
 const CLIPS := preload("res://assets/shen-zhao-locomotion-library.res")
+const AUDIO := preload("res://scripts/town_audio.gd")
+const GEAR := preload("res://assets/foley/gear.ogg")
+const STEPS := {
+	&"stone": [
+		preload("res://assets/foley/stone-step-1.ogg"),
+		preload("res://assets/foley/stone-step-2.ogg"),
+		preload("res://assets/foley/stone-step-3.ogg"),
+		preload("res://assets/foley/stone-step-4.ogg"),
+	],
+	&"wood": [
+		preload("res://assets/foley/wood-step-1.ogg"),
+		preload("res://assets/foley/wood-step-2.ogg"),
+		preload("res://assets/foley/wood-step-3.ogg"),
+		preload("res://assets/foley/wood-step-4.ogg"),
+	],
+	&"earth": [
+		preload("res://assets/foley/earth-step-1.ogg"),
+		preload("res://assets/foley/earth-step-2.ogg"),
+		preload("res://assets/foley/earth-step-3.ogg"),
+		preload("res://assets/foley/earth-step-4.ogg"),
+	],
+}
+const PUSH_OFF := {
+	&"stone": preload("res://assets/foley/stone-push.ogg"),
+	&"wood": preload("res://assets/foley/wood-push.ogg"),
+	&"earth": preload("res://assets/foley/earth-push.ogg"),
+}
+const LANDING := {
+	&"stone": preload("res://assets/foley/stone-land.ogg"),
+	&"wood": preload("res://assets/foley/wood-land.ogg"),
+	&"earth": preload("res://assets/foley/earth-land.ogg"),
+}
 const WALK := 1.05
 const RUN := 2.85
 const MOUSE_LOOK_SENSITIVITY := 0.0032
@@ -18,6 +50,11 @@ var launched := false
 var landed := false
 var spawn := Vector3.ZERO
 var playback_enabled := true
+var foot_sound: AudioStreamPlayer3D
+var gear_sound: AudioStreamPlayer3D
+var step_distance := 0.0
+var gear_cooldown := 0.0
+var last_step := -1
 
 func _ready() -> void:
 	collision_layer=2
@@ -40,6 +77,9 @@ func _ready() -> void:
 	animation.remove_animation_library("")
 	animation.add_animation_library("",CLIPS)
 	idle()
+	foot_sound = AUDIO.emitter(self, "Footsteps", Vector3.UP * .08, 7., 2.6)
+	gear_sound = AUDIO.emitter(self, "ClothAndBelt", Vector3.UP * .96, 6., 2.)
+	gear_sound.stream = GEAR
 	camera_radius.radius=.17
 	camera.fov=64
 	camera.near=.055
@@ -83,6 +123,10 @@ func reset_at(target: Vector3) -> void:
 	jump_time=-1
 	launched=false
 	landed=false
+	step_distance = 0.
+	gear_cooldown = 0.
+	foot_sound.stop()
+	gear_sound.stop()
 	idle()
 
 func _physics_process(delta: float) -> void:
@@ -96,6 +140,8 @@ func _physics_process(delta: float) -> void:
 	var direction:=Basis(Vector3.UP,orbit_yaw)*Vector3(axes.x,0,axes.y)
 	var running:=Input.is_action_pressed("run")
 	var on_ground:=is_on_floor()
+	var angle_before := model.rotation.y
+	gear_cooldown = maxf(gear_cooldown - delta, 0.)
 	if Input.is_action_just_pressed("jump") and on_ground and jump_time<0:
 		jump_time=0
 		launched=false
@@ -105,6 +151,9 @@ func _physics_process(delta: float) -> void:
 	if jump_time>=0:
 		jump_time+=delta
 		if not launched and jump_time>=11.0/30.0:
+			play_foot(PUSH_OFF[surface_at_feet()], -16.)
+			play_gear(-17.)
+			step_distance = 0.
 			velocity.y=3.27
 			launched=true
 		elif not on_ground:
@@ -134,7 +183,66 @@ func _physics_process(delta: float) -> void:
 				animation.play(clip,.13)
 		elif animation.is_playing():
 			idle()
+	var impact_speed := -velocity.y
 	move_and_slide()
+	if is_on_floor():
+		if not on_ground and impact_speed > 1.5:
+			play_foot(LANDING[surface_at_feet()], lerpf(-16., -8., clampf(impact_speed / 6., 0., 1.)))
+			play_gear(-17.)
+			step_distance = 0.
+		elif jump_time < 0. and moving:
+			var travel := get_position_delta()
+			step_distance += Vector2(travel.x, travel.z).length()
+			var stride := .94 if running else .54
+			if step_distance >= stride:
+				step_distance = fmod(step_distance, stride)
+				play_step(running)
+		elif not moving:
+			step_distance = 0.
+		if moving and absf(angle_difference(angle_before, model.rotation.y)) > .16:
+			play_gear(-26.)
 	if global_position.y < -3.0:
 		reset_at(spawn)
 	update_camera()
+
+
+func surface_at_feet() -> StringName:
+	var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * .22, global_position - Vector3.UP * .30, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	var part: Node = hit.get("collider")
+	while is_instance_valid(part):
+		var id := String(part.get_meta("module_id", ""))
+		if id.begins_with("floor_") or part.name == &"FerryWaitingShelter":
+			return &"wood"
+		if id in ["earth", "bank"] or part.name.begins_with("Ground_") or part.name.begins_with("Collision_"):
+			return &"earth"
+		if not id.is_empty():
+			return &"stone"
+		part = part.get_parent()
+	return &"stone"
+
+
+func play_step(running: bool) -> void:
+	var variants: Array = STEPS[surface_at_feet()]
+	var index := randi_range(0, variants.size() - (2 if last_step >= 0 else 1))
+	if last_step >= 0 and index >= last_step:
+		index += 1
+	last_step = index
+	play_foot(variants[index], -11. if running else -17.)
+	play_gear(-22. if running else -28.)
+
+
+func play_foot(stream: AudioStream, gain: float) -> void:
+	foot_sound.stream = stream
+	foot_sound.pitch_scale = randf_range(.91, 1.06)
+	foot_sound.volume_db = gain
+	foot_sound.play()
+
+
+func play_gear(gain: float) -> void:
+	if gear_cooldown > 0.:
+		return
+	gear_sound.pitch_scale = randf_range(.85, 1.09)
+	gear_sound.volume_db = gain
+	gear_sound.play()
+	gear_cooldown = .27

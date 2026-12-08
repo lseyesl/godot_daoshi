@@ -1,11 +1,15 @@
 extends Node3D
-## A short, repeatable-on-reload sighting with no physics body or player lock.
+## A night-only sighting with no physics body or player lock.
 
+const AUDIO := preload("res://scripts/town_audio.gd")
+const ARRIVAL := preload("res://assets/foley/spirit-in.ogg")
+const DEPARTURE := preload("res://assets/foley/spirit-out.ogg")
 const SPECTRAL := preload("res://assets/apparition.gdshader")
 const FADE_IN := .8
 const FADE_OUT := 1.45
 
 @export var figure_path: NodePath = ^"Figure"
+@export var signature_sound: AudioStream
 @export var persistent := false
 @export var radius := 6.0
 @export var sight_height := 1.15
@@ -26,15 +30,21 @@ var pigments: Array[ShaderMaterial] = []
 var started := false
 var seen := false
 var age := 0.0
-var initial_yaw := 0.0
-var initial_roll := 0.0
+var initial_transform: Transform3D
+var night_active := false
 var accent_energy := 0.0
 var motion: AnimationPlayer
 var motion_clip := &""
+var manifestation_audio: AudioStreamPlayer3D
+var signature_audio: AudioStreamPlayer3D
 
 func _ready() -> void:
-	initial_yaw = figure.rotation.y
-	initial_roll = figure.rotation.z
+	initial_transform = figure.transform
+	manifestation_audio = AUDIO.emitter(figure, "ManifestationSound", Vector3.UP * sight_height, radius + 5., 3.5)
+	manifestation_audio.volume_db = -11.
+	signature_audio = AUDIO.emitter(figure, "SignatureSound", Vector3.UP * sight_height * .72, radius + 3., 3.)
+	signature_audio.stream = signature_sound
+	signature_audio.volume_db = -12.
 	var shader_by_color := {}
 	for mesh: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -71,41 +81,72 @@ func _ready() -> void:
 			motion.speed_scale = .51
 	if accent:
 		accent_energy = accent.light_energy
-	if persistent:
-		set_manifestation(1.0)
-	else:
-		figure.hide()
-		if accent:
-			accent.hide()
+	apply_visibility(false)
+
+func set_night_active(active: bool) -> void:
+	if night_active == active:
+		return
+	night_active = active
+	age = 0.0
+	started = false
+	seen = false
+	figure.transform = initial_transform
+	if motion:
+		motion.stop()
+	manifestation_audio.stop()
+	signature_audio.stop()
+	apply_visibility(active and persistent)
+
+func apply_visibility(shown: bool) -> void:
+	figure.visible = shown
+	if accent:
+		accent.visible = shown
+	set_manifestation(1.0 if shown else 0.0)
 
 func advance(player_position: Vector3, camera: Camera3D, delta: float) -> void:
-	if seen or persistent:
+	if not night_active or seen:
+		return
+	if persistent:
+		if not started and can_be_seen(player_position, camera):
+			started = true
+			play_arrival()
 		return
 	if not started:
 		if not can_be_seen(player_position, camera):
 			return
 		started = true
 		figure.show()
+		play_arrival()
 		if accent:
 			accent.show()
 		if not motion_clip.is_empty():
 			motion.play(motion_clip)
+	var previous_age := age
 	age += delta
 	var duration := FADE_IN + dwell + FADE_OUT
 	if age >= duration:
 		seen = true
-		figure.hide()
 		if motion:
 			motion.stop()
-		if accent:
-			accent.hide()
+		apply_visibility(false)
 		return
+	if previous_age < FADE_IN + dwell and age >= FADE_IN + dwell:
+		manifestation_audio.stream = DEPARTURE
+		manifestation_audio.play()
 	var amount := smoothstep(0.0, FADE_IN, age) * (1.0 - smoothstep(FADE_IN + dwell, duration, age))
 	var travel := smoothstep(FADE_IN * .4, duration - .25, age)
-	figure.position = drift * travel + Vector3.UP * sin(age * 2.7) * hover
-	figure.rotation.y = initial_yaw + turn * travel
-	figure.rotation.z = initial_roll + sin(age * 1.71) * sway
+	figure.position = initial_transform.origin + drift * travel + Vector3.UP * sin(age * 2.7) * hover
+	var initial_rotation := initial_transform.basis.get_euler()
+	figure.rotation.y = initial_rotation.y + turn * travel
+	figure.rotation.z = initial_rotation.z + sin(age * 1.71) * sway
 	set_manifestation(amount)
+
+func play_arrival() -> void:
+	manifestation_audio.stream = ARRIVAL
+	manifestation_audio.play()
+	if signature_audio.stream:
+		signature_audio.play()
+
 
 func set_manifestation(amount: float) -> void:
 	for pigment in pigments:

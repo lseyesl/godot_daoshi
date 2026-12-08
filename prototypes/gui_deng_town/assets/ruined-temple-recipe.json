@@ -3472,33 +3472,6 @@
       "yaw": 0
     },
     {
-      "part": "temple_bell_pavilion",
-      "p": [
-        15.77,
-        1.7,
-        0
-      ],
-      "yaw": 0
-    },
-    {
-      "part": "temple_bell_roof",
-      "p": [
-        15.77,
-        1.7,
-        0
-      ],
-      "yaw": 0
-    },
-    {
-      "part": "temple_bronze_bell",
-      "p": [
-        15.77,
-        1.7,
-        0
-      ],
-      "yaw": 0
-    },
-    {
       "part": "temple_water_basin",
       "p": [
         6.9,
@@ -4576,8 +4549,13 @@
       0.04
     ],
     "EastBellCourt": [
-      15.5,
-      -3.6,
+      4.7,
+      -11.15,
+      0.04
+    ],
+    "WestDrumCourt": [
+      -4.7,
+      -11.15,
       0.04
     ],
     "WestRearPassage": [
@@ -4602,5 +4580,5 @@
     ]
   },
   "module_triangles": 105780,
-  "assembled_triangles": 278294
+  "assembled_triangles": 268112
 }

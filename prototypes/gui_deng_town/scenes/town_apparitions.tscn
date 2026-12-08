@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/apparition.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/paper-effigy-apparition.glb" id="2"]
@@ -8,11 +8,18 @@
 [ext_resource type="PackedScene" path="res://assets/spirits/paper-artisan.glb" id="5"]
 [ext_resource type="PackedScene" path="res://assets/spirits/ferry-worker.glb" id="6"]
 
+[ext_resource type="AudioStream" path="res://assets/foley/paper-effigy.ogg" id="paper-effigy"]
+[ext_resource type="AudioStream" path="res://assets/foley/river-light.ogg" id="river-light"]
+[ext_resource type="AudioStream" path="res://assets/foley/temple-keeper.ogg" id="temple-keeper"]
+[ext_resource type="AudioStream" path="res://assets/foley/paper-artisan.ogg" id="paper-artisan"]
+[ext_resource type="AudioStream" path="res://assets/foley/ferry-worker.ogg" id="ferry-worker"]
+
 [node name="Apparitions" type="Node3D"]
 
 [node name="PaperEffigy" type="Node3D" parent="."]
 position = Vector3(-9.94, 0.015, 0.78)
 script = ExtResource("1")
+signature_sound = ExtResource("paper-effigy")
 radius = 6.15
 sight_height = 1.365
 dwell = 3.1
@@ -36,6 +43,7 @@ omni_range = 2.25
 [node name="RiverLight" type="Node3D" parent="."]
 position = Vector3(7.51, -0.855, -30.60)
 script = ExtResource("1")
+signature_sound = ExtResource("river-light")
 radius = 10.0
 sight_height = 1.39
 dwell = 5.1
@@ -60,6 +68,7 @@ omni_attenuation = 1.58
 [node name="TempleKeeper" type="Node3D" parent="."]
 position = Vector3(100.38, 4.82, -43.55)
 script = ExtResource("1")
+signature_sound = ExtResource("temple-keeper")
 radius = 9.4
 sight_height = 1.55
 dwell = 4.15
@@ -88,6 +97,7 @@ omni_range = 2.90
 [node name="PaperArtisan" type="Node3D" parent="."]
 position = Vector3(-7.98, 0.012, 1.03)
 script = ExtResource("1")
+signature_sound = ExtResource("paper-artisan")
 radius = 5.0
 sight_height = 1.28
 dwell = 4.05
@@ -115,6 +125,7 @@ omni_range = 2.55
 [node name="FerryWorker" type="Node3D" parent="."]
 position = Vector3(5.82, 0.166, -28.85)
 script = ExtResource("1")
+signature_sound = ExtResource("ferry-worker")
 radius = 6.5
 sight_height = 1.34
 dwell = 4.45

@@ -36,7 +36,10 @@ func build(kind: int, tree_seed: int, colour_seed := 0, distant := false) -> Arr
 	mat.roughness = .96
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	surface.set_material(mat)
-	grow()
+	if simple and species == Species.PINE:
+		grow_ridge_pine()
+	else:
+		grow()
 	surface.generate_normals()
 	return surface.commit()
 
@@ -183,3 +186,30 @@ func dead_fork(elbow: Vector3, end: Vector3, angle: float) -> void:
 		limb(b,b+branch*.32+Vector3.UP*.12,.022,0,3,bark)
 		if shape.randf()<.09:
 			crown(b,.23,.24,.16,leaf)
+
+# At a distance narrow twigs disappear. Overlap the foliage around the
+# trunk and carry each off-centre pad on a visible, tapered bough.
+func grow_ridge_pine() -> void:
+	var phase := shape.randf()*TAU
+	var height := shape.randf_range(4.7,6.7)
+	var lean := radial(phase)*shape.randf_range(.24,1.05)
+	var width := shape.randf_range(1.44,1.94)
+	var root := Vector3.DOWN*1.6
+	var bend := Vector3.UP*height*.41 + lean*.14
+	var top := Vector3.UP*height + lean
+	limb(root,bend+Vector3.UP*.09,.31,.18,5,bark)
+	limb(bend,top,.19,.045,5,bark)
+	var green := leaf.lerp(Color("203b38"),.39)
+	var fullness := shape.randf_range(.17,.24)
+	for i in 3:
+		var t := .14 + i*.33 + shape.randf_range(-.06,.06)
+		var joint := bend.lerp(top,t)
+		var radius := width*(1.0-.13*i)*shape.randf_range(.91,1.13)
+		var tint := shade(green,.68+.13*i)
+		var dir := radial(phase+i*GOLDEN_ANGLE+shape.randf_range(-.4,.4))
+		var centre := joint + dir*radius*.17
+		crown(centre,radius,radius*.93,height*fullness,tint)
+		var tip := joint+dir*radius*shape.randf_range(.87,1.21)+Vector3.UP*.18
+		limb(joint-Vector3.UP*.45,tip,.115,.044,4,bark)
+		crown(tip,radius*.73,radius*.64,radius*.54,shade(tint,1.06))
+	crown(top,width*.54,width*.56,height*fullness,green)

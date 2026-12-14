@@ -18,6 +18,15 @@ func _initialize() -> void:
 			fail("No variation in geometry")
 			return
 		print(TREE.Species.keys()[kind], " triangles ", a[Mesh.ARRAY_VERTEX].size()/3)
+	var pine := builder.build(TREE.Species.PINE,460,212,true).surface_get_arrays(0)
+	var recoloured := builder.build(TREE.Species.PINE,460,173,true).surface_get_arrays(0)
+	if pine[Mesh.ARRAY_VERTEX] != recoloured[Mesh.ARRAY_VERTEX] or pine[Mesh.ARRAY_COLOR] == recoloured[Mesh.ARRAY_COLOR]:
+		fail("Distant pine colour changed geometry or had no effect")
+		return
+	if pine[Mesh.ARRAY_VERTEX].size()/3 > 150:
+		fail("Distant pine exceeds triangle budget")
+		return
+	print("Ridge pine triangles ",pine[Mesh.ARRAY_VERTEX].size()/3)
 	var preview := preload("res://scenes/procedural_tree.tscn").instantiate()
 	root.add_child(preview)
 	await process_frame

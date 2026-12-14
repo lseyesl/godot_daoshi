@@ -5,10 +5,10 @@
 - 键鼠可用 WASD 移动，按住 Shift 跑，Space 跳，鼠标控制右肩镜头，E 调查和挂灯，R 重置，Esc 释放鼠标。
 - 手柄可用左摇杆移动，右摇杆控制镜头。按住 LB 跑，A 跳，X 调查和挂灯，View 重置。PlayStation 手柄对应 L1、×、□、Share 或 Create。游戏按最近使用的设备切换按键提示，手柄提示使用 Xbox 键名。
 - 从主街进入客栈取账簿，沿客栈南侧窄巷进后院，在杂物棚找到字条和旧灯笼，再到桥头挂灯。也可从客栈后门进后院、越过石桥探路。
-- 可在 scenes/town.tscn 调整整镇布局，在 scenes/parts 中按文件名选择独立模块并放入场景。对路、墙和梁柱等主体优先使用 0.25 m 网格吸附。建筑标准为 3 m 开间、1.5 m 半开间、3 m 楼层。每块墙的 +X 沿跨度由左到右，+Y 向上，+Z 朝外。临街民居、铺面和客栈都引用该模块库。
+- 原始模块存放在 scenes/town.tscn。正式布局由 scenes/inn_quarter.tscn 和 scripts/old_streets.gd 组成，在 scenes/parts 中按文件名选择独立模块并放入场景。对路、墙和梁柱等主体优先使用 0.25 m 网格吸附。建筑标准为 3 m 开间、1.5 m 半开间、3 m 楼层。每块墙的 +X 沿跨度由左到右，+Y 向上，+Z 朝外。临街民居、铺面和客栈都引用该模块库。
 - 仅在替换整套 Blender 导出时，使用随包提供的 town-kit.glb、town-recipe.json 和 scripts/assemble.gd 执行下方命令重建 parts 和 town 场景。通过 Godot 编辑器改过的生成场景应另存。
 
-东岸新增茶铺、粮仓、望河亭和集市门。建筑可从 scenes/buildings 独立拖入场景，组成它们的梁柱、墙件和屋顶仍可在 scenes/parts 内单独使用。新增的河柳、黑松、银杏、枯槐和街巷道具也放在 parts 中。整条东岸的摆放保存在 scenes/east_bank.tscn，主场景已经加载。
+东岸新增茶铺、粮仓、望河亭和集市门。建筑可从 scenes/buildings 独立拖入场景，组成它们的梁柱、墙件和屋顶仍可在 scenes/parts 内单独使用。新增的河柳、黑松、银杏、枯槐和街巷道具也放在 parts 中。scenes/east_bank.tscn 保留旧岸线布局供查阅。
 
 ```sh
 godot --headless --path . --script scripts/assemble.gd
@@ -21,18 +21,15 @@ godot --headless --path . --script scripts/assemble_east_bank.gd
 
 ## 东岸山径与破败寺院
 
-从原石桥过河，沿东岸走到「旧寺山径」路牌后转向镇外。小径穿过竹林，跨过溪桥，再沿折线升高至约 4.8 米的石砌台地。扩建寺院位于台地上，保留前院、中院、东西偏院和藏经院，原镇的出生点和桥头流程沿用同一主场景。
+从南口绕过更楼，到客栈前沿封门铺向西折回桥头。过桥向南，绕过染坊到山脚。西街在标高 0 至 6 米间逐级上升。北面的井巷连到高巷，东岸有渡口和水磨两条回路。47 个建筑地块包括保留的客栈及纸扎铺。为容纳可进入的工作间，纸扎铺与 30 号地块互换，船棚改在东岸。其余铺面和民居以外观为主。
 
-山径两侧分布阔叶树、松树、溪边枯树和成组山石。低处用蕨草、野花和溪岸芦草覆盖。大树主干与大山石带有碰撞，花草沿路缘分布。
+上山主线从东街起，水平展开约 179 米。先过溪桥和竹林，半山亭朝东北可见两级瀑布。穿过坟地和栈道，沿北侧石脊至听瀑台后南折，再登石阶到标高 32 米的旧寺。原寺院整体平移，院墙和山门保持原有相对位置。旧山径 GLB 仅供参考。
 
-出东岸后，环境光逐步压低，冷雾在溪谷最浓。溪桥和寺门的灯笼提供暖色路标，流水与林风是随位置变化的环境声。
+### 修改布局
 
-`scenes/temple_hillside.tscn` 组装地形、桥、溪流与寺院，可独立编辑。山径 GLB 由仓库根目录下的 Blender 脚本生成。
-
-```sh
-blender -b --python-exit-code 1 --python scripts/blender/build_temple_hillside.py -- \
-  prototypes/gui_deng_town/assets /tmp/temple-hillside.blend
-```
+- 第二版街区与河网、第三版山路控制点编入 terrain/plan.gd。运行时无需外部规划文件。仓库内可运行 `python3 tools/sync_terraces.py` 从 docs/level 重建该资源与客栈场景。同步前备份手改内容。
+- 地形改动须备份 terrain/regions 后运行 `godot --headless --script terrain/bake.gd -- --replace`。路面和景物在运行时组装，编辑器静态视口中只会显示预置部分。
+- `godot --headless --fixed-fps 60 --script tests/terraces.gd` 检查八条支巷、客栈、纸扎铺、渡口、调查挂灯、鬼影及三处观瀑机位。采样检查物理射线和镜头视锥，不计算雾、非碰撞植被或透明度。
 
 ## 归灯镇河街夜景
 
@@ -57,8 +54,38 @@ blender -b --python-exit-code 1 --python scripts/blender/build_temple_hillside.p
 
 石板路和石桥、木地板和渡口等候亭、碎石山径分别使用不同脚步。跳起和落地跟随脚下材质，走跑时可听见衣摆和腰带。三件调查物与桥头挂灯各有自己的声音。白天鸟声与夜间虫声平滑切换，河水按距离衰减，客栈、纸扎铺和旧寺殿内会压低户外声。六处亡魂各有现身提示和贴身声，短暂显现的五处另有消退声，清晨停止亡魂声音。 [新增音效来源与许可证](assets/foley/README.md)
 
+## 暮鼓 · 山谷灰盒
+
+从主场景运行。外圈山体、河谷、南侧支流和入镇古道由 `scripts/valley.gd` 在运行时生成，编辑器中的原始街区与地形 GLB 保持原样。镇碑朝南，过第一座桥到镇门，再沿主街到原来的挂灯桥。第一次进入镇南街区前，游戏时间最晚停在 17:30，之后恢复完整昼夜循环。深水及越界回到最近的稳定地面，保留调查进度。
+
+- 扩建时先修改 `margin()` 中各区边界。新区域与老区取最小值，山体、林带及越界检查共用同一个边界。默认 Godot +X 向东，-Z 向北。
+- 南路中心由 `lane()` 定义，路面高度由 `grade()` 定义。支流在 Z=32 至 39 米之间，桥宽 2.5 米。镇内旧河道保持原宽，上下游从 Z=-51 和 15 米处接出。
+- 溪桥标高 3 米，旧寺根节点位于 (129, 32, −27)。山门前 2.5 米为原有寺院台基外沿。
+- 修改后运行 `godot --headless --fixed-fps 60 --script tests/valley_route.gd`，自动检查从山口跑至前院的路线、暮鼓时段、落水与四面越界恢复。测试需要先完成资源导入。
+
+本阶段只封闭地形。镇外山口暂由岩壁封住，尚未连接终章回返和信件事件。
+
 ## 程序化树木
 
 在编辑器打开 `scenes/procedural_tree.tscn`，选中根节点，在检查器切换山松、枯槐、垂柳、银杏。修改 Tree Seed 重新长出枝干和树冠，修改 Colour Seed 仅改变树皮和叶色。Distant 为远景简模，树根延伸到地面以下以适应坡面。单树预览不含碰撞，放置时可按需要另配。
 
-运行 `godot --headless --script tests/tree_generator.gd` 检查四个树种的种子复现、独立换色和预览刷新。
+在 `scenes/main.tscn` 选中 Valley，展开 Procedural Trees。这里修改的参数在重新运行场景时生效。
+
+| 参数 | 默认值 | 作用 |
+|---|---:|---|
+| Forest Seed | 93712 | 古道与山坡的分布、树形和初始颜色。镇内固定树位只换外观 |
+| Colour Seed | 212 | 只改色，保留位置和形状 |
+| Ridge Density | 1 | 山坡采样密度，范围 0–2，不影响古道 |
+| Dead Fraction | 0.22 | 古道旁枯槐出现概率，范围 0–1 |
+
+近景树使用独立网格。山坡复用 8 种简化山松，按树型和空间分区批量绘制。街区使用独立地基碰撞，古道使用树干碰撞。登山路沿线另有竹林与山松。运行 `godot --headless --script tests/tree_generator.gd` 检查四个树种的种子复现、独立换色和预览刷新。
+
+## River Water · 动态河道
+
+插件安装和参数见 [插件说明](addons/river_water/README.md)。主场景运行时由 Valley 生成 MainRiver 和 SouthFork，替换原有静态河面。TempleHillside 将山溪分为三个水段，以 14 米和 10 米的水帘相接。普通水段使用同一个着色器，各自有独立流速、波幅和光照参数。独立编辑旧街区时仍会看到静态占位水面。
+
+运行 `godot --headless --script tests/river_water.gd` 检查网格、宽度曲线、实例隔离、暂停、逆流和冲击。镇内深水触发恢复前会在落水点产生涟漪。恢复位置由场景脚本控制。
+
+## Terrain3D 山体与程序化山石
+
+新检出后首次打开项目前，运行 `python3 tools/install_terrain3d.py` 安装固定版本的官方原生扩展。见 [地形编辑和独立场景操作](terrain/README.md)。主场景 Valley 的 Use Terrain 3D 默认启用。取消勾选会回退到粗网格。新地形从预烘焙区块读取，保留原有镇内建筑、溪桥、旧寺、昼夜与越界恢复逻辑。修改地形后运行 `godot --headless --fixed-fps 60 --script tests/valley_route.gd` 检查通行。

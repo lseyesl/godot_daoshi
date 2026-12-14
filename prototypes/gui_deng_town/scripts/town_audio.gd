@@ -20,7 +20,7 @@ const HALL_ROOM := AABB(Vector3(-4.37, .24, -10.6), Vector3(8.74, 3.92, 5.16))
 const SILENT := -60.0
 
 @onready var town: Node3D = $"../Town"
-@onready var workshop: Node3D = $"../Town/NightQuarter/PaperLanternWorkshop"
+@onready var workshop: Node3D = $"../Town/Terraces/PaperLanternWorkshop"
 @onready var temple: Node3D = $"../Town/TempleHillside/RuinedTemple"
 @onready var birds := make_bed("DayBirds", BIRDS)
 @onready var insects := make_bed("NightInsects", INSECTS)
@@ -47,7 +47,7 @@ func _ready() -> void:
 		water.stream = loop_stream(RIVER)
 		water.volume_db = -17.
 		river.append(water)
-	for anchor: Node3D in [town.get_node("Markers/sample_inn_inside"), workshop, town.get_node("NightQuarter/FerryWaitingShelter"), temple.get_node("Markers/HallEntrance")]:
+	for anchor: Node3D in [town.get_node("Markers/sample_inn_inside"), workshop, town.get_node("Terraces/FerryWaitingShelter"), temple.get_node("Markers/HallEntrance")]:
 		var creak := emitter(self, "TimberCreak", anchor.global_position + Vector3.UP * 1.15, 6., 2.3)
 		creak.stream = CREAK
 		creak.volume_db = -22

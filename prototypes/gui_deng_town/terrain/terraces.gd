@@ -1,0 +1,57 @@
+extends RefCounted
+const PLAN = preload("plan.gd")
+var trail := PackedVector3Array()
+var stream := PackedVector3Array()
+var widths := PackedFloat32Array()
+var noise := FastNoiseLite.new()
+
+func _init():
+	noise.frequency=.09
+	for r in PLAN.TRAIL:
+		trail.append(Vector3(r[0],r[1],r[2]))
+		widths.append(r[3])
+	for r in PLAN.STREAM:
+		stream.append(Vector3(r[1],r[2],r[3]))
+
+static func street(x:float,z:float)->float:
+	return 3.*smoothstep(10.,20.,-x)+3.*smoothstep(21.,31.,-x) + (1.-smoothstep(6.,12.,absf(x)))*smoothstep(2.,11.,z)*(1.-smoothstep(12.,19.,z))+.5*smoothstep(15.,20.,x)
+
+func flat(p):return Vector2(p.x,p.z)
+func nearest(p,curve,trail):
+	var best=Vector3(10000,0,0)
+	for i in range(1,curve.size()):
+		var a=flat(curve[i-1])
+		var v=flat(curve[i])-a
+		var f=clampf((p-a).dot(v)/v.length_squared(),0,1)
+		var w=lerpf(widths[i-1],widths[i],f)*.5 if trail else 2.1
+		var dist=p.distance_to(a+v*f)-w
+		if dist<best.x:best=Vector3(dist,lerpf(curve[i-1].y,curve[i].y,f),i)
+	return best
+
+func surface(x:float,z:float,original:float)->float:
+	if z > 20 or z < -83 or x < -54 or x > 181:return original
+	var h:=street(x,z)-.08
+	var p:=Vector2(x,z)
+	if x>=19:
+		var r:Vector3=nearest(p,trail,true)
+		# Cut the approach under the landing before the existing temple apron.
+		if x>=86 and x<97.5 and absf(z+27)<3.4:
+			r.y=minf(r.y,27.+5.*clampf((x-89.)/8.35,0.,1.))
+		var n:=noise.get_noise_2d(x,z)
+		var hill:=.31*(x-34)+maxf(0.,-z-61)*1.45+6*n
+		if z< -43:
+			var shelf:=3+.1*(x-63)+10*smoothstep(77,80,x)+14*smoothstep(102,105,x)
+			hill=lerpf(hill,shelf+maxf(0.,-z-60)*1.5+4*n,smoothstep(43,54,-z))
+		hill=lerpf(hill,31.94,smoothstep(96,100,x)*smoothstep(-54,-50,z)*(1.-smoothstep(-3,5,z)))
+		hill=lerpf(r.y-.31,hill,smoothstep(.65,6,r.x))
+		h=lerpf(h,hill,smoothstep(34,46,x))
+		h=lerpf(h,r.y-.31,(1.-smoothstep(.45,2.,r.x))*smoothstep(19,24,x))
+	if x>=9:
+		var w:Vector3=nearest(p,stream,false)
+		h=lerpf(w.y-.72,h,smoothstep(.38,2.8,w.x))
+	if absf(x-8)<4.5:
+		h=lerpf(-1.65,h,smoothstep(3.,4.5,absf(x-8)))
+	var edge:=minf(minf(x+54,181-x),minf(20-z,z+83))
+	if x<26:edge=minf(edge,(z+56.)*3.)
+	edge=minf(edge,20.-z-8.*smoothstep(38,50,x))
+	return lerpf(original,h,smoothstep(0.,11.,edge))

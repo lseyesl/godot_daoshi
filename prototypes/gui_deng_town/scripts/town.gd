@@ -13,7 +13,7 @@ const HILLSIDE_SKY := Color("#192431")
 const HILLSIDE_FOG := Color("#2d414a")
 const HILLSIDE_AMBIENT := Color("#8ea6b6")
 const DAY_SKY := Color("#96b2c0")
-const DAY_FOG := Color("#bac9c9")
+const DAY_FOG := Color("#798f98")
 const DAY_AMBIENT := Color("#c9d7dd")
 const SUN_COLOR := Color("#ffe6c2")
 const MOON_COLOR := Color("#b5c6e5")
@@ -31,6 +31,7 @@ var item_nodes: Dictionary = {}
 var found: Dictionary = {}
 var hanging_lantern: Node3D
 var ritual_done := false
+var arrived := false
 var prompt := Label.new()
 var journal := Label.new()
 var controls := Label.new()
@@ -43,6 +44,9 @@ var sky_light: DirectionalLight3D
 var soundscape: AUDIO
 
 func _ready() -> void:
+	var quarter=preload("res://scripts/old_streets.gd").new()
+	quarter.name="Terraces"
+	town.add_child(quarter)
 	batch_static_visuals()
 	light_town()
 	for node: Node3D in get_tree().get_nodes_in_group("town_collectible"):
@@ -52,6 +56,8 @@ func _ready() -> void:
 	player.position=markers.get_node("spawn").position
 	player.spawn=player.position
 	add_child(player)
+	if $Valley.terrain:
+		$Valley.terrain.clipmap_target = player.camera
 	soundscape = AUDIO.new()
 	soundscape.name = "Soundscape"
 	add_child(soundscape)
@@ -72,7 +78,7 @@ func _ready() -> void:
 func batch_static_visuals() -> void:
 	# Keep editable part instances and collisions. Batch repeated static visuals at runtime.
 	var cells := {}
-	for model: MeshInstance3D in town.find_children("Visual","MeshInstance3D",true,false):
+	for model: MeshInstance3D in find_children("Visual","MeshInstance3D",true,false):
 		var part := model.get_parent() as Node3D
 		if part.is_in_group("town_collectible") or not part.has_meta("module_id"):
 			continue
@@ -110,6 +116,7 @@ func light_town() -> void:
 	settings.ambient_light_energy=TOWN_AMBIENT_ENERGY
 	settings.tonemap_mode=Environment.TONE_MAPPER_FILMIC
 	settings.fog_enabled=true
+	settings.fog_sun_scatter=0.0
 	settings.fog_light_color=TOWN_FOG
 	settings.fog_density=TOWN_FOG_DENSITY
 	settings.fog_sky_affect=.32
@@ -136,6 +143,11 @@ func update_hillside_lighting() -> void:
 	var hillside_blend := smoothstep(20.0, 33.0, east)
 	var valley := hillside_blend * (1.0 - smoothstep(5.0, 20.0, absf(east - 40.0)))
 	var day: float = clock.daylight()
+	hillside.curtain.set_shader_parameter("daylight",day)
+	for water in [$Valley.main_river, $Valley.tributary] + hillside.channels:
+		if not is_equal_approx(water.daylight, day):
+			water.daylight = day
+	town_environment.tonemap_exposure = lerpf(1.0, .64, day)
 	town_environment.background_color = TOWN_SKY.lerp(HILLSIDE_SKY, hillside_blend).lerp(DAY_SKY, day)
 	town_environment.fog_light_color = TOWN_FOG.lerp(HILLSIDE_FOG, hillside_blend).lerp(DAY_FOG, day)
 	var night_fog := lerpf(TOWN_FOG_DENSITY, .023, hillside_blend) + .012 * valley
@@ -143,7 +155,7 @@ func update_hillside_lighting() -> void:
 	town_environment.ambient_light_color = TOWN_AMBIENT.lerp(HILLSIDE_AMBIENT, hillside_blend).lerp(DAY_AMBIENT, day)
 	town_environment.ambient_light_energy = lerpf(lerpf(TOWN_AMBIENT_ENERGY, .145, hillside_blend), .47, day)
 	sky_light.light_color = MOON_COLOR.lerp(SUN_COLOR, day)
-	sky_light.light_energy = lerpf(lerpf(TOWN_MOON_ENERGY, .16, hillside_blend), 1.05, day)
+	sky_light.light_energy = lerpf(lerpf(TOWN_MOON_ENERGY, .16, hillside_blend), .69, day)
 	var sun_position := clampf((clock.hour - 6.0) / 12.0, 0.0, 1.0)
 	var sun := Vector3(-lerpf(15.0, 58.0, sin(PI * sun_position)), lerpf(-74.0, 28.0, sun_position), 0.0)
 	sky_light.rotation_degrees = Vector3(-51.0, -36.0, 0.0).lerp(sun, day)
@@ -237,7 +249,9 @@ func _input(event: InputEvent) -> void:
 			set_using_gamepad(false)
 
 func refresh_journal() -> void:
-	if ritual_done:
+	if not arrived:
+		journal.text="归灯镇\n循石灯过桥，沿古道入镇"
+	elif ritual_done:
 		journal.text="归灯镇\n桥头的灯已挂起"
 	else:
 		var objective := "调查客栈和后院" if found.size()<ITEMS.size() else "去桥头挂灯"
@@ -286,7 +300,12 @@ func interact(key: String) -> void:
 	refresh_journal()
 
 func _physics_process(delta: float) -> void:
-	clock.advance(delta)
+	$Valley.check_bounds(player)
+	if not arrived and player.position.z < $Valley.SOUTH_BANK:
+		arrived = true
+		refresh_journal()
+	if arrived or clock.hour < 17.5 or clock.is_night():
+		clock.advance(delta)
 	refresh_clock(delta)
 	update_hillside_lighting()
 	soundscape.update_soundscape(player.global_position, clock.is_night(), delta)

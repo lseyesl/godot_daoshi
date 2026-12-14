@@ -1,14 +1,12 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/town.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/town.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/inn_quarter.tscn" id="2"]
 
-[ext_resource type="PackedScene" path="res://scenes/east_bank.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://assets/spirits/bridge-innkeeper.glb" id="4"]
 
 [ext_resource type="PackedScene" path="res://scenes/temple_hillside.tscn" id="5"]
 
-[ext_resource type="PackedScene" path="res://scenes/town_night_quarter.tscn" id="6"]
 
 [ext_resource type="PackedScene" path="res://scenes/town_apparitions.tscn" id="7"]
 
@@ -16,16 +14,19 @@
 
 [ext_resource type="AudioStream" path="res://assets/foley/innkeeper.ogg" id="innkeeper"]
 
+[ext_resource type="Script" path="res://scripts/valley.gd" id="valley"]
+
 [node name="GuiDengTown" type="Node3D"]
 script = ExtResource("1")
 
 [node name="Town" parent="." instance=ExtResource("2")]
 
-[node name="EastBank" parent="Town" instance=ExtResource("3")]
 
 [node name="TempleHillside" parent="Town" instance=ExtResource("5")]
 
-[node name="NightQuarter" parent="Town" instance=ExtResource("6")]
+
+[node name="Valley" type="Node3D" parent="."]
+script = ExtResource("valley")
 
 [node name="InnkeeperSpawn" type="Marker3D" parent="."]
 position = Vector3(2.55, -0.01, -24.65)

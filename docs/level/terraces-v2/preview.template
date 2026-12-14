@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>归灯镇 · 转角视线</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#142b2c;color:#f4efe1;font:17px system-ui}main{margin:auto;max-width:1160px;display:grid;grid-template-columns:1.65fr 1fr;align-items:center;gap:4%;padding:24px}canvas{width:100%;border-radius:8px}h1{font: bold 32px serif}p{color:#b4c9bc;line-height:1.7;font-size:15px}button{font:inherit;padding:7px 12px;border:1px solid #6f887d;border-radius:5px;color:inherit;background:transparent;cursor:pointer;margin:3px}button:hover,button.active{color:#142b2c;background:#f8db95}input{width:100%;accent-color:#f8db95}output{display:block;margin:16px 0;color:#ffe19e}#result{font-size:22px;margin:20px 0}small{letter-spacing:3px;color:#eec787}@media(max-width:720px){main{display:block;padding:12px}h1{font-size:23px;margin:8px 0}canvas{max-height:48vh;object-fit:contain}}</style>
+<main><canvas width="1260" height="1150"></canvas><section><small>归灯镇　/　街巷推演</small><h1>转过街角，看见什么？</h1>
+<div id="pick"></div><div id="result"></div><input aria-label="行走进度" id="walk" type="range" min="0" max="500" value="0"><output></output><div id="jump"></div>
+<p>拖动滑块，沿红线从镇南走到山脚。白点是玩家，金色是目标。实线表示平面可见，虚线表示中间有建筑。</p>
+<p>仅按建筑占地判断。尚未计入高度、雾、门洞或镜头朝向。</p></section></main>
+<script>
+const frames=FRAMES_JSON,stops=STOPS_JSON,targets=TARGETS_JSON;
+const el=x=>document.querySelector(x),ctx=el('canvas').getContext('2d'),bg=new Image(),bar=el('#walk');
+let active=1;
+function draw(){
+ const [x,z,d,...hits]=frames[+bar.value],hit=hits[active], [u,v]=targets[active];
+ const xy=(a,b)=>[653+15*a,766+15*b];
+ ctx.drawImage(bg,80,200,1260,1150,0,0,1260,1150);
+ ctx.beginPath();ctx.moveTo(...xy(x,z));ctx.lineTo(...xy(u,v));ctx.setLineDash(hit?[15,10]:[]);ctx.strokeStyle=hit?'#a02e21':'#00644c';ctx.lineWidth=7;ctx.stroke();ctx.setLineDash([]);
+ for(const [a,b,color] of [[u,v,'#ffcb48'],[x,z,'white']]){ctx.beginPath();ctx.arc(...xy(a,b),14,0,7);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#102e30';ctx.lineWidth=5;ctx.stroke()}
+ el('#result').textContent=hit?'被'+hit+'遮挡':'视线畅通';
+ el('output').textContent='已走 '+d.toFixed(1)+' m　/　'+frames[500][2]+' m';
+ el('#pick').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===active))
+}
+function buttons(id,labels,fn){labels.forEach((label,i)=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn(i);draw()};el(id).append(b)})}
+buttons('#pick',['客栈门','桥灯','山脚牌坊'],i=>active=i);
+buttons('#jump',['镇南','客栈','桥头','桥东','山脚'],i=>bar.value=stops[i]);
+bg.onload=draw;bar.oninput=draw;bar.value=stops[1];bg.src='data:image/png;base64,IMAGE_B64';
+</script></html>

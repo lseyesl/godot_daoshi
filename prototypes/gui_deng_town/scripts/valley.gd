@@ -1,0 +1,327 @@
+extends Node3D
+## South approach, wet gorge and enclosing ridges. Coordinates follow town.tscn.
+const FIELD = preload("res://terrain/landform.gd")
+const DRESSING = preload("res://terrain/ridge_dressing.gd")
+@export var use_terrain_3d := true
+var terrain: Node3D
+const TREE = preload("res://addons/procedural_trees/tree_generator.gd")
+@export_group("Procedural trees")
+@export var forest_seed := 93712
+@export var colour_seed := 212
+@export_range(0.0, 2.0, .05) var ridge_density := 1.0
+@export_range(0.0, 1.0, .05) var dead_fraction := .22
+var ridge_meshes := {}
+const SPAN = preload("res://scenes/parts/bridge_span.tscn")
+const RAIL = preload("res://scenes/parts/bridge_rail.tscn")
+const ABUTMENT = preload("res://scenes/parts/bridge_abutment.tscn")
+const LAMP = preload("res://scenes/parts/lantern.tscn")
+const START_Z := 104.0
+const ROAD_WIDTH := 3.6
+var fallback := FIELD.new()
+const NORTH_BANK := -51.0
+const SOUTH_BANK := 15.0
+
+var rng := RandomNumberGenerator.new()
+var ground := SurfaceTool.new()
+const RIVER = preload("res://addons/river_water/river.gd")
+var main_river: RIVER
+var tributary: RIVER
+var path := SurfaceTool.new()
+var stone := SurfaceTool.new()
+var last_safe := Vector3.ZERO
+var woods := Node3D.new()
+
+static func lane(z: float) -> float:
+	return FIELD.lane(z)
+
+static func grade(z: float) -> float:
+	return FIELD.grade(z)
+
+func river(z: float) -> float:
+	return FIELD.river(z)
+
+func margin(x: float,z: float) -> float:
+	return FIELD.margin(x,z)
+
+func height(x: float, z: float) -> float:
+	if terrain:
+		return terrain.data.get_height(Vector3(x,0,z))
+	return fallback.height(x,z)
+
+func _ready() -> void:
+	rng.seed = 17409
+	woods.name = "RidgeForest"
+	add_child(woods)
+	for surface in [ground, path, stone]:
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		surface.set_smooth_group(-1)
+	if use_terrain_3d and ClassDB.class_exists("Terrain3D"):
+		terrain = load("res://terrain/foothills.tscn").instantiate()
+		terrain.clipmap_target = self
+		add_child(terrain)
+		var slopes := DRESSING.new()
+		slopes.name = "Slopes"
+		add_child(slopes)
+		slopes.populate(terrain,forest_seed,ridge_density,colour_seed)
+	else:
+		if use_terrain_3d:
+			push_warning("Terrain3D unavailable. Using the original valley mesh.")
+		build_basin()
+		finish(ground, "Gorge", true)
+	build_road()
+	build_bridge()
+	finish(path, "PilgrimRoad", true)
+	finish(stone, "Waystones", false)
+	build_water()
+	plant()
+	last_safe = Vector3(lane(START_Z), grade(START_Z)+.18, START_Z)
+	get_node("../Town/Markers/spawn").position = last_safe
+
+func quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, tint: Color) -> void:
+	for tri in [[a,b,c],[a,c,d]]:
+		surface.set_color(tint.darkened(rng.randf_range(0, .14)))
+		for p: Vector3 in tri:
+			surface.add_vertex(p)
+
+func finish(surface: SurfaceTool, title: String, solid: bool) -> void:
+	var material := StandardMaterial3D.new()
+	material.vertex_color_use_as_albedo = true
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.roughness = .96
+	surface.set_material(material)
+	surface.generate_normals()
+	var model := MeshInstance3D.new()
+	model.name = title
+	model.mesh = surface.commit()
+	add_child(model)
+	if solid:
+		model.set_meta("module_id", "earth")
+		model.create_trimesh_collision()
+		var shape := model.get_child(0).get_child(0) as CollisionShape3D
+		shape.shape.backface_collision = true
+
+func build_basin() -> void:
+	var prev: Array[Vector3] = []
+	var rows := range(-150, -66, 4) + range(-66, 144, 2) + range(144, 232, 4)
+	rows.append_array([-51, 15, 31, 33, 38, 39])
+	rows.sort()
+	for z: int in rows:
+		var row: Array[Vector3] = []
+		var center := river(z)
+		# Match the exact town quay widths. Bend just the columns near the water.
+		for u: float in range(-176,-34,5) + range(-34,4,2) + [4.5,5.5,8,10.5,11.5] + range(12,154,2) + range(154,244,5):
+			var x := u + (center-8) * (1.0-smoothstep(4, 50, absf(u-8)))
+			row.append(Vector3(x,height(x,z),z))
+		if prev:
+			for i in range(1,row.size()):
+				var a := prev[i-1]
+				var b := prev[i]
+				var c := row[i]
+				var d := row[i-1]
+				var mid := (a+b+c+d)*.25
+				if mid.z > NORTH_BANK and mid.z < SOUTH_BANK and mid.x > 4.5 and mid.x < 11.5:
+					continue
+				var steep := maxf(absf(a.y-c.y),absf(b.y-d.y))
+				var tint := Color("374438") if steep < 1.1 else Color("343f41")
+				if steep < .45 and mid.z > 18:
+					tint = Color("535039")
+				quad(ground,a,b,c,d,tint)
+		prev = row
+
+func build_water() -> void:
+	# Remove all static tiles before town.gd batches repeated meshes.
+	for part in get_node("../Town/GroundAndWater").get_children():
+		if part.get_meta("module_id","") == "river":
+			part.get_parent().remove_child(part)
+			part.queue_free()
+	main_river = RIVER.new()
+	main_river.name = "MainRiver"
+	main_river.cross_section = 1
+	main_river.width = 11.6
+	main_river.mouth_center = Vector2(12.2,35.5)
+	main_river.mouth_radius = 4.45
+	main_river.curve = Curve3D.new()
+	var distances := {}
+	for z in range(-150,229):
+		main_river.curve.add_point(Vector3(river(z),-.89,z))
+		if z in [-53,-51,15,17]:
+			distances[z] = main_river.curve.get_baked_length()
+	var profile := Curve.new()
+	profile.add_point(Vector2(0,1))
+	for z in distances:
+		var ratio := 7.0/11.6 if z == -51 or z == 15 else 1.0
+		profile.add_point(Vector2(distances[z]/main_river.curve.get_baked_length(),ratio))
+	profile.add_point(Vector2(1,1))
+	main_river.width_profile = profile
+	add_child(main_river)
+	tributary = RIVER.new()
+	tributary.name = "SouthFork"
+	tributary.width = 9.0
+	tributary.speed = .36
+	tributary.amplitude = .019
+	tributary.curve = Curve3D.new()
+	tributary.curve.add_point(Vector3(-16,-.89,35.5))
+	tributary.curve.add_point(Vector3(12.2,-.89,35.5))
+	add_child(tributary)
+
+func point(z: float, side: float, y: float) -> Vector3:
+	return Vector3(lane(z)+side,grade(z)+y,z)
+
+func build_road() -> void:
+	for z in range(15,115):
+		if z >= 32 and z < 39:
+			continue
+		var w := ROAD_WIDTH*.5
+		quad(path,point(z,-w,.043),point(z,w,.043),point(z+1,w,.043),point(z+1,-w,.043),Color("655944"))
+		for side: int in [-1,1]:
+			var edge := side * rng.randf_range(1.35,1.65)
+			quad(stone,point(z,edge,.056),point(z,edge+.21,.056),
+				point(z+.92,edge+.21,.056),point(z+.92,edge,.056),Color("58564b"))
+		if z % 3 == 0:
+			var x := rng.randf_range(-1.2,.4)
+			quad(stone,point(z,x,.061),point(z,x+1,.061),point(z+.44,x+.91,.061),
+				point(z+.46,x-.14,.061),Color("6b675c"))
+	for z in [22, 43, 62, 83, 101]:
+		var side := 2.24 if z%2 else -2.24
+		var pos := point(z,side,0)
+		block(pos+Vector3.UP*.32, Vector3(.52,.72,.52))
+		block(pos+Vector3.UP*.75, Vector3(.68,.14,.68))
+		place(LAMP,pos+Vector3.UP*1.13)
+		var light := OmniLight3D.new()
+		add_child(light)
+		light.position = pos+Vector3.UP*1.35
+		light.light_color = Color("ffb266")
+		light.omni_range = 5.0
+		light.light_energy = 1.4
+	# The town marker faces the approaching traveller.
+	var base := point(48,-2.48,0)
+	block(base+Vector3.UP*.14,Vector3(1.25,.34,.85))
+	block(base+Vector3.UP*1.38,Vector3(.89,2.25,.48))
+	block(base+Vector3.UP*2.52,Vector3(1.04,.14,.64))
+	var nameplate := Label3D.new()
+	nameplate.text = "歸\n燈\n鎮"
+	nameplate.font_size = 92
+	nameplate.pixel_size = .005
+	nameplate.modulate = Color("321d17")
+	nameplate.outline_size = 0
+	nameplate.shaded = true
+	add_child(nameplate)
+	nameplate.position = base+Vector3(0,1.44,.248)
+
+func block(at: Vector3, size: Vector3) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color("736f61")
+	mesh.material = material
+	var body := MeshInstance3D.new()
+	body.mesh = mesh
+	add_child(body)
+	body.position = at
+	body.create_trimesh_collision()
+
+func place(scene: PackedScene, at: Vector3, yaw := 0.0) -> Node3D:
+	var item: Node3D = scene.instantiate()
+	woods.add_child(item)
+	item.position = at
+	item.rotation.y = yaw
+	return item
+
+func build_bridge() -> void:
+	# Rotate the original modular bridge as a unit over the side channel.
+	var start := Vector3(1,0,32)
+	place(SPAN,start,-PI/2)
+	place(ABUTMENT,start,-PI/2)
+	place(ABUTMENT,Vector3(3.5,0,39),PI/2)
+	for dx in [.085,2.415]:
+		place(RAIL,start+Vector3.RIGHT*dx,-PI/2)
+
+func plant() -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = forest_seed
+	# Ridge trees share a small library, batched by variant and spatial cell.
+	# They need no individual bodies outside the playable area.
+	for i in range(0 if terrain else int(1750*ridge_density)):
+		var x := random.randf_range(-42,158)
+		var z := random.randf_range(-82,132)
+		var d := margin(x,z)
+		if d < 2.5 or d > 26 or absf(x-river(z)) < 6:
+			continue
+		var variant := random.randi_range(0,11)
+		if not ridge_meshes.has(variant):
+			ridge_meshes[variant] = TREE.new().build(TREE.Species.PINE,hash([forest_seed,variant]),colour_seed,true)
+		var tree := Node3D.new()
+		tree.set_meta("module_id","ridge_%d" % variant)
+		woods.add_child(tree)
+		tree.position = Vector3(x,height(x,z)-.45,z)
+		tree.rotation.y = random.randf()*TAU
+		tree.scale = Vector3.ONE*random.randf_range(.95,1.73)
+		var visual := MeshInstance3D.new()
+		visual.name = "Visual"
+		visual.mesh = ridge_meshes[variant]
+		tree.add_child(visual)
+	# Independent stream keeps close trees stable when changing ridge density.
+	random.seed = hash([forest_seed,"road"])
+	for station in range(21,114,3):
+		for side: int in [-1,1]:
+			var z := station + random.randf_range(-1.14,1.14)
+			if (z > 28 and z < 42) or random.randf()<.13:
+				continue
+			var x := lane(z)+side*random.randf_range(3.95,7.2)
+			var y := height(x,z)
+			if y < 0 or absf(x-river(z)) < 5.5:
+				continue
+			var bare := random.randf() < dead_fraction
+			var kind := TREE.Species.LOCUST if bare else TREE.Species.PINE
+			var trunk := StaticBody3D.new()
+			woods.add_child(trunk)
+			trunk.position = Vector3(x,y-.18,z)
+			trunk.rotation.y = random.randf()*TAU
+			var shape := CylinderShape3D.new()
+			shape.radius = .27 if bare else .21
+			shape.height = 2.1
+			var collider := CollisionShape3D.new()
+			collider.shape = shape
+			collider.position.y = 1.05
+			trunk.add_child(collider)
+			var model := MeshInstance3D.new()
+			model.mesh = TREE.new().build(kind,hash([forest_seed,station,side]),colour_seed)
+			trunk.add_child(model)
+	replace_town_trees()
+
+func replace_town_trees() -> void:
+	# Retain the authored positions and colliders. Unique IDs keep the static
+	# batcher from replacing all differently shaped trees with its first mesh.
+	var kinds := {"tree":TREE.Species.PINE, "tree_black_pine":TREE.Species.PINE,
+		"tree_ginkgo":TREE.Species.GINKGO, "tree_dead_locust":TREE.Species.LOCUST,
+		"tree_willow":TREE.Species.WILLOW}
+	for model: MeshInstance3D in get_node("../Town").find_children("Visual","MeshInstance3D",true,false):
+		var part := model.get_parent() as Node3D
+		var key := String(part.get_meta("module_id",""))
+		if not kinds.has(key):
+			continue
+		var tree_seed := hash([forest_seed,key,part.global_position])
+		model.mesh = TREE.new().build(kinds[key],tree_seed,colour_seed)
+		model.scale = Vector3(.82,.93,.82)
+		part.set_meta("module_id","town_tree_%d" % tree_seed)
+
+# Deep water and inaccessible ridge tops share the same recovery mechanism.
+# Do not clear the player's journal or replay the opening on a fall.
+func check_bounds(player: CharacterBody3D) -> void:
+	var p := player.position
+	var distance := margin(p.x, p.z)
+	if p.y < -.92:
+		if p.z > 31 and p.z < 40 and p.x < 12.2:
+			tributary.ripple(p)
+		elif absf(p.x-river(p.z)) < 6:
+			main_river.ripple(p)
+	# The upper pools sit well above the main river's recovery plane.
+	var underwater := false
+	if p.x>10 and p.z<14:
+		var brook:Vector3=fallback.terraces.nearest(Vector2(p.x,p.z),fallback.terraces.stream,false)
+		underwater=brook.x<0 and p.y<brook.y-.28
+	if p.y < -.92 or distance > 6.5 or underwater:
+		player.reset_at(last_safe)
+	elif player.is_on_floor() and distance < -.5 and p.y >= -.18 and player.get_floor_normal().y > .94:
+		if p.distance_to(last_safe) > 2.0:
+			last_safe = p + Vector3.UP * .06

@@ -1,7 +1,7 @@
 @tool
 extends MeshInstance3D
 ## Editable single tree. Rebuild from parameters when opened or instantiated.
-const TREE = preload("res://scripts/tree_generator.gd")
+const TREE = preload("res://addons/procedural_trees/tree_generator.gd")
 
 @export_enum("山松", "枯槐", "垂柳", "银杏") var species := 0:
 	set(value):

@@ -1,5 +1,5 @@
 extends SceneTree
-const TREE = preload("res://scripts/tree_generator.gd")
+const TREE = preload("res://addons/procedural_trees/tree_generator.gd")
 
 func _initialize() -> void:
 	var builder := TREE.new()

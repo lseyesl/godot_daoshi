@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/tree_preview.gd" id="generator"]
+[ext_resource type="Script" path="res://addons/procedural_trees/tree.gd" id="generator"]
 
 [node name="ProceduralTree" type="MeshInstance3D"]
 script = ExtResource("generator")

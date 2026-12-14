@@ -1,0 +1,98 @@
+shader_type spatial;
+render_mode cull_disabled, depth_draw_always;
+
+uniform sampler2D scene_color : hint_screen_texture, filter_linear, repeat_disable;
+uniform sampler2D scene_depth : hint_depth_texture, filter_nearest, repeat_disable;
+uniform vec3 deep : source_color = vec3(.09,.24,.27);
+uniform vec3 shallow : source_color = vec3(.32,.47,.45);
+uniform float optical_depth = 1.65;
+uniform float reflection = .55;
+uniform float foam_width = .24;
+uniform float daylight = 1.;
+uniform vec2 mouth_center;
+uniform float mouth_radius = 0.;
+uniform float offset_m = 0.;
+uniform float amplitude = .028;
+uniform float frequency = 1.;
+uniform vec2 impact;
+uniform float age = 10.;
+varying vec3 world;
+
+float ring(vec2 pos) {
+	float d = distance(pos, impact);
+	float front = d - age * 1.6;
+	return sin(front*16.)*exp(-front*front*5.)*(1.-smoothstep(.2,2.95,age));
+}
+void vertex() {
+	vec2 p = (MODEL_MATRIX*vec4(VERTEX,1.)).xz;
+	float v = (UV.y-offset_m)*frequency;
+	float across = (UV.x-.5)*UV2.x;
+	float wave = sin(v*2.7+across)*.61 + sin(v*5.3-across*2.1)*.39;
+	float seam = min(min(UV.x,1.-UV.x)*UV2.x, UV2.y);
+	VERTEX.y += smoothstep(0.,.85,seam) * (amplitude * wave + .042 * ring(p));
+	world = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+}
+
+// Reconstruct view-space depth in both Compatibility and Forward+.
+float view_depth(vec2 uv, mat4 inv) {
+	float z = textureLod(scene_depth,uv,0.).r;
+	vec4 p = inv * vec4(uv*2.-1.,mix(CLIP_SPACE_FAR,1.,z),1.);
+	return -p.z/p.w;
+}
+
+// Reflect only opaque objects actually visible to the current camera.
+vec4 trace(vec3 start, vec3 dir, mat4 proj, mat4 inv) {
+	float travel = .12;
+	for(int i=0;i<18;i++) {
+		travel = travel*1.24+.105;
+		vec3 point = start+dir*travel;
+		vec4 clip = proj*vec4(point,1.);
+		if(clip.w<=.0) break;
+		vec2 uv = clip.xy/clip.w*.5+.5;
+		vec2 edge = min(uv,1.-uv);
+		if(min(edge.x,edge.y)<.002) break;
+		float past = -point.z-view_depth(uv,inv);
+		if(past>=0.) {
+			float mask = (1.-smoothstep(.18,.35+travel*.27,past))*smoothstep(.0,.1,min(edge.x,edge.y));
+			return vec4(textureLod(scene_color,uv,0.).rgb,mask);
+		}
+	}
+	return vec4(0.);
+}
+
+void fragment() {
+	vec2 p = vec2((UV.x-.5)*UV2.x,UV.y-offset_m)*frequency;
+	float distortion = sin(p.x*1.24+p.y*.63)+.62*sin(p.x*3.2-p.y*1.8);
+	float w = sin(p.y*4.7+distortion*2.1)+.54*sin(p.y*9.4-p.x*5.1)+.28*sin(p.y*19.+p.x*7.);
+	float visible = 1.-smoothstep(6.,39.,-VERTEX.z);
+	float surge = ring(world.xz);
+	vec3 normal = normalize(cross(dFdx(VERTEX),dFdy(VERTEX)));
+	if(dot(normal,NORMAL)<0.) normal = -normal;
+	normal = normalize(mix(NORMAL,normal,.12+.38*visible)+vec3(w*.029+surge*.065,.016*sin(p.x*4.+p.y*6.),0.));
+	NORMAL = normal;
+	float gap = max(0.,view_depth(SCREEN_UV,INV_PROJECTION_MATRIX)+VERTEX.z);
+	float depth = min(gap*max(.11,dot(VIEW,normal)),optical_depth);
+	float bank = min(UV.x,1.-UV.x)*UV2.x;
+	if (mouth_radius > .0) {
+		float away = distance(mouth_center,world.xz);
+		bank += 2.*(1.-smoothstep(mouth_radius-.55,mouth_radius+.55,away));
+	}
+	float shallows = (1.-smoothstep(.0,optical_depth,depth))*.78+.22*(1.-smoothstep(.0,1.3,bank));
+	vec3 water = mix(deep,shallow,shallows)*mix(vec3(.42,.55,.74),vec3(1.),daylight);
+	float shore = min(depth,bank);
+	float flecks = smoothstep(.08,.91,w*.65+.38*sin(p.y*23.+p.x*21.));
+	float foam = (1.-smoothstep(.01,.011+foam_width,shore))*flecks*step(.001,foam_width);
+	float streak = sin(p.y*28.+2.3*distortion+sin(p.x*7.1+p.y));
+	float glint = smoothstep(1.05,1.51,w)*smoothstep(.5,.97,streak)*.24*visible + max(surge,0.)*.55;
+	float fade = 1.-smoothstep(23.,55.,-VERTEX.z);
+	float fresnel = pow(1.-clamp(dot(VIEW,normal),0.,1.),3.);
+	vec4 mirror = vec4(0.);
+	if(reflection*fade>.001) {
+		mirror = trace(VERTEX,reflect(-VIEW,normal),PROJECTION_MATRIX,INV_PROJECTION_MATRIX);
+	}
+	float blend = mirror.a*reflection*fade*(.59+.41*fresnel);
+	ALBEDO = mix(water,vec3(.49,.68,.63),foam*.85+glint)*(1.-blend);
+	ROUGHNESS = .42+.052*w*visible+foam*.26;
+	SPECULAR = .29;
+	EMISSION = mirror.rgb*blend*.68 + vec3(.18,.28,.31)*(foam*.32+glint)*mix(.14,.47,daylight);
+}

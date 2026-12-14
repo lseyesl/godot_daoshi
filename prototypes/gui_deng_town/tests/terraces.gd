@@ -15,6 +15,20 @@ func run():
 	root.add_child(n)
 	var p=n.player
 	for j in 6:await physics_frame
+	for creek in n.get_node("Town/TempleHillside").channels:
+		check(creek.cross_section==0,"Brook width must follow bends")
+	var plots=n.get_node("Town/Terraces").plots
+	check(plots.size()==45,"Occupied plots excluding inn and workshop")
+	for i in plots.size():
+		var roof=plots[i]
+		check(roof[0].distance_to(roof[1])>=4.45,"Compressed house frontage")
+		for v in roof:
+			var banks=FIELD.banks(v.y)
+			check(v.x<banks.x or v.x>banks.y,"Roof across quay")
+		for j in i:
+			check(Geometry2D.intersect_polygons(roof,plots[j]).is_empty(),"Overlapping roofs %d/%d"%[i,j])
+	var ends=FIELD.banks(-22.5)
+	check(ends.y-ends.x>9.,"Bridge too narrow")
 	for i in range(2,PLAN.ROADS.size()):
 		var r=PLAN.ROADS[i]
 		var a=r[2][0]

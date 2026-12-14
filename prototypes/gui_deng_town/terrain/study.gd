@@ -10,7 +10,7 @@ func _ready() -> void:
 	stream.curve = Curve3D.new()
 	for z in range(-145,180):
 		stream.curve.add_point(Vector3(FIELD.river(z),-.89,z))
-	stream.width = 11.5
+	stream.width = 16.
 	stream.cross_section = 1
 	add_child(stream)
 

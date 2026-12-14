@@ -88,6 +88,9 @@ func finish(surface: SurfaceTool, title: String, solid: bool) -> void:
 	material.vertex_color_use_as_albedo = true
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.roughness = .96
+	if title == "PilgrimRoad":
+		material=preload("res://terrain/stone/stone.gd").material(true,Color("988e7c"))
+		material.cull_mode=BaseMaterial3D.CULL_DISABLED
 	surface.set_material(material)
 	surface.generate_normals()
 	var model := MeshInstance3D.new()
@@ -109,7 +112,7 @@ func build_basin() -> void:
 		var row: Array[Vector3] = []
 		var center := river(z)
 		# Match the exact town quay widths. Bend just the columns near the water.
-		for u: float in range(-176,-34,5) + range(-34,4,2) + [4.5,5.5,8,10.5,11.5] + range(12,154,2) + range(154,244,5):
+		for u: float in range(-176,-34,5) + range(-34,4,2) + [4,5,8,11,12,13,14,15] + range(16,154,2) + range(154,244,5):
 			var x := u + (center-8) * (1.0-smoothstep(4, 50, absf(u-8)))
 			row.append(Vector3(x,height(x,z),z))
 		if prev:
@@ -119,7 +122,8 @@ func build_basin() -> void:
 				var c := row[i]
 				var d := row[i-1]
 				var mid := (a+b+c+d)*.25
-				if mid.z > NORTH_BANK and mid.z < SOUTH_BANK and mid.x > 4.5 and mid.x < 11.5:
+				var banks = fallback.terraces.banks(mid.z)
+				if mid.z > NORTH_BANK and mid.z < SOUTH_BANK and mid.x > banks.x and mid.x < banks.y:
 					continue
 				var steep := maxf(absf(a.y-c.y),absf(b.y-d.y))
 				var tint := Color("374438") if steep < 1.1 else Color("343f41")
@@ -131,25 +135,48 @@ func build_basin() -> void:
 func build_water() -> void:
 	# Remove all static tiles before town.gd batches repeated meshes.
 	for part in get_node("../Town/GroundAndWater").get_children():
-		if part.get_meta("module_id","") == "river":
+		var module = part.get_meta("module_id","")
+		if module in ["bridge_span","bridge_rail","bridge_abutment"]:
+			var edges = fallback.terraces.banks(-22.5)
+			part.position.x = edges.x if part.position.x<8 else edges.y
+			if module != "bridge_abutment":
+				# Bake the new span into collision vertices, never stretch a physics body.
+				var ratio = (edges.y-edges.x)/7.
+				for mesh in part.find_children("*","MeshInstance3D",true,false):
+					mesh.scale.x *= ratio
+					mesh.position.x *= ratio
+				for col in part.find_children("*","CollisionShape3D",true,false):
+					col.shape = col.shape.duplicate()
+					if col.shape is BoxShape3D:
+						col.position.x *= ratio
+						var along = col.basis.x * Vector3(ratio,1,1)
+						col.shape.size.x *= along.length()
+						col.rotation.z = atan2(along.y,along.x)
+						continue
+					var pts = col.shape.points
+					for k in pts.size(): pts[k].x *= ratio
+					col.shape.points = pts
+		if module == "river":
 			part.get_parent().remove_child(part)
 			part.queue_free()
 	main_river = RIVER.new()
 	main_river.name = "MainRiver"
 	main_river.cross_section = 1
-	main_river.width = 11.6
+	main_river.width = 16.
 	main_river.mouth_center = Vector2(12.2,35.5)
 	main_river.mouth_radius = 4.45
 	main_river.curve = Curve3D.new()
 	var distances := {}
 	for z in range(-150,229):
 		main_river.curve.add_point(Vector3(river(z),-.89,z))
-		if z in [-53,-51,15,17]:
+		if z >= -56 and z <= 20:
 			distances[z] = main_river.curve.get_baked_length()
 	var profile := Curve.new()
 	profile.add_point(Vector2(0,1))
 	for z in distances:
-		var ratio := 7.0/11.6 if z == -51 or z == 15 else 1.0
+		var banks = fallback.terraces.banks(z)
+		var span = 2.*maxf(8.-banks.x,banks.y-8.)+1.6
+		var ratio := lerpf(1.,span/16.,smoothstep(-56,-51,z)*(1.-smoothstep(15,20,z)))
 		profile.add_point(Vector2(distances[z]/main_river.curve.get_baked_length(),ratio))
 	profile.add_point(Vector2(1,1))
 	main_river.width_profile = profile
@@ -177,10 +204,6 @@ func build_road() -> void:
 			var edge := side * rng.randf_range(1.35,1.65)
 			quad(stone,point(z,edge,.056),point(z,edge+.21,.056),
 				point(z+.92,edge+.21,.056),point(z+.92,edge,.056),Color("58564b"))
-		if z % 3 == 0:
-			var x := rng.randf_range(-1.2,.4)
-			quad(stone,point(z,x,.061),point(z,x+1,.061),point(z+.44,x+.91,.061),
-				point(z+.46,x-.14,.061),Color("6b675c"))
 	for z in [22, 43, 62, 83, 101]:
 		var side := 2.24 if z%2 else -2.24
 		var pos := point(z,side,0)
@@ -313,7 +336,7 @@ func check_bounds(player: CharacterBody3D) -> void:
 	if p.y < -.92:
 		if p.z > 31 and p.z < 40 and p.x < 12.2:
 			tributary.ripple(p)
-		elif absf(p.x-river(p.z)) < 6:
+		elif absf(p.x-river(p.z)) < 8:
 			main_river.ripple(p)
 	# The upper pools sit well above the main river's recovery plane.
 	var underwater := false

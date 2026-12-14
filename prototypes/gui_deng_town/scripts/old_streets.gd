@@ -52,37 +52,63 @@ func template(kind):
 func house(b):
 	var corners=[]
 	for a in b.outline:corners.append(Vector2(a[0],a[1]))
-	plots.append(PackedVector2Array(corners))
 	var c=(corners[0]+corners[2])*.5
+	# Set the widened roof footprints back from the quay and adjoining eaves.
+	var offsets={3:Vector2(-.96,0),17:Vector2(-.44,0),20:Vector2(.63,0),
+		24:Vector2(.64,0),32:Vector2(-.3,-.12),35:Vector2(0,-.31),39:Vector2(1.35,0)}
+	c+=offsets.get(b.id,Vector2.ZERO)
 	var axis=corners[1]-corners[0]
 	var w=axis.length()
 	var l=corners[2].distance_to(corners[1])
 	var yaw=-axis.angle()
-	var kind=[0,1,2,3][b.id%4]
-	if b.id==2:kind=1
-	if b.id==6:kind=0
+	var near=Vector2(999,999)
+	for route in PLAN.ROADS:
+		for j in range(1,route[2].size()):
+			var a=route[2][j-1]
+			var z=route[2][j]
+			var q=Geometry2D.get_closest_point_to_segment(c,Vector2(a[0],a[1]),Vector2(z[0],z[1]))
+			if c.distance_to(q)<c.distance_to(near):near=q
+	# Shuttered facades face local -Z. Choose the street-facing side first.
+	var toward=(near-c).normalized()
+	if absf(toward.dot(axis.normalized()))>.707:
+		yaw+=PI*.5
+		var swap=w
+		w=l
+		l=swap
+	if Vector2(-sin(yaw),-cos(yaw)).dot(toward)<0:yaw+=PI
+	# Small plots take a one-bay facade, never a squeezed multi-bay shop.
+	var kind=1 if b.id==2 or b.id%4==1 else 0
+	if w>=5.7 and l>=4.7:kind=2
+	w=maxf(4.46,w*1.12)
+	l=maxf(3.82,l*1.1)
+	corners.clear()
+	for v in [Vector2(-1,-1),Vector2(1,-1),Vector2(1,1),Vector2(-1,1)]:
+		corners.append(c+(v*Vector2(w,l)*.5).rotated(-yaw))
+	plots.append(PackedVector2Array(corners))
 	var part=template(kind)
 	var limits:AABB=part[0]
 	var h=FIELD.street(c.x,c.y)
-	for v in corners:h=maxf(h,FIELD.street(v.x,v.y))
+	h=maxf(h,FIELD.street(c.x+toward.x*l*.46,c.y+toward.y*l*.46))
 	var base=Vector3(c.x,h,c.y)
-	var factor=Vector3(w/limits.size.x,clampf((w+l)*.094,.77,1.14),l/limits.size.z)
+	var factor=Vector3(w/limits.size.x,1.22 if kind<2 else 1.12,l/limits.size.z)
 	var tr=Transform3D(Basis(Vector3.UP,yaw).scaled_local(factor),base)
 	tr.origin-=tr.basis*Vector3(limits.get_center().x,limits.position.y,limits.get_center().z)
 	for m in part[1]:stamp(m[0],tr*m[1])
+	if kind<2:
+		# Side windows keep a human scale even on the long walls of corner houses.
+		for signum in [-1,1]:
+			var face=base+tr.basis*Vector3(signum*1.98,1.48,0)
+			var along=Basis(Vector3.UP,yaw).z
+			block(face,Vector3(.08,.86,1.25),"352d28",yaw)
+			for j in 8:
+				block(face+along*(j-3.5)*.16,Vector3(.14,.86,.046),"72553b",yaw)
+			for j in [-1,1]:
+				block(face+Vector3.UP*.44*j,Vector3(.21,.1,1.47),"543c2f",yaw)
 	var tall=limits.size.y*factor.y*.8
 	block(base-Vector3.UP*1.55,Vector3(w*.92,3.2,l*.92),"514e46",yaw)
 	collider(base+Vector3.UP*(tall-3)*.5,Vector3(.87*w,tall+3,.87*l),yaw)
 	if b.id%3==0 or b.id<7:
-		var near=Vector2(999,999)
-		for route in PLAN.ROADS:
-			for j in range(1,route[2].size()):
-				var a=route[2][j-1]
-				var z=route[2][j]
-				var q=Geometry2D.get_closest_point_to_segment(c,Vector2(a[0],a[1]),Vector2(z[0],z[1]))
-				if c.distance_to(q)<c.distance_to(near):near=q
-		var dir=Vector3(near.x-c.x,0,near.y-c.y).normalized()
-		var p=base+dir*(minf(w,l)*.5+.12)+Vector3.UP*2.25
+		var p=base+Basis(Vector3.UP,yaw)*Vector3(w*.27,2.59,-l*.5-.1)
 		lantern(p)
 
 func streets():
@@ -98,11 +124,11 @@ func streets():
 			var b=Vector2(pts[i][0],pts[i][1])
 			var dir=(b-a).normalized()
 			if idx==1 and i==1:
-				pave(st,a,Vector2(4.5,a.y),half,idx)
-				pave(st,Vector2(11.5,b.y),b,half,idx)
+				pave(st,a,Vector2(FIELD.banks(a.y).x,a.y),half,idx)
+				pave(st,Vector2(FIELD.banks(b.y).y,b.y),b,half,idx)
 			else:
 				pave(st,a-dir*.46,b+dir*.46,half,idx)
-	var mat=StandardMaterial3D.new()
+	var mat=preload("res://terrain/stone/stone.gd").material(true,Color("bcc4c4"))
 	mat.vertex_color_use_as_albedo=true
 	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
 	st.set_material(mat)
@@ -113,13 +139,18 @@ func streets():
 	model.set_meta("module_id","street")
 	model.create_trimesh_collision()
 	# Quay, mooring posts and ferry landing.
-	for x in [4.35,11.65]:
+	for bank in 2:
 		for z in range(-48,14):
-			if z in range(-24,-20) or (x>8 and (z>-34 and z< -26 or z>7)):continue
-			block(Vector3(x,-.57,z),Vector3(.44,1.24,1.),"615f54")
-			if z%4==0:
+			if z in range(-24,-20) or (bank==1 and (z>-34 and z< -26 or z>7)):continue
+			var x0=FIELD.banks(z-.5)[bank]
+			var x1=FIELD.banks(z+.5)[bank]
+			var x=(x0+x1)*.5
+			var angle=atan(x1-x0)
+			var length=Vector2(1,x1-x0).length()+.03
+			block(Vector3(x,-.57,z),Vector3(.48,1.24,length),"615f54",angle)
+			if z%3==0 or z in [-25,-20,-34,-26,7,13]:
 				block(Vector3(x,.44,z),Vector3(.21,1.,.21),"47382c")
-			block(Vector3(x,.79,z),Vector3(.13,.13,1.),"523d2e")
+			block(Vector3(x,.79,z),Vector3(.13,.13,length),"523d2e",angle)
 	for z in range(13):
 		block(Vector3(11.1,-.07,-32+z*.42),Vector3(4.4,.2,.4),"61452d",0,true)
 	for x in [9.2,12.8]:
@@ -135,7 +166,7 @@ func pave(st,a,b,half,idx):
 		for k in cols:
 			var u=side*half*(2.*k/cols-1)
 			var v=side*half*(2.*(k+1)/cols-1)
-			var tint=Color("827865").darkened(rng.randf_range(.04,.33))
+			var tint=Color.WHITE.darkened(rng.randf_range(.01,.07))
 			st.set_color(tint)
 			for pt in [p+u,p+v,q+u,p+v,q+v,q+u]:
 				st.add_vertex(Vector3(pt.x,FIELD.street(pt.x,pt.y)+.016+idx*.002,pt.y))
@@ -165,7 +196,7 @@ func _process(dt):
 
 # Reserve the junctions and clue courtyard before adding blind corners.
 func clear_space(p,margin):
-	if absf(p.x-8)<5. or (p.x>-12 and p.x<3 and p.y<0 and p.y> -15):return false
+	if (p.x>FIELD.banks(p.y).x-.4 and p.x<FIELD.banks(p.y).y+.4) or (p.x>-12 and p.x<3 and p.y<0 and p.y> -15):return false
 	if field.nearest(p,field.stream,false).x<margin:return false
 	if field.nearest(p,field.trail,true).x<margin:return false
 	for road in PLAN.ROADS:

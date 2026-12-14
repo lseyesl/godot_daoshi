@@ -47,11 +47,14 @@ func channel():
 		var creek=RIVER.new()
 		creek.name="TempleBrook%d"%reach[0]
 		creek.curve=Curve3D.new()
-		creek.cross_section=1
+		creek.cross_section=0
 		creek.width=4.65
 		creek.speed=.94
 		creek.amplitude=.038
 		creek.foam_width=.34
+		# Cover the plunge behind the jets, even on the steep upstream bank.
+		if reach[0]>0:
+			creek.curve.add_point(field.stream[reach[0]]+Vector3.RIGHT*1.15)
 		for j in range(reach[0],reach[1]+1):
 			creek.curve.add_point(field.stream[j])
 		if reach[0]==6:
@@ -62,14 +65,7 @@ func channel():
 	for i in [3,6]:
 		var a=field.stream[i-1]
 		var b=field.stream[i]
-		var sheet=MeshInstance3D.new()
-		var mesh=BoxMesh.new()
-		mesh.size=Vector3(4.4,.23,a.distance_to(b)+.34)
-		mesh.material=curtain
-		sheet.mesh=mesh
-		add_child(sheet)
-		sheet.position=(a+b)*.5
-		sheet.look_at(b)
+		cascade(a,b,i==3)
 		var roar=$CreekCurrent.duplicate()
 		add_child(roar)
 		roar.position=b+Vector3.UP*2
@@ -81,13 +77,76 @@ func channel():
 		add_child(mist)
 		mist.position=b+Vector3.UP*.47
 		mist.scale=Vector3(.65,1,.23)
-		for j in 26:
-			block(b+Vector3(rng.randf_range(-1.1,0.),.07,rng.randf_range(-2.,2.)),Vector3(.73,rng.randf_range(.14,.38),.48),"9ebdb6",j)
+		var stones=RandomNumberGenerator.new()
+		stones.seed=943+i
 		for side in [-1,1]:
-			for j in 6:
-				var rock=ROCK.build(3,rng.randi(),Vector3(3.3,4.6,2.6),.22)
-				var pos=a.lerp(b,j*.17)+Vector3(.6,-2.2,side*3.4)
-				stamp(rock,Transform3D(Basis(Vector3.UP,-1.57),pos))
+			for j in 7:
+				var t=j/6.
+				var rock=ROCK.build(3,stones.randi(),Vector3(stones.randf_range(2.6,4.6),4.9,stones.randf_range(2.5,4.)),.37)
+				var pos=a.lerp(b,t)+Vector3(stones.randf_range(-.6,1.3),-2.25,side*stones.randf_range(3.25,4.05))
+				stamp(rock,Transform3D(Basis(Vector3.UP,stones.randf_range(-2.,-1.)),pos))
+			for j in 5:
+				var rock=ROCK.build(1,stones.randi(),Vector3(1.7,1.45,1.95),.52)
+				stamp(rock,Transform3D(Basis(Vector3.UP,j),b+Vector3(-j*.95,-.12,side*(2.6+.32*sin(j)))))
+
+# Split at the lip, then spread into overlapping ballistic streams over the pool.
+func cascade(a:Vector3,b:Vector3,upper:bool):
+	var st=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_material(curtain)
+	var jets=[[-1.94,.58,.78],[-1.13,1.05,.94],[.12,1.68,1.12],[1.68,.88,.83]]
+	if not upper:jets=[[-1.58,1.32,1.03],[-.26,1.5,1.22],[1.02,.81,.88],[1.96,.55,1.05]]
+	for k in jets.size():
+		var jet=jets[k]
+		var previous=[]
+		for j in 29:
+			var t=j/28.
+			var row=[]
+			for h in 10:
+				var u=h/9.
+				var v=(u-.5)*jet[1]
+				var p=a
+				p.x+=.19-(a.x-b.x)*t*(jet[2]+.08*sin(7.*v+k))-.14*sin(12.*v+4.*k+t*5.)
+				p.y+=.026-(a.y-b.y+.25)*t*t
+				p.z+=jet[0]*(1.+.17*t*t)+v*(1.+.58*t*t)+.08*sin(k+t*7.)
+				row.append([p,Vector2(u,t)])
+				if j>0 and h>0:
+					for pt in [previous[h-1],previous[h],row[h],previous[h-1],row[h],row[h-1]]:
+						st.set_uv(pt[1])
+						st.set_uv2(Vector2(k*8.1,0))
+						st.add_vertex(pt[0])
+			previous=row
+	var pool=b+Vector3(-.73,.086,0)
+	for v in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN]:
+		st.set_uv(v)
+		st.set_uv2(Vector2(0,1))
+		st.add_vertex(pool+Vector3((v.x-.5)*4.8,0,(v.y-.5)*6.7))
+	var sheet=MeshInstance3D.new()
+	sheet.mesh=st.commit()
+	sheet.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(sheet)
+	var spray=CPUParticles3D.new()
+	spray.amount=215
+	spray.lifetime=.84
+	spray.preprocess=1.
+	spray.emission_shape=CPUParticles3D.EMISSION_SHAPE_BOX
+	spray.emission_box_extents=Vector3(.64,.05,2.38)
+	spray.direction=Vector3(-.4,1,0)
+	spray.spread=46.
+	spray.initial_velocity_min=2.6
+	spray.initial_velocity_max=5.4
+	spray.scale_amount_min=.018
+	spray.scale_amount_max=.09
+	var drop=SphereMesh.new()
+	drop.radial_segments=5
+	drop.rings=2
+	var white=StandardMaterial3D.new()
+	white.albedo_color=Color("daeeeb")
+	drop.material=white
+	spray.mesh=drop
+	spray.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(spray)
+	spray.position=pool
 
 # A shared cross-section at each turn prevents vertical seams between ramps.
 func trail_collision(centers):
@@ -129,6 +188,7 @@ func trail_collision(centers):
 	add_child(body)
 
 func ascent():
+	var mason=preload("res://terrain/stone/steps.gd").new()
 	var road=field.trail.duplicate()
 	# The existing temple apron projects 2.5 m west of the gate.
 	road[-1]=Vector3(97.35,32,-27)
@@ -136,23 +196,35 @@ func ascent():
 	for i in range(1,road.size()):
 		var a=road[i-1]
 		var b=road[i]
-		if i in [PLAN.STOPS.D,PLAN.STOPS.I,PLAN.STOPS.G]: b+=((a-b)*Vector3(1,0,1)).normalized()*2.45
-		if i-1 in [PLAN.STOPS.D,PLAN.STOPS.I,PLAN.STOPS.G]: a+=((b-a)*Vector3(1,0,1)).normalized()*2.4
+		if i in [PLAN.STOPS.D,PLAN.STOPS.I,PLAN.STOPS.G]: b+=((a-b)*Vector3(1,0,1)).normalized()*3.3
+		if i-1 in [PLAN.STOPS.D,PLAN.STOPS.I,PLAN.STOPS.G]: a+=((b-a)*Vector3(1,0,1)).normalized()*3.
 		var w=(field.widths[i-1]+field.widths[i])*.5
 		var dir=(b-a).normalized()
 		var side=dir.cross(Vector3.UP).normalized()
 		var yaw=atan2(dir.x,dir.z)
-		var count=maxi(ceili((b.y-a.y)/.17),ceili(a.distance_to(b)/.64))
+		var count=maxi(ceili((b.y-a.y)/.159),ceili(a.distance_to(b)/.59))
 		var wood=i in [3,10,13]
 		var depth=field.flat(a).distance_to(field.flat(b))/count
 		for j in count:
 			var p=a.lerp(b,(j+.5)/count)
-			var tint=["726959","817968","655e55"][j%3] if not wood else ["725039","614734"][j%2]
-			block(p-Vector3.UP*.16,Vector3(w,.32,depth+.025),tint,yaw)
 			if not wood:
-				for s in [-1,1]:
-					block(p+side*s*(w*.5-.12)-Vector3.UP*.36,Vector3(.27,.8,depth+.035),"534e46",yaw)
-			elif j%4==0:
+				mason.row(self,p,w,depth,yaw,true)
+				if i==road.size()-1 and (j%5==0 or j==count-1):
+					for s in [-1,1]:
+						var pillar=p+side*s*(w*.5-.11)
+						block(pillar+Vector3.UP*.39,Vector3(.22,.88,.22),"666961",yaw)
+						block(pillar+Vector3.UP*.86,Vector3(.29,.11,.29),"818176",yaw)
+						block(pillar+Vector3.UP*.96,Vector3(.18,.11,.18),"70736b",yaw)
+						var span=mini(5,count-1-j)
+						if span>0:
+							var reach=(b-a)*span/count
+							var rail=BoxMesh.new()
+							rail.material=blocks["666961"].material
+							rail.size=Vector3(.14,.16,reach.length())
+							stamp(rail,Transform3D(Basis.looking_at(dir),pillar+reach*.5+Vector3.UP*.65))
+				continue
+			block(p-Vector3.UP*.16,Vector3(w,.32,depth+.025),["725039","614734"][j%2],yaw)
+			if j%4==0:
 				for s in [-1,1]:
 					block(p+side*s*(w*.5-.13)-Vector3.UP*3.,Vector3(.18,7.6,.18),"463426",yaw)
 		if wood:
@@ -161,16 +233,22 @@ func ascent():
 				beam.size=Vector3(.12,.12,a.distance_to(b))
 				beam.material=blocks["463426"].material
 				stamp(beam,Transform3D(Basis.looking_at(dir),(a+b)*.5+side*s*(w*.5-.13)+Vector3.UP*.78))
-		if i<road.size()-1:
-			block(b-Vector3.UP*.42,Vector3(w,.8,w),"776e5f")
+		if i<road.size()-1 and i not in [PLAN.STOPS.D,PLAN.STOPS.I,PLAN.STOPS.G]:
+			for row in 5:
+				mason.row(self,b+Vector3(0,-.058,(row-2)*w*.2),w,w*.2,0,false)
 		if i in [4,6,8,10,12,15,16]:
 			var post=b+side*(w*.5+.05)
 			block(post,Vector3(.14,4.4,.14),"463426")
 			lantern(post+Vector3.UP*1.84-side*.26)
 	for key in ["I","D","G"]:
 		var p=road[PLAN.STOPS[key]]
-		block(p-Vector3.UP*.29,Vector3(5,.55,5),"675039",0,false)
-		collider(p-Vector3.UP*.18,Vector3(5,.32,5),0.)
+		if key=="G":
+			for row in 12:
+				mason.row(self,p+Vector3((row-5.5)*.55,-.015,0),5.,.55,PI*.5,false)
+		else:
+			for row in 20:
+				block(p+Vector3(0,-.29,(row-9.5)*.33),Vector3(6.6,.55,.323),["675039","79593e"][row%2])
+		collider(p-Vector3.UP*.18,Vector3(6.6,.32,5. if key=="G" else 6.6),0.)
 		if key=="G":continue
 		for dx in [-2,2]:
 			for dz in [-2,2]:
@@ -183,8 +261,8 @@ func ascent():
 			roof.scale=Vector3(1.54,1.25,1.54)
 			roof.position=p+Vector3.UP*3.26-roof.scale*roof.get_node("Visual").get_aabb().get_center()*Vector3(1,0,1)
 		else:
-			block(p+Vector3(0,.83,-2.34),Vector3(4.8,.12,.12),"533824")
-			for dx in [-2,0,2]:block(p+Vector3(dx,.4,-2.34),Vector3(.14,.86,.14),"533824")
+			block(p+Vector3(0,.83,-3.18),Vector3(6.5,.12,.12),"533824")
+			for dx in [-3,0,3]:block(p+Vector3(dx,.4,-3.18),Vector3(.14,.86,.14),"533824")
 	# Temple plinth and apron at the new ground level.
 	block(Vector3(129,31.74,-27),Vector3(58,.50,46),"756c5f",0,true)
 	for j in 7:

@@ -63,9 +63,9 @@ func height(x: float,z: float) -> float:
 	var h := base + maxf(0,hills)
 	var flow := absf(x-river(z))
 	if z < -51 or z > 15:
-		var bank := smoothstep(3.5,6.6,flow)
+		var bank := smoothstep(5.35,8.,flow)
 		h = lerpf(-1.65,base+minf(2.,hills),bank)+maxf(0,hills-2.)*smoothstep(5.,37.,flow)
-	elif flow < 3.5:
+	elif flow < 5.6:
 		h = -1.65
 	if z >= 32 and z <= 39 and x <= river(z):
 		h = lerpf(-1.7,h,smoothstep(0,6,-x-11))

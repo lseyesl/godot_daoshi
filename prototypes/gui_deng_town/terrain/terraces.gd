@@ -13,6 +13,14 @@ func _init():
 	for r in PLAN.STREAM:
 		stream.append(Vector3(r[1],r[2],r[3]))
 
+# Shared quay edges, metres. Keep the inn and ferry lane clear at the bridge.
+static func banks(z:float)->Vector2:
+	var bridge=1.-smoothstep(2.,6.,absf(z+22.5))
+	var market=1.-smoothstep(3.,6.,absf(z+29.))
+	var south=smoothstep(-15.,-6.,z)
+	var north=smoothstep(40.,56.,-z)
+	return Vector2(4.18-.58*bridge-1.7*market-2.5*north,12.8+1.65*south+1.45*north)
+
 static func street(x:float,z:float)->float:
 	return 3.*smoothstep(10.,20.,-x)+3.*smoothstep(21.,31.,-x) + (1.-smoothstep(6.,12.,absf(x)))*smoothstep(2.,11.,z)*(1.-smoothstep(12.,19.,z))+.5*smoothstep(15.,20.,x)
 
@@ -46,11 +54,17 @@ func surface(x:float,z:float,original:float)->float:
 		hill=lerpf(r.y-.31,hill,smoothstep(.65,6,r.x))
 		h=lerpf(h,hill,smoothstep(34,46,x))
 		h=lerpf(h,r.y-.31,(1.-smoothstep(.45,2.,r.x))*smoothstep(19,24,x))
+		# Cut back the rock under the two decks and the final switchback.
+		for id in [PLAN.STOPS.D,PLAN.STOPS.I,PLAN.STOPS.G]:
+			var stop=trail[id]
+			var offset=maxf(absf(x-stop.x),absf(z-stop.z))
+			h=lerpf(minf(h,stop.y-.65),h,smoothstep(3.65,5.,offset))
 	if x>=9:
 		var w:Vector3=nearest(p,stream,false)
 		h=lerpf(w.y-.72,h,smoothstep(.38,2.8,w.x))
-	if absf(x-8)<4.5:
-		h=lerpf(-1.65,h,smoothstep(3.,4.5,absf(x-8)))
+	var edges=banks(z)
+	var shore=maxf(edges.x-x,x-edges.y)
+	h=lerpf(-1.85,h,smoothstep(-.62,.38,shore))
 	var edge:=minf(minf(x+54,181-x),minf(20-z,z+83))
 	if x<26:edge=minf(edge,(z+56.)*3.)
 	edge=minf(edge,20.-z-8.*smoothstep(38,50,x))

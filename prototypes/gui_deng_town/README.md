@@ -56,3 +56,9 @@ blender -b --python-exit-code 1 --python scripts/blender/build_temple_hillside.p
 ## 序章音效
 
 石板路和石桥、木地板和渡口等候亭、碎石山径分别使用不同脚步。跳起和落地跟随脚下材质，走跑时可听见衣摆和腰带。三件调查物与桥头挂灯各有自己的声音。白天鸟声与夜间虫声平滑切换，河水按距离衰减，客栈、纸扎铺和旧寺殿内会压低户外声。六处亡魂各有现身提示和贴身声，短暂显现的五处另有消退声，清晨停止亡魂声音。 [新增音效来源与许可证](assets/foley/README.md)
+
+## 程序化树木
+
+在编辑器打开 `scenes/procedural_tree.tscn`，选中根节点，在检查器切换山松、枯槐、垂柳、银杏。修改 Tree Seed 重新长出枝干和树冠，修改 Colour Seed 仅改变树皮和叶色。Distant 为远景简模，树根延伸到地面以下以适应坡面。单树预览不含碰撞，放置时可按需要另配。
+
+运行 `godot --headless --script tests/tree_generator.gd` 检查四个树种的种子复现、独立换色和预览刷新。

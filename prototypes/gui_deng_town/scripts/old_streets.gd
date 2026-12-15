@@ -156,6 +156,7 @@ func house(b):
 	if b.id%3==0 or b.id<7:
 		var p=base+Basis(Vector3.UP,yaw)*Vector3(w*.27,2.59,-l*.5-.1)
 		lantern(p)
+		get_child(-1).set_meta("ambient_flame",true)
 
 func dress_front(id,base,basis,w,l):
 	var yaw=basis.get_euler().y

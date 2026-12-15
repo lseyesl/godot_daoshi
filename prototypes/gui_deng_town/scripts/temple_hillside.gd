@@ -356,8 +356,10 @@ func overlook_deck(p:Vector3,key:String):
 	add_child(draw)
 	draw.position=p
 
+var step_meshes=[]
 func ascent():
 	var mason=preload("res://terrain/stone/steps.gd").new()
+	step_meshes=mason.variants
 	var road=field.trail.duplicate()
 	# The existing temple apron projects 2.5 m west of the gate.
 	road[-1]=Vector3(97.35,32,-27)

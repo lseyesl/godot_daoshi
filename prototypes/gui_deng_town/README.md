@@ -167,6 +167,10 @@ godot --resolution 1120x700 --script tools/art_validation/waterfall.gd -- /tmp/f
 godot --fixed-fps 8 --resolution 896x560 --script tools/art_validation/waterfall.gd -- /tmp/falls-frames movie
 ```
 
+## 局部流雾与主镇环境
+
+[Local Fog System 1.0](addons/local_fog/README.md) 可独立使用。按 F6 运行 `addons/local_fog/demo/local_fog.tscn`，空格开关雾，F 冻结，R 重放，Q 切档。主镇的雾区、灯火与石材响应由 `scripts/town_atmosphere.gd` 协调。近处客栈投影通过场景根节点 Porch Shadows 在启动前选择，默认关闭。见[复测记录](tools/art_validation/local_fog.md)。
+
 ## 昼夜与天象 2.0
 
 主镇沿用 TownClock 的六点晨钟、十八点暮鼓。DayNightSky 接收时刻与山地权重，统一生成天空、太阳、月亮、环境光、方向光和雾，随后由 lighting_director 应用区域与轮回色调。主镇保留默认天气。

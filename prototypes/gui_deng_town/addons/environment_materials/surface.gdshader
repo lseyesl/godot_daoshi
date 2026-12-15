@@ -10,6 +10,7 @@ uniform vec4 condition;
 uniform float fade;
 uniform bool street_wall = false;
 uniform float night;
+uniform float dew=0.;
 uniform int mode;
 uniform int family;
 uniform float metres;
@@ -111,6 +112,10 @@ void fragment(){
 	base=mix(base,vec3(dot(base,vec3(.299,.587,.114))),fade*.35);
 	base*=1.-condition.w*(.7-noise)*.4;
 	base=mix(base,vec3(.115,.156,.075)*(.58+grain),moss*.83);
+	if(family!=5){
+		float exposure=influence.a*(family==4?1.:max(contact,max(axis.y,0.)));
+		wet=mix(wet,1.,dew*exposure*smoothstep(.24,.72,noise)*.78);
+	}
 	base*=1.-.24*wet;
 	float occlusion=1.-contact*.29;
 	ALBEDO=base*occlusion;

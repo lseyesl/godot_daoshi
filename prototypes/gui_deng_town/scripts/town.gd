@@ -58,6 +58,8 @@ var echo_time:=-1.
 var echoes:=0
 var threshold:AudioStreamPlayer3D
 var desk_light:OmniLight3D
+@export var porch_shadows:=false
+var ambience_driver=preload("res://scripts/town_atmosphere.gd").new()
 var director=preload("res://addons/lighting_director/director.gd").new()
 var inner=preload("res://scripts/inner_bell.gd").new()
 var hook_light:OmniLight3D
@@ -177,11 +179,13 @@ func batch_static_visuals() -> void:
 	var compact := {}
 	var temple=preload("res://scripts/temple_finish.gd").new()
 	court_echo.setup(self,temple.library)
+	for mat in temple.library.values():ambience_driver.temple[mat]=mat.get_shader_parameter("dampness")
 	var bridge_stone=preload("res://terrain/stone/stone.gd").material(false)
 	bridge_stone.vertex_color_use_as_albedo=true
 	bridge_stone.vertex_color_is_srgb=true
 	bridge_stone.cull_mode=BaseMaterial3D.CULL_DISABLED
 	bridge_stone.normal_scale=.36
+	ambience_driver.bridge=bridge_stone
 	for model: MeshInstance3D in find_children("Visual","MeshInstance3D",true,false):
 		if not model.visible:continue
 		var part := model.get_parent() as Node3D
@@ -236,6 +240,7 @@ func light_town() -> void:
 	sky_light.directional_shadow_max_distance=36.
 	sky_light.directional_shadow_fade_start=.79
 	var porch:=point_light(Vector3.ZERO,Color("#ffc272"),1.9,5.5)
+	ambience_driver.bind(self,town.get_node("Terraces"),porch)
 	regions.inn.follow(porch,Transform3D(Basis.IDENTITY,Vector3(2.63,2.125,0)))
 	desk_light=point_light(Vector3.ZERO,Color("#e49856"),1.1,5)
 	regions.inn.follow(desk_light,Transform3D(Basis.IDENTITY,Vector3(-.67,2.465,0)))
@@ -266,6 +271,7 @@ func update_hillside_lighting() -> void:
 	walk.set_lamps(maxf(day,morning*.65),float(player.unease))
 	var ridge := smoothstep(6.,22.,player.global_position.y)
 	sky.apply_at(clock.hour,hillside_blend,valley,ridge)
+	ambience_driver.update(self,day)
 	director.apply(town_environment,player.global_position,clock.hour,day,cycle,tension)
 
 func set_apparitions_night(night: bool) -> void:
@@ -479,6 +485,7 @@ func advance_echo(delta:float):
 		echo_time=-1.
 
 func _physics_process(delta: float) -> void:
+	ambience_driver.advance(delta,sky.effective_rain)
 	inner.advance(self,delta)
 	for region in regions.values():region.refresh()
 	$Valley.phase="released" if exploration.rite.released() else ("town" if arrived else "approach")

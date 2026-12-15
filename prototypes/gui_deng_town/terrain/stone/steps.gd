@@ -1,6 +1,6 @@
 extends RefCounted
 # Chamfered granite blocks. Reuse shapes across flights, with independent weathering.
-const STONE = preload("stone.gd")
+const STONE = preload("res://terrain/stone/wet.gd")
 var variants=[]
 var random=RandomNumberGenerator.new()
 
@@ -10,7 +10,7 @@ func _init():
 		var surface=SurfaceTool.new()
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 		surface.set_smooth_group(-1)
-		surface.set_material(STONE.material(false,Color(tint)))
+		surface.set_material(STONE.make(false,Color(tint)))
 		var outline=[Vector2(-.46,-.5),Vector2(.47,-.5),Vector2(.5,-.42),Vector2(.5,.44),
 			Vector2(.46,.5),Vector2(-.47,.5),Vector2(-.5,.43),Vector2(-.5,-.41)]
 		var rim=[]

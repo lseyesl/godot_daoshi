@@ -195,6 +195,7 @@ func update_maps(h:float,wet:float,day:float):
 var drift_low:=Vector2.ZERO
 var drift_high:=Vector2.ZERO
 var elapsed:=0.
+var effective_rain:=0.
 var source:="手动"
 var warned:=false
 
@@ -312,6 +313,7 @@ func apply_at(time: float, highland := 0., valley := 0., ridge := 0.) -> void:
 	var moon := _disc(lunar,-sin(phase))
 	_material.set_shader_parameter("sun",sun)
 	_material.set_shader_parameter("moon",moon)
+	effective_rain=wet
 	_material.set_shader_parameter("rain",wet)
 	_material.set_shader_parameter("horizon",sky_color.lerp(env.fog_light_color,.62*wet))
 	_material.set_shader_parameter("zenith",sky_color.darkened(.33+.13*wet))

@@ -86,13 +86,12 @@ func quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, 
 			surface.add_vertex(p)
 
 func finish(surface: SurfaceTool, title: String, solid: bool) -> void:
-	var material := StandardMaterial3D.new()
+	var material = StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.roughness = .96
 	if title == "PilgrimRoad":
-		material=preload("res://terrain/stone/stone.gd").material(true,Color("988e7c"))
-		material.cull_mode=BaseMaterial3D.CULL_DISABLED
+		material=preload("res://terrain/stone/wet.gd").make(true,Color("988e7c"))
 	surface.set_material(material)
 	surface.generate_normals()
 	var model := MeshInstance3D.new()
@@ -225,6 +224,7 @@ func build_road() -> void:
 		light.light_color = Color("ffb266")
 		light.omni_range = 5.0
 		light.light_energy = 1.4
+		light.set_meta("ambient_flame",true)
 	# The town marker faces the approaching traveller.
 	var base := point(48,-2.48,0)
 	block(base+Vector3.UP*.14,Vector3(1.25,.34,.85))

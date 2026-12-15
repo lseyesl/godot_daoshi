@@ -8,6 +8,7 @@ uniform sampler2D zones : filter_linear,repeat_disable;
 uniform vec4 bounds;
 uniform vec4 condition;
 uniform float fade;
+uniform bool street_wall = false;
 uniform float night;
 uniform int mode;
 uniform int family;
@@ -43,12 +44,16 @@ void fragment(){
 	vec4 influence=texture(zones,mask_uv)*step(0.,min(mask_uv.x,mask_uv.y))*step(max(mask_uv.x,mask_uv.y),1.);
 	float noise=clouds(plane*.83+17.)*.62+clouds(plane*3.5)*.38;
 	float grain=clouds(plane*10.);
-	float contact=1.-smoothstep(.02,.65+noise*.5,max(pos.y,0.));
+	// Same elevation profile as terraces.gd. Contact fades above each terrace.
+	float road=3.*smoothstep(10.,20.,-pos.x)+3.*smoothstep(21.,31.,-pos.x)+.5*smoothstep(15.,20.,pos.x)
+		+(1.-smoothstep(6.,12.,abs(pos.x)))*smoothstep(2.,11.,pos.z)*(1.-smoothstep(12.,19.,pos.z));
+	float height=max(0.,pos.y-road);
+	float contact=1.-smoothstep(.02,.65+noise*.5,height);
 	if(family==4){
 		contact=influence.b;
 	}else{
 		float outside=influence.a;
-		influence.rg*=outside*(1.-smoothstep(.4,2.1,pos.y));
+		influence.rg*=outside*(1.-smoothstep(.4,2.1,height));
 		contact*=outside*(.35+.65*influence.b);
 	}
 	float wet=clamp(influence.r*condition.z*(.46+noise)+contact*.45,0.,1.);
@@ -69,6 +74,10 @@ void fragment(){
 		base*=.86+authored.r*.25;
 		// Reduce relief where broken plaster replaces the base layer.
 		normal_detail*=.63*(1.-cracks*.78);
+		if(street_wall){
+			normal_detail*=.29;
+			base=mix(base,tex*.85,.5);
+		}
 		float streak=clouds(plane*vec2(6.,.65)+1.7);
 		base*=1.-smoothstep(.59,.85,streak)*(.055+.16*contact)*condition.w;
 	}else if(family==1){
@@ -92,7 +101,7 @@ void fragment(){
 		moss=aged*condition.y*facing*(.65+lap);
 		r=mix(.88,.67+.13*fired+.08*aged,facing);
 	}else if(family==4){
-		base=tex*vec3(.59,.65,.64);
+		base=tex*vec3(.59,.65,.64)*(.42+.61*authored.r);
 		wet=clamp(wet+.25*smoothstep(.47,.68,noise),0.,1.);
 	}else if(family==5){
 		base=vec3(.28,.19,.115)*(.58+noise*.52);

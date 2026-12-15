@@ -555,6 +555,7 @@ func bamboo_cluster(index:int) -> Mesh:
 				shape.triangle(mid-side,tip,mid+side,tint.darkened(.1))
 	shape.surface.generate_normals()
 	bamboo[index]=shape.surface.commit()
+	bamboo[index].surface_set_material(0,wind.material("bamboo"))
 	return bamboo[index]
 
 var ridge_sites: Array[Vector3]=[]
@@ -572,7 +573,9 @@ func grove():
 			stamp(bamboo_cluster(i%4),Transform3D(Basis(Vector3.UP,i).scaled_local(Vector3(1,h/7.,1)),p))
 		else:
 			var id=i%9
-			if not pines.has(id):pines[id]=TREE.new().build(TREE.Species.PINE,921+id,212,true)
+			if not pines.has(id):
+				pines[id]=TREE.new().build(TREE.Species.PINE,921+id,212,true)
+				pines[id].surface_set_material(0,wind.material("pine"))
 			var size=rng.randf_range(.73,1.39)
 			if z< -62 and x>62 and x<106:
 				# Consume size first so culling a duplicate leaves every other tree unchanged.

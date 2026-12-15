@@ -183,6 +183,11 @@ func build_water() -> void:
 	profile.add_point(Vector2(1,1))
 	main_river.width_profile = profile
 	add_child(main_river)
+	var edges=fallback.terraces.banks(-22.5)
+	var obstacles=[Vector3(edges.x,-22.5,1.45),Vector3(edges.y,-22.5,1.45)]
+	for post in [9.2,12.8]:
+		for z in [-32.,-27.]:obstacles.append(Vector3(post,z,.23))
+	main_river.bake_obstacles(Rect2(-1,-34,19,22),obstacles,Vector2.DOWN)
 	tributary = RIVER.new()
 	tributary.name = "SouthFork"
 	tributary.width = 9.0

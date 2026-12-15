@@ -2,24 +2,11 @@ extends RefCounted
 ## XZ in metres. Use the same segments for the stone kerbs and their damp footprint.
 const FIELD = preload("res://terrain/terraces.gd")
 const PLAN = preload("res://terrain/plan.gd")
-const BOUNDS = Vector4(-16,-32,40,48)
+const BOUNDS = Vector4(-44,-52,84,80)
 const STEP = .25
 
 static func gutters() -> Array:
-	var lines = []
-	for route in PLAN.ROADS.slice(0,3):
-		var pts = route[2]
-		for j in range(1,pts.size()):
-			if route == PLAN.ROADS[1] and j == 1: continue
-			var a = Vector2(pts[j-1][0],pts[j-1][1])
-			var b = Vector2(pts[j][0],pts[j][1])
-			var dir = (b-a).normalized()
-			var count = floori(a.distance_to(b)/.51)-3
-			if count <= 0: continue
-			for side in [-1,1]:
-				var start = a + side*dir.orthogonal()*(route[1]*.5-.12) + dir*1.02
-				lines.append([start,dir,count])
-	return lines
+	return preload("res://addons/procedural_paths/street.gd").drains(PLAN.ROADS)
 
 static func bake() -> Image:
 	var size = Vector2i(BOUNDS.z/STEP,BOUNDS.w/STEP)

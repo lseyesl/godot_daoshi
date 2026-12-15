@@ -159,3 +159,9 @@ func _process(delta: float) -> void:
 	if _age < 3.0:
 		_age += delta
 		_material.set_shader_parameter("age",_age)
+
+## Instances without obstacles have no flow texture or wake cost.
+func bake_obstacles(bounds:Rect2, obstacles:Array, direction:Vector2) -> void:
+	var mask=preload("flow_map.gd").bake(bounds,obstacles,direction)
+	_material.set_shader_parameter("flow_map",ImageTexture.create_from_image(mask))
+	_material.set_shader_parameter("flow_bounds",Vector4(bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y))

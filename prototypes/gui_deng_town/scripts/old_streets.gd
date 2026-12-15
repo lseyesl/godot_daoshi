@@ -1,4 +1,5 @@
 extends "res://scripts/landscape_builder.gd"
+const STREET=preload("res://addons/procedural_paths/street.gd")
 var weather
 var templates := {}
 var wheel := Node3D.new()
@@ -76,14 +77,7 @@ func template(kind):
 	return templates[kind]
 
 func plaster(exposed:bool):
-	var mat=StandardMaterial3D.new()
-	mat.albedo_texture=preload("res://assets/weather/damaged_plaster.jpg") if exposed else preload("res://assets/weather/rough_plaster_brick_04.jpg")
-	mat.albedo_color=Color("b8bdba") if exposed else Color("dadad1")
-	mat.uv1_triplanar=true
-	mat.uv1_world_triplanar=true
-	mat.uv1_scale=Vector3.ONE*.28
-	mat.roughness=.87
-	return mat
+	return weather.street_plaster(exposed)
 
 func house(b):
 	var corners=[]
@@ -153,11 +147,11 @@ func streets():
 	st.set_smooth_group(-1)
 	for idx in PLAN.ROADS.size():
 		var route=PLAN.ROADS[idx]
-		var pts=route[2]
+		var pts=STREET.centreline(route[2],FIELD.street)
 		var half=route[1]*.5
-		for i in range(1,pts.size()):
-			var a=Vector2(pts[i-1][0],pts[i-1][1])
-			var b=Vector2(pts[i][0],pts[i][1])
+		for i in range(1,pts.point_count):
+			var a=field.flat(pts.get_point_position(i-1))
+			var b=field.flat(pts.get_point_position(i))
 			var dir=(b-a).normalized()
 			if idx==1 and i==1:
 				pave(st,a,Vector2(FIELD.banks(a.y).x,a.y),half,idx)
@@ -196,12 +190,14 @@ func pave(st,a,b,half,idx):
 		var cols=4 if j%2 else 3
 		var p=a.lerp(b,float(j)/n)
 		var q=a.lerp(b,float(j+1)/n)
+		var left=side*STREET.width_at(p,half)
+		var right=side*STREET.width_at(q,half)
 		for k in cols:
-			var u=side*half*(2.*k/cols-1)
-			var v=side*half*(2.*(k+1)/cols-1)
+			var u=2.*k/cols-1
+			var v=2.*(k+1)/cols-1
 			var tint=Color.WHITE.darkened(rng.randf_range(.01,.07))
 			st.set_color(tint)
-			for pt in [p+u,p+v,q+u,p+v,q+v,q+u]:
+			for pt in [p+left*u,p+left*v,q+right*u,p+left*v,q+right*v,q+right*u]:
 				st.add_vertex(Vector3(pt.x,FIELD.street(pt.x,pt.y)+.016+idx*.002,pt.y))
 
 func mill():
@@ -248,6 +244,7 @@ func detail():
 	var grass=preload("res://scenes/parts/grass.tscn").instantiate()
 	var tuft=preload("res://addons/environment_materials/weather.gd").compact_kit(grass.get_node("Visual").mesh)
 	grass.free()
+	tuft.surface_set_material(0,wind.material("grass"))
 	for id in PLAN.ROADS.size():
 		var road=PLAN.ROADS[id]
 		for j in range(1,road[2].size()):

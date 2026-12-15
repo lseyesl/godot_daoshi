@@ -23,6 +23,16 @@ func apply_settings(mat:ShaderMaterial):
 	mat.set_shader_parameter("fade",[.05,.30,.65][selected])
 	mat.set_shader_parameter("night",maxf(0.,previous_night))
 
+func street_plaster(exposed:bool):
+	var key=7 if exposed else 6
+	if not materials.has(key):
+		var wall=material(0).duplicate()
+		wall.set_shader_parameter("street_wall",true)
+		wall.set_shader_parameter("metres",3.8 if exposed else 3.1)
+		if exposed:wall.set_shader_parameter("diffuse_tex",preload("res://assets/weather/damaged_plaster.jpg"))
+		materials[key]=wall
+	return materials[key]
+
 func material(family:int)->ShaderMaterial:
 	if materials.has(family):return materials[family]
 	var mat=ShaderMaterial.new()

@@ -26,6 +26,11 @@ func test() -> void:
 	await process_frame
 	verts = a._mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	assert(is_equal_approx(verts[0].distance_to(verts[a.strips]),4.0))
+	a.bake_obstacles(Rect2(-4,-4,8,8),[Vector3(0,0,.8)],Vector2.DOWN)
+	var flow=a._material.get_shader_parameter("flow_map").get_image()
+	assert(flow.get_pixel(102,128).r<.4 and flow.get_pixel(153,128).r>.6)
+	assert(flow.get_pixel(128,180).a>.6 and flow.get_pixel(128,76).a<.1)
+	assert(flow.get_pixel(128,102).b>.6 and b._material.get_shader_parameter("flow_map")==null)
 	a.speed = 1.25
 	a._process(1.)
 	assert(is_equal_approx(a._offset,1.25))

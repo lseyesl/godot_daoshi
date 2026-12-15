@@ -14,6 +14,8 @@ uniform float mouth_radius = 0.;
 uniform float offset_m = 0.;
 uniform float amplitude = .028;
 uniform float frequency = 1.;
+uniform sampler2D flow_map : filter_linear,repeat_disable;
+uniform vec4 flow_bounds=vec4(0.);
 uniform vec2 impact;
 uniform float age = 10.;
 varying vec3 world;
@@ -62,8 +64,17 @@ vec4 trace(vec3 start, vec3 dir, mat4 proj, mat4 inv) {
 
 void fragment() {
 	vec2 p = vec2((UV.x-.5)*UV2.x,UV.y-offset_m)*frequency;
+	vec4 wake=vec4(.5,.5,0.,0.);
+	if(flow_bounds.z>0.){
+		vec2 uv=(world.xz-flow_bounds.xy)/flow_bounds.zw;
+		if(all(greaterThan(uv,vec2(0.))) && all(lessThan(uv,vec2(1.)))){
+			wake=textureLod(flow_map,uv,0.);
+			p+=(wake.xy-.5)*vec2(1.25,.9);
+		}
+	}
 	float distortion = sin(p.x*1.24+p.y*.63)+.62*sin(p.x*3.2-p.y*1.8);
 	float w = sin(p.y*4.7+distortion*2.1)+.54*sin(p.y*9.4-p.x*5.1)+.28*sin(p.y*19.+p.x*7.);
+	w*=1.-.64*wake.a;
 	float visible = 1.-smoothstep(6.,39.,-VERTEX.z);
 	float surge = ring(world.xz);
 	vec3 normal = normalize(cross(dFdx(VERTEX),dFdy(VERTEX)));
@@ -82,6 +93,7 @@ void fragment() {
 	float shore = min(depth,bank);
 	float flecks = smoothstep(.08,.91,w*.65+.38*sin(p.y*23.+p.x*21.));
 	float foam = (1.-smoothstep(.01,.011+foam_width,shore))*flecks*step(.001,foam_width);
+	foam=max(foam,(wake.b*.92+wake.a*.35)*flecks);
 	float streak = sin(p.y*28.+2.3*distortion+sin(p.x*7.1+p.y));
 	float glint = smoothstep(1.05,1.51,w)*smoothstep(.5,.97,streak)*.24*visible + max(surge,0.)*.55;
 	float fade = 1.-smoothstep(23.,55.,-VERTEX.z);

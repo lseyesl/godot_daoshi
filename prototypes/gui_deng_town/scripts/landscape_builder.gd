@@ -4,6 +4,7 @@ const PLAN = preload("res://terrain/plan.gd")
 const FIELD = preload("res://terrain/terraces.gd")
 const LAMP = preload("res://scenes/parts/lantern.tscn")
 const TREE = preload("res://addons/procedural_trees/tree_generator.gd")
+var wind=preload("res://addons/vegetation_wind/wind.gd").new()
 var batches := {}
 var blocks := {}
 var rng := RandomNumberGenerator.new()
@@ -12,6 +13,7 @@ var field := FIELD.new()
 func tree(p,kind,s):
 	var m=MeshInstance3D.new()
 	m.mesh=TREE.new().build(kind,rng.randi(),103)
+	m.material_override=wind.material("willow" if kind==TREE.Species.WILLOW else "pine")
 	add_child(m)
 	m.position=p
 	m.scale=Vector3.ONE*s

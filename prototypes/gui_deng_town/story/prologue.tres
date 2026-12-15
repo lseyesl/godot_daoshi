@@ -1,0 +1,24 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://addons/story_runtime/quest.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+items = {
+"ledger":{"name":"账簿","note":"账簿 · 桥灯油钱，昨夜又付了一回。","sound":"ledger"},
+"letter":{"name":"字条","note":"字条 · 灯照桥，人随灯。往高处才有活路。","sound":"letter"},
+"old_lantern":{"name":"旧灯笼","note":"旧灯 · 背面熏黑，只一面透光。","sound":"lantern"}
+}
+required_items = PackedStringArray("ledger","letter","old_lantern")
+optional_goals = PackedStringArray("ferry")
+goals = Array[Dictionary]([
+{"id":"arrived","text":"循石灯过桥，沿古道入镇"},
+{"id":"clues","text":"调查客栈和后院","needs":["arrived"]},
+{"id":"lamp","text":"去桥头挂灯","needs":["clues"]},
+{"id":"release","text":"夜里回到桥头，转灯摇铃","needs":["lamp"]},
+{"id":"token","text":"拾起灯下的渡牌","needs":["release"]},
+{"id":"ferry","text":"循渡牌去东岸渡口找船工","needs":["token"]},
+{"id":"drum","text":"夜访旧寺，在西鼓亭归还鼓槌","needs":["token","ferry"]},
+{"id":"rub","text":"东钟亭 · 靠近两张纸签中的一张","needs":["drum"]},
+{"id":"rope","text":"东钟亭 · 牵动内绳","needs":["rub"]}
+])

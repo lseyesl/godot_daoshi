@@ -123,7 +123,7 @@ func turn(toward_hill: bool) -> void:
 	direction.rotation.y = -PI+.32 if hill else -.32
 
 func available(town) -> bool:
-	return town.ritual_done and stage==Stage.READY and town.clock.is_night() and town.echo_time<0. and not town.clock.evening_drum.playing and town.exploration.cooldown<=0. and town.inner.age<0. and town.exploration.active_ghost==null
+	return town.quest.can_start("release",town.facts()) and stage==Stage.READY and town.clock.is_night() and town.echo_time<0. and not town.clock.evening_drum.playing and town.exploration.cooldown<=0. and town.inner.age<0. and town.exploration.active_ghost==null
 
 func ring(town) -> void:
 	if not available(town) or town.choose_target()!="ring":
@@ -142,7 +142,7 @@ func say(town, text: String) -> void:
 	town.echo_caption.text = text
 
 func collect(town) -> void:
-	if stage!=Stage.RELEASED or town.choose_target()!="token":
+	if stage!=Stage.RELEASED or not town.quest.can_start("token",town.facts()) or town.choose_target()!="token":
 		return
 	stage = Stage.TAKEN
 	token.hide()

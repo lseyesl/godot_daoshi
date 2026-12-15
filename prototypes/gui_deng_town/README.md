@@ -232,3 +232,5 @@ F6 打开 [角色试装台](examples/character_swap.tscn)，左右选择沈照�
 ## 剧情运行时
 
 独立插件见 [Story Runtime](addons/story_runtime/README.md)，[架构计划](../../docs/architecture/story-runtime.md)。在工程根目录执行 `godot --headless --fixed-fps 60 --script tests/story_runtime.gd` 验证场景挂点、状态作用域和夜间回门。
+
+序章资源在 `story/prologue.tres`，默认允许取牌后直接归还鼓槌。清空 optional_goals 后需要先到渡口。任务验证见 `tests/story_quests.gd`。

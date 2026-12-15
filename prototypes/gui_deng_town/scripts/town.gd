@@ -4,9 +4,10 @@ const AUDIO := preload("res://scripts/town_audio.gd")
 const PLAYER := preload("res://scripts/player.gd")
 const LANTERN := preload("res://scenes/parts/lantern.tscn")
 var sky = preload("res://addons/day_night/sky.gd").new()
-const ITEMS := {"ledger":"账簿","letter":"字条","old_lantern":"旧灯笼"}
-const ITEM_SOUNDS := {"ledger": AUDIO.LEDGER, "letter": AUDIO.LETTER, "old_lantern": AUDIO.LANTERN}
-
+const Quest = preload("res://addons/story_runtime/quest.gd")
+@export var quest:Quest = preload("res://story/prologue.tres")
+var ITEMS := {}
+const ITEM_SOUNDS := {"ledger": AUDIO.LEDGER, "letter": AUDIO.LETTER, "lantern": AUDIO.LANTERN}
 @onready var town: Node3D = $Town
 @onready var markers: Node3D = $Town/Markers
 @onready var hillside = $Town/TempleHillside
@@ -86,8 +87,22 @@ func _ready() -> void:
 	weather.preset(1)
 	batch_static_visuals()
 	light_town()
-	for node: Node3D in get_tree().get_nodes_in_group("town_collectible"):
-		item_nodes[node.get_meta("collect")]=node
+	var errors := quest.issues()
+	for key in quest.items:
+		ITEMS[key]=quest.items[key].name
+		if not ITEM_SOUNDS.has(quest.items[key].sound):errors.append("Missing item sound "+key)
+	for node:Node3D in get_tree().get_nodes_in_group("town_collectible"):
+		if not is_ancestor_of(node):continue
+		var id:String=node.get_meta("collect","")
+		if item_nodes.has(id) or not ITEMS.has(id):errors.append("Invalid collectible "+id)
+		item_nodes[id]=node
+	for key in quest.required_items:
+		if not item_nodes.has(key):errors.append("Missing collectible "+key)
+	if not item_nodes.has("ledger"):errors.append("Missing seal location")
+	if not errors.is_empty():
+		push_error(str(errors))
+		set_physics_process(false)
+		return
 	player=PLAYER.new()
 	player.name="Player"
 	player.position=to_local(anchors.point("town.spawn"))
@@ -310,25 +325,22 @@ func _input(event: InputEvent) -> void:
 		if event.relative.length_squared() >= 1.0:
 			set_using_gamepad(false)
 
-func refresh_journal() -> void:
-	if not arrived:
-		journal.text="归灯镇\n循石灯过桥，沿古道入镇"
-	elif ritual_done:
-		var goal="夜访旧寺，在西鼓亭归还鼓槌"
-		var rite = exploration.rite
-		if not rite.released():goal="夜里回到桥头，转灯摇铃"
-		elif rite.stage==rite.Stage.RELEASED:goal="拾起灯下的渡牌"
-		elif not rite.visited:goal="循渡牌去东岸渡口找船工"
-		if inner.armed:goal="东钟亭 · 靠近两张纸签中的一张" if inner.imprint.is_empty() else "东钟亭 · 牵动内绳"
-		journal.text="归灯镇\n"+goal
-	else:
-		var objective := "调查客栈和后院" if found.size()<ITEMS.size() else "去桥头挂灯"
-		journal.text="归灯镇\n%s  %d/%d" % [objective,found.size(),ITEMS.size()]
+func facts() -> Dictionary:
+	var rite=exploration.rite
+	return {"arrived":arrived,"clues":quest.ready(found),"lamp":ritual_done,"release":rite.released(),
+		"token":rite.stage==rite.Stage.TAKEN,"ferry":rite.visited,"drum":inner.armed,
+		"rub":not inner.imprint.is_empty(),"rope":inner.age>=0.}
 
+func refresh_journal() -> void:
+	var progress:=facts()
+	# An optional detour remains a hint only until the player starts the next ritual.
+	if progress.drum:progress.ferry=true
+	journal.text="归灯镇\n"+quest.objective(progress)
+	if arrived and not ritual_done:
+		journal.text+="  %d/%d"%[quest.tally(found),quest.required_items.size()]
 	if not exploration.rite.released():
-		if found.has("ledger"):journal.text+="\n账簿 · 桥灯油钱，昨夜又付了一回。"
-		if found.has("letter"):journal.text+="\n字条 · 灯照桥，人随灯。往高处才有活路。"
-		if found.has("old_lantern"):journal.text+="\n旧灯 · 背面熏黑，只一面透光。"
+		for key in quest.items:
+			if found.has(key):journal.text+="\n"+quest.items[key].note
 	if cycle>0:
 		journal.text+="\n信背 · "+("四个人的姓名" if inner.memory=="names" else "桥灯是我挂的")
 
@@ -375,13 +387,13 @@ func interact(key: String) -> void:
 		return
 	if ITEMS.has(key) and not found.has(key):
 		var item: Node3D = item_nodes[key]
-		soundscape.play_prop(item.global_position, ITEM_SOUNDS[key], -9.)
+		soundscape.play_prop(item.global_position, ITEM_SOUNDS[quest.items[key].sound], -9.)
 		found[key] = true
 		item.hide()
 		if key=="ledger":
 			echo_time=0.
 			echo_caption.text="续住。" if cycle>0 else "末页写着沈照。往前翻一页，还是沈照。"
-	elif key=="hook" and found.size()==ITEMS.size() and not ritual_done:
+	elif key=="hook" and quest.can_start("lamp",facts()) and not ritual_done:
 		hanging_lantern=LANTERN.instantiate()
 		hanging_lantern.transform=global_transform.affine_inverse()*anchors.frame("bridge.hook")
 		add_child(hanging_lantern)
@@ -438,7 +450,7 @@ func _physics_process(delta: float) -> void:
 			var facing := "山路" if rite.hill else "桥面"
 			prompt.text=("十字键 " if using_gamepad else "")+"← 山路　→ 桥面　灯朝"+facing+"　"+interact_button+" 摇铃"
 	elif target=="hook":
-		prompt.text=interact_button + "  挂灯" if found.size()==ITEMS.size() else "找到客栈和后院的三件线索后再回来"
+		prompt.text=interact_button + "  挂灯" if quest.can_start("lamp",facts()) else "找到客栈和后院的必要线索后再回来"
 	elif ITEMS.has(target):
 		prompt.text=interact_button + "  调查" + ITEMS[target]
 	else:

@@ -171,7 +171,6 @@ func light_town() -> void:
 	point_light(Vector3(10.64,1.65,-22.8),Color("#7392aa"),.38,5.5)
 
 func update_hillside_lighting() -> void:
-	hillside.update_ambience(player.global_position)
 	hillside.update_groves(player.camera.global_position)
 	# Keep town shadows intact and hold the near cascade at nine metres.
 	var reach=lerpf(36.,26.,smoothstep(31.,55.,player.global_position.x))
@@ -383,7 +382,7 @@ func _physics_process(delta: float) -> void:
 	if inner.age<0.:court_echo.advance(delta,player,clock)
 	refresh_clock(delta)
 	update_hillside_lighting()
-	soundscape.update_soundscape(player.global_position, clock.is_night(), delta)
+	soundscape.mixer.advance(player.global_position + Vector3.UP * 1.4, float(not clock.is_night()), delta)
 	innkeeper.advance(player.global_position, player.camera, delta)
 	for apparition in apparitions.get_children():
 		apparition.advance(player.global_position, player.camera, delta)

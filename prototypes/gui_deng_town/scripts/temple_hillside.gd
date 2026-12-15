@@ -20,11 +20,7 @@ func _ready() -> void:
 	finish()
 	for lantern in lanterns:
 		steady_energy.append(lantern.light_energy)
-	for sound in ambience:
-		var loop := sound.stream.duplicate() as AudioStreamWAV
-		loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		loop.loop_end = roundi(loop.get_length() * loop.mix_rate)
-		sound.stream = loop
+
 var groves: Array=[]
 func update_groves(eye:Vector3):
 	for g in groves:
@@ -35,18 +31,6 @@ func update_groves(eye:Vector3):
 			g.far=far
 			g.node.mesh=g.low if far else g.high
 			g.node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-
-func update_ambience(listener_position: Vector3) -> void:
-	for sound in ambience:
-		var within_range := sound.global_position.distance_squared_to(listener_position) < sound.max_distance ** 2.0
-		if within_range and not sound.playing:
-			sound.play()
-		elif not within_range and sound.playing:
-			sound.stop()
-
-func _exit_tree() -> void:
-	for sound in ambience:
-		sound.stop()
 
 func _process(delta: float) -> void:
 	flicker_time = fmod(flicker_time + delta, TAU * 100.0)

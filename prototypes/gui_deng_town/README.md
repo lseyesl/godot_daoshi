@@ -179,3 +179,15 @@ godot --resolution 1280x800 --script tools/art_validation/capture.gd -- /tmp/sky
 godot --resolution 1120x700 --script tools/art_validation/day_night.gd -- /tmp/sky-sample
 godot --fixed-fps 8 --resolution 896x560 --script tools/art_validation/day_night.gd -- /tmp/sky-frames movie
 ```
+
+## 区域环境音效 1.0
+
+主镇使用 AmbientMixer。按角色脚底上方 1.4 米判断房间和音源距离，鸟鸣与虫鸣跟随 TownClock 的白天和黑夜平滑切换。客栈、纸扎铺和大殿共享室内底声，河流、溪水、竹林风与两段瀑布保留空间定位。钟鼓、亡魂、脚步、交互声和内院回声保持独立。
+
+运行 examples/ambient_audio.tscn 自动试听，左右移动，确认键切换昼夜，取消键恢复自动。编辑器配置见 addons/ambient_audio/README.md。录制前创建输出目录。
+
+```sh
+godot --headless --fixed-fps 60 --script tests/ambient_audio.gd
+godot --headless --fixed-fps 60 --script tests/art_validation.gd
+godot --fixed-fps 12 --write-movie /tmp/ambient/walk.png res://examples/ambient_audio.tscn -- --record-walk
+```

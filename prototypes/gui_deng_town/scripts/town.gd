@@ -99,6 +99,11 @@ func batch_static_visuals() -> void:
 	# Keep editable part instances and collisions. Batch repeated static visuals at runtime.
 	var cells := {}
 	var compact := {}
+	var bridge_stone=preload("res://terrain/stone/stone.gd").material(false)
+	bridge_stone.vertex_color_use_as_albedo=true
+	bridge_stone.vertex_color_is_srgb=true
+	bridge_stone.cull_mode=BaseMaterial3D.CULL_DISABLED
+	bridge_stone.normal_scale=.36
 	for model: MeshInstance3D in find_children("Visual","MeshInstance3D",true,false):
 		if not model.visible:continue
 		var part := model.get_parent() as Node3D
@@ -110,6 +115,9 @@ func batch_static_visuals() -> void:
 		if not compact.has(original):
 			compact[original]=preload("res://addons/environment_materials/weather.gd").compact_kit(original)
 		model.mesh=compact[original]
+		# The arched bridge uses stretched kit meshes. Project mineral grain in world metres.
+		if part.get_meta("module_id") in ["bridge_span","bridge_rail","bridge_abutment"] and model.mesh!=original:
+			model.mesh.surface_set_material(0,bridge_stone)
 		var point := model.global_position
 		var key := "%s_%d_%d" % [part.get_meta("module_id"),floori(point.x/18.0),floori(point.z/18.0)]
 		if not cells.has(key):
@@ -156,7 +164,12 @@ func light_town() -> void:
 	sky_light.light_color=MOON_COLOR
 	sky_light.light_energy=TOWN_MOON_ENERGY
 	sky_light.shadow_enabled=true
-	sky_light.directional_shadow_max_distance=42
+	# Keep a fine cascade across the covered bridge, blend into a softer distant pass.
+	sky_light.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sky_light.directional_shadow_split_1=.25
+	sky_light.directional_shadow_blend_splits=true
+	sky_light.directional_shadow_max_distance=36.
+	sky_light.directional_shadow_fade_start=.79
 	add_child(sky_light)
 	point_light(Vector3(.95,2.16,-8.5),Color("#ffc272"),1.9,5.5)
 	desk_light=point_light(Vector3(-2.35,2.50,-8.5),Color("#e49856"),1.1,5)
@@ -183,7 +196,11 @@ func update_hillside_lighting() -> void:
 	town_environment.tonemap_exposure = lerpf(1.04, .68, day)
 	town_environment.background_color = TOWN_SKY.lerp(HILLSIDE_SKY, hillside_blend).lerp(DAY_SKY, day).lerp(Color("986c5b"),dusk*.72)
 	town_environment.fog_light_color = TOWN_FOG.lerp(HILLSIDE_FOG, hillside_blend).lerp(DAY_FOG, day).lerp(Color("865d51"),dusk*.6).lerp(Color("899994"),dawn*.66)
-	var night_fog := lerpf(TOWN_FOG_DENSITY, .023, hillside_blend) + .012 * valley
+	# Keep the mountain trail readable through the creek haze, with deeper blue distance.
+	var ridge := smoothstep(6.,22.,player.global_position.y)
+	var night_fog := lerpf(TOWN_FOG_DENSITY, .019, hillside_blend) + .006 * valley - .003*ridge
+	town_environment.fog_light_color=town_environment.fog_light_color.lerp(Color("354964"),hillside_blend*(1.-day)*.55)
+	town_environment.fog_sky_affect=.32+.17*valley*(1.-day)
 	town_environment.fog_density = lerpf(night_fog, .018 + .003 * valley, day)+dawn*.022+dusk*.005
 	town_environment.ambient_light_color = TOWN_AMBIENT.lerp(HILLSIDE_AMBIENT, hillside_blend).lerp(DAY_AMBIENT, day)
 	town_environment.ambient_light_energy = lerpf(lerpf(TOWN_AMBIENT_ENERGY, .145, hillside_blend), .44, day)

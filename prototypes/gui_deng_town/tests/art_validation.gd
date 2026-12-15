@@ -45,6 +45,12 @@ func run():
 	var scene = preload("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	for i in 6: await physics_frame
+	check(scene.sky_light.shadow_enabled and scene.sky_light.directional_shadow_blend_splits,"Sun shadow blending disabled")
+	check(scene.sky_light.directional_shadow_mode==DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,"Unexpected sun shadow budget")
+	var stone=scene.get_node("Town/GroundAndWater/bridge_span/Visual").mesh.surface_get_material(0)
+	check(stone.uv1_world_triplanar and stone.normal_enabled and stone.vertex_color_use_as_albedo,"Bridge stone projection")
+	var slope=scene.get_node("Town/TempleHillside")
+	check(slope.bamboo.size()==4 and slope.bamboo_cluster(0)==slope.bamboo_cluster(0),"Bamboo variants or caching")
 	var arch = scene.get_node("Town/Architecture")
 	for building in ["PaperLanternWorkshop","FerryWaitingShelter"]:
 		check(scene.has_node("Town/Terraces/"+building+"/StaticFrame"),"Missing frame "+building)
@@ -64,7 +70,7 @@ func run():
 		scene.set_art_view(mode)
 		for material in scene.weather.materials.values():
 			check(material.get_shader_parameter("mode")==mode,"Debug mode change")
-	if not failures: print("PASS influence, ceramic, plaster, compact kit, banks, frames, debug and ",ids.size()," architectural parts")
+	if not failures: print("PASS shadows, bridge, bamboo, influence, ceramic, plaster, compact kit, banks, frames, debug and ",ids.size()," architectural parts")
 	scene.queue_free()
 	await process_frame
 	# Let the dummy audio mixer release the ambient Ogg streams before shutdown.

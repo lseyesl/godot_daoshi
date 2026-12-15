@@ -210,10 +210,22 @@ func bridge():
 		for dx in [-4.42,-1.58,1.58,4.42]:
 			var q=p+Vector3.RIGHT*dx
 			block(q+Vector3.UP*2.09,Vector3(.21,4.21,.21),"57372a",0,true)
+			# Stepped corbels and a weathered tie beam face, below the existing eave.
 			block(q+Vector3.UP*4,Vector3(.52,.24,.5),"312923")
+			block(q+Vector3.UP*3.82,Vector3(.40,.14,.36),"754332")
+			block(q+Vector3.UP*3.70,Vector3(.30,.11,.3),"352724")
+			block(q+Vector3.UP*3.95,Vector3(.88,.115,.33),"5e3829")
+			for signum in [-1,1]:
+				timber(q+Vector3.UP*3.25,q+Vector3(signum*.62,3.95,0),.105,"462b20")
+			block(q+Vector3.UP*1.26,Vector3(.25,.10,.25),"352721")
+			block(q+Vector3.UP*1.34,Vector3(.24,.048,.24),"7b3828")
 			timber(q+Vector3.UP*3.39,q+Vector3(0,4.15,-side*.63),.14,"513226")
 			if side==1:block(q+Vector3(0,4.15,-1.22),Vector3(.19,.18,2.93),"473326")
 		amber(p+Vector3(-4.18,3.52,-side*.37))
+	# Faded prayer ribbons hang over the eastern exit, above the walkable clearance.
+	var saved=rng.state
+	streamers(middle+Vector3(4.42,3.96,-1.22),middle+Vector3(4.42,3.96,1.22),9,false)
+	rng.state=saved
 	tree(Vector3(1.,-.12,-31),TREE.Species.WILLOW,1.28)
 	for j in 55:
 		var z=rng.randf_range(-42.,-26.)

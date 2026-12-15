@@ -282,6 +282,53 @@ func ascent():
 		p.y=field.surface(p.x,p.z,0)
 		block(p+Vector3.UP*.42,Vector3(.56,1.19,.24),"545653",j*.27)
 
+# Three clustered culms use the same flat-shaded mesh tools as the pine generator.
+# Build a small library so that the grove can still batch by cell.
+var bamboo := {}
+
+func bamboo_cluster(index:int) -> Mesh:
+	if bamboo.has(index):return bamboo[index]
+	var shape=TREE.new()
+	shape.surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	shape.surface.set_smooth_group(-1)
+	var mat=StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo=true
+	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	mat.roughness=.91
+	shape.surface.set_material(mat)
+	var random=RandomNumberGenerator.new()
+	random.seed=1567+index
+	shape.pigment.seed=1903+index
+	for stalk in 3:
+		var angle=stalk*2.1+random.randf_range(-.5,.5)
+		var offset=shape.radial(angle)
+		var base=offset*.23-Vector3.UP*.42
+		var height=random.randf_range(4.8,7.5)
+		var reach=Vector3.UP*height+offset*random.randf_range(.3,1.2)
+		shape.limb(base,base+reach,.064,.024,6,Color("485939"))
+		for node in range(1,13):
+			var f=node/13.
+			var joint=base+reach*f
+			var radius=lerpf(.073,.031,f)
+			shape.limb(joint,joint+reach.normalized()*.037,radius,radius,6,Color("68734b"))
+			if node<6:continue
+			var direction=shape.radial(angle+node*2.4)
+			var twig=direction*random.randf_range(.54,1.25)+Vector3.UP*.45
+			shape.limb(joint,joint+twig,.017,.006,4,Color("415036"))
+			for leaf in 9:
+				var start=joint+twig*(.24+.09*leaf)
+				var blade=direction.rotated(Vector3.UP,random.randf_range(.22,1.32)*(-1 if leaf%2 else 1))
+				var side=blade.cross(Vector3.UP)*random.randf_range(.036,.069)
+				var length=random.randf_range(.3,.71)
+				var mid=start+blade*length*.41+Vector3.UP*random.randf_range(.01,.14)
+				var tip=start+blade*length-Vector3.UP*random.randf_range(.12,.42)
+				var tint=Color(["364f3b","476445","556b43","293f34"][random.randi_range(0,3)])
+				shape.triangle(start,mid-side,mid+side,tint)
+				shape.triangle(mid-side,tip,mid+side,tint.darkened(.1))
+	shape.surface.generate_normals()
+	bamboo[index]=shape.surface.commit()
+	return bamboo[index]
+
 func grove():
 	for i in 400:
 		var x=rng.randf_range(36,137)
@@ -292,11 +339,7 @@ func grove():
 		var p=Vector3(x,field.surface(x,z,0),z)
 		if x<56 and z> -43:
 			var h=rng.randf_range(5.,9.)
-			block(p+Vector3.UP*(h*.5-.35),Vector3(.12,h,.12),"475635",i)
-			for j in 4:
-				var tip=p+Vector3.UP*(h-1.-j*.91)
-				block(tip,Vector3(.18,.1,.18),"273d2a")
-				block(tip+Vector3(sin(i+j),0,cos(i+j))*.62,Vector3(.34,.17,1.54),"314c33",i+j)
+			stamp(bamboo_cluster(i%4),Transform3D(Basis(Vector3.UP,i).scaled_local(Vector3(1,h/7.,1)),p))
 		else:
 			var id=i%9
 			if not pines.has(id):pines[id]=TREE.new().build(TREE.Species.PINE,921+id,212,true)

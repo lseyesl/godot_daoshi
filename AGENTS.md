@@ -10,8 +10,17 @@
 
 - 工作工程为 `prototypes/gui_deng_town/project.godot`，用 Godot 4.7.2 和 GDScript，默认 Compatibility。F5 从 `scenes/main.tscn` 启动。项目内路径均相对该工程。技术美术目标与历轮实测见仓库 `docs/art/guide/technical-art.md`。
 - 现有地图包括山口、街巷、客栈与后院、纸扎铺、桥头与渡口、竹林瀑布、山阶和旧寺。保留山谷封闭边界、可通行路径与第三人称镜头净空。外观民居和可进入建筑分开处理。
-- 客栈取账簿，后院找字条和旧灯笼，桥头挂灯。入夜转向山路摇铃，送走掌柜，拾取渡牌。渡口目前仅有到访提示，取得渡牌即可夜间完成内院回声，在西鼓亭还槌，东钟亭选姓名或口供，再主动牵内绳回山口。普通晨钟不重置任务。回返清理本轮状态，保留运行期间的拓印记忆。完整四章与跨进程存档尚未完成。
+- 客栈取账簿，后院找字条和旧灯笼，桥头挂灯。入夜转向山路摇铃，送走掌柜，拾取渡牌。渡口目前仅有到访提示，取得渡牌即可夜间完成内院回声，在西鼓亭还槌，东钟亭选姓名或口供，再主动牵内绳回山口。普通晨钟不重置任务。牵绳回门清理本轮状态并保留拓印记忆。当前可玩范围是序章，完整四章尚未接入。
 - `scripts/town.gd` 协调场景，`scripts/old_streets.gd` 与 `terrain/` 负责街区及地形，`scripts/temple_hillside.gd` 负责山路场景。修改前查调用点，保留人工编辑内容，避免用旧导出流程覆盖现有布局。
+
+## 剧情运行时与改动入口
+
+- 六阶段方案和维护索引见仓库 `docs/architecture/story-runtime.md`。Story Runtime 的通用能力集中在 `addons/story_runtime/`，使用说明见 `addons/story_runtime/README.md`。具体人物、谜题、剧情顺序和轮回规则留在游戏层。
+- **任务与线索** 修改 `story/prologue.tres`。用必需物品 ID 判断是否收齐，日志和交互共用任务前置条件。默认 `ferry` 是可选的到访记录。到达渡口、目击船工、完成委托是不同事实。新增事实或行为时同步检查 `scripts/town.gd`、对应事件脚本和 `story/validate.gd`。
+- **交互与角色** 玩家输入走 `request_interaction`，执行前重新确认目标。亡魂身份用 `actor_id`，角色骨骼挂点走 Character System，道具连接点用 `socket_id`。动态机关根节点标记 `story_dynamic=true`，避免被静态合批。
+- **场景与恢复** 主镇实例为 `scenes/inn_quarter.tscn`。交互地点使用唯一的 `anchor_id`，跨父节点放置时转换坐标。搬客栈同步移动 `inn.room`，改桥检查桥面采样和 `bridge.hook`。剧情封路时更新 `Valley.checkpoints.exclusions` 或恢复阶段，复测落水和回门。
+- **演出与声音** 台词、音源、事件和节拍在 `story/presentation.tres`。钟鼓交互窗口由 `phase_lock` 和 `dawn_lock` 控制。调整演出后检查离场、天亮和重试，确保字幕、灯光和道具恢复，奖励只发一次。
+- **轮回与存档** 区分临时、本轮、跨轮记忆和永久状态。主场景通过 `save_game(path)`、`load_game(path)` 显式存读，见 `story/save.gd`。读档恢复已提交的进度，从入口继续，不还原精确站位或演出瞬间。尚无存档菜单和自动存档。变更格式时检查版本和迁移策略，拒绝不兼容数据时保留当前进度。
 
 ## 插件与资产边界
 
@@ -19,13 +28,21 @@
 
 - Procedural Trees 2.0 在 `addons/procedural_trees`。仅近景单树显式指定 Growth 时使用环境适应。空配置、Distant、批量种植及原镇脚本保留 1.0 入口。禁止批量替换人工树位。四组独立样板见 `examples/tree_{courtyard,bank,cliff,avenue}.tscn`，回归用 `tests/tree_{generator,planting,growth,standalone}.gd`、`tests/environment_influence.gd` 和 `tests/art_validation.gd`，复拍用 `tools/art_validation/tree_growth.gd`。环境图为可选引用，外部场景变化后手动 Rebuild。
 
-- 建筑、屋顶、道路、散布已提供独立编辑器节点，组合示例见 `examples/procedural_courtyard.tscn`，回归见 `tests/procedural_kit.gd`。道路与散布 2.0 的路口、台阶和避让回归见 `tests/street_kit.gd`。建筑及屋顶 2.0 样板见 `examples/abandoned_inn.tscn`，用 `examples/inn_walk.tscn` 实走，回归见 `tests/inn_kit.gd`。原镇保留现有手工场景与布局。环境影响插件见 `addons/environment_influence`，客栈样板的材质和苔藓共用影响图，复测用 `tests/environment_influence.gd`。天气插件见 `addons/weather_system`，在 `examples/inn_walk.tscn` 验证雨声、雾、积水和雨后干燥，回归用 `tests/weather_system.gd`。程序化瀑布见 `addons/procedural_waterfall`，主镇两段瀑布用实际岸石网格查找撞击点，天气联动样板见 `examples/waterfall.tscn`，回归用 `tests/waterfall.gd`。昼夜天象插件见 `addons/day_night`，天气样板见 `examples/day_night.tscn`。主镇只使用 TownClock 计时，光照由 DayNightSky 计算，钟鼓、亡魂和轮回分别用 `tests/terraces.gd` 与 `tests/inner_bell.gd` 复测。区域音效见 `addons/ambient_audio`，试听 `examples/ambient_audio.tscn`，回归用 `tests/ambient_audio.gd`。序章事件导演见 `scripts/exploration_director.gd`，夜间桥灯脚印与轮回纸签见 `scripts/bridge_echo.gd`，转灯摇铃与渡牌见 `scripts/bridge_ritual.gd`，回归用 `tests/exploration_director.gd` 与 `tests/bridge_ritual.gd`。主镇音源与房间由 `scripts/town_audio.gd` 配置，钟鼓、脚步与任务声保留在游戏层。编辑器底部“技术美术验收”面板见 `addons/art_validation`，主镇拍摄和几何采样由 `tools/art_validation/capture.gd` 提供，回归用 `tests/art_review.gd`。保存修改前的基准，修改后运行验收，切勿用候选结果覆盖对照依据。剧情、亡魂、任务、轮回和归灯镇专用坐标留在游戏层。
+- 建筑、屋顶、道路、散布已提供独立编辑器节点，组合示例见 `examples/procedural_courtyard.tscn`，回归见 `tests/procedural_kit.gd`。
+- 道路与散布 2.0 的路口、台阶和避让回归见 `tests/street_kit.gd`。建筑及屋顶 2.0 样板见 `examples/abandoned_inn.tscn`，用 `examples/inn_walk.tscn` 实走，回归见 `tests/inn_kit.gd`。原镇保留现有手工场景与布局。
+- 环境影响插件见 `addons/environment_influence`，客栈样板的材质和苔藓共用影响图，复测用 `tests/environment_influence.gd`。天气插件见 `addons/weather_system`，在 `examples/inn_walk.tscn` 验证雨声、雾、积水和雨后干燥，回归用 `tests/weather_system.gd`。
+- 程序化瀑布见 `addons/procedural_waterfall`，主镇两段瀑布用实际岸石网格查找撞击点，天气联动样板见 `examples/waterfall.tscn`，回归用 `tests/waterfall.gd`。
+- 昼夜天象插件见 `addons/day_night`，天气样板见 `examples/day_night.tscn`。主镇只使用 TownClock 计时，光照由 DayNightSky 计算，钟鼓、亡魂和轮回分别用 `tests/terraces.gd` 与 `tests/inner_bell.gd` 复测。
+- 区域音效见 `addons/ambient_audio`，试听 `examples/ambient_audio.tscn`，回归用 `tests/ambient_audio.gd`。
+- 序章事件导演见 `scripts/exploration_director.gd`，夜间桥灯脚印与轮回纸签见 `scripts/bridge_echo.gd`，转灯摇铃与渡牌见 `scripts/bridge_ritual.gd`，回归用 `tests/exploration_director.gd` 与 `tests/bridge_ritual.gd`。主镇音源与房间由 `scripts/town_audio.gd` 配置，钟鼓、脚步与任务声保留在游戏层。
+- 编辑器底部“技术美术验收”面板见 `addons/art_validation`，主镇拍摄和几何采样由 `tools/art_validation/capture.gd` 提供，回归用 `tests/art_review.gd`。保存修改前的基准，修改后运行验收，切勿用候选结果覆盖对照依据。剧情、亡魂、任务、轮回和归灯镇专用坐标留在游戏层。
 - 编辑器插件放在 `addons/<名称>/`，包含版本、注册与注销入口、使用说明和可调预览。用 `project.godot` 的 editor_plugins 核实启用状态。仅由脚本调用的模块应单独说明。保留 Terrain3D 第三方代码和许可。
 - 生成器使用局部坐标、可复现种子和可替换资源。重建仅清理自身生成物。建筑默认 3 m 开间、3 m 层高，+Y 向上、+Z 朝外。优先复用现有组件，检查门洞、台阶、碰撞、贴地和绘制开销。
 
 ## 验证与维护
 
 - 在工程目录首次执行 `godot --headless --import`，再按变更运行 `godot --headless --fixed-fps 60 --script tests/art_validation.gd` 及相关专项测试。插件需验证单独加载、参数变化、重复生成与场景保存重开。
+- 改任务、路线、交互、声画、存档或轮回后，在工程目录运行 `bash tests/story_suite.sh`，需要 Bash 和 GNU timeout。保留 `tests/story_walk.gd` 从出生点连续实走姓名、口供两轮的覆盖。改路网时同步更新路径，不能通过传送或写入任务状态绕过实走。
 - 视觉变更用 `tools/art_validation/` 同机位、同时段复拍，按先轮廓、再结构、后细节逐项复验。全镇变动复查日夜、路线、交互和回返。区分软件渲染统计与目标硬件帧率。
 - 变更工程入口、可玩流程或插件边界时同步维护本指南与相关说明。提交前检查差异，排除缓存、无关文件和用户未提交的其他工作。
 
@@ -37,8 +54,3 @@
 ## 项目技能
 
 按任务选用 `.agents/skills/` 下的技能，并在使用前阅读对应的 `SKILL.md`。技能通过相对软链接指向同级检出的 `lseyesl/skills` 仓库，依赖 `godot_daoshi/` 和 `skills/` 并列放置。
-
-## 剧情运行时
-
-- 六阶段方案见 `docs/architecture/story-runtime.md`。通用脚本在工程 `addons/story_runtime/`，关卡数据在 `story/`。主镇使用 `scenes/inn_quarter.tscn`。增加交互地点先注册稳定 anchor_id，避免直接依赖节点名或世界坐标。运行时状态按临时、本轮、跨轮和永久划分。普通天亮不得清除线索。
-- 序章配置为 `story/prologue.tres` 和 `story/presentation.tres`，校验规则在 `story/validate.gd`。改任务、路线、交互、声画或轮回后，在工程目录运行 `bash tests/story_suite.sh`。保留 `tests/story_walk.gd` 从出生点连续实走两轮的覆盖。存档入口见 `story/save.gd`，变更格式需处理旧版本。

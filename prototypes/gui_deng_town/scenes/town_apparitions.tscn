@@ -1,12 +1,13 @@
 [gd_scene load_steps=12 format=3]
 
+[ext_resource type="Script" path="res://addons/character_system/visual.gd" id="visual"]
 [ext_resource type="Script" path="res://scripts/apparition.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/paper-effigy-apparition.glb" id="2"]
 [ext_resource type="PackedScene" path="res://assets/river-light-apparition.glb" id="3"]
-[ext_resource type="PackedScene" path="res://assets/spirits/temple-keeper.glb" id="4"]
+[ext_resource type="Resource" path="res://characters/temple_keeper.tres" id="4"]
 
-[ext_resource type="PackedScene" path="res://assets/spirits/paper-artisan.glb" id="5"]
-[ext_resource type="PackedScene" path="res://assets/spirits/ferry-worker.glb" id="6"]
+[ext_resource type="Resource" path="res://characters/paper_artisan.tres" id="5"]
+[ext_resource type="Resource" path="res://characters/ferry_worker.tres" id="6"]
 
 [ext_resource type="AudioStream" path="res://assets/foley/paper-effigy.ogg" id="paper-effigy"]
 [ext_resource type="AudioStream" path="res://assets/foley/river-light.ogg" id="river-light"]
@@ -84,9 +85,9 @@ light_offset = Vector3(-0.72, 0.26, -0.24)
 [node name="Figure" type="Node3D" parent="TempleKeeper"]
 rotation = Vector3(0, -1.34, 0)
 
-[node name="Model" parent="TempleKeeper/Figure" instance=ExtResource("4")]
-position = Vector3(0, 0.807, 0)
-scale = Vector3(1.61, 1.61, 1.61)
+[node name="Model" type="Node3D" parent="TempleKeeper/Figure"]
+script = ExtResource("visual")
+profile = ExtResource("4")
 
 [node name="SpiritLight" type="OmniLight3D" parent="TempleKeeper"]
 light_color = Color(0.77, 0.69, 0.53, 1)
@@ -113,9 +114,9 @@ light_offset = Vector3(-0.25, 0.22, -0.84)
 [node name="Figure" type="Node3D" parent="PaperArtisan"]
 rotation = Vector3(0, 2.98, 0)
 
-[node name="Model" parent="PaperArtisan/Figure" instance=ExtResource("5")]
-position = Vector3(0, 0.812, 0)
-scale = Vector3(1.62, 1.62, 1.62)
+[node name="Model" type="Node3D" parent="PaperArtisan/Figure"]
+script = ExtResource("visual")
+profile = ExtResource("5")
 
 [node name="SpiritLight" type="OmniLight3D" parent="PaperArtisan"]
 light_color = Color(0.88, 0.76, 0.63, 1)
@@ -141,9 +142,9 @@ light_offset = Vector3(-0.78, 0.14, 0.24)
 [node name="Figure" type="Node3D" parent="FerryWorker"]
 rotation = Vector3(0, -1.38, 0)
 
-[node name="Model" parent="FerryWorker/Figure" instance=ExtResource("6")]
-position = Vector3(0, 0.882, 0)
-scale = Vector3(1.76, 1.76, 1.76)
+[node name="Model" type="Node3D" parent="FerryWorker/Figure"]
+script = ExtResource("visual")
+profile = ExtResource("6")
 
 [node name="SpiritLight" type="OmniLight3D" parent="FerryWorker"]
 light_color = Color(0.62, 0.80, 0.90, 1)

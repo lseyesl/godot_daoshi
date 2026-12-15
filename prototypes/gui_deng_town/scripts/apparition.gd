@@ -33,8 +33,8 @@ var age := 0.0
 var initial_transform: Transform3D
 var night_active := false
 var accent_energy := 0.0
-var motion: AnimationPlayer
-var motion_clip := &""
+@onready var visual = figure.get_node_or_null("Model")
+var manifestation := 0.
 var manifestation_audio: AudioStreamPlayer3D
 var signature_audio: AudioStreamPlayer3D
 
@@ -45,6 +45,13 @@ func _ready() -> void:
 	signature_audio = AUDIO.emitter(figure, "SignatureSound", Vector3.UP * sight_height * .72, radius + 3., 3.)
 	signature_audio.stream = signature_sound
 	signature_audio.volume_db = -12.
+	if visual:visual.replaced.connect(_bind_visual)
+	if accent:accent_energy = accent.light_energy
+	_bind_visual()
+	apply_visibility(false)
+
+func _bind_visual():
+	pigments.clear()
 	var shader_by_color := {}
 	for mesh: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -72,16 +79,7 @@ func _ready() -> void:
 				shader_by_color[key] = pigment
 				pigments.append(pigment)
 			mesh.set_surface_override_material(index, shader_by_color[key])
-	var players := figure.find_children("*", "AnimationPlayer", true, false)
-	if not players.is_empty():
-		motion = players[0]
-		var clips := motion.get_animation_list()
-		if not clips.is_empty():
-			motion_clip = clips[0]
-			motion.speed_scale = .51
-	if accent:
-		accent_energy = accent.light_energy
-	apply_visibility(false)
+	set_manifestation(manifestation)
 
 func set_night_active(active: bool) -> void:
 	if night_active == active:
@@ -91,8 +89,7 @@ func set_night_active(active: bool) -> void:
 	started = false
 	seen = false
 	figure.transform = initial_transform
-	if motion:
-		motion.stop()
+	if visual:visual.stop_action()
 	manifestation_audio.stop()
 	signature_audio.stop()
 	apply_visibility(active and persistent)
@@ -119,15 +116,13 @@ func advance(player_position: Vector3, camera: Camera3D, delta: float) -> void:
 		play_arrival()
 		if accent:
 			accent.show()
-		if not motion_clip.is_empty():
-			motion.play(motion_clip)
+		if visual:visual.play_action("appear",0.,.51,true)
 	var previous_age := age
 	age += delta
 	var duration := FADE_IN + dwell + FADE_OUT
 	if age >= duration:
 		seen = true
-		if motion:
-			motion.stop()
+		if visual:visual.stop_action()
 		apply_visibility(false)
 		return
 	if previous_age < FADE_IN + dwell and age >= FADE_IN + dwell:
@@ -149,6 +144,7 @@ func play_arrival() -> void:
 
 
 func set_manifestation(amount: float) -> void:
+	manifestation = amount
 	for pigment in pigments:
 		pigment.set_shader_parameter("manifestation", amount)
 	if accent:

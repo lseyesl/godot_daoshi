@@ -1,7 +1,10 @@
 extends CharacterBody3D
 
-const SKIN := preload("res://assets/shen-zhao.glb")
-const CLIPS := preload("res://assets/shen-zhao-locomotion-library.res")
+const Visual = preload("res://addons/character_system/visual.gd")
+const Profile = preload("res://addons/character_system/profile.gd")
+@export var character_profile: Profile = preload("res://characters/shen_zhao.tres")
+var body := CollisionShape3D.new()
+var capsule := CapsuleShape3D.new()
 const AUDIO := preload("res://scripts/town_audio.gd")
 const GEAR := preload("res://assets/foley/gear.ogg")
 const STEPS := {
@@ -34,15 +37,17 @@ const LANDING := {
 	&"wood": preload("res://assets/foley/wood-land.ogg"),
 	&"earth": preload("res://assets/foley/earth-land.ogg"),
 }
-const WALK := 1.05
-const RUN := 2.85
+signal foot_contact(side:String)
+var jump_duration := 1.
+var gait_phase := 0.
+var gait_key := ""
 const MOUSE_LOOK_SENSITIVITY := 0.0032
 const STICK_LOOK_SPEED := Vector2(2.8, 2.1)
 
 var camera := Camera3D.new()
 var orbit_yaw := 0.0
 var orbit_pitch := -0.16
-var model: Node3D
+var model := Visual.new()
 var animation: AnimationPlayer
 var camera_radius := SphereShape3D.new()
 var jump_time := -1.0
@@ -52,7 +57,6 @@ var spawn := Vector3.ZERO
 var playback_enabled := true
 var foot_sound: AudioStreamPlayer3D
 var gear_sound: AudioStreamPlayer3D
-var step_distance := 0.0
 var gear_cooldown := 0.0
 var last_step := -1
 
@@ -62,20 +66,17 @@ func _ready() -> void:
 	floor_snap_length=.22
 	floor_max_angle=deg_to_rad(47)
 	floor_stop_on_slope=true
-	var capsule := CapsuleShape3D.new()
-	capsule.radius=.29
-	capsule.height=1.64
-	var body := CollisionShape3D.new()
-	body.shape=capsule
-	body.position.y=.82
+	body.shape = capsule
 	add_child(body)
-	model=SKIN.instantiate()
-	model.name="ShenZhao"
-	model.rotation.y=PI
+	model.name = "ShenZhao"
+	model.rotation.y = PI
+	model.profile = character_profile
+	model.replaced.connect(_bind_visual)
 	add_child(model)
-	animation=model.find_children("*","AnimationPlayer",true,false)[0]
-	animation.remove_animation_library("")
-	animation.add_animation_library("",CLIPS)
+	if not model.active:
+		push_error(str(model.report))
+		set_physics_process(false)
+		return
 	idle()
 	foot_sound = AUDIO.emitter(self, "Footsteps", Vector3.UP * .08, 7., 2.6)
 	gear_sound = AUDIO.emitter(self, "ClothAndBelt", Vector3.UP * .96, 6., 2.)
@@ -89,11 +90,27 @@ func _ready() -> void:
 	camera.make_current()
 	update_camera()
 
+func _bind_visual():
+	character_profile = model.active
+	animation = model.animation
+	animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
+	var duration := model.duration("jump")
+	if jump_time>=0.:
+		jump_time = jump_time/jump_duration*duration if duration>0. else -1.
+	jump_duration = maxf(duration,.001)
+	gait_key = ""
+	capsule.radius = model.settings.capsule_radius
+	capsule.height = model.settings.capsule_height
+	body.position.y = capsule.height*.5
+
+func switch_profile(value,motion=null) -> bool:
+	return model.switch_profile(value,motion)
+
+func switch_motion(motion) -> bool:
+	return model.switch_motion(motion)
+
 func idle() -> void:
-	animation.speed_scale = 1.0
-	animation.play("Jump")
-	animation.seek(0,true)
-	animation.pause()
+	model.play_action("idle",0.,1.,true)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if (event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_Q) or (event is InputEventJoypadButton and event.pressed and event.button_index==JOY_BUTTON_RIGHT_SHOULDER):
@@ -124,9 +141,9 @@ func update_camera() -> void:
 	reach=lerpf(reach,length,response)
 	shoulder=lerpf(shoulder,shoulder_target,response)
 	camera.fov=lerpf(camera.fov,angle,response)
-	var pivot:=global_position+Vector3.UP*1.48
+	var pivot:=global_position+Vector3.UP*model.settings.camera_height
 	var orbit:=Basis(Vector3.UP,orbit_yaw)*Basis(Vector3.RIGHT,orbit_pitch)
-	var boom:=orbit*Vector3(.57*shoulder,.27,reach)
+	var boom:=orbit*Vector3(model.settings.shoulder*shoulder,.27,reach)
 	var query:=PhysicsShapeQueryParameters3D.new()
 	query.shape=camera_radius
 	query.transform=Transform3D(Basis.IDENTITY,pivot)
@@ -135,7 +152,7 @@ func update_camera() -> void:
 	var limits:=get_world_3d().direct_space_state.cast_motion(query)
 	var fraction:=1.0 if limits.is_empty() else maxf(.065,limits[0]-.019)
 	camera.global_position=pivot+boom*fraction
-	camera.look_at(pivot+orbit*Vector3(.47*shoulder,0,-1.3),Vector3.UP)
+	camera.look_at(pivot+orbit*Vector3(model.settings.shoulder*(.47/.57)*shoulder,0,-1.3),Vector3.UP)
 
 func reset_at(target: Vector3) -> void:
 	global_position=target
@@ -143,7 +160,7 @@ func reset_at(target: Vector3) -> void:
 	jump_time=-1
 	launched=false
 	landed=false
-	step_distance = 0.
+	gait_key = ""
 	gear_cooldown = 0.
 	foot_sound.stop()
 	gear_sound.stop()
@@ -162,63 +179,75 @@ func _physics_process(delta: float) -> void:
 	var on_ground:=is_on_floor()
 	var angle_before := model.rotation.y
 	gear_cooldown = maxf(gear_cooldown - delta, 0.)
-	if Input.is_action_just_pressed("jump") and on_ground and jump_time<0:
+	if Input.is_action_just_pressed("jump") and on_ground and jump_time<0 and model.actions.has("jump"):
 		jump_time=0
 		launched=false
 		landed=false
-		animation.speed_scale = 1.0
-		animation.play("Jump",.07)
+		model.play_action("jump",.07,1.,true)
 	if jump_time>=0:
 		jump_time+=delta
-		if not launched and jump_time>=11.0/30.0:
+		if not launched and jump_time>=jump_duration*model.motion.takeoff:
 			play_foot(PUSH_OFF[surface_at_feet()], -16.)
 			play_gear(-17.)
-			step_distance = 0.
-			velocity.y=3.27
+			gait_key = ""
+			velocity.y=model.motion.impulse
 			launched=true
 		elif not on_ground:
 			velocity.y-=9.8*delta
 		elif launched and not landed:
-			animation.seek(31.0/30.0,true)
-			jump_time=31.0/30.0
+			if model.current=="jump":animation.seek(animation.current_animation_length*model.motion.landing,true)
+			jump_time=jump_duration*model.motion.landing
 			landed=true
-		if landed and jump_time>=44.0/30.0:
+		if landed and jump_time>=jump_duration:
+			landed = false
+			launched = false
 			jump_time=-1
 			idle()
 	elif not on_ground:
 		velocity.y-=9.8*delta
-	var speed:=RUN if running else WALK
-	if jump_time>=0 and not launched:
-		speed*=.38
-	var target:=direction*speed
-	velocity.x=move_toward(velocity.x,target.x,delta*9.0)
-	velocity.z=move_toward(velocity.z,target.z,delta*9.0)
-	if moving:
-		model.rotation.y=lerp_angle(model.rotation.y,atan2(direction.x,direction.z),minf(1,delta*13))
+	var desired := "run" if running else "walk"
 	if jump_time<0:
 		if moving:
-			var clip:="Run" if running else "Walk"
-			animation.speed_scale = axes.length()
-			if animation.current_animation!=clip or not animation.is_playing():
-				animation.play(clip,.13)
-		elif animation.is_playing():
+			model.play_action(desired,.13,axes.length())
+		elif model.current in ["walk","run"]:
 			idle()
+	var phase := 0.
+	if moving and model.current in ["walk","run"]:
+		phase = animation.current_animation_position/animation.current_animation_length
+	else:gait_key = ""
+	var speed := model.pace(desired,phase,delta*axes.length() if jump_time<0 else 0.)
+	if jump_time>=0 and not launched:speed *= model.motion.windup_speed
+	var target := direction*speed
+	if model.curves.has(model.current) and moving:
+		velocity.x = target.x
+		velocity.z = target.z
+	else:
+		velocity.x=move_toward(velocity.x,target.x,delta*9.0)
+		velocity.z=move_toward(velocity.z,target.z,delta*9.0)
+	if moving:
+		model.rotation.y=lerp_angle(model.rotation.y,atan2(direction.x,direction.z),minf(1,delta*13))
 	var impact_speed := -velocity.y
 	move_and_slide()
 	if is_on_floor():
 		if not on_ground and impact_speed > 1.5:
 			play_foot(LANDING[surface_at_feet()], lerpf(-16., -8., clampf(impact_speed / 6., 0., 1.)))
 			play_gear(-17.)
-			step_distance = 0.
+			gait_key = ""
 		elif jump_time < 0. and moving:
-			var travel := get_position_delta()
-			step_distance += Vector2(travel.x, travel.z).length()
-			var stride := .94 if running else .54
-			if step_distance >= stride:
-				step_distance = fmod(step_distance, stride)
-				play_step(running)
+			var key := model.current
+			if gait_key!=key:
+				gait_key = key
+				gait_phase = phase-.00001
+			if model.motion.contacts.has(key) and get_position_delta().length_squared()>.0000001:
+				var pair:Vector2 = model.motion.contacts[key]
+				for i in 2:
+					var contact := pair[i]
+					if (gait_phase<contact and phase>=contact) or (phase<gait_phase and (contact>gait_phase or contact<=phase)):
+						foot_contact.emit("left" if i==0 else "right")
+						play_step(key=="run")
+			gait_phase = phase
 		elif not moving:
-			step_distance = 0.
+			gait_key = ""
 		if moving and absf(angle_difference(angle_before, model.rotation.y)) > .16:
 			play_gear(-26.)
 	if global_position.y < -3.0:

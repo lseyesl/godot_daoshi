@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CharacterMotionProfile" format=3]
+
+[ext_resource type="Script" path="res://addons/character_system/motion.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/spirits/paper-artisan.glb" id="2"]
+[ext_resource type="AnimationLibrary" path="res://characters/short_steps.res" id="3"]
+
+[resource]
+script = ExtResource("1")
+source_scene = ExtResource("2")
+library = ExtResource("3")
+clips = Dictionary[String, String]({"idle": "Still", "walk": "QuietStep", "run": "Hurry", "jump": "Hop"})
+loops = Dictionary[String, bool]({"walk":true,"run":true,"jump":false})
+root_motion = true
+contacts = Dictionary[String, Vector2]({"walk":Vector2(0,0.5),"run":Vector2(0,0.5)})
+takeoff = 0.225
+landing = 0.725
+impulse = 2.94
+blends = Dictionary[String, float]({"walk":0.1,"run":0.09})
+stance = Dictionary[String, float]({"walk":0.56,"run":0.38})

@@ -1,6 +1,6 @@
 extends RefCounted
 ## The prints follow the visible sloping deck, independently of its simplified collider.
-const FOOT := preload("res://assets/foley/river-light.ogg")
+const FOOT := preload("res://assets/foley/creak.ogg")
 const WOOD := preload("res://scripts/player.gd").STEPS
 const BEATS := [.75,1.39,1.96,2.45,2.88,3.26,3.61]
 const ORIGIN := Vector3(3.98,0.,-22.5)
@@ -19,7 +19,7 @@ var memory_tags := Node3D.new()
 
 func setup(town) -> void:
 	step = town.AUDIO.emitter(town,"CrossingSteps",ORIGIN,14.,4.)
-	splash = town.AUDIO.emitter(town,"WaterUnderBridge",ORIGIN,15.,5.)
+	splash = town.AUDIO.emitter(town,"BridgeCreak",ORIGIN,15.,5.)
 	splash.stream = FOOT
 	splash.volume_db = -9.
 	town.add_child(memory_tags)

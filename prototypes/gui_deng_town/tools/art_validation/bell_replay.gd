@@ -44,6 +44,14 @@ func run():
 	for key in town.ITEMS:town.interact(key)
 	town.advance_echo(7.)
 	town.interact("hook")
+	var previous = p.position
+	town.advance_echo(7.)
+	p.position = Vector3(3.7,.14,-22.6)
+	town.exploration.rite.turn(true)
+	town.interact("ring")
+	town.exploration.advance(town,6.2)
+	town.interact("token")
+	p.position = previous
 	var event=town.inner
 	p.position=Vector3(120.45,32.1,-29.46)
 	act("drum")

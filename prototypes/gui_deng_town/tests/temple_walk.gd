@@ -12,6 +12,14 @@ func run():
 	town.set_apparitions_night(true)
 	for item in town.ITEMS:town.interact(item)
 	town.interact("hook")
+	var previous = p.position
+	town.advance_echo(7.)
+	p.position = Vector3(3.7,.14,-22.6)
+	town.exploration.rite.turn(true)
+	town.interact("ring")
+	town.exploration.advance(town,6.2)
+	town.interact("token")
+	p.position = previous
 	var ok=true
 	for dest in [Vector2(120.45,-27),Vector2(120.45,-29.46),Vector2(119.8,-24.52),Vector2(121.1,-24.52),Vector2(120.45,-27),Vector2(106,-27)]:
 		Input.action_press("move_forward")

@@ -24,6 +24,14 @@ func run():
 		check(town.choose_target()=="","Early ritual")
 		for key in town.ITEMS:town.interact(key)
 		town.interact("hook")
+		var previous = p.position
+		town.advance_echo(7.)
+		p.position = Vector3(3.7,.14,-22.6)
+		town.exploration.rite.turn(true)
+		town.interact("ring")
+		town.exploration.advance(town,6.2)
+		town.interact("token")
+		p.position = previous
 		var light=town.hook_light
 		check(town.choose_target()=="drum","Cannot reach west drum")
 		town.interact("drum")

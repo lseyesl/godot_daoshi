@@ -49,11 +49,13 @@ func run():
 	director.advance(town,.5)
 	check(bridge.elapsed<0.,"wrong elevation")
 	p.position.y = .14
+	town.interact("ring")
 	director.advance(town,.25)
 	p.position.x = -12.
 	director.advance(town,.1)
 	check(not bridge.spent and town.echo_caption.text.is_empty(),"premature consumption")
 	p.position.x = 3.7
+	town.interact("ring")
 	for i in 39:
 		director.advance(town,.1)
 	var shade = town.hanging_lantern.get_node("Visual").get_active_material(0)
@@ -106,6 +108,7 @@ func run():
 		town.interact(key)
 	town.advance_echo(7.)
 	town.interact("hook")
+	town.interact("ring")
 	director.advance(town,1.)
 	check(bridge.count==1 and town.echo_caption.text=="桥灯是我挂的。","confession replay")
 	for i in 90:

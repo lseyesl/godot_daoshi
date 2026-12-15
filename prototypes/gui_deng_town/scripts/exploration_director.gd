@@ -1,11 +1,13 @@
 extends RefCounted
 ## Scene-specific pacing. Quest progression never waits on an optional sighting.
+var rite := preload("res://scripts/bridge_ritual.gd").new()
 var bridge := preload("res://scripts/bridge_echo.gd").new()
 var active_ghost: Node3D
 var cooldown := 0.
 var focus := ""
 
 func reset(town) -> void:
+	rite.reset(town)
 	bridge.clear(town)
 	bridge.spent = false
 	bridge.remember(town)
@@ -20,12 +22,13 @@ func phase(town, night: bool) -> void:
 		active_ghost = null
 		cooldown = 0.
 	if not night:
+		rite.stop(town)
 		bridge.clear(town)
 		town.court_echo.clear()
 		town.court_echo.spent = false
 	for ghost in town.apparitions.get_children():
 		ghost.set_night_active(night)
-	town.innkeeper.set_night_active(night)
+	town.innkeeper.set_night_active(night and not rite.released())
 
 func priority(town, id: StringName) -> int:
 	match id:
@@ -45,6 +48,8 @@ func _sightings(town, delta: float, allowed: bool) -> void:
 			cooldown = 4.
 		return
 	if not allowed or cooldown>0.:
+		return
+	if town.ritual_done and not rite.released() and p.global_position.distance_to(bridge.ORIGIN)<4.:
 		return
 	var keeper = town.innkeeper
 	var heard: bool = keeper.started
@@ -77,11 +82,8 @@ func advance(town, delta: float) -> void:
 	var ledger: bool = town.echo_time>=0.
 	var court: bool = town.court_echo.elapsed>=0.
 	var free_slot: bool = not (reserved or ledger or court)
-	var crossing: bool = bridge.elapsed>=0.
-	bridge.advance(town,delta,free_slot and not active_ghost and cooldown<=0.)
-	if crossing and bridge.spent and bridge.elapsed<0.:
-		cooldown = 2.
-	crossing = bridge.elapsed>=0.
+	rite.advance(town,delta)
+	var crossing := rite.active()
 	if clock.is_night() and not returning:
 		_sightings(town,delta,free_slot and not crossing)
 	focus = ""
@@ -94,7 +96,7 @@ func advance(town, delta: float) -> void:
 	var target := 0.
 	if not returning:
 		if town.player.unease or court: target = 1.
-		elif crossing: target = .45+.5*smoothstep(0.,3.6,bridge.elapsed)
+		elif crossing: target = .45+.5*smoothstep(0.,3.6,rite.elapsed)
 		elif active_ghost: target = .75
 		elif clock.is_night() and town.arrived: target = .10+.04*town.found.size()
 	town.tension = move_toward(town.tension,target,delta*(1.8 if target>town.tension else .38))

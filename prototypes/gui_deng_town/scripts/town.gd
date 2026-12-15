@@ -90,6 +90,7 @@ func _ready() -> void:
 	make_hud()
 	inner.setup(self)
 	exploration.bridge.setup(self)
+	exploration.rite.setup(self,exploration.bridge)
 	clock.phase_changed.connect(on_phase_changed)
 	set_apparitions_night(clock.is_night())
 	refresh_clock(0.0)
@@ -276,6 +277,11 @@ func on_joy_connection_changed(_device: int, connected: bool) -> void:
 		set_using_gamepad(false)
 
 func _input(event: InputEvent) -> void:
+	if event.is_pressed() and not event.is_echo():
+		var left: bool = event is InputEventKey and event.keycode==KEY_LEFT or event is InputEventJoypadButton and event.button_index==JOY_BUTTON_DPAD_LEFT
+		var right: bool = event is InputEventKey and event.keycode==KEY_RIGHT or event is InputEventJoypadButton and event.button_index==JOY_BUTTON_DPAD_RIGHT
+		if (left or right) and exploration.rite.available(self) and choose_target()=="ring":
+			exploration.rite.turn(left)
 	if event is InputEventJoypadButton and event.pressed:
 		set_using_gamepad(true)
 	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.24:
@@ -293,17 +299,25 @@ func refresh_journal() -> void:
 		journal.text="归灯镇\n循石灯过桥，沿古道入镇"
 	elif ritual_done:
 		var goal="夜访旧寺，在西鼓亭归还鼓槌"
+		var rite = exploration.rite
+		if not rite.released():goal="夜里回到桥头，转灯摇铃"
+		elif rite.stage==rite.Stage.RELEASED:goal="拾起灯下的渡牌"
+		elif not rite.visited:goal="循渡牌去东岸渡口找船工"
 		if inner.armed:goal="东钟亭 · 靠近两张纸签中的一张" if inner.imprint.is_empty() else "东钟亭 · 牵动内绳"
 		journal.text="归灯镇\n"+goal
 	else:
 		var objective := "调查客栈和后院" if found.size()<ITEMS.size() else "去桥头挂灯"
 		journal.text="归灯镇\n%s  %d/%d" % [objective,found.size(),ITEMS.size()]
 
+	if not exploration.rite.released():
+		if found.has("ledger"):journal.text+="\n账簿 · 桥灯油钱，昨夜又付了一回。"
+		if found.has("letter"):journal.text+="\n字条 · 灯照桥，人随灯。往高处才有活路。"
+		if found.has("old_lantern"):journal.text+="\n旧灯 · 背面熏黑，只一面透光。"
 	if cycle>0:
 		journal.text+="\n信背 · "+("四个人的姓名" if inner.memory=="names" else "桥灯是我挂的")
 
 func visible_from_player(at: Vector3) -> bool:
-	var origin: Vector3=player.global_position+Vector3.UP*1.16
+	var origin: Vector3=player.global_position+Vector3.UP*player.model.settings.interaction_height
 	if origin.distance_to(at)>2.0:
 		return false
 	var ray:=PhysicsRayQueryParameters3D.create(origin,at,1)
@@ -323,13 +337,23 @@ func choose_target() -> String:
 			nearest=key
 			best=distance
 	var hook: Vector3=markers.get_node("ritual_hook").global_position
-	if not ritual_done and player.global_position.distance_to(Vector3(hook.x,0,hook.z))<1.6:
+	var rite = exploration.rite
+	if rite.stage==rite.Stage.RELEASED and visible_from_player(rite.drop):
+		return "token"
+	if player.global_position.distance_to(Vector3(hook.x,0,hook.z))<1.6:
 		if visible_from_player(Vector3(hook.x,1.55,hook.z)):
-			nearest="hook"
+			if not ritual_done:return "hook"
+			if rite.stage==rite.Stage.READY:return "ring"
 	return nearest
 
 func interact(key: String) -> void:
 	if inner.age>=0.:return
+	if key=="ring":
+		exploration.rite.ring(self)
+		return
+	if key=="token":
+		exploration.rite.collect(self)
+		return
 	if key in inner.ACTIONS:
 		inner.interact(self,key)
 		return
@@ -347,6 +371,8 @@ func interact(key: String) -> void:
 		add_child(hanging_lantern)
 		hook_light=point_light(hanging_lantern.position-Vector3.UP*.22,Color("#ffd082"),2.15,5.3)
 		ritual_done=true
+		exploration.rite.mount(self,exploration.bridge)
+		exploration.rite.turn(false)
 		soundscape.play_prop(hanging_lantern.global_position, AUDIO.HANG, -8.)
 	elif key == "hook" and not ritual_done:
 		soundscape.play_feedback(AUDIO.BLOCKED)
@@ -386,6 +412,15 @@ func _physics_process(delta: float) -> void:
 	var interact_button := "X" if using_gamepad else "E"
 	if target in inner.ACTIONS:
 		prompt.text=interact_button+"  "+inner.ACTIONS[target]
+	elif target=="token":
+		prompt.text=interact_button+"  拾取渡牌"
+	elif target=="ring":
+		var rite = exploration.rite
+		if not clock.is_night():prompt.text="等暮鼓声落，再摇铃"
+		elif not rite.available(self):prompt.text="等声音散去…"
+		else:
+			var facing := "山路" if rite.hill else "桥面"
+			prompt.text=("十字键 " if using_gamepad else "")+"← 山路　→ 桥面　灯朝"+facing+"　"+interact_button+" 摇铃"
 	elif target=="hook":
 		prompt.text=interact_button + "  挂灯" if found.size()==ITEMS.size() else "找到客栈和后院的三件线索后再回来"
 	elif ITEMS.has(target):

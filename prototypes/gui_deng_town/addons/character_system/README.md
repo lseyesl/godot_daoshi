@@ -1,0 +1,68 @@
+# Character System 2.0.0
+
+适用 Godot 4.7.2。只复制 `addons/character_system` 即可在项目设置里启用插件。它只管理角色外观，不读取归灯镇路径或剧情。使用者提供自己的模型、动画和动作含义。
+
+## 开始使用
+
+1. 在移动控制器下面添加 CharacterVisual。保留父节点的位移、碰撞、相机、输入和任务状态。局部 +Y 向上，默认模型正面 +Z，世界高度以米计。
+2. 在 Profile 中新建 CharacterProfile 或选择已有 .tres。填写 Model Scene、Model Scale、Offset、Yaw。坐标基准是脚底。Mesh 之外的控制脚本、碰撞体和相机不应打包进外观。多个骨架或动画播放器需要填写从模型根出发的节点路径。
+3. Bone Map 使用 Godot SkeletonProfileHumanoid 的标准槽位。未指定时自动识别标准名、Pelvis、UpperArm.L、upper_arm.L、forearm.L、thigh.L 等。其他命名用 BoneMap 明确映射。Sockets 的键是剧情使用的挂点名，值是标准槽位。Socket Offsets 在目标骨局部空间调整挂点。
+4. Actions 将小写动作名映射到 AnimationPlayer 中的片段。可直接使用内置动画。外部 Library 为默认库，原始默认库在 native/ 下保留。跨骨架使用时同时指定 Source Scene 和必要的 Source Map。源骨架应唯一，两套骨架使用一致的坐标轴。不同角色的旋转键通过两套骨架的静置姿势换算，位置按头脚距离缩放。跨骨架只转换单骨位置和旋转轨道，不转移事件、缩放、表情、道具或根节点移动。被舍弃的轨道出现在 warnings。
+5. 将必需动作、挂点填进 Required Actions 和 Required Sockets。点击 Validate and rebuild 检查并重建。配置资源可共享，调整单个实例前使用“设为唯一”或 duplicate(true)。候选不合格时保留原对象，先检查 report.errors 和 report.warnings。首次失败不创建外观。
+6. 默认关闭 Plant Feet。按需开启并设置地面层、脚踝高度、关节弯曲方向和权重。双段 IK 要求上臂、前臂、手或大腿、小腿、脚保持祖先关系，中间可以有辅助骨。脚部针对静态地面射线，不修正骨盆、台阶边缘或任意身材的穿衣问题。强制开启可能改变原步态。
+
+## 运行时
+
+```gdscript
+var next_profile = load("res://characters/ferry_worker.tres")
+var visual = $CharacterVisual
+var report = visual.validate(next_profile)
+if report.errors.is_empty() and visual.switch_profile(next_profile):
+    visual.play_action("walk")
+    visual.attach_item("left_hand", prop)
+```
+
+- switch_profile 会自行检查，无需先调用 validate。替换保留已有动作的归一化进度、速度与暂停状态。丢失可选挂点时道具隐藏，后续适配到可用槽位后恢复。detach_item 返回道具并将其移回外观节点。持有道具使用不带独立刚体的 Node3D。
+- reach_hand("left", world_point, weight) 与 look_at_target(world_point, weight) 是即时姿势控制。移动目标由调用方更新，权重 0 释放。请在静态或暂停姿势中使用，动画写入同一骨骼会覆盖手动姿势。socket_transform("left_hand") 返回世界变换，先用 socket_index 检查挂点是否可用。
+- 缺少 run 时尝试 walk，其他移动动作缺失时尝试 idle。非移动动作未映射时返回 false。接口不生成不存在的动作。换模后通过 replaced 信号重绑定特效，场景脚本不要缓存旧骨骼索引。
+- 归灯镇使用 player.switch_profile(profile) 与 ghost.visual.switch_profile(profile)。起跳和落地相位由动作库指定，实际着地以物理碰撞为准。镜头、调查高度和碰撞尺寸可通过配置调节，切换更大碰撞体前由游戏层确认空间。四名鬼魂的 Matte Textures 只修改实例材质。纸人和河灯沿用原有非人形逻辑。默认沈照和原始 GLB 均未替换。
+
+## 试装和回归
+
+独立试装工程 CharacterStudio2.zip 可直接解压导入。主工程可 F6 打开 examples/character_swap.tscn。左右选角色，上下选动作，M 或手柄 Y 切换动作库，空格暂停或继续，拖拽转身。试装台的跳跃只播放骨骼动作，不模拟玩家离地轨迹。四名鬼魂的行走、跑动和跳跃用于检验重定向，原镇显形仍用原有演出。
+
+在主工程目录执行以下命令。
+
+```sh
+godot --headless --import
+godot --headless --fixed-fps 60 --script tests/character_standalone.gd
+godot --headless --fixed-fps 60 --script tests/character_matrix.gd
+godot --headless --fixed-fps 60 --script tests/character_system.gd
+godot --headless --fixed-fps 60 --script tests/bridge_ritual.gd
+godot --resolution 1280x800 --fixed-fps 15 --audio-driver Dummy --script tools/art_validation/character_matrix.gd -- /tmp/matrix
+godot --resolution 1280x800 --fixed-fps 15 --audio-driver Dummy --script tools/art_validation/character_stage.gd -- /tmp/stage
+godot --resolution 700x820 --fixed-fps 15 --audio-driver Dummy --script tools/art_validation/character.gd -- /tmp/actors
+```
+
+## 2.0 独立模型与动作
+
+保留 1.0 的单参数接口。默认关闭 auto_fit，旧配置继续使用手工尺寸。试装工程包含 5 个外观与 2 套动作，矩阵测试固定使用沈照和纸扎女匠。以下调用在主工程玩家节点上执行。
+
+```gdscript
+var p = preload("res://characters/paper_artisan.tres").duplicate()
+p.auto_fit = true
+p.plant_feet = true
+p.motion = preload("res://characters/short_steps.tres")
+if player.switch_profile(p):
+    print(player.model.metrics, player.model.settings.capsule_height)
+    player.switch_motion(preload("res://characters/classic.tres"))
+else:
+    print(player.model.report.errors)
+```
+
+- CharacterProfile 保存模型、目标 BoneMap、挂点、姿势微调及默认 motion。switch_motion 只覆盖本次实例，内部重建视觉子树。换下一个模型时传入同一份 motion 可继续使用。挂件通过 attach_item 绑定。使用 replaced 刷新旧引用。
+- auto_fit 合并静置网格包围盒，按模型缩放估算高度、脚底偏移与三角面数，按骨骼测肩宽、臂长、腿长、脚踝与头部基准。settings 保存应用后的胶囊、镜头、调查与脚踝高度。头饰或大型配件会影响包围盒，头骨高度只是视线估计。极端体型请关闭自动适配。三角面数用于统计，插件不会减面。
+- 同轴人形支持不同骨名、额外辅助骨、标准手指槽位。缺失的 Chest 或 UpperChest 旋转合入可用上级。align_arms 对静置上臂夹角超过 20° 的跨骨架旋转轨道做方向校准。pose_adjustments 用标准骨名配置局部 XYZ 欧拉角（度）。未映射手指与扭转骨不会自动生成动作。重定向不修复衣物权重，女匠大步跑的裙摆仍有拉伸。
+- CharacterMotionProfile 的 library、source_scene、source_map 指定动作来源，clips 覆盖逻辑动作名映射。rates 是倍率，blends 是过渡秒数，loops 控制循环，fallback 配置可选动作回退。required_actions 仍须直接存在。walk/run 的 speed 为米每秒，stride 为米每周期，后者优先。scale_by_legs 按腿长与 reference_leg 的比值调整。contacts 为左右脚接触相位，stance 为支撑期长度。脚步信号由玩家发出。takeoff、landing 是跳跃归一化时刻，impulse 为起跳速度。
+- root_motion 提取步态 Root 骨从首帧到末帧的水平前进曲线，优先于 stride。要求首末都有位置键且净水平位移非零。只在副本上去除水平位移。玩家按输入方向用 pace 和 move_and_slide 消费距离。面向由控制器负责，不支持带转身的二维路径、节点根轨或垂直根位移驱动跳跃。独立使用插件时需自行实现移动与碰撞。
+- A 库是沈照原有原地动作，B 库通过 `godot --headless --script tools/build_short_steps.gd` 从女匠静置姿势离线烘焙。试装工程展示视觉切换。带物理、音效及桥边交互的测试在主工程执行。

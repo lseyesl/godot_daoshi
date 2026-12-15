@@ -80,7 +80,7 @@ func setup(town):
 	veil.hide()
 
 func target(town)->String:
-	if age>=0. or not town.ritual_done or not town.clock.is_night():return ""
+	if age>=0. or town.exploration.rite.stage!=town.exploration.rite.Stage.TAKEN or not town.clock.is_night():return ""
 	if town.clock.evening_drum.playing or town.court_echo.elapsed>=0. or lowering>0.:return ""
 	if not armed:return "drum" if town.visible_from_player(WEST) else ""
 	if not town.visible_from_player(EAST):return ""

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CharacterProfile" format=3]
+
+[ext_resource type="Script" path="res://addons/character_system/profile.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/spirits/paper-artisan.glb" id="2"]
+[ext_resource type="AnimationLibrary" path="res://assets/shen-zhao-locomotion-library.res" id="3"]
+[ext_resource type="PackedScene" path="res://assets/shen-zhao.glb" id="4"]
+
+[resource]
+script = ExtResource("1")
+model_scene = ExtResource("2")
+model_scale = 1.62
+matte_textures = true
+offset = Vector3(0,0.812,0)
+library = ExtResource("3")
+source_scene = ExtResource("4")
+actions = Dictionary[String, String]({"idle":"Jump", "walk":"Walk", "run":"Run", "jump":"Jump"})
+freeze_idle = true
+required_actions = PackedStringArray("walk","run","jump")
+required_sockets = PackedStringArray("left_hand","right_hand","head","left_foot","right_foot")

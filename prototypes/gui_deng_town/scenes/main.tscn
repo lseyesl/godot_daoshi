@@ -1,9 +1,10 @@
 [gd_scene load_steps=11 format=3]
 
+[ext_resource type="Script" path="res://addons/character_system/visual.gd" id="visual"]
 [ext_resource type="Script" path="res://scripts/town.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/inn_quarter.tscn" id="2"]
 
-[ext_resource type="PackedScene" path="res://assets/spirits/bridge-innkeeper.glb" id="4"]
+[ext_resource type="Resource" path="res://characters/innkeeper.tres" id="4"]
 
 [ext_resource type="PackedScene" path="res://scenes/temple_hillside.tscn" id="5"]
 
@@ -29,7 +30,7 @@ script = ExtResource("1")
 script = ExtResource("valley")
 
 [node name="InnkeeperSpawn" type="Marker3D" parent="."]
-position = Vector3(2.55, -0.01, -24.65)
+position = Vector3(2.55, 0.026, -23.52)
 script = ExtResource("8")
 signature_sound = ExtResource("innkeeper")
 figure_path = NodePath("InnkeeperGhost")
@@ -42,11 +43,11 @@ sight_height = 0.75
 light_offset = Vector3(-0.56, 0.26, 0.63)
 
 [node name="InnkeeperGhost" type="Node3D" parent="InnkeeperSpawn"]
-rotation = Vector3(0, 0.34, 0)
+rotation = Vector3(0, 0.73, 0)
 
-[node name="Model" parent="InnkeeperSpawn/InnkeeperGhost" instance=ExtResource("4")]
-position = Vector3(0, 0.862, 0)
-scale = Vector3(1.72, 1.72, 1.72)
+[node name="Model" type="Node3D" parent="InnkeeperSpawn/InnkeeperGhost"]
+script = ExtResource("visual")
+profile = ExtResource("4")
 
 [node name="SpiritLight" type="OmniLight3D" parent="InnkeeperSpawn"]
 light_color = Color(0.97, 0.57, 0.25, 1)

@@ -2,8 +2,8 @@
 
 用 Godot 4.7.2 导入这个目录的 project.godot，按 F6 运行已打开的场景，或按 F5 运行项目。首次导入需要处理沈照的 GLB 贴图。
 
-- 键鼠可用 WASD 移动，按住 Shift 跑，Space 跳，鼠标控制右肩镜头，E 调查和挂灯，R 重置，Esc 释放鼠标。
-- 手柄可用左摇杆移动，右摇杆控制镜头。按住 LB 跑，A 跳，X 调查和挂灯，View 重置。PlayStation 手柄对应 L1、×、□、Share 或 Create。游戏按最近使用的设备切换按键提示，手柄提示使用 Xbox 键名。
+- 键鼠可用 WASD 移动，按住 Shift 跑，Space 跳，鼠标控制右肩镜头，方向键左右转灯，E 调查、挂灯和摇铃，R 重置，Esc 释放鼠标。
+- 手柄可用左摇杆移动，右摇杆控制镜头。按住 LB 跑，A 跳，十字键左右转灯，X 调查、挂灯和摇铃，View 重置。PlayStation 手柄对应 L1、×、□、Share 或 Create。游戏按最近使用的设备切换按键提示，手柄提示使用 Xbox 键名。
 - 从主街进入客栈取账簿，沿客栈南侧窄巷进后院，在杂物棚找到字条和旧灯笼，再到桥头挂灯。也可从客栈后门进后院、越过石桥探路。
 - 四个新增插件可在项目设置的插件页管理。打开 `examples/procedural_courtyard.tscn` 按 F6 查看独立组合示例，选中 House、Roof、Lane、Scatter 修改参数。各插件目录内的 README 说明尺寸、碰撞及限制。执行 `godot --headless --script tests/procedural_kit.gd` 复测。
 - 原始模块存放在 scenes/town.tscn。正式布局由 scenes/inn_quarter.tscn 和 scripts/old_streets.gd 组成，在 scenes/parts 中按文件名选择独立模块并放入场景。对路、墙和梁柱等主体优先使用 0.25 m 网格吸附。建筑标准为 3 m 开间、1.5 m 半开间、3 m 楼层。每块墙的 +X 沿跨度由左到右，+Y 向上，+Z 朝外。临街民居、铺面和客栈都引用该模块库。
@@ -16,7 +16,7 @@ godot --headless --path . --script scripts/assemble.gd
 godot --headless --path . --script scripts/assemble_east_bank.gd
 ```
 
-本版包含可进入的客栈首层和后院。客栈二层、街边民居和铺面以外观为主，桥头挂灯后，夜间可上旧寺，在院内回声结束后去西鼓亭还槌，再到东钟亭拓印、牵内绳回返。普通晨钟保留任务。
+本版包含可进入的客栈首层和后院。客栈二层、街边民居和铺面以外观为主，桥头取渡牌后，夜间可上旧寺，在院内回声结束后去西鼓亭还槌，再到东钟亭拓印、牵内绳回返。普通晨钟保留任务。
 
 沈照的人体基于 Blender Studio 与社区的 [Human Base Meshes](https://www.blender.org/download/demo-files/#assets)，CC0。双手基于 Snow Rig (CC) Blender Foundation | studio.blender.org，[Snow v4](https://studio.blender.org/characters/snow/v4/)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 
@@ -53,7 +53,7 @@ godot --headless --path . --script scripts/assemble_east_bank.gd
 - 旧寺守殿人从西侧残碑院走过，沿用适配到新骨架的巡走动作。
 - 桥头掌柜站在桥边原来等灯的位置，调查线索和挂灯流程沿用原场景。
 
-只有黑夜才会出现亡魂。除桥头掌柜在夜间一直等灯，其余鬼影每夜可遇见一次，玩家需靠近并且让它们进入第三人称视野，墙体会遮挡视线。白天可以继续调查和挂灯。
+只有黑夜才会出现亡魂。除未超度的桥头掌柜在夜间一直等灯，其余鬼影每夜可遇见一次，玩家需靠近并且让它们进入第三人称视野，墙体会遮挡视线。白天可以继续调查和挂灯。
 
 角色的游戏版 GLB 在 `assets/spirits/`。亡魂材质使用模型的原贴图，再叠加各自的雾色与显形效果。出场点在 `scenes/town_apparitions.tscn`，桥头掌柜在 `scenes/main.tscn`。
 
@@ -107,7 +107,7 @@ godot --headless --path . --script scripts/assemble_east_bank.gd
 
 ## 夜访旧寺与回返
 
-收齐线索到桥头挂灯，夜里穿过旧寺内门。脚步和鼓声平息后，到西鼓亭归还鼓槌。到东钟亭的两张纸签前移动，交互提示随站位变为“拓下四人的姓名”或“拓下那一夜的口供”。选定后再次按调查键牵动内绳。日常晨钟保留进度，内绳会让沈照回到山口。信背记录保留至重启场景或退出程序。
+收齐线索到桥头挂灯，入夜后转灯、摇铃并拾取渡牌，再于夜里穿过旧寺内门。脚步和鼓声平息后，到西鼓亭归还鼓槌。到东钟亭的两张纸签前移动，交互提示随站位变为“拓下四人的姓名”或“拓下那一夜的口供”。选定后再次按调查键牵动内绳。日常晨钟保留进度，内绳会让沈照回到山口。信背记录保留至重启场景或退出程序。
 
 可用 `godot --headless --fixed-fps 60 --script tests/inner_bell.gd` 验证两个分支，用 `godot --headless --fixed-fps 60 --script tests/temple_walk.gd` 验证前院往返。用 `godot --audio-driver Dummy --script tools/art_validation/bell_replay.gd -- /tmp/inner-bell` 导出五张演示图。
 
@@ -208,12 +208,15 @@ godot --resolution 1280x800 --script tools/art_validation/capture.gd -- /tmp/art
 
 `scripts/exploration_director.gd` 在游戏层协调账簿回声、桥灯、水边与纸扎铺亡魂、内院回声和轮回。时钟与调查目标仍沿用原来的控制器。事件期间可以转身、离开或继续任务。
 
-- 夜间挂好灯后，走到桥头 4.8 米内。白天挂灯可以入夜再来。待暮鼓和账簿回声让出时间，七个湿鞋印依次爬上桥面，步子越来越急，最后一声落在桥下。桥灯和灯罩一同暗下再恢复。离开 8 米或天亮会清理现场。第一步之前离开可以重试，第一步出现后本轮不再重复。
-- 掌柜夜间仍在桥边等灯。其他亡魂先检查距离、视野和遮挡，同一时刻只安排一个短暂显形。两者同时可见时，拿到字条会让女匠优先于纸人，挂灯后船工优先于水面灯影。显形结束间隔四秒。剧情期间暂停环境随机异响，风、水和虫鸣保留。
+- 白天可调查账簿、后院字条和旧灯笼并挂灯。入夜后等暮鼓与回声结束，贴近灯钩。方向键或手柄十字键左选山路，右选桥面。按 E 或手柄 X 摇铃。挂灯和靠近都不会自动触发。
+- 默认朝桥。铃声被闷住，掌柜扯绳，灯光渐暗，七个湿鞋印停在桥缝前。演出结束后可原地转灯重试。演出期间走远超过 8 米或天亮也保留挂灯和朝向。
+- 朝山路摇铃，听清亮铃尾，脚步转向桥外的石路。掌柜收手、消散，客栈留下退房印。灯下渡牌需另按调查键拾取，可留到白天或次夜。此轮掌柜不再出现。拾取后日志指向东岸渡口，接近船工位置后提示旧寺。渡口章节暂未接入，取牌即开放还槌。
+- 其他亡魂先检查距离、视野和遮挡，同一时刻只安排一个短暂显形。两者同时可见时，拿到字条会让女匠优先于纸人，挂灯后船工优先于水面灯影。显形结束间隔四秒。剧情期间暂停环境随机异响，风、水和虫鸣保留。
 - 紧张度随夜间调查、回声和显形升高，结束后逐渐回落，由现有区域调色控制器应用。晨钟不重置调查进度。旧寺牵绳回返后，选姓名的桥柱留下四张浅色名签，选口供则留下一张朱红纸签。只保留本次运行中最近一次拓印。
-- 目前脚印属于叙事演出。桥灯朝向、摇铃选择及掌柜送别仍待制作。
+- 手铃由 `scripts/bridge_ritual.gd` 合成两种衰减包络。脚步、木响和盖印复用现有音源。
 
 ```sh
+godot --headless --fixed-fps 60 --script tests/bridge_ritual.gd
 godot --headless --fixed-fps 60 --script tests/exploration_director.gd
 godot --resolution 1280x800 --audio-driver Dummy --script tools/art_validation/bridge_replay.gd -- /tmp/bridge-shots
 mkdir -p /tmp/bridge-movie
@@ -221,3 +224,7 @@ godot --fixed-fps 10 --write-movie /tmp/bridge-movie/bridge.png --script tools/a
 ```
 
 复拍工具使用主场景和真实事件逻辑，直接设置线索与时刻，隐藏角色和常规界面。演出视频采用前推的检查机位，正常游玩保留第三人称操控。纸签对照通过两次模拟回返拍摄。
+
+## 角色换模
+
+F6 打开 [角色试装台](examples/character_swap.tscn)，左右选择沈照、掌柜、船工、女匠或守殿人，上下切换动作，M 或手柄 Y 切换原版与短步动作库，空格暂停，鼠标拖动转身。角色配置位于 `characters/`，详见 [Character System 2.0](addons/character_system/README.md)。运行时调用 `player.switch_profile(profile, motion)` 或 `player.switch_motion(motion)`，四名人形鬼魂通过 `visual.switch_profile(profile)` 换模。角色外观选择不写入跨进程存档。

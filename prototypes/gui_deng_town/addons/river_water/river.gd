@@ -195,3 +195,8 @@ func environment_shapes(target: Node3D) -> Array:
 	var edges := scatter_outline(target)
 	var n := edges.size() >> 1
 	return [{"kind":"bank","points":edges.slice(0,n)},{"kind":"bank","points":edges.slice(n)}]
+
+## Separate weather ripple layer, independent of the player's impact and flow controls.
+func set_rain(intensity: float, seconds: float) -> void:
+	_material.set_shader_parameter("rain_strength",clampf(intensity,0,1))
+	_material.set_shader_parameter("rain_seconds",seconds)

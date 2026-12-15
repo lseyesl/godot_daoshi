@@ -18,6 +18,22 @@ uniform sampler2D flow_map : filter_linear,repeat_disable;
 uniform vec4 flow_bounds=vec4(0.);
 uniform vec2 impact;
 uniform float age = 10.;
+uniform float rain_strength = 0.;
+uniform float rain_seconds = 0.;
+
+vec3 rain_wave(vec2 pos,float phase) {
+	vec2 cell=floor(pos);
+	float tick=rain_seconds*1.85+phase+fract(dot(cell,vec2(.33621,.73153)));
+	vec3 seed=fract(vec3(cell,floor(tick))*.1031);
+	seed+=dot(seed,seed.yzx+33.33);
+	vec3 rand=fract((seed.xxy+seed.yzz)*seed.zyx);
+	vec2 d=fract(pos)-(.35+.30*rand.xy);
+	float r=length(d);
+	float t=fract(tick);
+	float edge=r-.285*t;
+	float envelope=exp(-edge*edge*2100.)*(1.-t)*step(rand.z,rain_strength);
+	return vec3(d/max(.001,r)*sin(edge*125.)*envelope,envelope);
+}
 varying vec3 world;
 
 float ring(vec2 pos) {
@@ -80,6 +96,12 @@ void fragment() {
 	vec3 normal = normalize(cross(dFdx(VERTEX),dFdy(VERTEX)));
 	if(dot(normal,NORMAL)<0.) normal = -normal;
 	normal = normalize(mix(NORMAL,normal,.12+.38*visible)+vec3(w*.029+surge*.065,.016*sin(p.x*4.+p.y*6.),0.));
+	float rings=0.;
+	if(rain_strength>.001 && visible>0.){
+		vec3 hits=rain_wave(world.xz*1.64,.0)+rain_wave(world.zx*2.13+.41,.53).yxz;
+		normal=normalize(normal+mat3(VIEW_MATRIX)*vec3(hits.x,0.,hits.y)*.26*visible);
+		rings=hits.z*visible;
+	}
 	NORMAL = normal;
 	float gap = max(0.,view_depth(SCREEN_UV,INV_PROJECTION_MATRIX)+VERTEX.z);
 	float depth = min(gap*max(.11,dot(VIEW,normal)),optical_depth);
@@ -103,7 +125,7 @@ void fragment() {
 		mirror = trace(VERTEX,reflect(-VIEW,normal),PROJECTION_MATRIX,INV_PROJECTION_MATRIX);
 	}
 	float blend = mirror.a*reflection*fade*(.59+.41*fresnel);
-	ALBEDO = mix(water,vec3(.49,.68,.63),foam*.85+glint)*(1.-blend);
+	ALBEDO = mix(water,vec3(.49,.68,.63),min(1.,foam*.85+glint+.48*rings))*(1.-blend);
 	ROUGHNESS = .42+.052*w*visible+foam*.26;
 	SPECULAR = .29;
 	EMISSION = mirror.rgb*blend*.68 + vec3(.18,.28,.31)*(foam*.32+glint)*mix(.14,.47,daylight);

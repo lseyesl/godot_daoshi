@@ -1,4 +1,4 @@
-# Environment Influence 1.0.0
+# Environment Influence 1.1.0
 
 Godot 4.7.2。将 environment_influence 目录复制到 addons 并启用插件，可单独使用。没有对其他插件、贴图或地图的硬依赖。
 
@@ -13,3 +13,5 @@ Godot 4.7.2。将 environment_influence 目录复制到 addons 并启用插件�
 RGBA8 依次存湿度、植被适生度、接触、室外暴露度。sample_world(world_position) 和 puddle_world(world_position) 返回最近格点，图外为零。材质用线性过滤。view 可查看成片、湿度、适生度、接触、暴露度和积水。Bake 可强制刷新。同一帧内的属性变化合并后在主线程烘焙，完成时发出 baked。适合区块初始化和低频环境变化，避免逐帧修改雨量。
 
 二维影响图无法表达多个楼层共用同一 XZ 位置的不同地表。积水由美术标记低洼区，不计算水流、体积或蒸发。rain 仅调节表面与植被条件，不生成降雨粒子。原镇脚本复用 raster.gd 的线段烘焙算法，保持原有布局和材质。
+
+1.1 为 WeatherSystem 提供天气遮蔽图和实时表面参数。连接后由 set_surface_water 调节积水与湿度，原始 rain 仍控制静态烘焙和苔藓潜力。sample_world 和 puddle_world 会读取实时结果，mask 和 pools 保留静态结果。传入负含水量恢复烘焙值。set_rainfall 控制向上表面的瞬时雨滴。

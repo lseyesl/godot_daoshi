@@ -139,3 +139,17 @@ godot --resolution 1280x800 --script tools/art_validation/street_kit.gd -- /tmp/
 godot --headless --fixed-fps 60 --script tests/environment_influence.gd
 godot --resolution 1280x800 --script tools/art_validation/influence.gd -- /tmp/field
 ```
+
+## 天气样板 1.0
+
+运行 examples/inn_walk.tscn，按数字键 1、2、3 或手柄十字键左、下、右选择停雨、小雨、大雨。默认雨势从零逐渐升至 0.66。进屋听屋檐雨声，去水渠看雨纹，在门外停雨观察积水逐渐消退。样板设置全量润湿 14 秒、干燥 38 秒。主镇默认天气保持原状。详见 addons/weather_system/README.md。
+
+```sh
+godot --headless --fixed-fps 60 --script tests/weather_system.gd
+godot --resolution 1280x800 --script tools/art_validation/weather.gd -- /tmp/rain
+godot --resolution 896x560 --script tools/art_validation/weather.gd -- /tmp/rain-frames movie
+```
+
+后两条需要图形显示。movie 输出每秒 8 帧共 96 张画面，压缩了天气变化时间。测试画面隐藏角色，独立实走工程中角色可操作。
+
+用 `godot --headless --script tests/weather_close.gd` 模拟播放雨声时正常关窗。Godot 4.7.2 的 --quit-after 会直接终止场景，绕过关窗信号，在音轨播放期间可能输出资源占用警告。正常关窗会先停止音轨，等待混音器释放后退出。

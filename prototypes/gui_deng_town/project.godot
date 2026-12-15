@@ -67,4 +67,4 @@ textures/default_filters/use_nearest_mipmap_filter=false
 anti_aliasing/quality/msaa_3d=1
 
 [editor_plugins]
-enabled=PackedStringArray("res://addons/environment_influence/plugin.cfg", "res://addons/procedural_scatter/plugin.cfg", "res://addons/procedural_paths/plugin.cfg", "res://addons/procedural_roofs/plugin.cfg", "res://addons/procedural_buildings/plugin.cfg", "res://addons/river_water/plugin.cfg", "res://addons/procedural_trees/plugin.cfg", "res://addons/procedural_rocks/plugin.cfg", "res://addons/terrain_3d/plugin.cfg")
+enabled=PackedStringArray("res://addons/weather_system/plugin.cfg", "res://addons/environment_influence/plugin.cfg", "res://addons/procedural_scatter/plugin.cfg", "res://addons/procedural_paths/plugin.cfg", "res://addons/procedural_roofs/plugin.cfg", "res://addons/procedural_buildings/plugin.cfg", "res://addons/river_water/plugin.cfg", "res://addons/procedural_trees/plugin.cfg", "res://addons/procedural_rocks/plugin.cfg", "res://addons/terrain_3d/plugin.cfg")

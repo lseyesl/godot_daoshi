@@ -33,6 +33,9 @@ enum View { BEAUTY, WETNESS, GROWTH, CONTACT, EXPOSURE, POOLS }
 
 var mask: Image
 var pools: Image
+var _weather_data: Image
+var weather_texture: ImageTexture
+var _surface_water := -1.0
 var _zones: ImageTexture
 var _puddles: ImageTexture
 var _pending := false
@@ -104,16 +107,19 @@ func rebuild() -> void:
 		if child.has_method("stamp") and child.has_signal("footprint_changed"):
 			_watch(child)
 			child.stamp(self,[mask,pools],origin,step)
+	_weather_data = Image.create(resolution,resolution,false,Image.FORMAT_RGBA8)
 	for y in resolution:
 		for x in resolution:
 			var c := mask.get_pixel(x,y)
 			var f := smoothstep(0.,3.,mini(mini(x,y),mini(resolution-1-x,resolution-1-y)))
 			var dip := pools.get_pixel(x,y).r
+			_weather_data.set_pixel(x,y,Color(c.r,dip,f,c.a))
 			var water := c.a*dip*smoothstep(0.18,0.86,rain+c.r*0.5)
 			c.r = minf(1.0,c.r+rain*0.46+water*0.55)*c.a
 			c.g = maxf(c.g,c.r*0.34)*c.a*(1.0-water)
 			mask.set_pixel(x,y,c*f)
 			pools.set_pixel(x,y,Color(water*f,0,0))
+	weather_texture = ImageTexture.create_from_image(_weather_data)
 	_zones = ImageTexture.create_from_image(mask)
 	_puddles = ImageTexture.create_from_image(pools)
 	_bind()
@@ -127,11 +133,46 @@ func _bind() -> void:
 			mat.set_shader_parameter("field_inverse",global_transform.affine_inverse())
 			mat.set_shader_parameter("extent",extent)
 			mat.set_shader_parameter("mode",view)
+			mat.set_shader_parameter("weather_data",weather_texture)
+			mat.set_shader_parameter("surface_water",_surface_water)
+
+## Weather changes only the dynamic wetness. Ecological masks remain stable.
+func set_surface_water(value: float) -> void:
+	var next := -1.0 if value<0 else clampf(value,0,1)
+	if next == _surface_water:
+		return
+	_surface_water = next
+	for mat in materials:
+		if mat:
+			mat.set_shader_parameter("surface_water",next)
+
+func set_rainfall(strength: float, seconds: float) -> void:
+	for mat in materials:
+		if mat:
+			mat.set_shader_parameter("rainfall",Vector2(strength,seconds))
+
+func exposure_world(world: Vector3) -> float:
+	if not _weather_data:
+		return 1.0
+	var p := to_local(world)
+	if maxf(absf(p.x),absf(p.z)) >= extent*0.5:
+		return 1.0
+	return _read(_weather_data,world).a
+
+func _pool(c: Color) -> float:
+	return c.a*c.g*smoothstep(0.18,0.86,_surface_water+c.r*0.5)
 
 func sample_world(world: Vector3) -> Color:
-	return _read(mask,world)
+	var zone := _read(mask,world)
+	if _surface_water >= 0:
+		var c := _read(_weather_data,world)
+		zone.r = minf(1.,c.r+_surface_water*0.46+_pool(c)*0.55)*c.a*c.b
+	return zone
 
 func puddle_world(world: Vector3) -> float:
+	if _surface_water >= 0:
+		var c := _read(_weather_data,world)
+		return _pool(c)*c.b
 	return _read(pools,world).r
 
 func _read(image: Image,world: Vector3) -> Color:

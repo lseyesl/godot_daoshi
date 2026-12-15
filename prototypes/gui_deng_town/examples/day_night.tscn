@@ -24,6 +24,7 @@ rivers = Array[NodePath]([NodePath("../River")])
 
 [node name="Sky" type="Node3D" parent="."]
 script = ExtResource("2")
+quality = 2
 weather_path = NodePath("../Weather")
 hour = 8.0
 cycle_seconds = 120.0

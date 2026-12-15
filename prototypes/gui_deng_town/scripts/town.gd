@@ -225,6 +225,7 @@ func batch_static_visuals() -> void:
 
 func light_town() -> void:
 	sky.autonomous = false
+	sky.quality = 2
 	add_child(sky)
 	town_environment = sky.atmosphere
 	sky_light = sky.key

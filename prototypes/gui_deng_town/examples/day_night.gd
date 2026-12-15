@@ -1,7 +1,10 @@
-extends Node3D
+extends "res://addons/day_night/demo/study.gd"
 const ROCK := preload("res://addons/procedural_rocks/rock.gd")
 
 func _ready() -> void:
+	super()
+	preload("res://examples/sky_maps/setup.gd").install($Sky)
+	$Sky.hdri_enabled=false
 	$River.curve = Curve3D.new()
 	$River.curve.add_point(Vector3(0,0,110))
 	$River.curve.add_point(Vector3(0,0,-6))
@@ -19,21 +22,5 @@ func _ready() -> void:
 		add_child(rock)
 
 func _process(_delta: float) -> void:
+	super(_delta)
 	$River.daylight = $Sky.daylight($Sky.hour)
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_pressed() or event.is_echo():
-		return
-	var keys := [KEY_1,KEY_2,KEY_3,KEY_4,KEY_R,KEY_SPACE]
-	var pads := [JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_UP,JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_DOWN,JOY_BUTTON_Y,JOY_BUTTON_A]
-	var index := -1
-	if event is InputEventKey:
-		index = keys.find(event.keycode)
-	elif event is InputEventJoypadButton:
-		index = pads.find(event.button_index)
-	if index == 5:
-		$Sky.cycle_seconds = 120. if $Sky.cycle_seconds<60. else 24.
-	elif index == 4:
-		$Weather.target_rain = 1.-$Weather.target_rain
-	elif index >= 0:
-		$Sky.hour = [6.55,12.,17.48,0.][index]

@@ -6,6 +6,11 @@ func _initialize() -> void:
 
 func run() -> void:
 	var level := preload("res://scenes/main.tscn").instantiate()
+	var night_route=OS.get_cmdline_user_args().has("night")
+	if night_route:
+		var clock=level.get_node("Town/TempleHillside/RuinedTemple/TownClock")
+		clock.starting_hour=0.
+		clock.cycle_seconds=1800.
 	root.add_child(level)
 	var player = level.player
 	var valley = level.get_node("Valley")
@@ -46,7 +51,11 @@ func run() -> void:
 			push_error("Expected night in the temple")
 			quit(1)
 			return
-		if dest.y > 15 and level.clock.is_night():
+		if night_route and not level.clock.is_night():
+			push_error("Lost night lighting")
+			quit(1)
+			return
+		if not night_route and dest.y > 15 and level.clock.is_night():
 			push_error("Night fell before arrival")
 			quit(1)
 			return
@@ -65,7 +74,7 @@ func run() -> void:
 			push_error("Recovery failed at %s" % unsafe)
 			quit(1)
 			return
-	print("PASS valley route, dusk, terrace, deep water and four outer edges")
+	print("PASS midnight gate, bridge, temple and descent" if night_route else "PASS valley route, dusk, terrace, deep water and four outer edges")
 	level.queue_free()
 	await process_frame
 	OS.delay_msec(250)

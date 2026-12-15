@@ -14,6 +14,9 @@ func run():
 	var sky = scene.get_node("Sky")
 	var weather = scene.get_node("Weather")
 	sky.autonomous = false
+	scene.readout.hide()
+	sky.frozen=true
+	sky.reset_phase()
 	weather.set_process(false)
 	for i in 6:
 		await process_frame
@@ -24,6 +27,7 @@ func run():
 		sky.hour = 5.+i/6. if movie else [6.55,10.,10.,17.48,22.,0.][i]
 		weather.target_rain = float(i>=40 and i<57) if movie else float(i==2)
 		weather.transition_seconds = 1.2
+		if movie:sky.advance_phase(.125)
 		weather.advance(.125 if movie else 3.)
 		sky.apply_at(sky.hour)
 		if i==2 and not movie and sky.atmosphere.fog_density < .018+sky.storm_fog-.0001:

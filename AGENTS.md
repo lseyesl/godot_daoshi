@@ -35,7 +35,7 @@
 - 道路与散布 2.0 的路口、台阶和避让回归见 `tests/street_kit.gd`。建筑及屋顶 2.0 样板见 `examples/abandoned_inn.tscn`，用 `examples/inn_walk.tscn` 实走，回归见 `tests/inn_kit.gd`。原镇保留现有手工场景与布局。
 - 环境影响插件见 `addons/environment_influence`，客栈样板的材质和苔藓共用影响图，复测用 `tests/environment_influence.gd`。天气插件见 `addons/weather_system`，在 `examples/inn_walk.tscn` 验证雨声、雾、积水和雨后干燥，回归用 `tests/weather_system.gd`。
 - 程序化瀑布见 `addons/procedural_waterfall`，主镇两段瀑布用实际岸石网格查找撞击点，天气联动样板见 `examples/waterfall.tscn`，回归用 `tests/waterfall.gd`。
-- 昼夜天象插件见 `addons/day_night`，天气样板见 `examples/day_night.tscn`。主镇只使用 TownClock 计时，光照由 DayNightSky 计算，钟鼓、亡魂和轮回分别用 `tests/terraces.gd` 与 `tests/inner_bell.gd` 复测。
+- 昼夜天象 2.0 见 `addons/day_night`，独立样板为 `addons/day_night/demo/sky.tscn`。仅联动样板 `examples/day_night.tscn` 加载 `examples/sky_maps` 的可选全景图。主镇标准程序天空不默认开启 HDRI 或闪电。先调用 apply_at，再由 lighting_director 做区域调色。复测 `tests/day_night.gd`、`tests/day_night_v2.gd` 与 `tests/valley_route.gd -- night`，复拍见 `tools/art_validation/sky_v2.md`。主镇只使用 TownClock 计时，光照由 DayNightSky 计算，钟鼓、亡魂和轮回分别用 `tests/terraces.gd` 与 `tests/inner_bell.gd` 复测。
 - 区域音效见 `addons/ambient_audio`，试听 `examples/ambient_audio.tscn`，回归用 `tests/ambient_audio.gd`。
 - 序章事件导演见 `scripts/exploration_director.gd`，夜间桥灯脚印与轮回纸签见 `scripts/bridge_echo.gd`，转灯摇铃与渡牌见 `scripts/bridge_ritual.gd`，回归用 `tests/exploration_director.gd` 与 `tests/bridge_ritual.gd`。主镇音源与房间由 `scripts/town_audio.gd` 配置，钟鼓、脚步与任务声保留在游戏层。
 - 编辑器底部“技术美术验收”面板见 `addons/art_validation`，主镇拍摄和几何采样由 `tools/art_validation/capture.gd` 提供，回归用 `tests/art_review.gd`。保存修改前的基准，修改后运行验收，切勿用候选结果覆盖对照依据。剧情、亡魂、任务、轮回和归灯镇专用坐标留在游戏层。

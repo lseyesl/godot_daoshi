@@ -2,6 +2,10 @@ extends "res://scripts/landscape_builder.gd"
 const STREET=preload("res://addons/procedural_paths/street.gd")
 var weather
 var templates := {}
+var aged={}
+var grades=[0,0,0,0]
+var landmarks={}
+const SIGNS={15:"旧戏台",7:"沈氏祠",31:"义庄",5:"水磨坊"}
 var wheel := Node3D.new()
 const HOUSE = [
 	preload("res://scenes/buildings/shuttered_single_house.tscn"),
@@ -123,7 +127,27 @@ func house(b):
 	var factor=Vector3(w/limits.size.x,1.22 if kind<2 else 1.12,l/limits.size.z)
 	var tr=Transform3D(Basis(Vector3.UP,yaw).scaled_local(factor),base)
 	tr.origin-=tr.basis*Vector3(limits.get_center().x,limits.position.y,limits.get_center().z)
-	for m in part[1]:stamp(m[0],tr*m[1],12. if m[0] is ArrayMesh else 24.)
+	var slot=((b.id-(3 if b.id>30 else 2))*17)%45
+	var grade=0 if slot<9 else (1 if slot<27 else (2 if slot<41 else 3))
+	grades[grade]+=1
+	for m in part[1]:
+		var mesh=m[0]
+		if mesh is ArrayMesh and m[1]==Transform3D.IDENTITY and mesh.get_surface_count()==1:
+			var key=Vector2i(kind,grade)
+			if not aged.has(key):
+				aged[key]=preload("res://addons/procedural_buildings/weathered_roof.gd").deform(mesh,limits,grade)
+			mesh=aged[key]
+		stamp(mesh,tr*m[1],12. if mesh is ArrayMesh else 24.)
+	var orientation=Basis(Vector3.UP,yaw)
+	if kind<2:
+		var eave=base+orientation*Vector3(0,2.93 if kind==0 else 5.92,-l*.46)
+		for k in 11:
+			if grade>1 and k in [7,8]:continue
+			block(eave+orientation.x*(k-5)*w*.085,Vector3(.086,.11,.49),"483629",yaw)
+		if grade>=2:
+			var end=eave+orientation.x*w*.22
+			stamp(blocks["483629"],Transform3D(orientation*Basis(Vector3.RIGHT,-.57),end).scaled_local(Vector3(.11,.12,.82)))
+	if SIGNS.has(b.id):dress_front(b.id,base,orientation,w,l)
 	if kind<2:
 		# Side windows keep a human scale even on the long walls of corner houses.
 		for signum in [-1,1]:
@@ -140,6 +164,49 @@ func house(b):
 	if b.id%3==0 or b.id<7:
 		var p=base+Basis(Vector3.UP,yaw)*Vector3(w*.27,2.59,-l*.5-.1)
 		lantern(p)
+
+func dress_front(id,base,basis,w,l):
+	var yaw=basis.get_euler().y
+	var front=base-basis.z*(l*.5+.1)
+	var dark="382e27"
+	var fabric="71312a" if id==15 else "ada381"
+	var marker=Label3D.new()
+	marker.name="Sign%d"%id
+	marker.text=SIGNS[id]
+	marker.font_size=88
+	marker.pixel_size=.0039
+	marker.outline_size=0
+	marker.shaded=true
+	marker.modulate=Color("d0b17d")
+	add_child(marker)
+	marker.position=front+Vector3.UP*2.59-basis.z*.096
+	marker.rotation.y=yaw+PI
+	landmarks[id]=marker
+	block(front+Vector3.UP*2.59,Vector3(2.21,.58,.18),dark,yaw)
+	for side in [-1,1]:
+		var post=front+basis.x*side*w*.31
+		block(post+Vector3.UP*1.43,Vector3(.17,2.86,.19),dark,yaw)
+		block(post+Vector3.UP*.12,Vector3(.33,.37,.34),"686453",yaw)
+		if id==5:continue
+		for k in (5 if id==15 else 2):
+			var h=1.77+.17*sin(k+side)
+			var loc=post-basis.x*side*k*.118-basis.z*(.13+.033*(k%2))
+			block(loc+Vector3.UP*(2.32-h*.5),Vector3(.13,h,.049),fabric,yaw)
+	if id==15:
+		block(front+Vector3.UP*1.25,Vector3(w*.62,2.2,.068),"271e1e",yaw)
+		block(front+Vector3.UP*.25,Vector3(w*.79,.5,.81),"60422e",yaw)
+		for j in 4:
+			var seat=front+basis.x*(j-1.5)*.63-basis.z*.18
+			block(seat+Vector3.UP*.74,Vector3(.46,.48,.33),dark,yaw)
+			block(seat+Vector3.UP*1.07+basis.z*.12,Vector3(.44,.49,.07),"583226",yaw)
+	elif id==7:
+		for j in 7:
+			var p=front+basis.x*(j-3)*.24-basis.z*.15
+			block(p+Vector3.UP*1.1,Vector3(.18,.49,.12),dark,yaw)
+			block(p+Vector3.UP*1.1-basis.z*.067,Vector3(.046,.28,.017),"b99151",yaw)
+		block(front+Vector3.UP*.82,Vector3(2.,.13,.51),dark,yaw)
+	elif id==31:
+		for y in [.88,1.4,1.92]:block(front+Vector3.UP*y,Vector3(2.2,.21,.18),dark,yaw)
 
 func streets():
 	var st=SurfaceTool.new()
@@ -261,6 +328,7 @@ func detail():
 					var yaw=-dir.angle()
 					if (id+j+side)%3!=0:
 						if p.distance_to(Vector2(-7.25,2.))<3.:continue
+						if p.distance_to(Vector2(-25.8,-24.3))<3.4:continue
 						var h=1.7 if id%2 else 2.16
 						block(base+Vector3.UP*(h*.5-.42),Vector3(3.2,h+.84,.32),"a18b71",yaw,true)
 						block(base+Vector3.UP*h,Vector3(3.42,.17,.54),"343a3a",yaw)
@@ -285,6 +353,10 @@ func detail():
 		if not clear_space(pt,1.2) or planted.any(func(v):return pt.distance_to(v)<5.):continue
 		if Geometry2D.get_closest_point_to_segment(pt,Vector2(63,-48),Vector2(3.98,-23.58)).distance_to(pt)<2.4:continue
 		planted.append(pt)
+		if pt.distance_to(Vector2(-25.7,-24.8))<2.55:
+			rng.randf()
+			rng.randi()
+			continue
 		tree(Vector3(pt.x,FIELD.street(pt.x,pt.y)-.1,pt.y),[0,1,1,2,3][i%5],rng.randf_range(.82,1.37))
 	# Give the old lantern a hook and shelter the clue crate.
 	block(Vector3(-8.26,1.,-11.84),Vector3(.13,2.5,.13),"49342a")

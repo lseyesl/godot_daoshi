@@ -13,6 +13,13 @@ const VIEWS = {
 	"bamboo": [Vector3(50,11.5,-44.8),Vector3(78.5,10,-57)],
 	"upper": [Vector3(94.5,23,-52.5),Vector3(103.5,24,-57)],
 	"farbank": [Vector3(94,23,-52),Vector3(97,25,-65)],
+	"stage": [Vector3(-5,0,-35),Vector3(-5,2,-39)],
+	"clan": [Vector3(-20,3,-35),Vector3(-24,5,-30)],
+	"mortuary": [Vector3(25,.5,-42),Vector3(23,2,-38)],
+	"mill": [Vector3(29,.5,2),Vector3(33,2,2)],
+	"niche": [Vector3(50,11.5,-44),Vector3(51,12,-41.4)],
+	"grave": [Vector3(73.5,19.5,-21.86),Vector3(75.6,18,-25.3)],
+	"archive": [Vector3(145,32,-27),Vector3(151.7,35,-27)],
 	"ledge": [Vector3(95,23,-51),Vector3(102,24,-49)],
 	"ascent": [Vector3(95,30.2,-27),Vector3(106,33.5,-27)],
 	"temple": [Vector3(103,32,-27),Vector3(116,34,-27)],
@@ -87,7 +94,21 @@ func run():
 		if key in ["roof","threshold"]:
 			p.camera.global_position = Vector3(4.2,8.65,-12.9) if key=="roof" else Vector3(2.85,1.68,-8.55)
 			p.camera.look_at(VIEWS[key][1])
-		if key=="shrine":
+		var signs={"stage":15,"clan":7,"mortuary":31,"mill":5}
+		if signs.has(key):
+			var sign=scene.get_node("Town/Terraces").landmarks[signs[key]]
+			var mid=sign.global_position-Vector3.UP*.77
+			p.camera.global_position=mid+sign.global_basis.z*(2.66 if key=="clan" else 5.55)
+			p.camera.look_at(mid)
+			p.hide()
+		elif key in ["niche","grave","archive"]:
+			var toward=VIEWS[key][1]
+			if key=="niche":toward=scene.walk.get_node("HillShrine").global_position
+			if key=="grave":toward.y=scene.get_node("Valley").height(toward.x,toward.z)+.7
+			p.camera.global_position=VIEWS[key][0]+Vector3.UP*1.65
+			p.camera.look_at(toward)
+			p.hide()
+		elif key=="shrine":
 			p.camera.global_position=Vector3(134.7,34.12,-28.36)
 			p.camera.look_at(VIEWS[key][1])
 			p.hide()

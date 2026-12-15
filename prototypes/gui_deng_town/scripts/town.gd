@@ -51,6 +51,11 @@ var echo_time:=-1.
 var echoes:=0
 var threshold:AudioStreamPlayer3D
 var desk_light:OmniLight3D
+var director=preload("res://addons/lighting_director/director.gd").new()
+var inner=preload("res://scripts/inner_bell.gd").new()
+var hook_light:OmniLight3D
+var cycle:=0
+var tension:=0.
 
 func _ready() -> void:
 	var quarter=preload("res://scripts/old_streets.gd").new()
@@ -58,6 +63,16 @@ func _ready() -> void:
 	quarter.name="Terraces"
 	quarter.weather=weather
 	town.add_child(quarter)
+	director.wind_sources=[quarter.wind,walk.wind,hillside.wind]
+	# Centre, half extent, blend distance, local colour, haze and exposure ratios.
+	director.zones=[
+		[Vector3(-3,1,10),Vector3(4,2,3),6.,Color("6c5949"),.95,1.04],
+		[Vector3(-3,1,-8.5),Vector3(2.4,2,2),1.7,Color("946141"),.44,1.1],
+		[Vector3(-7,1,-1.45),Vector3(2,2,1.7),1.7,Color("a3a18c"),.62,1.05],
+		[Vector3(10,0,-30),Vector3(4,3,4),6.,Color("17383e"),1.32,.98],
+		[Vector3(48,9,-34),Vector3(5,6,10),7.,Color("244538"),1.18,.96],
+		[Vector3(73,20,-23),Vector3(5,4,4),6.,Color("334874"),1.31,.94],
+		[Vector3(136,34,-27),Vector3(3,3,4),2.,Color("7d4028"),.56,1.03]]
 	walk.name="LanternWalk"
 	town.add_child(walk)
 	threshold=AUDIO.emitter(self,"Threshold",Vector3(.24,.14,-8.5),9.,3.)
@@ -84,6 +99,7 @@ func _ready() -> void:
 	using_gamepad = not Input.get_connected_joypads().is_empty()
 	Input.joy_connection_changed.connect(on_joy_connection_changed)
 	make_hud()
+	inner.setup(self)
 	clock.phase_changed.connect(on_phase_changed)
 	set_apparitions_night(clock.is_night())
 	refresh_clock(0.0)
@@ -220,6 +236,7 @@ func update_hillside_lighting() -> void:
 	town_environment.ambient_light_energy = lerpf(lerpf(TOWN_AMBIENT_ENERGY, .145, hillside_blend), .44, day)
 	sky_light.light_color = MOON_COLOR.lerp(SUN_COLOR, day).lerp(Color("ef9666"),dusk)
 	sky_light.light_energy = lerpf(lerpf(TOWN_MOON_ENERGY, .16, hillside_blend), .42, day)
+	director.apply(town_environment,player.global_position,clock.hour,day,cycle,tension)
 	var sun_position := clampf((clock.hour - 6.0) / 12.0, 0.0, 1.0)
 	var sun := Vector3(-lerpf(15.0, 58.0, sin(PI * sun_position)), lerpf(-74.0, 28.0, sun_position), 0.0)
 	sky_light.rotation_degrees = Vector3(-51.0, -36.0, 0.0).lerp(sun, day)
@@ -321,10 +338,15 @@ func refresh_journal() -> void:
 	if not arrived:
 		journal.text="归灯镇\n循石灯过桥，沿古道入镇"
 	elif ritual_done:
-		journal.text="归灯镇\n桥头的灯已挂起"
+		var goal="夜访旧寺，在西鼓亭归还鼓槌"
+		if inner.armed:goal="东钟亭 · 靠近两张纸签中的一张" if inner.imprint.is_empty() else "东钟亭 · 牵动内绳"
+		journal.text="归灯镇\n"+goal
 	else:
 		var objective := "调查客栈和后院" if found.size()<ITEMS.size() else "去桥头挂灯"
 		journal.text="归灯镇\n%s  %d/%d" % [objective,found.size(),ITEMS.size()]
+
+	if cycle>0:
+		journal.text+="\n信背 · "+("四个人的姓名" if inner.memory=="names" else "桥灯是我挂的")
 
 func visible_from_player(at: Vector3) -> bool:
 	var origin: Vector3=player.global_position+Vector3.UP*1.16
@@ -335,7 +357,8 @@ func visible_from_player(at: Vector3) -> bool:
 	return hit.is_empty() or hit.position.distance_to(at)<.12
 
 func choose_target() -> String:
-	var nearest := ""
+	var nearest:String=inner.target(self)
+	if not nearest.is_empty():return nearest
 	var best := 2.0
 	for key: String in item_nodes:
 		if found.has(key):
@@ -352,6 +375,10 @@ func choose_target() -> String:
 	return nearest
 
 func interact(key: String) -> void:
+	if inner.age>=0.:return
+	if key in inner.ACTIONS:
+		inner.interact(self,key)
+		return
 	if ITEMS.has(key) and not found.has(key):
 		var item: Node3D = item_nodes[key]
 		soundscape.play_prop(item.global_position, ITEM_SOUNDS[key], -9.)
@@ -359,12 +386,12 @@ func interact(key: String) -> void:
 		item.hide()
 		if key=="ledger":
 			echo_time=0.
-			echo_caption.text="末页写着沈照。往前翻一页，还是沈照。"
+			echo_caption.text="续住。" if cycle>0 else "末页写着沈照。往前翻一页，还是沈照。"
 	elif key=="hook" and found.size()==ITEMS.size() and not ritual_done:
 		hanging_lantern=LANTERN.instantiate()
 		hanging_lantern.position=markers.get_node("ritual_hook").position
 		add_child(hanging_lantern)
-		point_light(hanging_lantern.position-Vector3.UP*.22,Color("#ffd082"),2.15,5.3)
+		hook_light=point_light(hanging_lantern.position-Vector3.UP*.22,Color("#ffd082"),2.15,5.3)
 		ritual_done=true
 		soundscape.play_prop(hanging_lantern.global_position, AUDIO.HANG, -8.)
 	elif key == "hook" and not ritual_done:
@@ -390,14 +417,16 @@ func advance_echo(delta:float):
 		echo_time=-1.
 
 func _physics_process(delta: float) -> void:
+	inner.advance(self,delta)
 	advance_echo(delta)
+	tension=move_toward(tension,1. if player.unease or court_echo.elapsed>=0. else 0.,delta*1.8)
 	$Valley.check_bounds(player)
 	if not arrived and player.position.z < $Valley.SOUTH_BANK:
 		arrived = true
 		refresh_journal()
-	if arrived or clock.hour < 17.5 or clock.is_night():
+	if inner.age<0. and (arrived or clock.hour < 17.5 or clock.is_night()):
 		clock.advance(delta)
-	court_echo.advance(delta,player,clock)
+	if inner.age<0.:court_echo.advance(delta,player,clock)
 	refresh_clock(delta)
 	update_hillside_lighting()
 	soundscape.update_soundscape(player.global_position, clock.is_night(), delta)
@@ -406,7 +435,9 @@ func _physics_process(delta: float) -> void:
 		apparition.advance(player.global_position, player.camera, delta)
 	target=choose_target()
 	var interact_button := "X" if using_gamepad else "E"
-	if target=="hook":
+	if target in inner.ACTIONS:
+		prompt.text=interact_button+"  "+inner.ACTIONS[target]
+	elif target=="hook":
 		prompt.text=interact_button + "  挂灯" if found.size()==ITEMS.size() else "找到客栈和后院的三件线索后再回来"
 	elif ITEMS.has(target):
 		prompt.text=interact_button + "  调查" + ITEMS[target]

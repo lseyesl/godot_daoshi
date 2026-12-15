@@ -50,6 +50,10 @@ func run():
 	var stone=scene.get_node("Town/GroundAndWater/bridge_span/Visual").mesh.surface_get_material(0)
 	check(stone.uv1_world_triplanar and stone.normal_enabled and stone.vertex_color_use_as_albedo,"Bridge stone projection")
 	var slope=scene.get_node("Town/TempleHillside")
+	var terraces=scene.get_node("Town/Terraces")
+	check(terraces.grades==[9,18,14,4] and terraces.aged.size()>3,"Incomplete weathering distribution")
+	check(terraces.landmarks.size()==4 and scene.walk.has_node("HillShrine") and scene.walk.has_node("Archive"),"Missing regional landmarks")
+	check(AREA.gutters().size()>500,"Side streets without drainage")
 	check(slope.bamboo.size()==4 and slope.bamboo_cluster(0)==slope.bamboo_cluster(0),"Bamboo variants or caching")
 	var arch = scene.get_node("Town/Architecture")
 	for building in ["PaperLanternWorkshop","FerryWaitingShelter"]:

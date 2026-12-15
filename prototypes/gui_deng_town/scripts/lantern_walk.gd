@@ -17,6 +17,7 @@ func _ready():
 	quay_mist()
 	desk()
 	verges()
+	hillside_markers(get_node("../../Valley"))
 	finish()
 
 func roof(p:Vector3, size:Vector3, yaw:=0.):
@@ -312,3 +313,46 @@ func desk():
 	for j in 6:
 		var p=Vector3(-2.7+j*.13,1.094,-10.48)
 		block(p,Vector3(.124,.036,.27),"8c7754",.03*j)
+
+func hillside_markers(land):
+	# An offering niche on the uphill side, clear of the turn towards the falls.
+	var p=Vector3(51.,0,-41.4)
+	p.y=land.height(p.x,p.z)
+	if not is_finite(p.y):p.y=field.surface(p.x,p.z,0)
+	block(p-Vector3.UP*.18,Vector3(1.62,1.61,1.31),"534f46",0,true)
+	block(p+Vector3.UP*.64,Vector3(1.8,.14,1.4),"777468")
+	block(p+Vector3(0,1.22,.46),Vector3(1.46,1.13,.13),"412923")
+	for side in [-1,1]:
+		block(p+Vector3(side*.64,1.22,-.38),Vector3(.12,1.2,.13),"682d22")
+		block(p+Vector3(side*.44,.85,-.3),Vector3(.085,.28,.085),"ae4b34")
+	roof(p+Vector3.UP*1.78,Vector3(2.18,.78,1.86))
+	block(p+Vector3(0,1.08,.12),Vector3(.45,.7,.19),"756556")
+	inscribe("HillShrine","山\n神",p+Vector3(0,1.1,.015),PI,.0024)
+	inscribe("Archive","閣 經 藏",Vector3(148.73,35.06,-27.),-PI*.5,.0028)
+	block(Vector3(148.8,35.06,-27.),Vector3(.11,.55,1.97),"412923")
+	# Leave an irregular procession of worn headstones above the traverse.
+	for j in 11:
+		var at=Vector3(72.6+(j%6)*.91,0,-24.74+sin(j*1.7)*.28-floorf(j/6.)*1.22)
+		if field.nearest(Vector2(at.x,at.z),field.trail,true).x<1.2:continue
+		at.y=land.height(at.x,at.z)
+		if not is_finite(at.y):continue
+		var yaw=PI+.38*sin(j*2.2)
+		var h=1.24+.21*(j%4)
+		block(at-Vector3.UP*.23,Vector3(.84,1.19,.82),"535346",yaw)
+		block(at+Vector3.UP*h*.5,Vector3(.59,h,.2),"68695f",yaw)
+		block(at+Vector3.UP*h,Vector3(.69,.12,.3),"56564c",yaw)
+		var mark=at+Vector3.UP*(h*.67)-Basis(Vector3.UP,yaw).z*.107
+		block(mark,Vector3(.08,.38,.017),"42443d",yaw)
+
+func inscribe(id,text,at,yaw,scale_m):
+	var label=Label3D.new()
+	label.name=id
+	label.text=text
+	label.position=at
+	label.rotation.y=yaw
+	label.shaded=true
+	label.outline_size=0
+	label.pixel_size=scale_m
+	label.font_size=86
+	label.modulate=Color("d4b277")
+	add_child(label)

@@ -566,6 +566,9 @@ func grove():
 		var z=rng.randf_range(-66,-8)
 		var pos=Vector2(x,z)
 		if x>98 and z> -53 or x>43 and z< -43 and z> -62:continue
+		if x>69 and x<77 and z> -29 and z< -24:
+			if field.nearest(pos,field.trail,true).x>=1.4 and field.nearest(pos,field.stream,false).x>=1.7:rng.randf()
+			continue
 		if field.nearest(pos,field.trail,true).x<1.4 or field.nearest(pos,field.stream,false).x<1.7:continue
 		var p=Vector3(x,field.surface(x,z,0),z)
 		if x<56 and z> -43:

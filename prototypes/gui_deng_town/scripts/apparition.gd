@@ -158,8 +158,11 @@ func set_manifestation(amount: float) -> void:
 func can_be_seen(player_position: Vector3, camera: Camera3D) -> bool:
 	if global_position.distance_squared_to(player_position) > radius * radius:
 		return false
-	var target := global_position + Vector3.UP * sight_height
-	if not camera.is_position_in_frustum(target):
-		return false
-	var query := PhysicsRayQueryParameters3D.create(camera.global_position, target, 1)
-	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	# A door jamb can hide the face while the shoulder is still visible.
+	var side=camera.global_basis.x*.23
+	var center=global_position+Vector3.UP*sight_height
+	for point in [center,center+side-Vector3.UP*.24,center-side-Vector3.UP*.24,center-Vector3.UP*.64]:
+		if not camera.is_position_in_frustum(point):continue
+		var ray=PhysicsRayQueryParameters3D.create(camera.global_position,point,1)
+		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():return true
+	return false

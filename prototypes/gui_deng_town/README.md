@@ -103,3 +103,9 @@ godot --headless --path . --script scripts/assemble_east_bank.gd
 按 Q 或手柄 RB 切换镜头所在肩侧。镜头在客栈、入镇巷道、山间和奔跑时平滑调整。晨雾和暮色根据原时钟连续变化，钟鼓和鬼魂仍以 06:00、18:00 为分界。场景使用 GL Compatibility。街屋墙面材质及来源见 [assets/weather](assets/weather/README.md)。
 
 地标与路缘在 scripts/lantern_walk.gd 中生成。tests/terraces.gd 检查入店、换肩、账簿触发次数、灯光复原、原有交互和观瀑视线。仓库内设计文档位于 docs/art/guide/README.md。
+
+## 夜访旧寺与回返
+
+收齐线索到桥头挂灯，夜里穿过旧寺内门。脚步和鼓声平息后，到西鼓亭归还鼓槌。到东钟亭的两张纸签前移动，交互提示随站位变为“拓下四人的姓名”或“拓下那一夜的口供”。选定后再次按调查键牵动内绳。日常晨钟保留进度，内绳会让沈照回到山口。信背记录保留至重启场景或退出程序。
+
+可用 `godot --headless --fixed-fps 60 --script tests/inner_bell.gd` 验证两个分支，用 `godot --headless --fixed-fps 60 --script tests/temple_walk.gd` 验证前院往返。用 `godot --audio-driver Dummy --script tools/art_validation/bell_replay.gd -- /tmp/inner-bell` 导出五张演示图。

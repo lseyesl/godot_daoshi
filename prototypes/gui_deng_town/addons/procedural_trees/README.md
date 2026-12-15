@@ -1,4 +1,4 @@
-# Procedural Trees 1.0
+# Procedural Trees 2.0.0
 
 在 Godot 4.7.2 验证。把整个 `addons/procedural_trees` 复制到项目根目录下，在「项目设置 → 插件」启用 Procedural Trees。在添加节点窗口搜索以下名称，修改检查器参数即可预览。无需水体插件或归灯镇资源。
 
@@ -17,3 +17,46 @@ Area Size 控制局部 XZ 矩形，Density 为每 100 平方米的采样次数�
 ## 批量布置
 
 森林和树列的 Weights 四项按 X 山松、Y 枯槐、Z 垂柳、W 银杏设置相对权重，全零清空。两个节点均使用 MultiMesh，每个树种最多复用 6 种网格。重新生成只替换自身的内部绘制节点。插件不自动创建碰撞体，可在重新生成后读取 tree_positions 取得树根局部坐标。树列和森林的调色种子独立于位置和几何。
+
+## 2.0 近景树 · 从空场景做一棵贴墙老槐
+
+1. 用 Godot 4.7.2 创建 3D 场景，根为 Node3D。把整个 `addons/procedural_trees` 放入项目同名目录，启用插件。创作时直接用编辑器的三维视口，运行预览另添 Camera3D 和 DirectionalLight3D。
+2. 在原点加 ProceduralTree。选择 Species 为枯槐，Tree Seed 保持 460、Colour Seed 保持 212。点 **Create / Restore species preset** 创建当前树种的 Growth。改树种之后再点一次可恢复对应的四套预设之一，会替换这棵树的生长参数。指定已有资源时自动复制，之后编辑树上的副本。将 Growth 清空即可回到 1.0。
+3. 用一个 StaticBody3D 加 BoxShape3D 碰撞和同尺寸 BoxMesh 做墙，中心放在树的局部坐标 (−0.81, 1.59, 0)，尺寸 (0.06, 3.18, 5.2) 米，Collision Layer 仅勾第 2 层。把地面放在第 1 层。保持树及父级单位缩放、Y 轴朝上，支持平移和绕 Y 旋转。
+4. 打开 Avoid，Obstacle Mask 勾第 2 层，Clearance 设 0.16 米。点 **Rebuild**。可在 (−1.475, 4.0375, 0) 再加同层的薄檐，尺寸 (1.77, 0.055, 5.4) 米。移动障碍物、树或地形后需重新生成。启用 Snap Roots 时以 Ground Mask 独立采样地面，地面请勿同时列为树干障碍物。树自己的子碰撞体与直接父碰撞体会被排除，墙放在平级节点。
+5. 没有碰撞体的门洞或道路可加到 Exclusions。每项为局部 AABB 的最小角和尺寸，独立于 Avoid 生效，不创建游戏碰撞。开 Debug Growth 查看分级骨架、绿色根线、蓝色目标椭球、粉色引导箭头与禁入盒，以及枝段、三角面、避让、剪除、查询、耗时和截断提示。关闭后自动移除内部调试节点。
+6. 可在 Material Override 指定读取顶点色的风材质。风只改变渲染，静态净距不包含未知着色器的位移。应预留最大风摆，尤其是柳条。样板默认静风，W 切换工程风材质。
+
+### 调整生长
+
+- Trunk 控制高度、半径和起枝高度比例。Branching 控制深度 1～4、每枝子枝上限、概率以及长度和半径衰减。第 0 层为主干，每根分枝由两段构成。概率为零仍保留一级枝。路径分流让后续细枝不改变早先分叉。
+- Crown 的 Radii 为局部 XYZ 半径，Y 为竖向，单轴 0.35～8 米。Offset 用米移动冠心。目标椭球约束主叶团中心，外围叶片可探出。Fullness 控制装饰和残叶，不改骨架。偏移过大或椭球过窄时，无法与枝条相接的叶团会省略。
+- Direction 使用局部向量，Strength 为零时忽略。随高度偏生，强度 1 覆盖环境偏好。树根固定，硬约束优先。主干先减小引导侧倾，仍无法容纳时输出段号和坐标，保留本次会话的上一次有效网格。首次失败显示警告并留空。
+- 可将 Environment Influence 场节点拖入 Influence，按其 extent 和 sample_world 读取根点及四周 1.5 米处。垂柳取 R 湿度差，其他树种取 A 室外暴露度差，G 适生度和 B 接触留给其他系统。Environment Strength 和 Wet Tint 分别控制形态与根部染色。图外、缺图或无梯度不增加方向偏好。湿度与暴露度只提供偏好，不能推断水面、太阳或檐高。场重烘焙后手动 Rebuild，天气变化不自动重建。
+- 主干和分枝用包住整段的胶囊，叶团、柳条和扇叶用实际生成顶点的保守包围盒。局部禁入盒按枝径和净距扩张。固定顺序转向、缩短、剪除，可能比逐三角面检测更早避让。根系以四点采样顺坡埋入，缺失地面或相邻采样高差超过 0.42 米时略去整根。柳条默认按根部局部水平面限高，贴地开启后也检查地面碰撞。
+- Limits 限制骨架总段数、单枝尝试和物理查询次数。查询耗尽不会放行未检测几何。检查器变更合并到下次物理帧。脚本批改数组元素后调用 `refresh()`，等待两个 physics_frame 再读取 mesh、result.segments 和 stats。stats.limit 可为 segments、queries、triangles。调试耗时单位为毫秒，stats.us 单位为微秒。
+- 只对 Growth 非空、Distant 关闭的单树生效。开启 Distant 暂停配置、调试、环境适应和贴根，取消恢复。旧远景轮廓与近景可能不同。旧 build、reduce_detail、树种顺序、批量种植、碰撞和材质覆盖保持原入口。无自动距离切换。
+
+### 几何预算
+
+| 树种 | 1.0 实测 | 默认配置上限 | 高细节上限 |
+|---|---:|---:|---:|
+| 山松 | 1102 | 2000 | 3600 |
+| 枯槐 | 554 | 1600 | 2600 |
+| 垂柳 | 3548 | 6400 | 8200 |
+| 银杏 | 1466 | 3200 | 4200 |
+
+基准为 460 / 212。为贴地根、分叉和外缘叶团增加预算。枯槐默认深度 3，其余为 2。默认每枝至多两个子枝，超过预设深度或使用三个子枝时进入高细节档。垂柳每束包含五段柳条和十五片垂叶，独立计费。先按层分配骨架，留出根、主干和主冠余量，最后才加外围装饰。远景山松仍走 1.0，要求不超过 150 面。
+
+### 工程样板与复拍
+
+F6 运行 examples/tree_courtyard.tscn、tree_bank.tscn、tree_cliff.tscn、tree_avenue.tscn。样板运行时搭建。空格比较开关，D 调试，R 重建，Tab 循环附加状态。院墙切换单墙和移除，河岸切换左侧湿源与反向人工引导，山崖旋转全组再移去下坡地面，银杏朝道路偏生再解除净空。样板使用工程已有的环境图和风材质，单独安装插件无需这两个模块。
+
+```sh
+godot --headless --import
+for name in tree_generator tree_planting tree_growth environment_influence art_validation tree_standalone
+do
+  godot --headless --fixed-fps 60 --script tests/$name.gd || exit 1
+done
+godot --resolution 1152x816 --audio-driver Dummy --fixed-fps 10 --script tools/art_validation/tree_growth.gd -- /tmp/tree-shots
+```

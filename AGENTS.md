@@ -15,6 +15,8 @@
 
 ## 插件与资产边界
 
+- Procedural Trees 2.0 在 `addons/procedural_trees`。仅近景单树显式指定 Growth 时使用环境适应。空配置、Distant、批量种植及原镇脚本保留 1.0 入口。禁止批量替换人工树位。四组独立样板见 `examples/tree_{courtyard,bank,cliff,avenue}.tscn`，回归用 `tests/tree_{generator,planting,growth,standalone}.gd`、`tests/environment_influence.gd` 和 `tests/art_validation.gd`，复拍用 `tools/art_validation/tree_growth.gd`。环境图为可选引用，外部场景变化后手动 Rebuild。
+
 - 建筑、屋顶、道路、散布已提供独立编辑器节点，组合示例见 `examples/procedural_courtyard.tscn`，回归见 `tests/procedural_kit.gd`。道路与散布 2.0 的路口、台阶和避让回归见 `tests/street_kit.gd`。建筑及屋顶 2.0 样板见 `examples/abandoned_inn.tscn`，用 `examples/inn_walk.tscn` 实走，回归见 `tests/inn_kit.gd`。原镇保留现有手工场景与布局。环境影响插件见 `addons/environment_influence`，客栈样板的材质和苔藓共用影响图，复测用 `tests/environment_influence.gd`。天气插件见 `addons/weather_system`，在 `examples/inn_walk.tscn` 验证雨声、雾、积水和雨后干燥，回归用 `tests/weather_system.gd`。程序化瀑布见 `addons/procedural_waterfall`，主镇两段瀑布用实际岸石网格查找撞击点，天气联动样板见 `examples/waterfall.tscn`，回归用 `tests/waterfall.gd`。昼夜天象插件见 `addons/day_night`，天气样板见 `examples/day_night.tscn`。主镇只使用 TownClock 计时，光照由 DayNightSky 计算，钟鼓、亡魂和轮回分别用 `tests/terraces.gd` 与 `tests/inner_bell.gd` 复测。区域音效见 `addons/ambient_audio`，试听 `examples/ambient_audio.tscn`，回归用 `tests/ambient_audio.gd`。序章事件导演见 `scripts/exploration_director.gd`，夜间桥灯脚印与轮回纸签见 `scripts/bridge_echo.gd`，回归用 `tests/exploration_director.gd`。主镇音源与房间由 `scripts/town_audio.gd` 配置，钟鼓、脚步与任务声保留在游戏层。编辑器底部“技术美术验收”面板见 `addons/art_validation`，主镇拍摄和几何采样由 `tools/art_validation/capture.gd` 提供，回归用 `tests/art_review.gd`。保存修改前的基准，修改后运行验收，切勿用候选结果覆盖对照依据。剧情、亡魂、任务、轮回和归灯镇专用坐标留在游戏层。
 - 编辑器插件放在 `addons/<名称>/`，包含版本、注册与注销入口、使用说明和可调预览。用 `project.godot` 的 editor_plugins 核实启用状态。仅由脚本调用的模块应单独说明。保留 Terrain3D 第三方代码和许可。
 - 生成器使用局部坐标、可复现种子和可替换资源。重建仅清理自身生成物。建筑默认 3 m 开间、3 m 层高，+Y 向上、+Z 朝外。优先复用现有组件，检查门洞、台阶、碰撞、贴地和绘制开销。

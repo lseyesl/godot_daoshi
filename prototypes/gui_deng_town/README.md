@@ -95,3 +95,11 @@ godot --headless --path . --script scripts/assemble_east_bank.gd
 ## Terrain3D 山体与程序化山石
 
 新检出后首次打开项目前，运行 `python3 tools/install_terrain3d.py` 安装固定版本的官方原生扩展。见 [地形编辑和独立场景操作](terrain/README.md)。主场景 Valley 的 Use Terrain 3D 默认启用。取消勾选会回退到粗网格。新地形从预烘焙区块读取，保留原有镇内建筑、溪桥、旧寺、昼夜与越界恢复逻辑。修改地形后运行 `godot --headless --fixed-fps 60 --script tests/valley_route.gd` 检查通行。
+
+## 镇口至廊桥样板路线
+
+从南边石碑沿石灯进入牌坊，沿坡过旧摊棚和红绳老槐，穿巷到河边客栈。首次调查账簿会触发一次门槛脚步事件。玩家可继续移动、转向或调查，不改变原有三件线索和桥头挂灯条件。重开后可再次触发。
+
+按 Q 或手柄 RB 切换镜头所在肩侧。镜头在客栈、入镇巷道、山间和奔跑时平滑调整。晨雾和暮色根据原时钟连续变化，钟鼓和鬼魂仍以 06:00、18:00 为分界。场景使用 GL Compatibility。街屋墙面材质及来源见 [assets/weather](assets/weather/README.md)。
+
+地标与路缘在 scripts/lantern_walk.gd 中生成。tests/terraces.gd 检查入店、换肩、账簿触发次数、灯光复原、原有交互和观瀑视线。仓库内设计文档位于 docs/art/guide/README.md。

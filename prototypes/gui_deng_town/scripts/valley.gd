@@ -162,6 +162,8 @@ func build_water() -> void:
 	main_river = RIVER.new()
 	main_river.name = "MainRiver"
 	main_river.cross_section = 1
+	main_river.deep=Color("122826")
+	main_river.shallow=Color("374d43")
 	main_river.width = 16.
 	main_river.mouth_center = Vector2(12.2,35.5)
 	main_river.mouth_radius = 4.45

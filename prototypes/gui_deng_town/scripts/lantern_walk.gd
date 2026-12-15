@@ -1,0 +1,307 @@
+extends "res://scripts/landscape_builder.gd"
+## Permanent landmarks on the gate–inn–bridge walk, independent of scattering seeds.
+const ROOF = preload("res://scenes/temple_parts/temple_gate_roof.tscn")
+const ROCK = preload("res://addons/procedural_rocks/rock.gd")
+const TREE_BASE = Vector3(-3.75, .84, 7.45)
+var embers: Array[OmniLight3D]=[]
+var inn_lamp: OmniLight3D
+
+func _ready():
+	rng.seed=1707
+	gateway()
+	scholar_tree()
+	inn()
+	bridge()
+	market()
+	quay_mist()
+	desk()
+	verges()
+	finish()
+
+func roof(p:Vector3, size:Vector3, yaw:=0.):
+	var piece=ROOF.instantiate()
+	var mesh=piece.get_node("Visual").mesh
+	var tr=Basis(Vector3.UP,yaw).scaled_local(size/Vector3(6.969,1.636,3.838))
+	stamp(mesh,Transform3D(tr,p-tr.y*2.7445))
+	piece.free()
+
+func timber(a:Vector3,b:Vector3,width:float,tint:String):
+	if not blocks.has(tint):
+		block((a+b)*.5,Vector3.ONE*.01,tint)
+	var basis=Basis.looking_at(b-a,Vector3.RIGHT if absf((b-a).normalized().y)>.98 else Vector3.UP)
+	stamp(blocks[tint],Transform3D(basis.scaled_local(Vector3(width,width,a.distance_to(b)+.02)),(a+b)*.5))
+
+func amber(p:Vector3):
+	lantern(p)
+	var light=get_child(-1) as OmniLight3D
+	embers.append(light)
+	return light
+
+func set_lamps(day:float,flash:float):
+	for lamp in embers:
+		lamp.light_energy=lerpf(2.1,.42,day)*(.06 if lamp==inn_lamp and flash>.5 else 1.)
+
+func streamers(a:Vector3,b:Vector3,count:int,paper:bool):
+	var last=a
+	for j in range(1,count+1):
+		var u=float(j)/count
+		var knot=a.lerp(b,u)-Vector3.UP*.35*sin(PI*u)
+		timber(last,knot,.026,"594332")
+		last=knot
+		if j==count or j%5==0:continue
+		var tint=["b5ac92","948e7b","c7bda6"][j%3] if paper else ["972e22","74261e","a4442c"][j%3]
+		var w=rng.randf_range(.14,.24) if paper else .085
+		var h=rng.randf_range(.26,.84)
+		var yaw=rng.randf_range(-.9,.9)
+		block(knot-Vector3.UP*h*.5,Vector3(w,h,.016),tint,yaw)
+		for side in [-1,1]:
+			var end=rng.randf_range(.045,.22)
+			block(knot-Vector3.UP*(h+end*.5)+Basis(Vector3.UP,yaw).x*side*w*.27,Vector3(w*.43,end,.016),tint,yaw)
+
+func gateway():
+	var base=Vector3(2.25,0,20.2)
+	for signum in [-1,1]:
+		var post=base+Vector3(signum*2.19,0,0)
+		block(post+Vector3.UP*2.25,Vector3(.36,4.6,.39),"5b3329",0,true)
+		block(post-Vector3.UP*.91,Vector3(1.03,1.78,1.12),"404842")
+		for layer in 3:
+			block(post+Vector3.UP*(.09+layer*.29),Vector3(.91-layer*.14,.33,.96-layer*.13),"565a51",.025*layer,true)
+		for h in [3.5,4.17]:
+			block(post+Vector3.UP*h,Vector3(.72,.19,.73),"392a20")
+		timber(post+Vector3.UP*3.18,post+Vector3(-signum,4.09,0),.18,"503326")
+		block(post+Vector3(signum*.86,2.99,0),Vector3(1.78,.19,.35),"453128")
+		roof(post+Vector3(signum*.99,3.,0),Vector3(2.48,.78,1.77))
+		amber(post+Vector3(-signum*.41,3.24,.42))
+		for i in 4:
+			var wall=post+Vector3(signum*(.82+i*.92),0,0)
+			var h=1.65+rng.randf_range(-.32,.35)
+			block(wall+Vector3.UP*(h*.5-.23),Vector3(.93,h+.4,.5),"88816e",0,true)
+			for row in 5:
+				block(wall+Vector3.UP*(row*.29-1.1),Vector3(.97,.31,.72),["404842","535447","626157"][row%3],.021*i)
+			block(wall+Vector3.UP*h,Vector3(.96,.17,.71),"333c3b",.05*i)
+		for k in 9:
+			var rock=ROCK.build(1,rng.randi(),Vector3(.72,.66,.77),.78)
+			var v=post+Vector3(signum*rng.randf_range(.36,3.8),-.04,rng.randf_range(.37,.88))
+			stamp(rock,Transform3D(Basis(Vector3.UP,k),v))
+	var plaster=StandardMaterial3D.new()
+	plaster.albedo_texture=preload("res://assets/weather/damaged_plaster.jpg")
+	plaster.albedo_color=Color("b7b6a4")
+	plaster.uv1_triplanar=true
+	plaster.uv1_world_triplanar=true
+	plaster.uv1_scale=Vector3.ONE*.36
+	blocks["88816e"].material=plaster
+	block(base+Vector3.UP*4.09,Vector3(5.5,.45,.46),"482b23")
+	block(base+Vector3.UP*3.92+Vector3.BACK*.27,Vector3(2.36,.79,.19),"302a22")
+	roof(base+Vector3.UP*4.28,Vector3(6.58,1.38,2.65))
+	streamers(base+Vector3(-2.1,3.64,.24),base+Vector3(2.1,3.64,.24),15,true)
+	var plaque=Label3D.new()
+	plaque.text="歸 燈 鎮"
+	plaque.font_size=108
+	plaque.pixel_size=.0047
+	plaque.modulate=Color("cead76")
+	plaque.outline_size=0
+	plaque.shaded=true
+	add_child(plaque)
+	plaque.position=base+Vector3(0,3.95,.377)
+
+func scholar_tree():
+	# One twisted trunk, exposed root buttresses and a spreading, asymmetrical crown.
+	var tree_mesh=TREE.new()
+	tree_mesh.shape.seed=831
+	tree_mesh.pigment.seed=92
+	tree_mesh.surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tree_mesh.surface.set_smooth_group(-1)
+	var mat=StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo=true
+	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	tree_mesh.surface.set_material(mat)
+	var bark=Color("41382d")
+	var fork=Vector3(-.53,2.86,.3)
+	tree_mesh.limb(Vector3.DOWN*.58,Vector3(.19,1.34,.03),1.03,.78,12,bark)
+	tree_mesh.limb(Vector3(.19,1.13,.03),fork,.81,.62,11,bark)
+	for j in 12:
+		var d=Vector3(sin(j*2.4),0,cos(j*2.4))
+		tree_mesh.limb(Vector3.UP*1.33,d*1.63-Vector3.UP*.09,.43,.12,7,bark)
+		var elbow=fork+d*rng.randf_range(1.,1.9)+Vector3.UP*rng.randf_range(.4,2.7)
+		tree_mesh.limb(fork,elbow,.38,.22,8,bark)
+		for k in [-1,1]:
+			var tip=elbow+d.rotated(Vector3.UP,.48*k)*rng.randf_range(1.6,3.25)+Vector3.UP*rng.randf_range(.25,2.15)
+			tree_mesh.limb(elbow,tip,.23,.074,7,bark)
+			for m in 4:
+				var leaf=tip+Vector3(rng.randf_range(-1.,1.),rng.randf_range(.4,1.33),rng.randf_range(-1.,1.))
+				tree_mesh.limb(tip,leaf,.08,.025,5,bark)
+				tree_mesh.crown(leaf,1.2,1.1,.72,Color(["2b4236","384937","53603c","485535"][m]))
+			if k==1 and j%2==0:streamers(TREE_BASE+elbow,TREE_BASE+tip,7,false)
+	tree_mesh.surface.generate_normals()
+	stamp(tree_mesh.surface.commit(),Transform3D(Basis.IDENTITY,TREE_BASE))
+	collider(TREE_BASE+Vector3.UP*1.35,Vector3(1.6,3.,1.65),0)
+	for i in 20:
+		var angle=i*TAU/20
+		var p=TREE_BASE+Vector3(sin(angle),0,cos(angle))*1.48
+		for j in (1 if i%4==0 else 2):
+			block(p+Vector3.UP*(.27*j-.07),Vector3(.45,.28,.36),["50534a","5e6051","40493d"][i%3],angle)
+	for row in 3:
+		var last=TREE_BASE+Vector3(.03,1.45+row*.1,.9)
+		for j in range(1,19):
+			var v=j*TAU/18
+			var knot=TREE_BASE+Vector3(.03+.88*sin(v),1.45+row*.1+sin(v+row)*.14,.08+.82*cos(v))
+			timber(last,knot,.093,"892e21")
+			last=knot
+	streamers(TREE_BASE+Vector3(-.87,1.93,.26),TREE_BASE+Vector3(.68,1.92,.59),8,false)
+
+func inn():
+	# The flood gauge reaches the lintel, with the last mark above head height.
+	var gauge=Vector3(.39,0,-7.27)
+	block(gauge+Vector3.UP*1.29,Vector3(.12,2.59,.17),"594332")
+	for j in 24:
+		block(gauge+Vector3(.065,.16+.1*j,0),Vector3(.02,.022,.15 if j%5==0 else .08),"c0aa82")
+	block(gauge+Vector3(.069,2.37,0),Vector3(.02,.053,.17),"973f2f")
+	inn_lamp=amber(Vector3(.48,2.3,-9.72))
+	for z in [-10.61,-6.33]:
+		block(Vector3(.29,2.1,z),Vector3(.18,4.34,.18),"473024")
+		block(Vector3(.29,.16,z),Vector3(.33,.37,.36),"52574f")
+		timber(Vector3(.27,2.29,z),Vector3(.91,2.97,z),.115,"46312a")
+	# Retain the original three awnings. Sit the sign above the lintel, outside the drip edge.
+	var props=get_parent().get_node("Props")
+	props.get_node("inn_sign").position=Vector3(1.26,2.58,-8.5)
+	props.get_node("lantern").position=Vector3(1.14,2.32,-7.31)
+	block(Vector3(1.17,2.71,-8.5),Vector3(.19,.4,1.67),"4a3122")
+	var label=Label3D.new()
+	label.text="歸 燈 客 棧"
+	label.font_size=92
+	label.pixel_size=.00255
+	label.outline_size=0
+	label.shaded=true
+	label.modulate=Color("f1cc82")
+	label.rotation.y=PI*.5
+	label.position=Vector3(1.365,2.733,-8.5)
+	add_child(label)
+	# Drip tiles, exposed rafters, missing tiles and projecting bracket ends.
+	for j in 64:
+		var z=-12.93+j*.14
+		if j%4==0:
+			timber(Vector3(.07,2.61,z),Vector3(1.21,2.30,z),.077,"452f24")
+		if j in [2,3,21,43,60]:continue
+		timber(Vector3(.11,2.84,z),Vector3(1.23,2.47,z),.092,["323b3c","414543","393f40"][j%3])
+	for z in [-12.85,-10.04,-6.98,-4.13]:
+		block(Vector3(.19,1.27,z),Vector3(.19,2.49,.21),"423028")
+		for level in 3:
+			block(Vector3(.29+level*.095,2.06+level*.13,z),Vector3(.34+level*.22,.105,.32),"543527")
+		block(Vector3(.19,.17,z),Vector3(.4,.33,.38),"545650")
+		block(Vector3(.19,.37,z),Vector3(.32,.13,.33),"63645c")
+	for z in [-11.5,-5.5]:
+		for row in 3:
+			for j in 6:
+				var at=Vector3(.153,row*.155+.076,z+(j-2.5)*.414+(row%2)*.074)
+				block(at,Vector3(.21,.146,.405),["4d514c","575952","646454"][(j+row)%3])
+		for j in 8:
+			var px=.28+.18*abs(sin(j*6.7))
+			var at=Vector3(px,.032,z+sin(j*4.)*1.21)
+			block(at,Vector3(.135,.085,.115),"49513b",j*.3)
+
+func bridge():
+	var middle=Vector3(8.2,0,-22.5)
+	roof(middle+Vector3.UP*4.24,Vector3(10.87,1.47,4.28))
+	for side in [-1,1]:
+		var p=middle+Vector3(0,0,side*1.22)
+		block(p+Vector3.UP*4.15,Vector3(9.88,.27,.26),"39291f")
+		for dx in [-4.42,-1.58,1.58,4.42]:
+			var q=p+Vector3.RIGHT*dx
+			block(q+Vector3.UP*2.09,Vector3(.21,4.21,.21),"57372a",0,true)
+			block(q+Vector3.UP*4,Vector3(.52,.24,.5),"312923")
+			timber(q+Vector3.UP*3.39,q+Vector3(0,4.15,-side*.63),.14,"513226")
+			if side==1:block(q+Vector3(0,4.15,-1.22),Vector3(.19,.18,2.93),"473326")
+		amber(p+Vector3(-4.18,3.52,-side*.37))
+	tree(Vector3(1.,-.12,-31),TREE.Species.WILLOW,1.28)
+	for j in 55:
+		var z=rng.randf_range(-42.,-26.)
+		var p=Vector3(FIELD.banks(z).x+rng.randf_range(.2,.83),-.98,z)
+		for k in 4:
+			timber(p,p+Vector3(rng.randf_range(-.18,.18),rng.randf_range(.4,1.2),rng.randf_range(-.17,.17)),.028,"576343")
+
+func verges():
+	# Leave intersections open. Each gutter follows the sampled street elevation.
+	for route in PLAN.ROADS.slice(0,3):
+		var pts=route[2]
+		for j in range(1,pts.size()):
+			if route==PLAN.ROADS[1] and j==1:continue
+			var a=Vector2(pts[j-1][0],pts[j-1][1])
+			var b=Vector2(pts[j][0],pts[j][1])
+			var dir=(b-a).normalized()
+			var yaw=-dir.angle()
+			for side in [-1,1]:
+				var edge=a+side*dir.orthogonal()*(route[1]*.5-.12)
+				for k in range(2,floori(a.distance_to(b)/.51)-1):
+					var v=edge+dir*.51*k
+					var pos=Vector3(v.x,FIELD.street(v.x,v.y),v.y)
+					block(pos+Vector3.UP*.019,Vector3(.49,.018,.215),"353830",yaw)
+					block(pos+Vector3.UP*.039,Vector3(.48,.092,.083),"67665a",yaw)
+					for m in 4:
+						var leaf=v+dir*rng.randf_range(-.32,.32)+dir.orthogonal()*rng.randf_range(-.42,.42)
+						var at=Vector3(leaf.x,FIELD.street(leaf.x,leaf.y)+.034,leaf.y)
+						block(at,Vector3(.11,.009,.055),["735533","847448","4e5332"][m%3],rng.randf()*TAU)
+
+func market():
+	var center=Vector3(.5,1.,11.46)
+	for signum in [-1,1]:
+		var post=center+Vector3(signum*1.65,0,.68)
+		block(post+Vector3.UP*1.02,Vector3(.114,2.68,.13),"392e24",0,true)
+		timber(post+Vector3.UP*2.33,post+Vector3(0,2.86,-1.67),.11,"58412c")
+		timber(post+Vector3.UP*1.87,post+Vector3(-signum*.55,2.34,0),.084,"463226")
+		for z in [-.33,.22]:
+			block(center+Vector3(signum*1.33,.35,z),Vector3(.09,.91,.09),"483628")
+	block(center+Vector3(0,2.33,.68),Vector3(3.62,.13,.13),"574333")
+	block(center-Vector3.UP*.34,Vector3(3.66,.61,1.95),"4e4e43",0,true)
+	block(center+Vector3.UP*.78,Vector3(3.18,.12,.82),"50402e",0,true)
+	for j in 17:
+		var v=center+Vector3((j-8)*.21,2.59,-.15)
+		var tint=["695749","786c57","746450"][j%3]
+		var cloth=Basis(Vector3.RIGHT,.31)
+		if not blocks.has(tint):block(v,Vector3.ONE*.02,tint)
+		if j==4 or j==13:continue
+		stamp(blocks[tint],Transform3D(cloth.scaled_local(Vector3(.214,.04,1.94)),v))
+		var length=rng.randf_range(.09,.35)
+		block(v+Vector3(0,-.29-length*.5,.92),Vector3(.21,length,.035),tint)
+	for j in 4:
+		var prop=load("res://scenes/parts/"+["prop_ceramic_jar","prop_woven_basket","prop_ceramic_jar","crate"][j]+".tscn").instantiate()
+		add_child(prop)
+		prop.position=center+Vector3(-1.16+.7*j,.84 if j<3 else .01,.0 if j<3 else 1.)
+		prop.rotation.y=j*.84
+
+func quay_mist():
+	var veil=ShaderMaterial.new()
+	veil.shader=preload("res://assets/temple-ground-mist.gdshader")
+	veil.set_shader_parameter("mist_color",Color(.45,.52,.53,.32))
+	for i in 7:
+		var plane=PlaneMesh.new()
+		plane.size=Vector2(11.,17.)
+		plane.material=veil
+		stamp(plane,Transform3D(Basis(Vector3.RIGHT,.026*sin(i)),Vector3(8,-.48+.21*sin(i),-44.+9*i)))
+
+func desk():
+	# A partition behind the counter carries rent slips and seventeen oil marks.
+	collider(Vector3(-3.34,1.37,-11.43),Vector3(4.48,2.77,.14),0.)
+	for j in 21:
+		block(Vector3(-5.47+.213*j,1.37,-11.43),Vector3(.21,2.77,.14),["48382b","48362c","4b392c"][j%3])
+	for h in [.17,.87,2.59]:
+		block(Vector3(-3.34,h,-11.34),Vector3(4.57,.11,.13),"33281f")
+	for j in 3:
+		var p=Vector3(-4.86+j*.87,1.81,-11.31)
+		block(p,Vector3(.69,1.32,.055),"544532")
+		block(p+Vector3.BACK*.04,Vector3(.54,1.16,.04),"ad976f")
+		var slip=Label3D.new()
+		slip.text=["沈照","壹宿","油錢"][j].insert(1,"\n")
+		slip.modulate=Color("382019")
+		slip.outline_size=0
+		slip.font_size=80
+		slip.pixel_size=.0039
+		slip.shaded=true
+		add_child(slip)
+		slip.position=p+Vector3.BACK*.07
+	block(Vector3(-2.02,1.78,-11.355),Vector3(1.49,.36,.054),"af9165")
+	for j in 17:
+		var mark=Vector3(-2.7+.063*j+.085*floori(j/5.),1.71,-11.325)
+		timber(mark,mark+Vector3(.03,.15,0),.023,"532c1a")
+	for j in 6:
+		var p=Vector3(-2.7+j*.13,1.094,-10.48)
+		block(p,Vector3(.124,.036,.27),"8c7754",.03*j)

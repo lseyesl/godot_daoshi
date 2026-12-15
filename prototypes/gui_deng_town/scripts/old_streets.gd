@@ -1,4 +1,5 @@
 extends "res://scripts/landscape_builder.gd"
+var weather
 var templates := {}
 var wheel := Node3D.new()
 const HOUSE = [
@@ -25,6 +26,7 @@ func _ready():
 		if building.id not in [1,30]: house(building)
 	streets()
 	detail()
+	if blocks.has("a18b71"):blocks["a18b71"].material=plaster(true)
 	mill()
 	finish()
 
@@ -44,10 +46,24 @@ func template(kind):
 			parent=parent.get_parent()
 		var box=tr*mesh.get_aabb()
 		bounds=box if parts.is_empty() else bounds.merge(box)
-		parts.append([mesh.mesh,tr])
-	templates[kind]=[bounds,parts]
+		var surface=mesh.mesh
+		if surface is BoxMesh and surface.size.x>3.8 and surface.size.y>2.4:
+			surface=surface.duplicate()
+			surface.material=plaster(kind==1)
+		parts.append([surface,tr])
+	templates[kind]=[bounds,preload("res://addons/environment_materials/weather.gd").simplify(parts)]
 	house_root.free()
 	return templates[kind]
+
+func plaster(exposed:bool):
+	var mat=StandardMaterial3D.new()
+	mat.albedo_texture=preload("res://assets/weather/damaged_plaster.jpg") if exposed else preload("res://assets/weather/rough_plaster_brick_04.jpg")
+	mat.albedo_color=Color("b8bdba") if exposed else Color("dadad1")
+	mat.uv1_triplanar=true
+	mat.uv1_world_triplanar=true
+	mat.uv1_scale=Vector3.ONE*.28
+	mat.roughness=.87
+	return mat
 
 func house(b):
 	var corners=[]
@@ -128,10 +144,7 @@ func streets():
 				pave(st,Vector2(FIELD.banks(b.y).y,b.y),b,half,idx)
 			else:
 				pave(st,a-dir*.46,b+dir*.46,half,idx)
-	var mat=preload("res://terrain/stone/stone.gd").material(true,Color("bcc4c4"))
-	mat.vertex_color_use_as_albedo=true
-	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
-	st.set_material(mat)
+	st.set_material(weather.material(4))
 	st.generate_normals()
 	var model=MeshInstance3D.new()
 	model.mesh=st.commit()
@@ -196,6 +209,7 @@ func _process(dt):
 
 # Reserve the junctions and clue courtyard before adding blind corners.
 func clear_space(p,margin):
+	if p.distance_to(Vector2(-3.75,7.45))<3.45 or (p.x>-3 and p.x<3.1 and p.y>9.):return false
 	if (p.x>FIELD.banks(p.y).x-.4 and p.x<FIELD.banks(p.y).y+.4) or (p.x>-12 and p.x<3 and p.y<0 and p.y> -15):return false
 	if field.nearest(p,field.stream,false).x<margin:return false
 	if field.nearest(p,field.trail,true).x<margin:return false
@@ -250,6 +264,7 @@ func detail():
 	var planted=[]
 	for i in 290:
 		var pt=Vector2(rng.randf_range(-39,34),rng.randf_range(-45,14))
+		if pt.distance_to(Vector2(-3.75,7.45))<4.:continue
 		if not clear_space(pt,1.2) or planted.any(func(v):return pt.distance_to(v)<5.):continue
 		if Geometry2D.get_closest_point_to_segment(pt,Vector2(63,-48),Vector2(3.98,-23.58)).distance_to(pt)<2.4:continue
 		planted.append(pt)

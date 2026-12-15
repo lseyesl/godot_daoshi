@@ -64,10 +64,30 @@ func run():
 	for q in [["ledger",-2.8,-8.45],["letter",-9.,-10.4],["old_lantern",-8.24,-10.98],["hook",3.7,-22.6]]:
 		p.reset_at(Vector3(q[1],.14,q[2]))
 		for j in 18:await physics_frame
+		if q[0]=="ledger":
+			var key=InputEventKey.new()
+			key.keycode=KEY_Q
+			key.pressed=true
+			p._unhandled_input(key)
+			for j in 42:await physics_frame
+			check(p.shoulder<-.93 and p.camera.fov<56.,"Interior shoulder and FOV")
+			var rb=InputEventJoypadButton.new()
+			rb.button_index=JOY_BUTTON_RIGHT_SHOULDER
+			rb.pressed=true
+			p._unhandled_input(rb)
+			for j in 42:await physics_frame
+			check(p.shoulder>.93,"Controller shoulder")
 		print(q[0]," ",p.position," ",n.choose_target())
 		check(n.choose_target()==q[0],"Missing interaction "+q[0])
 		if n.choose_target()==q[0]:n.interact(q[0])
 	check(n.ritual_done,"Ritual incomplete")
+	check(n.echo_time>=0 and not n.echo_caption.text.is_empty(),"Missing ledger echo")
+	for j in 430:await physics_frame
+	check(n.echoes==2 and n.echo_caption.text.is_empty(),"Threshold echo timing")
+	check(not p.unease and is_equal_approx(n.desk_light.light_energy,1.1),"Echo cleanup")
+	n.interact("ledger")
+	check(n.echo_time<0,"Duplicate ledger event")
+	print("PASS ledger reveal, two steps, light recovery and one-shot guard")
 	for shot in [["C",Vector3(50,11.5,-44.8),Vector3(78.5,10,-57)],["D",Vector3(64.5,13,-48.75),Vector3(80,15,-57)],["I",Vector3(94.5,23,-52.5),Vector3(103.5,24,-57)]]:
 		p.reset_at(shot[1]+Vector3.UP*.14)
 		var v=shot[2]-shot[1]

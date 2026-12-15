@@ -96,6 +96,8 @@ func idle() -> void:
 	animation.pause()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if (event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_Q) or (event is InputEventJoypadButton and event.pressed and event.button_index==JOY_BUTTON_RIGHT_SHOULDER):
+		shoulder_target*=-1.
 	if event is InputEventMouseMotion and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
 		rotate_camera(event.relative * MOUSE_LOOK_SENSITIVITY)
 
@@ -103,10 +105,28 @@ func rotate_camera(motion: Vector2) -> void:
 	orbit_yaw = wrapf(orbit_yaw - motion.x, -PI, PI)
 	orbit_pitch = clampf(orbit_pitch - motion.y, -.83, .38)
 
+var unease:=false
+var shoulder:=1.
+var shoulder_target:=1.
+var reach:=3.
+
 func update_camera() -> void:
+	var interior=AUDIO.INN_ROOM.has_point(global_position)
+	var lane=global_position.z<15 and global_position.z>-22 and absf(global_position.x)<9
+	var hill=global_position.x>28
+	var length=1.8 if interior else (2.2 if lane else (3.2 if hill else 3.))
+	var angle=55. if interior else (58. if lane else (65. if hill else 62.))
+	if unease:
+		angle=51.
+		length=1.68
+	elif velocity.length()>3.8:angle+=3.
+	var response=1.-exp(-8.*get_physics_process_delta_time())
+	reach=lerpf(reach,length,response)
+	shoulder=lerpf(shoulder,shoulder_target,response)
+	camera.fov=lerpf(camera.fov,angle,response)
 	var pivot:=global_position+Vector3.UP*1.48
 	var orbit:=Basis(Vector3.UP,orbit_yaw)*Basis(Vector3.RIGHT,orbit_pitch)
-	var boom:=orbit*Vector3(.57,.27,3.12)
+	var boom:=orbit*Vector3(.57*shoulder,.27,reach)
 	var query:=PhysicsShapeQueryParameters3D.new()
 	query.shape=camera_radius
 	query.transform=Transform3D(Basis.IDENTITY,pivot)
@@ -115,7 +135,7 @@ func update_camera() -> void:
 	var limits:=get_world_3d().direct_space_state.cast_motion(query)
 	var fraction:=1.0 if limits.is_empty() else maxf(.065,limits[0]-.019)
 	camera.global_position=pivot+boom*fraction
-	camera.look_at(pivot+orbit*Vector3(.47,0,-1.3),Vector3.UP)
+	camera.look_at(pivot+orbit*Vector3(.47*shoulder,0,-1.3),Vector3.UP)
 
 func reset_at(target: Vector3) -> void:
 	global_position=target

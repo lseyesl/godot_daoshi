@@ -3,7 +3,7 @@ extends Node3D
 const AUDIO := preload("res://scripts/town_audio.gd")
 const PLAYER := preload("res://scripts/player.gd")
 const LANTERN := preload("res://scenes/parts/lantern.tscn")
-const TOWN_SKY := Color("#202e3d")
+const TOWN_SKY := Color("#172734")
 const TOWN_AMBIENT_ENERGY := .165
 const TOWN_MOON_ENERGY := .23
 const TOWN_FOG_DENSITY := .020
@@ -12,10 +12,10 @@ const TOWN_AMBIENT := Color("#9fb7c8")
 const HILLSIDE_SKY := Color("#192431")
 const HILLSIDE_FOG := Color("#2d414a")
 const HILLSIDE_AMBIENT := Color("#8ea6b6")
-const DAY_SKY := Color("#96b2c0")
-const DAY_FOG := Color("#798f98")
-const DAY_AMBIENT := Color("#c9d7dd")
-const SUN_COLOR := Color("#ffe6c2")
+const DAY_SKY := Color("#82949b")
+const DAY_FOG := Color("#697e83")
+const DAY_AMBIENT := Color("#afbfc4")
+const SUN_COLOR := Color("#dfded0")
 const MOON_COLOR := Color("#b5c6e5")
 const ITEMS := {"ledger":"账簿","letter":"字条","old_lantern":"旧灯笼"}
 const ITEM_SOUNDS := {"ledger": AUDIO.LEDGER, "letter": AUDIO.LETTER, "old_lantern": AUDIO.LANTERN}
@@ -42,11 +42,25 @@ var using_gamepad := false
 var town_environment: Environment
 var sky_light: DirectionalLight3D
 var soundscape: AUDIO
+var weather=preload("res://addons/environment_materials/weather.gd").new()
+var walk=preload("res://scripts/lantern_walk.gd").new()
+var echo_caption:=Label.new()
+var echo_time:=-1.
+var echoes:=0
+var threshold:AudioStreamPlayer3D
+var desk_light:OmniLight3D
 
 func _ready() -> void:
 	var quarter=preload("res://scripts/old_streets.gd").new()
 	quarter.name="Terraces"
+	quarter.weather=weather
 	town.add_child(quarter)
+	walk.name="LanternWalk"
+	town.add_child(walk)
+	threshold=AUDIO.emitter(self,"Threshold",Vector3(.24,.14,-8.5),9.,3.)
+	threshold.volume_db=-6.
+	weather.build_inn($Town/Architecture)
+	weather.preset(1)
 	batch_static_visuals()
 	light_town()
 	for node: Node3D in get_tree().get_nodes_in_group("town_collectible"):
@@ -79,6 +93,7 @@ func batch_static_visuals() -> void:
 	# Keep editable part instances and collisions. Batch repeated static visuals at runtime.
 	var cells := {}
 	for model: MeshInstance3D in find_children("Visual","MeshInstance3D",true,false):
+		if not model.visible:continue
 		var part := model.get_parent() as Node3D
 		if part.is_in_group("town_collectible") or not part.has_meta("module_id"):
 			continue
@@ -131,7 +146,7 @@ func light_town() -> void:
 	sky_light.directional_shadow_max_distance=42
 	add_child(sky_light)
 	point_light(Vector3(.95,2.16,-8.5),Color("#ffc272"),1.9,5.5)
-	point_light(Vector3(-2.35,2.50,-8.5),Color("#e49856"),1.1,5)
+	desk_light=point_light(Vector3(-2.35,2.50,-8.5),Color("#e49856"),1.1,5)
 	point_light(Vector3(-8.26,1.54,-11.48),Color("#efc080"),.56,2.4)
 	point_light(Vector3(-3.82,1.95,-2.85),Color("#8dabc1"),.39,5.2)
 	point_light(Vector3(3.40,1.23,-21.05),Color("#9dbacb"),.54,6.8)
@@ -143,19 +158,24 @@ func update_hillside_lighting() -> void:
 	var hillside_blend := smoothstep(20.0, 33.0, east)
 	var valley := hillside_blend * (1.0 - smoothstep(5.0, 20.0, absf(east - 40.0)))
 	var day: float = clock.daylight()
+	weather.lighting(day)
 	hillside.curtain.set_shader_parameter("daylight",day)
 	for water in [$Valley.main_river, $Valley.tributary] + hillside.channels:
 		if not is_equal_approx(water.daylight, day):
 			water.daylight = day
-	town_environment.tonemap_exposure = lerpf(1.0, .64, day)
-	town_environment.background_color = TOWN_SKY.lerp(HILLSIDE_SKY, hillside_blend).lerp(DAY_SKY, day)
-	town_environment.fog_light_color = TOWN_FOG.lerp(HILLSIDE_FOG, hillside_blend).lerp(DAY_FOG, day)
+	var dusk:=1.-smoothstep(.05,1.25,absf(clock.hour-17.48))
+	var dawn:=1.-smoothstep(.12,1.6,absf(clock.hour-6.35))
+	var morning:=1.-smoothstep(.1,1.8,absf(clock.hour-4.8))
+	walk.set_lamps(maxf(day,morning*.65),float(player.unease))
+	town_environment.tonemap_exposure = lerpf(1.04, .68, day)
+	town_environment.background_color = TOWN_SKY.lerp(HILLSIDE_SKY, hillside_blend).lerp(DAY_SKY, day).lerp(Color("986c5b"),dusk*.72)
+	town_environment.fog_light_color = TOWN_FOG.lerp(HILLSIDE_FOG, hillside_blend).lerp(DAY_FOG, day).lerp(Color("865d51"),dusk*.6).lerp(Color("899994"),dawn*.66)
 	var night_fog := lerpf(TOWN_FOG_DENSITY, .023, hillside_blend) + .012 * valley
-	town_environment.fog_density = lerpf(night_fog, .008 + .003 * valley, day)
+	town_environment.fog_density = lerpf(night_fog, .018 + .003 * valley, day)+dawn*.022+dusk*.005
 	town_environment.ambient_light_color = TOWN_AMBIENT.lerp(HILLSIDE_AMBIENT, hillside_blend).lerp(DAY_AMBIENT, day)
-	town_environment.ambient_light_energy = lerpf(lerpf(TOWN_AMBIENT_ENERGY, .145, hillside_blend), .47, day)
-	sky_light.light_color = MOON_COLOR.lerp(SUN_COLOR, day)
-	sky_light.light_energy = lerpf(lerpf(TOWN_MOON_ENERGY, .16, hillside_blend), .69, day)
+	town_environment.ambient_light_energy = lerpf(lerpf(TOWN_AMBIENT_ENERGY, .145, hillside_blend), .44, day)
+	sky_light.light_color = MOON_COLOR.lerp(SUN_COLOR, day).lerp(Color("ef9666"),dusk)
+	sky_light.light_energy = lerpf(lerpf(TOWN_MOON_ENERGY, .16, hillside_blend), .42, day)
 	var sun_position := clampf((clock.hour - 6.0) / 12.0, 0.0, 1.0)
 	var sun := Vector3(-lerpf(15.0, 58.0, sin(PI * sun_position)), lerpf(-74.0, 28.0, sun_position), 0.0)
 	sky_light.rotation_degrees = Vector3(-51.0, -36.0, 0.0).lerp(sun, day)
@@ -194,7 +214,7 @@ func make_hud() -> void:
 	add_child(hud)
 	var font:=SystemFont.new()
 	font.font_names=PackedStringArray(["Noto Sans CJK SC","Microsoft YaHei","PingFang SC","Heiti SC"])
-	for label: Label in [journal,controls,prompt,clock_label]:
+	for label: Label in [journal,controls,prompt,clock_label,echo_caption]:
 		label.add_theme_font_override("font",font)
 		label.add_theme_color_override("font_color",Color("#ece2cc"))
 		label.add_theme_color_override("font_outline_color",Color("#171c20"))
@@ -207,6 +227,11 @@ func make_hud() -> void:
 	clock_label.offset_top = 18
 	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	clock_label.add_theme_font_size_override("font_size", 21)
+	echo_caption.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	echo_caption.offset_top=-205
+	echo_caption.offset_bottom=-142
+	echo_caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	echo_caption.add_theme_font_size_override("font_size",23)
 	journal.position=Vector2(24,18)
 	journal.add_theme_font_size_override("font_size",24)
 	controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -222,9 +247,9 @@ func make_hud() -> void:
 
 func refresh_controls() -> void:
 	if using_gamepad:
-		controls.text = "左摇杆 移动    右摇杆 镜头    LB 跑    A 跳    X 调查    View 重置"
+		controls.text = "左摇杆 移动    右摇杆 镜头    LB 跑    RB 换肩    A 跳    X 调查    View 重置"
 	else:
-		controls.text = "WASD 移动    Shift 跑    Space 跳    E 调查    R 重置    Esc 释放鼠标"
+		controls.text = "WASD 移动    Shift 跑    Q 换肩    Space 跳    E 调查    R 重置    Esc 释放鼠标"
 
 func set_using_gamepad(active: bool) -> void:
 	if using_gamepad != active:
@@ -288,6 +313,9 @@ func interact(key: String) -> void:
 		soundscape.play_prop(item.global_position, ITEM_SOUNDS[key], -9.)
 		found[key] = true
 		item.hide()
+		if key=="ledger":
+			echo_time=0.
+			echo_caption.text="末页写着沈照。往前翻一页，还是沈照。"
 	elif key=="hook" and found.size()==ITEMS.size() and not ritual_done:
 		hanging_lantern=LANTERN.instantiate()
 		hanging_lantern.position=markers.get_node("ritual_hook").position
@@ -299,7 +327,26 @@ func interact(key: String) -> void:
 		soundscape.play_feedback(AUDIO.BLOCKED)
 	refresh_journal()
 
+# Independent of clock phase. The sound is diegetic, no daytime ghost is spawned.
+func advance_echo(delta:float):
+	if echo_time<0:return
+	echo_time+=delta
+	while echoes<2 and echo_time>=2.65+.68*echoes:
+		threshold.stream=PLAYER.STEPS[&"wood"][echoes]
+		threshold.pitch_scale=.72+.13*echoes
+		threshold.play()
+		echoes+=1
+	if echo_time>2.65:
+		echo_caption.text="门外，有人在门槛上蹭了两下鞋底。"
+		var pulse=absf(echo_time-2.65)<.22 or absf(echo_time-3.33)<.28
+		desk_light.light_energy=.09 if pulse else 1.1
+		player.unease=pulse
+	if echo_time>6.6:
+		echo_caption.text=""
+		echo_time=-1.
+
 func _physics_process(delta: float) -> void:
+	advance_echo(delta)
 	$Valley.check_bounds(player)
 	if not arrived and player.position.z < $Valley.SOUTH_BANK:
 		arrived = true
@@ -326,7 +373,13 @@ func _physics_process(delta: float) -> void:
 		get_tree().set_meta("town_reset_cue", true)
 		get_tree().reload_current_scene()
 
+func set_art_view(index:int):
+	weather.debug(index)
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F8:
+		set_art_view((weather.mode+1)%9)
+		print("Art view ", ["Beauty","Base","Roughness","Wetness","Moss","Contact","Material","Part","Normal"][weather.mode])
 	if event is InputEventKey and event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:

@@ -1,0 +1,67 @@
+extends SceneTree
+## Run with a display, --resolution 1280x800 --script tools/art_validation/capture.gd -- OUTPUT [view ...]
+const VIEWS = {
+	"inn": [Vector3(2,0,-3),Vector3(-.1,1.3,-9)],
+	"door": [Vector3(3.1,0,-8.55),Vector3(-.1,1.63,-8.5)],
+	"desk": [Vector3(-2.33,0,-7.6),Vector3(-3.55,1.6,-11)],
+	"quay": [Vector3(2.1,0,-13),Vector3(.1,1.4,-8.5)],
+	"bridge": [Vector3(-1,0,-20),Vector3(7,1.2,-23)],
+	"gate": [Vector3(2.25,.05,25),Vector3(2,2.,19)],
+	"market": [Vector3(-1,.5,14.5),Vector3(.1,2,10.7)],
+	"falls": [Vector3(64.5,13,-48.75),Vector3(80,15,-57)]
+}
+const HOURS={"day":15., "dusk":17.6,"night":0.,"dawn":6.55}
+func _initialize():call_deferred("run")
+
+func run():
+	var args=Array(OS.get_cmdline_user_args())
+	if args.is_empty() or DisplayServer.get_name()=="headless":
+		push_error("Expected a display and an output directory")
+		quit(1)
+		return
+	var folder=ProjectSettings.globalize_path(args.pop_front())
+	DirAccess.make_dir_recursive_absolute(folder)
+	var scene=preload("res://scenes/main.tscn").instantiate()
+	root.add_child(scene)
+	for i in 6:await physics_frame
+	scene.set_physics_process(false)
+	var p=scene.player
+	p.playback_enabled=false
+	for layer in scene.find_children("*","CanvasLayer",true,false):layer.visible=false
+	var rows={}
+	var debug=0
+	for arg in args.duplicate():
+		if arg.begins_with("debug="):
+			debug=int(arg.get_slice("=",1))
+			args.erase(arg)
+	if debug>0: scene.call("set_art_view",debug)
+	for key in VIEWS:
+		if args.size() and not key in args:continue
+		var v=VIEWS[key][1]-VIEWS[key][0]
+		p.position=VIEWS[key][0]
+		p.orbit_yaw=atan2(-v.x,-v.z)
+		p.orbit_pitch=asin(v.normalized().y)-.14
+		p.model.rotation.y=atan2(v.x,v.z)
+		p.velocity=Vector3.ZERO
+		for i in 110:p.update_camera()
+		for phase in HOURS:
+			if phase!="day" and (debug or (key!="inn" and not args.is_empty())):continue
+			scene.clock.hour=HOURS[phase]
+			scene.set_apparitions_night(scene.clock.is_night())
+			scene.update_hillside_lighting()
+			for i in 2:await RenderingServer.frame_post_draw
+			var id=key+"-"+phase
+			var frame=root.get_texture().get_image()
+			if frame.save_png(folder.path_join(id+".png"))!=OK:
+				quit(1)
+				return
+			rows[id]={"camera":str(p.camera.global_transform),"fov":p.camera.fov,"hour":scene.clock.hour,"debug":debug,
+				"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+				"primitives":Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)}
+			print(id, " ",rows[id].draw_calls)
+	var file=FileAccess.open(folder.path_join("views.json"),FileAccess.WRITE)
+	file.store_string(JSON.stringify(rows,"\t"))
+	file.close()
+	scene.queue_free()
+	await process_frame
+	quit(1 if rows.is_empty() else 0)

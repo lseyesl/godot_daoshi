@@ -3,7 +3,7 @@ extends Node3D
 const AUDIO := preload("res://scripts/town_audio.gd")
 const PLAYER := preload("res://scripts/player.gd")
 const LANTERN := preload("res://scenes/parts/lantern.tscn")
-var sky = preload("res://addons/day_night/sky.gd").new()
+@onready var sky = preload("res://addons/day_night/sky.gd").new()
 const Quest = preload("res://addons/story_runtime/quest.gd")
 @export var quest:Quest = preload("res://story/prologue.tres")
 var ITEMS := {}
@@ -38,10 +38,10 @@ var arrived:bool:
 	get:return state.run.get("arrived",false)
 	set(value):state.run.arrived = value
 var capture_mouse := true
-var prompt := Label.new()
-var journal := Label.new()
-var controls := Label.new()
-var clock_label := Label.new()
+@onready var prompt := Label.new()
+@onready var journal := Label.new()
+@onready var controls := Label.new()
+@onready var clock_label := Label.new()
 var phase_notice := 0.0
 var target: String
 var using_gamepad := false
@@ -49,9 +49,9 @@ var town_environment: Environment
 var sky_light: DirectionalLight3D
 var soundscape: AUDIO
 const INFLUENCE = preload("res://scripts/inn_influence.gd")
-var weather=preload("res://addons/environment_materials/weather.gd").new(INFLUENCE.bake(), INFLUENCE.BOUNDS)
-var walk=preload("res://scripts/lantern_walk.gd").new()
-var echo_caption:=Label.new()
+@onready var weather=preload("res://addons/environment_materials/weather.gd").new(INFLUENCE.bake(), INFLUENCE.BOUNDS)
+@onready var walk=preload("res://scripts/lantern_walk.gd").new()
+@onready var echo_caption:=Label.new()
 var court_echo=preload("res://scripts/court_echo.gd").new()
 var echo_time:=-1.
 var echoes:=0
@@ -64,7 +64,7 @@ var cycle:int:
 	get:return state.memory.get("cycle",0)
 	set(value):state.memory.cycle = value
 var tension:=0.
-var exploration := preload("res://scripts/exploration_director.gd").new()
+@onready var exploration := preload("res://scripts/exploration_director.gd").new()
 
 func _ready() -> void:
 	var errors:=preload("res://story/validate.gd").check(quest,cues)
@@ -420,8 +420,11 @@ func candidate() -> Interaction:
 
 func request_interaction(id:String) -> bool:
 	if id=="" or id!=choose_target() or inner.age>=0.:return false
+	var before:=facts()
 	interact(id)
-	return true
+	if id=="ring":return exploration.rite.active()
+	if ITEMS.has(id):return found.has(id)
+	return before!=facts()
 
 func interact(key: String) -> void:
 	if inner.age>=0.:return
@@ -477,8 +480,7 @@ func _physics_process(delta: float) -> void:
 	if not arrived and regions.entry.contains(player.global_position):
 		arrived = true
 		refresh_journal()
-	if inner.age<0. and (arrived or clock.hour < 17.5 or clock.is_night()):
-		clock.advance(delta)
+	advance_time(delta)
 	exploration.advance(self,delta)
 	refresh_clock(delta)
 	update_hillside_lighting()
@@ -518,3 +520,7 @@ func save_game(path:String) -> Error:
 
 func load_game(path:String) -> bool:
 	return preload("res://story/save.gd").read(self,path)
+
+func advance_time(delta:float):
+	if inner.age<0. and (arrived or clock.hour < 17.5 or clock.is_night()):
+		clock.advance(delta)

@@ -248,3 +248,16 @@ F6 打开 [角色试装台](examples/character_swap.tscn)，左右选择沈照�
 初始化检查见 `story/validate.gd`。增加新的事实类型或事件处理器时同步维护该文件和 `scripts/town.gd`。序章支持配置已有目标和前置规则，新增交互行为仍需接入对应脚本。
 
 在工程目录执行 `godot --headless --import`，然后执行 `bash tests/story_suite.sh /tmp/gui-deng-checks`。需要 Bash、GNU timeout 和 Godot 4.7.2。脚本逐项检查退出码与错误日志，输出目录可自选。单独运行 `godot --headless --fixed-fps 60 --script tests/story_walk.gd` 可验证默认地图连续两轮实走。改动路网时需更新测试中的路径和预期目标，不能用任务状态写入绕过路线。
+
+## 《住一宿》开场试玩
+
+打开 `scenes/one_night.tscn` 按 F6。F5 仍进入原序章。两个入口共用地图和角色。
+
+1. 在山口按 J 或手柄 Y 拆信。左右键或十字键翻页，再按 J、Y 或 Esc 收起。阅读暂停游戏，已拿到的证物可以重读。
+2. 进镇后去柜台和后院找齐账簿、字条、旧灯笼。顺序不限。也可以先到桥钩察看焦痕。时间最迟停在 17:50。
+3. 回客栈门槛或桥钩按 E 或手柄 X 候暮。听完暮鼓、脚步和掌柜的问话，挂灯并朝山摇铃。掌柜离场后时间恢复流动。
+4. 沿用序章的渡牌、旧寺与回门流程。第二轮读信时会留下上一轮选择的拓印。
+
+本次只接入开场和取证段。掌柜出门追逐、贴符脱身和后院转灯投影尚未制作。
+
+在工程目录运行 `godot --headless --fixed-fps 60 --script tests/one_night.gd` 检查输入与时序。运行 `godot --headless --fixed-fps 60 --script tests/story_walk.gd -- chapter` 实走两轮。两项已纳入 story_suite。需要复拍时使用支持图形输出的环境执行 `godot --resolution 1280x800 --fixed-fps 30 --script tools/art_validation/one_night.gd -- /tmp/one-night`。截图脚本直接布置证物和桥头机位，路线验证以实走测试为准。

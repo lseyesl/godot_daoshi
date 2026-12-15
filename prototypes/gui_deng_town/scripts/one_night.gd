@@ -1,0 +1,124 @@
+extends "res://scripts/town.gd"
+## Story pacing only. The exploration scene keeps its independent clock.
+const Chapter=preload("res://story/one_night.gd")
+@export var chapter:Chapter=preload("res://story/one_night.tres")
+var book:=preload("res://scripts/evidence_book.gd").new()
+var exchange:=preload("res://addons/story_runtime/sequence.gd").new()
+var last_page:="invitation"
+var pending_exchange:=false
+var previous_cycle:=0
+
+func _ready():
+	Interaction.bind("story_book",KEY_J,JOY_BUTTON_Y)
+	super._ready()
+	var layer:=CanvasLayer.new()
+	layer.layer=15
+	add_child(layer)
+	layer.add_child(book)
+	refresh_controls()
+
+func refresh_controls():
+	super.refresh_controls()
+	controls.text+=("    Y" if using_gamepad else "    J")+" 翻阅信物"
+
+func _input(event:InputEvent):
+	if event.is_action_pressed("story_book") and inner.age<0.:
+		set_using_gamepad(event is InputEventJoypadButton)
+		book.open(self,last_page)
+		get_viewport().set_input_as_handled()
+		return
+	super._input(event)
+
+func can_wait() -> bool:
+	if clock.is_night() or not quest.ready(found) or exploration.rite.released():return false
+	var at_door:Vector3=regions.inn.anchor.to_global(Vector3(2.33,1.,0.))
+	return visible_from_player(at_door) or visible_from_player(anchors.point("bridge.hook")-Vector3.UP*1.1)
+
+func candidate() -> Interaction:
+	var choice:=super.candidate()
+	var button:="X  " if using_gamepad else "E  "
+	if can_wait():
+		choice.offer("dusk",button+"候暮 · 等候鼓声",45)
+	elif choice.selected=="hook" and not quest.ready(found):
+		choice.hint=button+"察看钩下的焦痕"
+	elif choice.selected=="ring" and (pending_exchange or exchange.active):
+		choice.hint="灯下有人在等你。"
+	elif choice.selected=="" and not arrived:
+		choice.hint=("Y" if using_gamepad else "J")+"  拆开两道折角的信"
+	return choice
+
+func request_interaction(id:String) -> bool:
+	if book.visible or inner.age>=0.:return false
+	if id=="dusk":
+		if not can_wait():return false
+		clock.hour=clock.DUSK-.001
+		clock.advance(.002*clock.cycle_seconds/24.)
+		return true
+	if id=="hook" and not quest.ready(found) and choose_target()=="hook":
+		state.run.scorch=true
+		refresh_journal()
+		return true
+	if id=="ring" and (pending_exchange or exchange.active):return false
+	return super.request_interaction(id)
+
+func refresh_journal():
+	super.refresh_journal()
+	if not exploration.rite.released() and state.run.get("scorch",false):
+		journal.text+="\n钩下的焦痕朝着河面。谁摘了灯？"
+	if quest.ready(found) and not clock.is_night() and not exploration.rite.released():
+		journal.text="住一宿\n在客栈门槛或桥灯下候暮"
+
+func interact(key:String):
+	var new_page:=ITEMS.has(key) and not found.has(key)
+	super.interact(key)
+	if new_page:
+		last_page=key
+		if key=="ledger" and not clock.is_night():
+			echo_time=-1.
+			captions.clear("ledger")
+			soundscape.play_prop(item_nodes.ledger.global_position,AUDIO.CREAK,-8.)
+
+func on_phase_changed(night:bool):
+	super.on_phase_changed(night)
+	if night and quest.ready(found) and not exploration.rite.released() and not state.run.get("greeted",false):
+		pending_exchange=true
+	refresh_journal()
+
+func advance_time(delta:float):
+	if inner.age>=0.:return
+	if cycle!=previous_cycle:
+		reset_reading()
+	if exploration.rite.released():
+		clock.advance(delta)
+		return
+	if not clock.is_night():
+		clock.advance(minf(delta,maxf(0.,chapter.daylight_limit-clock.hour)*clock.cycle_seconds/24.))
+		return
+	if pending_exchange and clock.cue_remaining<=0.:
+		pending_exchange=false
+		state.run.greeted=true
+		echo_time=0.
+		echoes=0
+		if exchange.start(chapter.dusk_dialogue):
+			exchange.paused=true
+	if exchange.active:
+		exchange.paused=echo_time>=0.
+		for line in exchange.advance(delta):
+			if line=="":captions.clear("greeting")
+			else:captions.show("greeting",line,35)
+
+func reset_reading():
+	previous_cycle=cycle
+	last_page="invitation"
+	pending_exchange=false
+	exchange.cancel()
+	captions.clear("greeting")
+
+func save_game(path:String) -> Error:
+	if pending_exchange or exchange.active:return ERR_BUSY
+	return super.save_game(path)
+
+func load_game(path:String) -> bool:
+	if book.visible or not super.load_game(path):return false
+	reset_reading()
+	return true

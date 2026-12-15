@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://story/one_night.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+pages = {
+"invitation":{"title":"两道折角的信","source":"山口  /  信中夹着半枚房钱","body":"阿照，\n桥头那盏灯，替我挂回去。\n有人问住几宿，你就说一宿。\n这回，别替人答应。","remark":"师父折信，总要折两道角。\n他已经死了十七年。"},
+"ledger":{"title":"客栈账簿","source":"柜台  /  末页","body":"沈照，宿一夜。\n灯油，记我账上。","remark":"十七道年结小印。两页纸粘住了。\n对着光，隐约能辨出反写的「复悬」。"},
+"letter":{"title":"杂物棚字条","source":"后院  /  急就的墨迹","body":"桥脚空了。摘灯！\n若还有人没回来，\n叫他们照着山墙走。","remark":"背面一条墨线从客栈后门绕上山，\n断在旧寺门前。"},
+"old_lantern":{"title":"旧灯笼","source":"后院  /  竹骨纸灯","body":"一半糊了厚纸，\n纸外沾着干硬的河泥。\n另一半薄得能看清指节。","remark":"掌柜遮住半面灯，\n是怕谁看见，还是怕谁跟错了路？"},
+"memory":{"title":"信背的拓印","source":"山口  /  未干的墨","body":"","remark":"正面还是那四句话。\n背面的字，怎么像是我自己写的？"}
+}
+dusk_dialogue = Array[Dictionary]([
+{"at":0.0,"event":"掌柜　道长，您可算回来了。"},
+{"at":3.0,"event":"沈照　我头一回来。"},
+{"at":5.3,"event":"掌柜　成。那我从头给您说。"},
+{"at":8.6,"event":"掌柜　这半枚钱，退房再给。"},
+{"at":11.6,"event":""}
+])

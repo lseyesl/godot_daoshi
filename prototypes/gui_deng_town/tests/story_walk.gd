@@ -58,6 +58,12 @@ func cycle(choice:String):
 	await walk([[-8.24,-10.98]])
 	await action("old_lantern")
 	await walk([[-7.5,-10.4],[-7.5,-14],[-4.8,-16],[-2,-19],[2.3,-22.5],[3.7,-22.6]])
+	if town.has_method("can_wait"):
+		await action("dusk")
+		if not town.pending_exchange and not town.exchange.active:fail("Missing greeting")
+		for frame in 1400:
+			if not town.pending_exchange and not town.exchange.active:break
+			await physics_frame
 	await action("hook")
 	await action("ring",1500)
 	await action("token",430)
@@ -75,8 +81,15 @@ func cycle(choice:String):
 	if town.inner.memory!=choice or not town.found.is_empty() or town.ritual_done or town.exploration.rite.visited or p.position.distance_to(p.spawn)>.5:
 		fail("Incomplete cycle reset "+choice)
 
+	if town.has_method("can_wait"):
+		town.book.open(town,town.last_page)
+		var pages=town.book.pages
+		if pages.size()!=2 or pages[0].id!="invitation" or pages[1].id!="memory" or pages[1].body!=town.cues.line("memory",choice) or town.last_page!="invitation":
+			fail("Stale evidence after return "+choice)
+		town.book.close()
+
 func run():
-	town=preload("res://scenes/main.tscn").instantiate()
+	town=preload("res://scenes/one_night.tscn").instantiate() if "chapter" in OS.get_cmdline_user_args() else preload("res://scenes/main.tscn").instantiate()
 	root.add_child(town)
 	p=town.player
 	for i in 6:await physics_frame

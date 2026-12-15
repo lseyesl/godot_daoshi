@@ -30,6 +30,7 @@ static func check(quest,cues) -> PackedStringArray:
 			errors.append("Invalid timeline "+id)
 			continue
 		for i in track.size():
+			if i>0 and track[i].at<=track[i-1].at:errors.append("Overlapping cues "+id)
 			if track[i].event!=TRACKS[id][i]:errors.append("Missing or reordered cue "+TRACKS[id][i])
 	for id in BEATS:
 		var times=cues.beats.get(id)
@@ -43,6 +44,17 @@ static func check(quest,cues) -> PackedStringArray:
 				break
 			last=t
 	if not errors.is_empty():return errors
+	# Required milestones must remain locked even when every earlier fact
+	# except the prerequisite is present. The ferry visit alone is optional.
+	var earlier:={}
+	for id in REQUIRED:
+		if id in ["lamp","release","token","drum","rub","rope"]:
+			for gate in {"lamp":["clues"],"release":["lamp"],"token":["release"],"drum":["token","ferry"],"rub":["drum"],"rope":["rub"]}[id]:
+				var missing:=earlier.duplicate()
+				missing.erase(gate)
+				if quest.can_start(id,missing) and not (gate=="ferry" and quest.optional_goals.has("ferry")):
+					errors.append("Missing gate %s before %s"%[gate,id])
+		earlier[id]=true
 	# Simulate each prefix. Some data graphs are acyclic but impossible with
 	# the physical order of the available actions, e.g. a token before release.
 	for visit in [false,true]:

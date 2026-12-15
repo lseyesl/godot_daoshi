@@ -18,7 +18,7 @@ func reset(town) -> void:
 	town.soundscape.mixer.events_enabled = true
 
 func phase(town, night: bool) -> void:
-	if town.innkeeper.night_active!=night:
+	if not night or town.innkeeper.night_active!=night:
 		active_ghost = null
 		cooldown = 0.
 	if not night:

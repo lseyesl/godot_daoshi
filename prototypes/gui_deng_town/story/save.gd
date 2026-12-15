@@ -23,9 +23,9 @@ static func valid(town,save:State) -> bool:
 	var items=save.run.get("items",{})
 	if not items is Dictionary or not town.item_nodes.has_all(items.keys()):return false
 	for value in items.values():
-		if value!=true:return false
+		if not value is bool or not value:return false
 	var stages=town.exploration.rite.Stage
-	if data.stage not in [stages.READY,stages.RELEASED,stages.TAKEN]:return false
+	if not data.stage is int or data.stage not in [stages.READY,stages.RELEASED,stages.TAKEN]:return false
 	if save.run.get("lamp",false):
 		if not town.quest.ready(items):return false
 	elif data.stage!=stages.READY:return false

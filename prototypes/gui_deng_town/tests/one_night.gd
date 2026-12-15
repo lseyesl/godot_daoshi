@@ -58,26 +58,64 @@ func run():
 	check(not paused and t.candidate().selected=="dusk","inn threshold")
 	var home=t.innkeeper.global_position
 	check(t.request_interaction("dusk") and t.pending_exchange,"dusk trigger")
+	var prev=t.innkeeper.global_position
+	for point in t.encounter.path:
+		var up=Vector3.UP*.85
+		var ray=PhysicsRayQueryParameters3D.create(prev+up,point+up,1)
+		check(t.get_world_3d().direct_space_state.intersect_ray(ray).is_empty(),"keeper route crosses wall "+str(point))
+		prev=point
 	check(t.save_game("user://busy_chapter.save")==ERR_BUSY,"busy save")
 	t.advance_time(.01)
 	check(not t.tea.steam.visible,"tea at dusk")
 	check(not t.innkeeper.figure.visible,"keeper waits for drum")
-	t.player.position=Vector3(2,.14,-16)
-	t.player.camera.global_position=Vector3(2,1.6,-17)
-	t.player.camera.look_at(Vector3(2,1.5,-20))
+	t.player.position=Vector3(-4,.14,-16)
+	t.player.camera.global_position=Vector3(-4,1.6,-17)
+	t.player.camera.look_at(Vector3(-4,1.5,-20))
 	var distance:=0.
 	for i in 400:
 		if i==108:
 			check(not t.encounter.chasing,"looking away")
 			t.player.camera.look_at(t.innkeeper.global_position+Vector3.UP*1.5)
 			distance=t.innkeeper.global_position.distance_to(t.player.global_position)
-		if i==117:
-			check(t.encounter.chasing and t.innkeeper.global_position.distance_to(t.player.global_position)<distance-.4,"look back approach")
+		if i==131:
+			check(t.innkeeper.visual.socket_transform("left_hand").origin.y>1.18,"raised wrist before grab")
+			check(t.choose_target()=="seal" and t.request_interaction("seal"),"seal keeper")
+			check(not t.encounter.chasing and is_instance_valid(t.encounter.paper),"paper applied")
+			check(t.innkeeper.global_position.distance_to(t.player.global_position)<distance-.4,"look back approach")
 		if i==65:check(t.innkeeper.figure.visible and t.innkeeper.global_position.distance_to(home)>10. and t.innkeeper.visual.current=="walk","emerge from inn")
 		t.advance_time(.1)
 		t.exploration.advance(t,.1)
 	check(t.state.run.get("greeted",false) and not t.exchange.active and t.clock.is_night(),"complete greeting")
 	check(not t.encounter.active and t.innkeeper.global_position.is_equal_approx(home),"return to hook")
+	# Physical wall between a reaching keeper and the player.
+	var wall:=StaticBody3D.new()
+	var blocker:=CollisionShape3D.new()
+	var box:=BoxShape3D.new()
+	box.size=Vector3(3,3,.12)
+	blocker.shape=box
+	wall.add_child(blocker)
+	t.add_child(wall)
+	wall.position=Vector3(-4,1,-15.5)
+	await physics_frame
+	t.encounter.begin(t)
+	t.encounter.elapsed=8.
+	t.encounter.chasing=true
+	t.innkeeper.global_position=Vector3(-4,.14,-15)
+	check(not t.request_interaction("seal") and not t.encounter.clear_path(t),"wall blocks both hands")
+	for i in 25:t.advance_time(.1)
+	check(not t.encounter.active and not t.pending_exchange,"escape behind wall")
+	wall.free()
+	await physics_frame
+	t.encounter.begin(t)
+	t.encounter.elapsed=8.
+	t.encounter.chasing=true
+	t.innkeeper.global_position=Vector3(-4,.14,-15)
+	t.player.orbit_yaw+=1.
+	t.advance_time(.4)
+	check(t.encounter.windup>0. and not t.pending_exchange,"grab warning")
+	for i in 14:t.advance_time(.1)
+	check(t.pending_exchange and t.encounter.active and not t.encounter.chasing and t.player.global_position.is_equal_approx(t.checkpoint.position),"caught retry")
+	check(t.quest.ready(t.found) and t.player.orbit_yaw==t.checkpoint.yaw and t.clock.hour==t.checkpoint.hour and not t.ritual_done,"retry inventory and view")
 	t.queue_free()
 	await process_frame
 	OS.delay_msec(350)

@@ -7,6 +7,7 @@ var exchange:=preload("res://addons/story_runtime/sequence.gd").new()
 var last_page:="invitation"
 var pending_exchange:=false
 var previous_cycle:=0
+var checkpoint:={}
 var encounter:=preload("res://scripts/keeper_encounter.gd").new()
 @onready var tea:=preload("res://scripts/inn_tea.gd").new()
 
@@ -41,7 +42,11 @@ func can_wait() -> bool:
 func candidate() -> Interaction:
 	var choice:=super.candidate()
 	var button:="X  " if using_gamepad else "E  "
-	if can_wait():
+	if encounter.can_seal(self):
+		choice.offer("seal",button+"贴符定身",65)
+	elif encounter.chasing:
+		choice.hint="避到墙后，或转身近距离贴符"
+	elif can_wait():
 		choice.offer("dusk",button+"候暮 · 等候鼓声",45)
 	elif choice.selected=="hook" and not quest.ready(found):
 		choice.hint=button+"察看钩下的焦痕"
@@ -56,6 +61,7 @@ func candidate() -> Interaction:
 
 func request_interaction(id:String) -> bool:
 	if book.visible or inner.age>=0.:return false
+	if id=="seal":return encounter.seal(self)
 	if id=="dusk":
 		if not can_wait():return false
 		clock.hour=clock.DUSK-.001
@@ -90,6 +96,8 @@ func on_phase_changed(night:bool):
 	super.on_phase_changed(night)
 	if night and quest.ready(found) and not exploration.rite.released() and not state.run.get("greeted",false):
 		pending_exchange=true
+		checkpoint={"position":player.global_position,"yaw":player.orbit_yaw,"pitch":player.orbit_pitch,
+			"facing":player.model.rotation.y,"hour":clock.hour,"hill":exploration.rite.hill}
 		encounter.begin(self)
 	refresh_journal()
 
@@ -97,6 +105,9 @@ func advance_time(delta:float):
 	tea.update_heat(self)
 	if encounter.active:exploration.cooldown=maxf(exploration.cooldown,.25)
 	encounter.advance(self,delta)
+	if encounter.chasing:
+		exchange.cancel()
+		captions.clear("greeting")
 	if inner.age>=0.:return
 	if cycle!=previous_cycle:
 		reset_reading()
@@ -108,6 +119,7 @@ func advance_time(delta:float):
 		return
 	if pending_exchange and clock.cue_remaining<=0.:
 		pending_exchange=false
+		captions.clear("retry")
 		state.run.greeted=true
 		echo_time=0.
 		echoes=0
@@ -135,3 +147,20 @@ func load_game(path:String) -> bool:
 	if encounter.active or book.visible or not super.load_game(path):return false
 	reset_reading()
 	return true
+
+func retry_dusk():
+	encounter.finish(self)
+	player.reset_at(checkpoint.position)
+	player.orbit_yaw=checkpoint.yaw
+	player.orbit_pitch=checkpoint.pitch
+	player.model.rotation.y=checkpoint.facing
+	player.update_camera()
+	clock.hour=checkpoint.hour
+	clock.cue_remaining=1.5
+	exploration.rite.turn(checkpoint.hill)
+	captions.clear("greeting")
+	exchange.cancel()
+	state.run.erase("greeted")
+	pending_exchange=true
+	encounter.begin(self)
+	captions.show("retry","他抓住了你的手。再听见名字，别回头。",60)

@@ -37,6 +37,22 @@ func run():
 		town.advance_time(.1)
 		town.exploration.advance(town,.1)
 	await shot("02-door",Vector3(4.4,1.55,-9.45),Vector3(.85,1.16,-8.5))
+	town.player.position=Vector3(-4,.14,-16)
+	town.player.camera.global_position=Vector3(-4,1.6,-17)
+	town.player.camera.look_at(Vector3(-4,1.5,-20))
+	for i in 49:
+		town.advance_time(.1)
+		town.exploration.advance(town,.1)
+	town.player.camera.look_at(town.innkeeper.global_position+Vector3.UP*1.5)
+	for i in 26:
+		town.advance_time(.1)
+		town.exploration.advance(town,.1)
+	for i in 3:await physics_frame
+	town.advance_time(.05)
+	var face=town.innkeeper.global_position+Vector3.UP*1.32
+	await shot("03-reach",town.player.global_position+Vector3.UP*1.46+(town.player.global_position-town.innkeeper.global_position).normalized()*.95,face)
+	if not town.request_interaction("seal"):push_error("Missing seal")
+	await shot("04-seal",town.player.global_position+Vector3.UP*1.46+(town.player.global_position-town.innkeeper.global_position).normalized()*.95,face)
 	town.queue_free()
 	await process_frame
 	quit()

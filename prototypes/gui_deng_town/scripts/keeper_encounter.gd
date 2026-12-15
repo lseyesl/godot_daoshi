@@ -70,8 +70,9 @@ func advance(town,delta:float):
 		if is_instance_valid(paper):paper.visible=retreat>.55
 		if retreat<=0.:finish(town)
 		return
-	if not chasing and elapsed>=6.65 and elapsed<12. and watching(town) and clear_path(town):
+	if not chasing and town.exchange.active and town.exchange.elapsed>0. and town.exchange.elapsed<5.3 and watching(town) and clear_path(town):
 		chasing=true
+		town.captions.show("danger",town.chapter.dusk_dialogue[0].event,55)
 		k.play_arrival()
 	if chasing:
 		pursue(town,delta)
@@ -139,6 +140,7 @@ func pursue(town,delta:float):
 	var k=town.innkeeper
 	var p=town.player
 	pursuit+=delta
+	if pursuit>2.:town.captions.clear("danger")
 	var distance:float=p.global_position.distance_to(k.global_position)
 	if not clear_path(town) or distance>16.:
 		hidden+=delta

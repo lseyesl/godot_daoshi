@@ -9,11 +9,15 @@ var pending_exchange:=false
 var previous_cycle:=0
 var checkpoint:={}
 var encounter:=preload("res://scripts/keeper_encounter.gd").new()
+@onready var yard:=preload("res://scripts/yard_lamp.gd").new()
 @onready var tea:=preload("res://scripts/inn_tea.gd").new()
 
 func _ready():
 	Interaction.bind("story_book",KEY_J,JOY_BUTTON_Y)
 	super._ready()
+	item_nodes.old_lantern.get_parent().add_child(yard)
+	yard.global_position=item_nodes.old_lantern.global_position
+	yard.setup(self)
 	regions.inn.anchor.add_child(tea)
 	tea.position=Vector3(-.25,1.045,-1.68)
 	var layer:=CanvasLayer.new()
@@ -33,6 +37,8 @@ func _input(event:InputEvent):
 		get_viewport().set_input_as_handled()
 		return
 	super._input(event)
+	if yard.nearby(self) and (event.is_action_pressed("turn_hill") or event.is_action_pressed("turn_bridge")):
+		yard.turn(self,event.is_action_pressed("turn_hill"))
 
 func can_wait() -> bool:
 	if clock.is_night() or not quest.ready(found) or exploration.rite.released():return false
@@ -57,6 +63,9 @@ func candidate() -> Interaction:
 		choice.hint="灯下有人在等你。"
 	elif choice.selected=="" and not arrived:
 		choice.hint=("Y" if using_gamepad else "J")+"  拆开两道折角的信"
+	if yard.nearby(self):
+		var side:="山墙" if state.run.get("trial_hill",false) else "河岸"
+		choice.hint+="   ← 山墙　→ 河岸　亮面朝"+side
 	return choice
 
 func request_interaction(id:String) -> bool:
@@ -102,6 +111,7 @@ func on_phase_changed(night:bool):
 	refresh_journal()
 
 func advance_time(delta:float):
+	yard.refresh(self)
 	tea.update_heat(self)
 	if encounter.active:exploration.cooldown=maxf(exploration.cooldown,.25)
 	encounter.advance(self,delta)
@@ -164,3 +174,7 @@ func retry_dusk():
 	pending_exchange=true
 	encounter.begin(self)
 	captions.show("retry","他抓住了你的手。再听见名字，别回头。",60)
+
+func mount_lamp():
+	super.mount_lamp()
+	exploration.rite.turn(state.run.get("trial_hill",false))

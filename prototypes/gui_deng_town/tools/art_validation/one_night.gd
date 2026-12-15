@@ -29,7 +29,7 @@ func run():
 	town.player.camera.global_position=Vector3(2.02,1.75,-20.86)
 	town.player.camera.look_at(Vector3(3.22,1.45,-23.55))
 	town.request_interaction("dusk")
-	town.interact("hook")
+
 	for i in 111:
 		town.advance_time(.1)
 		town.exploration.advance(town,.1)
@@ -37,6 +37,26 @@ func run():
 	town.refresh_clock(15.)
 	town.prompt.text=town.candidate().hint
 	await shot("03-greeting")
+	for i in 205:
+		town.advance_time(.1)
+		town.exploration.advance(town,.1)
+	if not town.request_interaction("hook"):push_error("Cannot hang lamp")
+	for hill in [false,true]:
+		town.exploration.rite.turn(hill)
+		for frame in 120:
+			if town.exploration.rite.available(town):break
+			town.advance_time(.1)
+			town.exploration.advance(town,.1)
+		if not town.request_interaction("ring"):push_error("Cannot ring")
+		for i in 80:
+			town.advance_time(.1)
+			town.exploration.advance(town,.1)
+			if i==36:
+				town.prompt.text=town.candidate().hint
+				town.player.camera.global_position=Vector3(5.5,4.1,-26.7)
+				town.player.camera.look_at(Vector3(4.6,.75,-23.0))
+				await shot("07-hill" if hill else "06-bridge")
+	if not town.exploration.rite.released():push_error("Keeper remained")
 	town.queue_free()
 	await process_frame
 	quit()

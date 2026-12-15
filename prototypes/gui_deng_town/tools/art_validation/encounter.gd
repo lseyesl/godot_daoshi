@@ -30,6 +30,10 @@ func run():
 	var cup=town.tea.global_position
 	await shot("01-tea",cup+Vector3(.53,.44,.92),cup+Vector3.UP*.17)
 	town.interact("old_lantern")
+	town.player.position=Vector3(-8.24,.14,-10.98)
+	for hill in [false,true]:
+		town.yard.turn(town,hill)
+		await shot("05-hill" if hill else "05-river",Vector3(-8.24,1.78,-9.1),Vector3(-8.24,1.34,-11.45))
 	town.player.position=Vector3(3.7,.14,-22.6)
 	town.request_interaction("dusk")
 	town.update_hillside_lighting()

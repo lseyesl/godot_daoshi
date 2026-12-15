@@ -7,6 +7,7 @@ signal event_played(zone: Node3D)
 @export var automatic := true
 @export_range(0.,1.,.01) var daylight := 1.
 @export_range(.02,4.,.01) var fade_seconds := .42
+@export var events_enabled := true
 @export var event_seed := 617
 @export_range(0.,90.,.1) var first_delay := 9.
 @export var interval := Vector2(12.,23.)
@@ -54,7 +55,8 @@ func advance(at: Vector3, day: float, delta: float) -> void:
 		if is_instance_valid(zone) and zone.is_inside_tree() and zone.kind==Zone.Kind.ROOM:
 			shelter = maxf(shelter,zone.weight(at))
 	var blend := 1.-exp(-delta/maxf(.02,fade_seconds))
-	_wait -= delta
+	if events_enabled:
+		_wait -= delta
 	var candidates: Array[Zone] = []
 	var slot := 0 if daylight>=.5 else 1
 	for zone in zones:
@@ -62,7 +64,7 @@ func advance(at: Vector3, day: float, delta: float) -> void:
 			continue
 		var weight := zone.weight(at)
 		if zone.kind==Zone.Kind.EVENT:
-			if _wait<=0. and weight>.5 and zone.voices[slot].stream:
+			if events_enabled and _wait<=0. and weight>.5 and zone.voices[slot].stream:
 				candidates.append(zone)
 		else:
 			zone.mix_loop(shelter if zone.kind==Zone.Kind.INDOOR else weight,daylight,shelter,blend)

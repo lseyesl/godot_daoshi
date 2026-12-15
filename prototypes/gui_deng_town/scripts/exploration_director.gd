@@ -1,0 +1,100 @@
+extends RefCounted
+## Scene-specific pacing. Quest progression never waits on an optional sighting.
+var bridge := preload("res://scripts/bridge_echo.gd").new()
+var active_ghost: Node3D
+var cooldown := 0.
+var focus := ""
+
+func reset(town) -> void:
+	bridge.clear(town)
+	bridge.spent = false
+	bridge.remember(town)
+	active_ghost = null
+	cooldown = 0.
+	focus = ""
+	town.threshold.stop()
+	town.soundscape.mixer.events_enabled = true
+
+func phase(town, night: bool) -> void:
+	if town.innkeeper.night_active!=night:
+		active_ghost = null
+		cooldown = 0.
+	if not night:
+		bridge.clear(town)
+		town.court_echo.clear()
+		town.court_echo.spent = false
+	for ghost in town.apparitions.get_children():
+		ghost.set_night_active(night)
+	town.innkeeper.set_night_active(night)
+
+func priority(town, id: StringName) -> int:
+	match id:
+		&"PaperArtisan": return 3 if town.found.has("letter") else 0
+		&"PaperEffigy": return 1
+		&"FerryWorker": return 3 if town.ritual_done else 0
+		&"RiverLight": return 1
+		&"TempleKeeper": return 2
+	return 0
+
+func _sightings(town, delta: float, allowed: bool) -> void:
+	var p = town.player
+	if active_ghost:
+		active_ghost.advance(p.global_position,p.camera,delta)
+		if active_ghost.seen or not active_ghost.night_active:
+			active_ghost = null
+			cooldown = 4.
+		return
+	if not allowed or cooldown>0.:
+		return
+	var keeper = town.innkeeper
+	var heard: bool = keeper.started
+	keeper.advance(p.global_position,p.camera,delta)
+	if keeper.started and not heard:
+		cooldown = 3.
+		return
+	var best := -1
+	for ghost in town.apparitions.get_children():
+		var rank := priority(town,ghost.name)
+		if rank<=best or ghost.seen or not ghost.night_active:
+			continue
+		if ghost.can_be_seen(p.global_position,p.camera):
+			best = rank
+			active_ghost = ghost
+	if active_ghost:
+		active_ghost.advance(p.global_position,p.camera,delta)
+
+func advance(town, delta: float) -> void:
+	cooldown = maxf(0.,cooldown-delta)
+	var clock = town.clock
+	var returning: bool = town.inner.age>=0.
+	var reserved: bool = returning or town.inner.message_time>0. or clock.evening_drum.playing or clock.morning_bell.playing
+	if not returning:
+		var was_reading: bool = town.echo_time>=0.
+		town.advance_echo(delta)
+		if was_reading and town.echo_time<0.:
+			cooldown = maxf(cooldown,2.)
+		town.court_echo.advance(delta,town.player,clock)
+	var ledger: bool = town.echo_time>=0.
+	var court: bool = town.court_echo.elapsed>=0.
+	var free_slot: bool = not (reserved or ledger or court)
+	var crossing: bool = bridge.elapsed>=0.
+	bridge.advance(town,delta,free_slot and not active_ghost and cooldown<=0.)
+	if crossing and bridge.spent and bridge.elapsed<0.:
+		cooldown = 2.
+	crossing = bridge.elapsed>=0.
+	if clock.is_night() and not returning:
+		_sightings(town,delta,free_slot and not crossing)
+	focus = ""
+	if reserved: focus = "ritual"
+	elif ledger: focus = "ledger"
+	elif court: focus = "court"
+	elif crossing: focus = "bridge"
+	elif active_ghost: focus = str(active_ghost.name)
+	town.soundscape.mixer.events_enabled = focus.is_empty() and cooldown<=0.
+	var target := 0.
+	if not returning:
+		if town.player.unease or court: target = 1.
+		elif crossing: target = .45+.5*smoothstep(0.,3.6,bridge.elapsed)
+		elif active_ghost: target = .75
+		elif clock.is_night() and town.arrived: target = .10+.04*town.found.size()
+	town.tension = move_toward(town.tension,target,delta*(1.8 if target>town.tension else .38))

@@ -203,3 +203,21 @@ godot --headless --script tests/art_review.gd
 godot --resolution 1280x800 --script tools/art_validation/capture.gd -- /tmp/art-base bridge upper day-night review=
 godot --resolution 1280x800 --script tools/art_validation/capture.gd -- /tmp/art-after bridge upper day-night review=/tmp/art-base
 ```
+
+## 序章事件导演
+
+`scripts/exploration_director.gd` 在游戏层协调账簿回声、桥灯、水边与纸扎铺亡魂、内院回声和轮回。时钟与调查目标仍沿用原来的控制器。事件期间可以转身、离开或继续任务。
+
+- 夜间挂好灯后，走到桥头 4.8 米内。白天挂灯可以入夜再来。待暮鼓和账簿回声让出时间，七个湿鞋印依次爬上桥面，步子越来越急，最后一声落在桥下。桥灯和灯罩一同暗下再恢复。离开 8 米或天亮会清理现场。第一步之前离开可以重试，第一步出现后本轮不再重复。
+- 掌柜夜间仍在桥边等灯。其他亡魂先检查距离、视野和遮挡，同一时刻只安排一个短暂显形。两者同时可见时，拿到字条会让女匠优先于纸人，挂灯后船工优先于水面灯影。显形结束间隔四秒。剧情期间暂停环境随机异响，风、水和虫鸣保留。
+- 紧张度随夜间调查、回声和显形升高，结束后逐渐回落，由现有区域调色控制器应用。晨钟不重置调查进度。旧寺牵绳回返后，选姓名的桥柱留下四张浅色名签，选口供则留下一张朱红纸签。只保留本次运行中最近一次拓印。
+- 目前脚印属于叙事演出。桥灯朝向、摇铃选择及掌柜送别仍待制作。
+
+```sh
+godot --headless --fixed-fps 60 --script tests/exploration_director.gd
+godot --resolution 1280x800 --audio-driver Dummy --script tools/art_validation/bridge_replay.gd -- /tmp/bridge-shots
+mkdir -p /tmp/bridge-movie
+godot --fixed-fps 10 --write-movie /tmp/bridge-movie/bridge.png --script tools/art_validation/bridge_replay.gd -- /tmp/bridge-movie movie
+```
+
+复拍工具使用主场景和真实事件逻辑，直接设置线索与时刻，隐藏角色和常规界面。演出视频采用前推的检查机位，正常游玩保留第三人称操控。纸签对照通过两次模拟回返拍摄。

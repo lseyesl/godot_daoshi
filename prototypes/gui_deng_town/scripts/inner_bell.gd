@@ -144,6 +144,7 @@ func return_to_gate(town):
 	tags.show()
 	mallet.hide()
 	town.cycle+=1
+	town.exploration.reset(town)
 	town.arrived=false
 	town.ritual_done=false
 	town.found.clear()

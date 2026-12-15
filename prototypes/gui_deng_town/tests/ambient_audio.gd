@@ -47,6 +47,10 @@ func run():
 	check(birds.volume_db < -18. and birds.volume_db > -32. and indoors.playing,"door transition")
 	mix.advance(mix.position,1.,5.)
 	check(absf(birds.volume_db+32.)<.01 and events.is_empty(),"room loss and day event mask")
+	mix.events_enabled = false
+	mix.advance(mix.position,0.,.05)
+	check(events.is_empty() and insects.playing,"reserved story slot must keep background sound")
+	mix.events_enabled = true
 	mix.advance(mix.position,0.,.2)
 	check(birds.playing and insects.playing and events.size()==1,"crossfade and first event")
 	mix.advance(mix.position,0.,1.)

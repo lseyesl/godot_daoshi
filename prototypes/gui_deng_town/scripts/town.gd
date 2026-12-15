@@ -19,6 +19,7 @@ var found: Dictionary = {}
 var hanging_lantern: Node3D
 var ritual_done := false
 var arrived := false
+var capture_mouse := true
 var prompt := Label.new()
 var journal := Label.new()
 var controls := Label.new()
@@ -43,6 +44,7 @@ var inner=preload("res://scripts/inner_bell.gd").new()
 var hook_light:OmniLight3D
 var cycle:=0
 var tension:=0.
+var exploration := preload("res://scripts/exploration_director.gd").new()
 
 func _ready() -> void:
 	var quarter=preload("res://scripts/old_streets.gd").new()
@@ -87,12 +89,13 @@ func _ready() -> void:
 	Input.joy_connection_changed.connect(on_joy_connection_changed)
 	make_hud()
 	inner.setup(self)
+	exploration.bridge.setup(self)
 	clock.phase_changed.connect(on_phase_changed)
 	set_apparitions_night(clock.is_night())
 	refresh_clock(0.0)
 	update_hillside_lighting()
 	refresh_journal()
-	if not DisplayServer.get_name()=="headless":
+	if capture_mouse and DisplayServer.get_name()!="headless":
 		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
 func has_override(model:MeshInstance3D) -> bool:
@@ -195,9 +198,7 @@ func update_hillside_lighting() -> void:
 	director.apply(town_environment,player.global_position,clock.hour,day,cycle,tension)
 
 func set_apparitions_night(night: bool) -> void:
-	for apparition in apparitions.get_children():
-		apparition.set_night_active(night)
-	innkeeper.set_night_active(night)
+	exploration.phase(self,night)
 
 func on_phase_changed(night: bool) -> void:
 	set_apparitions_night(night)
@@ -371,21 +372,16 @@ func advance_echo(delta:float):
 
 func _physics_process(delta: float) -> void:
 	inner.advance(self,delta)
-	advance_echo(delta)
-	tension=move_toward(tension,1. if player.unease or court_echo.elapsed>=0. else 0.,delta*1.8)
 	$Valley.check_bounds(player)
 	if not arrived and player.position.z < $Valley.SOUTH_BANK:
 		arrived = true
 		refresh_journal()
 	if inner.age<0. and (arrived or clock.hour < 17.5 or clock.is_night()):
 		clock.advance(delta)
-	if inner.age<0.:court_echo.advance(delta,player,clock)
+	exploration.advance(self,delta)
 	refresh_clock(delta)
 	update_hillside_lighting()
 	soundscape.mixer.advance(player.global_position + Vector3.UP * 1.4, float(not clock.is_night()), delta)
-	innkeeper.advance(player.global_position, player.camera, delta)
-	for apparition in apparitions.get_children():
-		apparition.advance(player.global_position, player.camera, delta)
 	target=choose_target()
 	var interact_button := "X" if using_gamepad else "E"
 	if target in inner.ACTIONS:

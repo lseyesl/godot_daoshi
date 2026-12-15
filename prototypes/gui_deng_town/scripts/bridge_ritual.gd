@@ -15,7 +15,7 @@ var prints: Array[MeshInstance3D] = []
 var steps := 0
 var caption := ""
 var cord: MeshInstance3D
-var drop := Vector3(3.54,.13,-23.10)
+var drop:Vector3
 const AUDIO := preload("res://scripts/town_audio.gd")
 
 func active() -> bool:
@@ -54,6 +54,7 @@ func lettering(parent: Node3D, text: String, size: float, color: Color) -> void:
 	parent.add_child(ink)
 
 func setup(town, bridge) -> void:
+	drop = town.anchors.point("bridge.hook",Vector3(-.44,-2.52,.48))
 	bell = AUDIO.emitter(town,"Handbell",bridge.ORIGIN+Vector3.UP*1.35,16.,4.)
 	bell.volume_db = -7.
 	tones = [tone(true),tone(false)]
@@ -78,8 +79,8 @@ func setup(town, bridge) -> void:
 		var mark := MeshInstance3D.new()
 		mark.mesh = bridge.sole(1. if i%2 else -1.)
 		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		town.add_child(mark)
-		mark.position = Vector3(3.46-i*.54,.04,-22.52-.037*i+(.13 if i%2 else -.13))
+		bridge.span.add_child(mark)
+		mark.position = Vector3(-.14-i*.54,.04,-1.27-.037*i+(.13 if i%2 else -.13))
 		mark.rotation.y = PI-.065
 		mark.hide()
 		prints.append(mark)
@@ -104,7 +105,7 @@ func mount(town, bridge) -> void:
 
 func grip(town, weight: float) -> void:
 	var visual = town.innkeeper.visual
-	var hook: Vector3 = town.markers.get_node("ritual_hook").global_position
+	var hook: Vector3 = town.anchors.point("bridge.hook")
 	if not visual or not visual.reach_hand("left",hook,weight) or visual.socket_index("left_hand")<0:
 		cord.hide()
 		return

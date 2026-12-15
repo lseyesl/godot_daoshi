@@ -15,10 +15,19 @@ const ITEM_SOUNDS := {"ledger": AUDIO.LEDGER, "letter": AUDIO.LETTER, "old_lante
 @onready var innkeeper = $InnkeeperSpawn
 var player: CharacterBody3D
 var item_nodes: Dictionary = {}
-var found: Dictionary = {}
+var anchors := preload("res://addons/story_runtime/anchors.gd").new()
+var state := preload("res://addons/story_runtime/state.gd").new()
+var found:Dictionary:
+	get:
+		if not state.run.has("items"):state.run.items = {}
+		return state.run.items
 var hanging_lantern: Node3D
-var ritual_done := false
-var arrived := false
+var ritual_done:bool:
+	get:return state.run.get("lamp",false)
+	set(value):state.run.lamp = value
+var arrived:bool:
+	get:return state.run.get("arrived",false)
+	set(value):state.run.arrived = value
 var capture_mouse := true
 var prompt := Label.new()
 var journal := Label.new()
@@ -42,11 +51,18 @@ var desk_light:OmniLight3D
 var director=preload("res://addons/lighting_director/director.gd").new()
 var inner=preload("res://scripts/inner_bell.gd").new()
 var hook_light:OmniLight3D
-var cycle:=0
+var cycle:int:
+	get:return state.memory.get("cycle",0)
+	set(value):state.memory.cycle = value
 var tension:=0.
 var exploration := preload("res://scripts/exploration_director.gd").new()
 
 func _ready() -> void:
+	anchors.scan(self)
+	if not anchors.require(["town.spawn","bridge.hook","bridge.span","temple.bell","temple.drum","temple.hide","inn.room"]):
+		push_error(str(anchors.errors))
+		set_physics_process(false)
+		return
 	var quarter=preload("res://scripts/old_streets.gd").new()
 	hillside.ground_banks($Valley)
 	quarter.name="Terraces"
@@ -74,7 +90,7 @@ func _ready() -> void:
 		item_nodes[node.get_meta("collect")]=node
 	player=PLAYER.new()
 	player.name="Player"
-	player.position=markers.get_node("spawn").position
+	player.position=to_local(anchors.point("town.spawn"))
 	player.spawn=player.position
 	add_child(player)
 	if $Valley.terrain:
@@ -336,12 +352,12 @@ func choose_target() -> String:
 		if distance<best and visible_from_player(at):
 			nearest=key
 			best=distance
-	var hook: Vector3=markers.get_node("ritual_hook").global_position
+	var hook: Vector3=anchors.point("bridge.hook")
 	var rite = exploration.rite
 	if rite.stage==rite.Stage.RELEASED and visible_from_player(rite.drop):
 		return "token"
-	if player.global_position.distance_to(Vector3(hook.x,0,hook.z))<1.6:
-		if visible_from_player(Vector3(hook.x,1.55,hook.z)):
+	if player.global_position.distance_to(hook-Vector3.UP*2.65)<1.6:
+		if visible_from_player(hook-Vector3.UP*1.1):
 			if not ritual_done:return "hook"
 			if rite.stage==rite.Stage.READY:return "ring"
 	return nearest
@@ -367,7 +383,7 @@ func interact(key: String) -> void:
 			echo_caption.text="续住。" if cycle>0 else "末页写着沈照。往前翻一页，还是沈照。"
 	elif key=="hook" and found.size()==ITEMS.size() and not ritual_done:
 		hanging_lantern=LANTERN.instantiate()
-		hanging_lantern.position=markers.get_node("ritual_hook").position
+		hanging_lantern.transform=global_transform.affine_inverse()*anchors.frame("bridge.hook")
 		add_child(hanging_lantern)
 		hook_light=point_light(hanging_lantern.position-Vector3.UP*.22,Color("#ffd082"),2.15,5.3)
 		ritual_done=true

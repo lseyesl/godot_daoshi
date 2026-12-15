@@ -3,7 +3,8 @@ extends RefCounted
 const FOOT := preload("res://assets/foley/creak.ogg")
 const WOOD := preload("res://scripts/player.gd").STEPS
 const BEATS := [.75,1.39,1.96,2.45,2.88,3.26,3.61]
-const ORIGIN := Vector3(3.98,0.,-22.5)
+var ORIGIN:Vector3
+var span:Node3D
 var elapsed := -1.
 var count := 0
 var spent := false
@@ -18,29 +19,31 @@ var mount := Node3D.new()
 var memory_tags := Node3D.new()
 
 func setup(town) -> void:
+	span = town.anchors.at("bridge.span")
+	ORIGIN = span.to_global(Vector3(.38,0,-1.25))
 	step = town.AUDIO.emitter(town,"CrossingSteps",ORIGIN,14.,4.)
 	splash = town.AUDIO.emitter(town,"BridgeCreak",ORIGIN,15.,5.)
 	splash.stream = FOOT
 	splash.volume_db = -9.
-	town.add_child(memory_tags)
+	span.add_child(memory_tags)
 	memory_tags.name = "BridgeMemory"
-	town.add_child(mount)
+	span.add_child(mount)
 	mount.name = "TagMount"
-	piece(mount,Vector3(3.64,2.32,-23.31),Vector3(.09,.046,.78),Color("663d24"))
+	piece(mount,Vector3(.04,2.32,-2.06),Vector3(.09,.046,.78),Color("663d24"))
 	mount.hide()
-	var deck = town.get_node("Town/GroundAndWater/bridge_span/Visual")
+	var deck = span.get_node("Visual")
 	var surface: TriangleMesh = deck.mesh.generate_triangle_mesh()
 	var inverse: Transform3D = deck.global_transform.affine_inverse()
 	for i in BEATS.size():
 		var side := 1. if i%2==0 else -1.
-		var p := ORIGIN+Vector3(.14+i*.50,0.,side*.125)
+		var p := ORIGIN+span.global_basis*Vector3(.14+i*.50,0.,side*.125)
 		var hit := surface.intersect_segment(inverse*(p+Vector3.UP*3.),inverse*(p+Vector3.DOWN))
 		if hit.is_empty():
 			push_error("Missing bridge tread "+str(i))
 			continue
 		var up: Vector3 = (inverse.basis.transposed()*hit.normal).normalized()
 		if up.y<0.:up = -up
-		var along := Vector3.RIGHT.slide(up).normalized()
+		var along := span.global_basis.x.slide(up).normalized()
 		var mark := MeshInstance3D.new()
 		mark.name = "WetPrint%d"%i
 		mark.mesh = sole(side)
@@ -107,7 +110,7 @@ func remember(town) -> void:
 	for i in number:
 		var length := .34+.036*(i%2) if names else .51
 		var width := .092 if names else .175
-		var pos := Vector3(3.634,2.32-length*.5,-23.23+(i-1.5)*.123 if names else -23.23)
+		var pos := Vector3(.034,2.32-length*.5,-1.98+(i-1.5)*.123 if names else -1.98)
 		var tag := piece(memory_tags,pos,Vector3(.012,length,width),Color("e7cc94") if names else Color("a92b20"))
 		tag.rotation.x = -.057+.032*i
 		for j in 4:

@@ -1,8 +1,9 @@
 extends RefCounted
 ## Gameplay state belongs to the active run. The clock's ordinary dawn never
 ## changes inventory or calls return_to_gate().
-const WEST=Vector3(120.45,33.17,-30.62)
-const EAST=Vector3(120.45,33.22,-23.54)
+var WEST:Vector3
+var EAST:Vector3
+var bell_frame:Transform3D
 const ACTIONS={"drum":"归还鼓槌","names":"拓下四人的姓名","words":"拓下那一夜的口供","rope":"牵动内绳"}
 var cord:Node3D
 var tags:Node3D
@@ -32,10 +33,14 @@ func piece(node,pos,size,tint,angle:=0.):
 	shape.rotation.z=angle
 
 func setup(town):
+	WEST=town.anchors.point("temple.drum",Vector3(1.08,1.17,0)/.84)
+	EAST=town.anchors.point("temple.bell",Vector3(-1.24,1.22,0)/.84)
+	bell_frame=town.anchors.frame("temple.bell").orthonormalized()
 	cord=Node3D.new()
 	cord.name="InnerRope"
 	town.add_child(cord)
-	cord.position=EAST
+	cord.global_position=EAST
+	cord.global_basis=bell_frame.basis*Basis(Vector3.UP,PI/2.)
 	cord.hide()
 	piece(cord,Vector3(0,.71,0),Vector3(.054,1.83,.054),"9b442c")
 	for k in 5:piece(cord,Vector3(0,-.12+k*.04,0),Vector3(.104,.034,.104),"c69852")
@@ -85,7 +90,7 @@ func target(town)->String:
 	if not armed:return "drum" if town.visible_from_player(WEST) else ""
 	if not town.visible_from_player(EAST):return ""
 	if not imprint.is_empty():return "rope"
-	return "names" if town.player.position.x<EAST.x else "words"
+	return "names" if (town.player.global_position-EAST).dot(bell_frame.basis.z)>0. else "words"
 
 func say(town,text):
 	hint=text
@@ -143,7 +148,8 @@ func return_to_gate(town):
 	cord.hide()
 	tags.show()
 	mallet.hide()
-	town.cycle+=1
+	town.state.memory.imprint=memory
+	town.state.reset_cycle()
 	town.exploration.reset(town)
 	town.arrived=false
 	town.ritual_done=false
@@ -159,11 +165,12 @@ func return_to_gate(town):
 	town.desk_light.light_energy=1.1
 	town.player.unease=false
 	town.tension=0.
-	town.clock.hour=town.clock.starting_hour
+	town.clock.hour=fposmod(town.clock.starting_hour,24.)
 	town.clock.evening_drum.stop()
 	town.clock.morning_bell.stop()
 	town.phase_notice=0.
 	town.set_apparitions_night(false)
+	town.set_apparitions_night(town.clock.is_night())
 	town.court_echo.clear()
 	town.court_echo.spent=false
 	var p=town.player

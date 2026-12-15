@@ -228,3 +228,7 @@ godot --fixed-fps 10 --write-movie /tmp/bridge-movie/bridge.png --script tools/a
 ## 角色换模
 
 F6 打开 [角色试装台](examples/character_swap.tscn)，左右选择沈照、掌柜、船工、女匠或守殿人，上下切换动作，M 或手柄 Y 切换原版与短步动作库，空格暂停，鼠标拖动转身。角色配置位于 `characters/`，详见 [Character System 2.0](addons/character_system/README.md)。运行时调用 `player.switch_profile(profile, motion)` 或 `player.switch_motion(motion)`，四名人形鬼魂通过 `visual.switch_profile(profile)` 换模。角色外观选择不写入跨进程存档。
+
+## 剧情运行时
+
+独立插件见 [Story Runtime](addons/story_runtime/README.md)，[架构计划](../../docs/architecture/story-runtime.md)。在工程根目录执行 `godot --headless --fixed-fps 60 --script tests/story_runtime.gd` 验证场景挂点、状态作用域和夜间回门。

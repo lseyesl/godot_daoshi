@@ -22,7 +22,7 @@ var daylight:=0.
 
 func setup(town,materials):
 	caption=town.echo_caption
-	face=town.clock.get_node("DrumPavilion/Drum/FrontHide")
+	face=town.anchors.at("temple.hide")
 	rest=face.position
 	step=AUDIO.emitter(town,"FootfallBehind",Vector3.ZERO,9.,2.)
 	drum=AUDIO.emitter(town,"WestEcho",town.to_local(face.global_position),17.,4.)
@@ -62,11 +62,12 @@ func advance(delta:float,player,clock):
 		spent=false
 		return
 	var pos=player.global_position
+	var local_pos=Vector3(129,32,-27)+Basis(Vector3.UP,-PI/2.)*clock.to_local(pos)
 	if elapsed<0.:
-		if spent or not ENTRY.has_point(pos) or clock.evening_drum.playing:return
+		if spent or not ENTRY.has_point(local_pos) or clock.evening_drum.playing:return
 		spent=true
 		elapsed=0.
-	if not COURT.has_point(pos):
+	if not COURT.has_point(local_pos):
 		clear()
 		return
 	elapsed+=delta

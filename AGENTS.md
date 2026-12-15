@@ -37,3 +37,7 @@
 ## 项目技能
 
 按任务选用 `.agents/skills/` 下的技能，并在使用前阅读对应的 `SKILL.md`。技能通过相对软链接指向同级检出的 `lseyesl/skills` 仓库，依赖 `godot_daoshi/` 和 `skills/` 并列放置。
+
+## 剧情运行时
+
+- 六阶段方案见 `docs/architecture/story-runtime.md`。通用脚本在工程 `addons/story_runtime/`，关卡数据在 `story/`。主镇使用 `scenes/inn_quarter.tscn`。增加交互地点先注册稳定 anchor_id，避免直接依赖节点名或世界坐标。运行时状态按临时、本轮、跨轮和永久划分。普通天亮不得清除线索。

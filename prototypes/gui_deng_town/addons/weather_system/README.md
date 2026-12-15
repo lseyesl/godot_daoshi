@@ -1,4 +1,4 @@
-# Weather System 1.0.0
+# Weather System 1.1.0
 
 将本目录原样复制到 Godot 4.7.2 工程的 addons，在项目设置中启用 Weather System，添加 WeatherSystem 节点。运行场景后生效。只有相机也能显示风偏雨丝并播放原创合成雨声。按原路径保留两个 Ogg 文件，若导出时只打包选中场景，请把音轨显式赋给 outdoor_sound 和 sheltered_sound。
 
@@ -10,6 +10,7 @@
 - listener_path 选角色节点，留空时跟随相机。volume_db 为音量上限，sound_enabled 控制开关。自定义声音建议预先开启循环。rain.ogg 和 eaves.ogg 是本项目用滤波噪声、衰减振荡和随机落滴合成的 16 秒立体声循环，无外部采样。
 - environment_path 指向 WorldEnvironment。运行时复制环境，以初始雾密度为基准叠加 added_fog，退出时恢复原资源。一个环境只绑定一个天气控制器。
 - rivers 填入 RiverWater 1.3 的节点路径数组。近景雨纹和角色落水波纹可叠加。雨纹、石面溅点和雨幕分别程序化生成，无逐滴物理碰撞或流体求解。
+- waterfalls 填入 ProceduralWaterfall 的节点路径数组。天气节点就绪时收集目标，逐帧传递当前雨势，退出时重置为晴天水量。可留空。
 - 上述路径在场景启动时读取。天气强度可从脚本直接设置，例如 `$Weather.target_rain = 0.75`。自动回放时先 set_process(false)，再按固定小步长调用 advance(delta)。
 
 完整演示见 examples/inn_walk.tscn。数字键 1、2、3 或手柄方向键左、下、右分别设置停雨、小雨、大雨。

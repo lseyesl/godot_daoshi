@@ -215,7 +215,8 @@ func update_hillside_lighting() -> void:
 	var day: float = clock.daylight()
 	weather.lighting(day)
 	court_echo.lighting(day)
-	hillside.curtain.set_shader_parameter("daylight",day)
+	for sheet in hillside.waterfalls:
+		sheet.daylight = day
 	for water in [$Valley.main_river, $Valley.tributary] + hillside.channels:
 		if not is_equal_approx(water.daylight, day):
 			water.daylight = day

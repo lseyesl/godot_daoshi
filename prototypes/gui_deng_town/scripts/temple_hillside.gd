@@ -1,7 +1,8 @@
 extends "res://scripts/landscape_builder.gd"
 const RIVER = preload("res://addons/river_water/river.gd")
 var channels := []
-var curtain := ShaderMaterial.new()
+const FALL = preload("res://addons/procedural_waterfall/waterfall.gd")
+var waterfalls: Array[FALL] = []
 const ROCK = preload("res://addons/procedural_rocks/rock.gd")
 
 @onready var lanterns: Array[OmniLight3D] = [$TrailheadLight, $CreekLight, $LandingLight]
@@ -55,7 +56,6 @@ func _process(delta: float) -> void:
 		lanterns[index].light_energy = steady_energy[index] * (1.0 + wavering)
 
 func channel():
-	curtain.shader=preload("res://terrain/curtain.gdshader")
 	for reach in [[0,2],[3,5],[6,14]]:
 		var creek=RIVER.new()
 		creek.name="TempleBrook%d"%reach[0]
@@ -142,6 +142,9 @@ func ground_banks(land):
 		bank_mesh.name="FallBank%d"%i
 		bank_mesh.mesh=bank.commit()
 		add_child(bank_mesh)
+		var sheet = waterfalls[0 if i==3 else 1]
+		sheet.obstacles.assign([sheet.get_path_to(bank_mesh)])
+		sheet.rebuild()
 
 # Use the rendered heightfield, which is steeper here than the trail profile.
 func far_bank(land,bank:SurfaceTool,index:int):
@@ -294,75 +297,16 @@ func add_bank_rock(land,bank:SurfaceTool,stones:RandomNumberGenerator,kind:int,p
 		bank.set_color(data[Mesh.ARRAY_COLOR][i]*Color(shade,shade,shade))
 		bank.add_vertex(tr*vertices[i])
 
-# Split at the lip, then spread into overlapping ballistic streams over the pool.
 func cascade(a:Vector3,b:Vector3,upper:bool):
-	var st=SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_material(curtain)
-	var jets=[[-1.94,.58,.78],[-1.13,1.05,.94],[.12,1.68,1.12],[1.68,.88,.83]]
-	if not upper:jets=[[-1.58,1.32,1.03],[-.26,1.5,1.22],[1.02,.81,.88],[1.96,.55,1.05]]
-	for k in jets.size():
-		var jet=jets[k]
-		var previous=[]
-		for j in 29:
-			var t=j/28.
-			var row=[]
-			for h in 10:
-				var u=h/9.
-				var v=(u-.5)*jet[1]
-				var p=a
-				var travel=lerpf(jet[2],1.14,t*t)+.085*sin(7.*v+k)
-				p.x+=.08-(a.x-b.x)*t*travel-.105*sin(12.*v+4.*k+t*5.)
-				p.z+=.19*t*sin(5.*t+2.7*k)
-				p.y+=.026-(a.y-b.y+.25)*t*t
-				p.z+=jet[0]*(1.+.17*t*t)+v*(1.+.58*t*t)+.08*sin(k+t*7.)
-				row.append([p,Vector2(u,t)])
-				if j>0 and h>0:
-					for pt in [previous[h-1],previous[h],row[h],previous[h-1],row[h],row[h-1]]:
-						st.set_uv(pt[1])
-						st.set_uv2(Vector2(k*8.1,0))
-						st.add_vertex(pt[0])
-			previous=row
-	var pool=b+Vector3(-.73,.086,0)
-	for v in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN]:
-		st.set_uv(v)
-		st.set_uv2(Vector2(0,1))
-		st.add_vertex(pool+Vector3((v.x-.5)*4.8,0,(v.y-.5)*6.7))
-	# Soft fans of impact spray face downstream. The rear layer follows the pool edge.
-	for layer in 3:
-		var origin=pool+Vector3(-.42*layer,.02,(layer-1)*.87)
-		var width=5.7-.68*layer
-		for uv in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.DOWN]:
-			st.set_uv(uv)
-			st.set_uv2(Vector2(layer*3.14,2))
-			st.add_vertex(origin+Vector3(-uv.y*.63,uv.y*(2.65-layer*.46),(uv.x-.5)*width))
-	var sheet=MeshInstance3D.new()
-	sheet.name="UpperFalls" if upper else "LowerFalls"
-	sheet.mesh=st.commit()
-	sheet.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var sheet = FALL.new()
+	sheet.name = "UpperFalls" if upper else "LowerFalls"
+	sheet.position = a
+	sheet.rotation.y = -PI*.5
+	sheet.drop_height = a.y-b.y
+	sheet.reach = a.x-b.x
+	sheet.stream_seed = 946 if upper else 949
 	add_child(sheet)
-	var spray=CPUParticles3D.new()
-	spray.amount=155
-	spray.lifetime=.84
-	spray.preprocess=1.
-	spray.emission_shape=CPUParticles3D.EMISSION_SHAPE_BOX
-	spray.emission_box_extents=Vector3(.64,.05,2.38)
-	spray.direction=Vector3(-.4,1,0)
-	spray.spread=46.
-	spray.initial_velocity_min=2.6
-	spray.initial_velocity_max=5.4
-	spray.scale_amount_min=.018
-	spray.scale_amount_max=.055
-	var drop=SphereMesh.new()
-	drop.radial_segments=5
-	drop.rings=2
-	var white=StandardMaterial3D.new()
-	white.albedo_color=Color("daeeeb")
-	drop.material=white
-	spray.mesh=drop
-	spray.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(spray)
-	spray.position=pool
+	waterfalls.append(sheet)
 
 # A shared cross-section at each turn prevents vertical seams between ramps.
 func trail_collision(centers):

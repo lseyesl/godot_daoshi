@@ -7,6 +7,7 @@ const COUNT := 5800
 @export_node_path("Node3D") var listener_path: NodePath
 @export_node_path("WorldEnvironment") var environment_path: NodePath
 @export var rivers: Array[NodePath] = []
+@export var waterfalls: Array[NodePath] = []
 @export_range(0.,1.) var target_rain := 0.0
 @export_range(0.,1.) var initial_water := 0.0
 @export_range(0.1,60.) var transition_seconds := 4.0
@@ -39,9 +40,9 @@ func _ready() -> void:
 	_field = get_node_or_null(field_path) as Node3D
 	_listener = get_node_or_null(listener_path) as Node3D
 	_world = get_node_or_null(environment_path) as WorldEnvironment
-	for path in rivers:
+	for path in rivers + waterfalls:
 		var river := get_node_or_null(path)
-		if river and river.has_method("set_rain"):
+		if river and river.has_method("set_rain") and not _channels.has(river):
 			_channels.append(river)
 	if _world and _world.environment:
 		_original = _world.environment

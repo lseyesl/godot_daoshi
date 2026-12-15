@@ -153,3 +153,14 @@ godot --resolution 896x560 --script tools/art_validation/weather.gd -- /tmp/rain
 后两条需要图形显示。movie 输出每秒 8 帧共 96 张画面，压缩了天气变化时间。测试画面隐藏角色，独立实走工程中角色可操作。
 
 用 `godot --headless --script tests/weather_close.gd` 模拟播放雨声时正常关窗。Godot 4.7.2 的 --quit-after 会直接终止场景，绕过关窗信号，在音轨播放期间可能输出资源占用警告。正常关窗会先停止音轨，等待混音器释放后退出。
+
+## 程序化瀑布 1.0
+
+旧寺上瀑、下瀑沿用溪流控制点和昼夜调色，水帘由 addons/procedural_waterfall 生成。岸石生成后重新计算撞击点。主镇保留原天气，独立样板使用 Weather System 1.1 展示雨势变化。运行 examples/waterfall.tscn，按 1、2、3 或手柄 X、Y、B 切换雨量，空格或手柄 A 看撞岩近景。参数限制见 addons/procedural_waterfall/README.md。
+
+```sh
+godot --headless --fixed-fps 60 --script tests/waterfall.gd
+godot --resolution 1280x800 --script tools/art_validation/capture.gd -- /tmp/town-falls falls upper pool day-night
+godot --resolution 1120x700 --script tools/art_validation/waterfall.gd -- /tmp/falls
+godot --fixed-fps 8 --resolution 896x560 --script tools/art_validation/waterfall.gd -- /tmp/falls-frames movie
+```

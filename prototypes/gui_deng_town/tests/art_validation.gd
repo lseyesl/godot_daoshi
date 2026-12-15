@@ -95,6 +95,7 @@ func run():
 	check(slope.bank_samples.size()>500 and gaps==0,"Waterfall bank base gaps: %d"%gaps)
 	for name in ["UpperFalls","LowerFalls"]:
 		var mesh=slope.get_node(name).mesh
+		check(not slope.get_node(name).impacts.is_empty(),name+" missing rock contact")
 		var effects=mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
 		var kinds={}
 		for uv in effects:kinds[int(uv.y)]=true

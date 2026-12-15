@@ -308,3 +308,16 @@ func scatter_outline(target: Node3D) -> PackedVector2Array:
 		var v := tr*Vector3(pt.x,0,pt.y)
 		poly.append(Vector2(v.x,v.z))
 	return poly
+
+## Contact follows the wall plates, not the much wider circulation exclusion.
+func environment_shapes(target: Node3D) -> Array:
+	var tr := target.global_transform.affine_inverse()*global_transform
+	var x := bays*bay_width*0.5
+	var z := depth*0.5
+	var gap := bay_width*0.5 if open_door and not exterior_only else 0.0
+	var wall := PackedVector2Array()
+	for point in [Vector3(-gap,0,z),Vector3(-x,0,z),Vector3(-x,0,-z),
+			Vector3(x,0,-z),Vector3(x,0,z),Vector3(gap,0,z)]:
+		var p: Vector3 = tr*point
+		wall.append(Vector2(p.x,p.z))
+	return [{"kind":"wall","points":wall},{"kind":"shelter","points":wall.slice(1,5)}]

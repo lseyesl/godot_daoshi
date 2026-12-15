@@ -1,4 +1,4 @@
-# ProceduralBuilding 2.1.0
+# ProceduralBuilding 2.2.0
 
 把目录放到 Godot 4.7.2 工程的 addons，在插件页启用 Procedural Building。添加 ProceduralBuilding，原点为首层地坪中心，正面朝 +Z。Style 控制建筑构件。选择类型后按 Apply dimensions 套用推荐尺寸，可继续手调。按钮会覆盖已有尺寸。
 
@@ -16,3 +16,5 @@
 - timber 与 plaster 可替换材质。batch_geometry 将同材质方形构件合批，碰撞独立。推荐世界空间三平面纹理。自定义窗和手放子节点不参与合批。kit.gd 的 collect 可读取原场景网格。
 - 可添加 ProceduralRoof 直接子节点并启用其 auto_fit，手动指定屋顶形式。仅保存参数和手工节点，重新打开时生成预览。完整示例见 examples/abandoned_inn.tscn。
 建筑 2.1 支持同级散布节点读取含前廊和入口净空的轮廓，尺寸或位置更新后通知散布节点。
+
+2.2 提供独立于散布净空的墙脚和遮雨轮廓，自动跳过正门。

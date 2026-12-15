@@ -130,3 +130,12 @@ godot --resolution 1280x800 --script tools/art_validation/inn_kit.gd -- /tmp/inn
 godot --headless --fixed-fps 60 --script tests/street_kit.gd
 godot --resolution 1280x800 --script tools/art_validation/street_kit.gd -- /tmp/street-kit
 ```
+
+## 环境影响 1.0
+
+在 examples/abandoned_inn.tscn 选择 Influence，调整 Rain、Bank Reach 和 View，移动子节点改变积水或遮雨位置。材质和苔藓共享影响图，参考 addons/environment_influence/README.md。旧镇保留原有区域参数，复用排水沟栅格化函数。
+
+```sh
+godot --headless --fixed-fps 60 --script tests/environment_influence.gd
+godot --resolution 1280x800 --script tools/art_validation/influence.gd -- /tmp/field
+```

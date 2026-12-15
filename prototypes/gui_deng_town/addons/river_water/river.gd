@@ -190,3 +190,8 @@ func scatter_outline(target: Node3D) -> PackedVector2Array:
 	right.reverse()
 	left.append_array(right)
 	return left
+
+func environment_shapes(target: Node3D) -> Array:
+	var edges := scatter_outline(target)
+	var n := edges.size() >> 1
+	return [{"kind":"bank","points":edges.slice(0,n)},{"kind":"bank","points":edges.slice(n)}]

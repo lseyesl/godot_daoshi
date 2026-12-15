@@ -1,4 +1,4 @@
-# ProceduralScatter 2.0.0
+# ProceduralScatter 2.1.0
 
 Godot 4.7.2 中复制本目录到 addons，启用 Procedural Scatter，添加 ProceduralScatter。用 area 定义局部 XZ 区域，exclude 用 Rect2 排除点心，spacing 定义点心最小间距。count 是上限，最多尝试 12 倍。固定 seed_value 和场景可复现分布，scale_range 控制大小。meshes 可选多个 Mesh，留空时 cover 提供石子、苔藓、落叶、碎瓦四种低模形状。每种网格由一个 MultiMesh 绘制，不添加碰撞。
 
@@ -11,3 +11,5 @@ clearance 是外加净距，已考虑网格局部 XZ 包围盒外接半径和随
 ## 贴地
 
 project_to_ground 沿世界 Y 轴上下各 50 米检测，ground_mask 选地形层，max_slope 限制坡度，align_normal 对齐法线。地形变更后点 Reproject 或在物理帧调用 rebuild()。布局屏蔽在局部 XZ 平面计算，不区分高架层。
+
+2.1 可选 growth_field 指向 EnvironmentInfluence 节点。minimum_growth 控制绿色通道下限，结合适生度加权抽样。未绑定时保留原有散布逻辑。

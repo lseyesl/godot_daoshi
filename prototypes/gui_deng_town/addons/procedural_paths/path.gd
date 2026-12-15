@@ -96,7 +96,6 @@ func _queue_only() -> void:
 func _invalidate_neighbors() -> void:
 	if not is_inside_tree():
 		return
-	footprint_changed.emit()
 	for node in get_parent().get_children():
 		if node != self and node.has_method("path_outline"):
 			node._queue_only()
@@ -156,6 +155,7 @@ func rebuild() -> void:
 	add_child(_output, false, Node.INTERNAL_MODE_BACK)
 	_refresh_layout()
 	_generate()
+	footprint_changed.emit()
 
 ## Sweep shared cross sections so curved paving has no open seams.
 func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: Color) -> void:
@@ -295,3 +295,23 @@ func _generate() -> void:
 		shape.shape = surface
 		body.add_child(shape)
 		view.add_child(body)
+
+## Skip junctions exactly where the corresponding gutter geometry stops.
+func environment_shapes(target: Node3D) -> Array:
+	if not drains:
+		return []
+	var edges := path_outline(self,gutter_width/2)
+	var n := edges.size() >> 1
+	var tr := target.global_transform.affine_inverse()*global_transform
+	var shapes := []
+	for first in [0,n]:
+		for i in range(first+1,first+n):
+			var middle := (edges[i-1]+edges[i])*0.5
+			if _openings.any(func(poly): return Geometry2D.is_point_in_polygon(middle,poly)):
+				continue
+			var points := PackedVector2Array()
+			for pt in [edges[i-1],edges[i]]:
+				var v := tr*Vector3(pt.x,0,pt.y)
+				points.append(Vector2(v.x,v.z))
+			shapes.append({"kind":"drain","points":points})
+	return shapes

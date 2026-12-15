@@ -16,13 +16,8 @@ static func bake() -> Image:
 	for line in gutters():
 		var a:Vector2 = line[0] - line[1]*.255
 		var b:Vector2 = a + line[1]*(line[2]*.51)
-		var lo = Vector2i(((a.min(b)-origin-Vector2.ONE)/STEP).floor()).max(Vector2i.ZERO)
-		var hi = Vector2i(((a.max(b)-origin+Vector2.ONE)/STEP).ceil()).min(size)
-		for y in range(lo.y,hi.y):
-			for x in range(lo.x,hi.x):
-				var p = origin + Vector2(x+.5,y+.5)*STEP
-				var d = p.distance_to(Geometry2D.get_closest_point_to_segment(p,a,b))
-				image.set_pixel(x,y,Color(maxf(image.get_pixel(x,y).r,1.-smoothstep(.1,.85,d)),0,0))
+		preload("res://addons/environment_influence/raster.gd").segment(
+			image,origin,STEP,a,b,.85,Vector3.RIGHT)
 	for y in size.y:
 		var z = origin.y+(y+.5)*STEP
 		var banks = FIELD.banks(z)

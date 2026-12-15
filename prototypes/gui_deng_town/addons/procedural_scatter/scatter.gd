@@ -63,6 +63,15 @@ enum Cover { PEBBLE, MOSS, LEAVES, TILE }
 	set(value):
 		edge_band = value
 		_schedule()
+@export_node_path("Node3D") var growth_field: NodePath:
+	set(value):
+		growth_field = value
+		_schedule()
+@export_range(0.,1.) var minimum_growth := 0.18:
+	set(value):
+		minimum_growth = value
+		_schedule()
+var _field: Node
 var _output: Node3D
 var _pending := false
 
@@ -71,7 +80,22 @@ func _enter_tree() -> void:
 	get_parent().child_order_changed.connect(_schedule)
 	_schedule()
 
+func _connect_field() -> void:
+	_disconnect_field()
+	if growth_field.is_empty():
+		return
+	var source := get_node_or_null(growth_field)
+	if source and source.has_signal("baked") and source.has_method("sample_world"):
+		_field = source
+		_field.connect("baked",_schedule)
+
+func _disconnect_field() -> void:
+	if is_instance_valid(_field) and _field.is_connected("baked",_schedule):
+		_field.disconnect("baked",_schedule)
+	_field = null
+
 func _exit_tree() -> void:
+	_disconnect_field()
 	get_parent().child_order_changed.disconnect(_schedule)
 
 func _notification(what: int) -> void:
@@ -137,6 +161,10 @@ func placements() -> Dictionary:
 		if not Placement.available(grid,point,spacing):
 			continue
 		var p := Vector3(point.x,0,point.y)
+		if is_instance_valid(_field):
+			var zone: Color = _field.sample_world(to_global(p))
+			if zone.a <= 0 or zone.g < minimum_growth or rng.randf() > minf(1.,zone.g*1.45):
+				continue
 		var normal := Vector3.UP
 		if project_to_ground:
 			var world := to_global(p)
@@ -162,6 +190,7 @@ func placements() -> Dictionary:
 	return batches
 
 func _generate() -> void:
+	_connect_field()
 	var batches := placements()
 	for mesh in batches:
 		var transforms: Array = batches[mesh]

@@ -1,6 +1,6 @@
 # 《归灯镇》技术美术设计与执行顺序
 
-本文件整理自技术美术评审。规划覆盖全镇，先在归灯客栈验证。第 01～16 节是全镇目标。客栈样板的实测结果、复验命令与未达标项见第 17 节。美术图板和场景尺度参见同目录 README.md。
+本文件整理自技术美术评审。规划覆盖全镇，先在归灯客栈验证。第 01～16 节是全镇目标。客栈样板的实测结果、复验命令与未达标项见第 17～26 节，全镇复测与交付边界见第 27 节。美术图板和场景尺度参见同目录 README.md。
 
 ## 01　诊断与方向
 
@@ -386,3 +386,42 @@ Godot 4.7.2 Compatibility 软件渲染，绘制调用按下午 / 午夜排列。
 沿用当前三件线索和挂灯任务作为前置。夜间过内门，听完院内回声，在西鼓亭归还鼓槌。红绳在东亭落下，玩家站到不同纸签前，拓下姓名或口供。只有再次主动牵绳才回到山口。日常晨钟保留任务。回返时清理灯、声音、线索、鬼影与安全点，保留本次运行的信背选择，重读账簿显示“续住”。没有添加跨进程通关存档。此处验证技术美术计划中的事件与轮回，完整四章送别、对白和片尾仍归剧情制作。
 
 定点测试覆盖两种拓印和连续两次重置。实走测试从外院穿过内门，走到西亭后再走到两张纸签和外院。第一次实走发现音频状态可能让纸签一直等待，现在用绳索实际下落时间控制可用性。场景截图回放使用预置任务进度，验证画面与交互。
+
+## 27　V17 全镇复验
+
+### 27.1　覆盖范围
+
+- 第 01～05、07 节沿用客栈的主材质和接地规则，扩展至沿街灰墙、排水沟、河岸和山径。影响图按已登记的地块与水源生成。特殊地标保留独立构件。
+- 第 06、08～10 节完成外观地块分级、弯巷、山阶、远近树冠、风和局部水花。外观街屋仍以封闭体块为主。桥墩和码头的水花位置来自场景布局，移动障碍物没有实时流体模拟。
+- 第 11～12 节覆盖分区光雾、夜间显灵、寺院回声和内绳回返。步骤与剧情边界见 26.2。
+- 第 13～16 节按固定机位、运动回放、实走交互和干净工程导入分别验证。通用诊断入口在 `addons/art_debugger`，采集和报告在 `tools/art_validation`。依赖镇子布局的生成规则仍留在游戏层。
+
+### 27.2　复现
+
+在工程目录使用 Godot 4.7.2、可用的图形显示与 Python Pillow。先导入资源，再执行以下命令。
+
+```bash
+shots="gate market inn desk quay bridge bamboo falls upper courtyard"
+godot --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x800 --script tools/art_validation/capture.gd -- /tmp/gl $shots four-times
+godot --rendering-method forward_plus --rendering-driver vulkan --render-thread safe --audio-driver Dummy --resolution 1280x800 --script tools/art_validation/capture.gd -- /tmp/vk $shots four-times
+python tools/art_validation/audit.py /tmp/gl /tmp/vk /tmp/renderers.md
+godot --audio-driver Dummy --fixed-fps 6 --resolution 1280x800 --script tools/art_validation/route.gd -- /tmp/motion
+godot --audio-driver Dummy --resolution 1920x1080 --script tools/art_validation/capture.gd -- /tmp/profile upper profile
+```
+
+采集时用单个机位加 `debug=N` 检查白天画面。0～8 与 F8 相同，9～15 依次为主材质 AO、光照、线框、过绘、碰撞、山林树冠远近级、物件编号。引擎调试视图依赖渲染后端。物件按几何节点分色，合批物件共用编号，路径见 objects.json。近景构件可改用 7 检查 parts.json。
+
+### 27.3　结果与限制
+
+10 个机位 × 4 时段 × 2 后端共 80 张 1280×800 图。40 对均通过相机、视场角、版本、时间、后端、分辨率、非空画面和提交计数检查。另存 V13 至 V17 同机位对照、差分图和七处地标检查图。跨后端允许光照存在差异。默认保留 Compatibility。
+
+|项目|V13 Compatibility|V17 Compatibility|V17 Forward+|
+|---|---:|---:|---:|
+|40 帧最高绘制调用|1364|1406|1211|
+|40 帧最高图元提交|1914827|1997218|1997218|
+
+白天瀑布从 731 降到 670 次，晨间桥头从 1215 增到 1406 次，增幅 15.7%。两后端采样均在 1500 次以内。桥头需优先关注后续新增物件与投影开销。图元包含重复提交。夜间过桥回头与上山各采 24 帧，最高 1400 次。视频以每秒 6 帧回放，用于检查遮挡和远景切换。
+
+本次环境使用 Mesa 软件渲染。profile 模式在 1080p 预热 8 帧后记录 30 组进程、视口 CPU、GPU 时间与纹理内存计数。驱动可能返回零。独显帧时、显存和连续游玩的稳定性仍须在目标 PC 验收。
+
+工程包解压到空目录并重新导入后，temple_walk、inner_bell、court_echo、art_validation、terraces、valley_route、terrain_study、river_water、tree_generator、tree_planting 共 10 项无窗口测试通过。另用图形窗口复测 art_validation，通过 117 个建筑构件检查，9480 个岸线顶点检查未发现空隙。交付目录为 HF Bucket `lseyesl/mv_assets/godot_daoshi/gui_deng_town/technical_art_v17`。

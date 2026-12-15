@@ -134,6 +134,7 @@ void fragment(){
 		if(mode==6){debug=fract((float(family)+1.)*vec3(.72,.39,.26));}
 		if(mode==7){debug=fract((part.x+1.)*vec3(.618,.412,.276));}
 		if(mode==8){debug=axis*.5+.5;}
+		if(mode==9){debug=vec3(occlusion);}
 		ALBEDO=vec3(0.);SPECULAR=0.;EMISSION=debug;
 	}
 }

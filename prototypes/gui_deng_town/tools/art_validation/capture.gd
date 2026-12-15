@@ -1,5 +1,6 @@
 extends SceneTree
 ## Run with a display, --resolution 1280x800 --script tools/art_validation/capture.gd -- OUTPUT [view ...]
+const DEBUG_VIEWS=preload("res://addons/art_debugger/views.gd")
 const VIEWS = {
 	"inn": [Vector3(2,0,-3),Vector3(-.1,1.3,-9)],
 	"door": [Vector3(3.1,0,-8.55),Vector3(-.1,1.63,-8.5)],
@@ -45,14 +46,12 @@ func run():
 		return
 	var folder=ProjectSettings.globalize_path(args.pop_front())
 	DirAccess.make_dir_recursive_absolute(folder)
-	var scene=preload("res://scenes/main.tscn").instantiate()
-	root.add_child(scene)
-	for i in 6:await physics_frame
-	scene.set_physics_process(false)
-	var p=scene.player
-	p.playback_enabled=false
-	for layer in scene.find_children("*","CanvasLayer",true,false):layer.visible=false
-	var rows={}
+	var profile=args.has("profile")
+	args.erase("profile")
+	if profile:
+		root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
+		root.size=Vector2i(1920,1080)
+		RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(),true)
 	var debug=0
 	var full=args.has("four-times")
 	args.erase("four-times")
@@ -63,8 +62,8 @@ func run():
 	for arg in args.duplicate():
 		if arg.begins_with("debug="):
 			var value=arg.trim_prefix("debug=")
-			if not value.is_valid_int() or int(value) not in range(9):
-				push_error("Expected debug=0..8")
+			if not value.is_valid_int() or int(value) not in range(DEBUG_VIEWS.NAMES.size()):
+				push_error("Expected debug=0..15")
 				quit(1)
 				return
 			debug=int(value)
@@ -73,6 +72,16 @@ func run():
 			push_error("Unknown view: "+arg)
 			quit(1)
 			return
+	if debug==11:RenderingServer.set_debug_generate_wireframes(true)
+	if debug==13:debug_collisions_hint=true
+	var scene=preload("res://scenes/main.tscn").instantiate()
+	root.add_child(scene)
+	for i in 6:await physics_frame
+	scene.set_physics_process(false)
+	var p=scene.player
+	p.playback_enabled=false
+	for layer in scene.find_children("*","CanvasLayer",true,false):layer.visible=false
+	var rows={}
 	if debug==7:
 		var parts=FileAccess.open(folder.path_join("parts.json"),FileAccess.WRITE)
 		if not parts:
@@ -80,7 +89,16 @@ func run():
 			return
 		parts.store_string(JSON.stringify(scene.weather.part_paths,"\t"))
 		parts.close()
-	if debug>0: scene.call("set_art_view",debug)
+	if debug>0 and debug<=9:scene.call("set_art_view",debug)
+	if debug>=10 and debug!=14:
+		var paths=DEBUG_VIEWS.apply(self,scene,debug)
+		if debug==15:
+			var objects=FileAccess.open(folder.path_join("objects.json"),FileAccess.WRITE)
+			if not objects:
+				quit(1)
+				return
+			objects.store_string(JSON.stringify(paths,"\t"))
+			objects.close()
 	for key in VIEWS:
 		if args.size() and not key in args:continue
 		var v=VIEWS[key][1]-VIEWS[key][0]
@@ -125,7 +143,8 @@ func run():
 			scene.clock.hour=HOURS[phase]
 			scene.set_apparitions_night(scene.clock.is_night())
 			scene.update_hillside_lighting()
-			for i in 2:await RenderingServer.frame_post_draw
+			if debug==14:DEBUG_VIEWS.apply(self,scene,debug)
+			for i in (8 if profile else 2):await RenderingServer.frame_post_draw
 			var id=key+"-"+phase
 			var frame=root.get_texture().get_image()
 			if frame.save_png(folder.path_join(id+".png"))!=OK:
@@ -137,6 +156,17 @@ func run():
 				"visible_draws":root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
 				"shadow_draws":root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
 				"primitives":Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)}
+			rows[id]["adapter"]=RenderingServer.get_video_adapter_name()
+			rows[id]["size"]=[frame.get_width(),frame.get_height()]
+			if profile:
+				var samples=[]
+				for j in 30:
+					await RenderingServer.frame_post_draw
+					samples.append([Performance.get_monitor(Performance.TIME_PROCESS)*1000.,
+						RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid()),
+						RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid())])
+				rows[id]["process_renderCPU_GPU_ms"]=samples
+				rows[id]["texture_bytes"]=Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)
 			if shadow_probe:
 				# Compatibility may report zero in the dedicated shadow counter.
 				var light=scene.sky_light

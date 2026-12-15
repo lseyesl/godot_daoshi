@@ -17,7 +17,7 @@ func is_night() -> bool:
 	return hour < DAWN or hour >= DUSK
 
 func daylight() -> float:
-	return smoothstep(DAWN, 7.2, hour) * (1.0 - smoothstep(16.8, DUSK, hour))
+	return preload("res://addons/day_night/sky.gd").daylight(hour)
 
 func advance(delta: float) -> void:
 	var was_night := is_night()

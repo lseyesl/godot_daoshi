@@ -164,3 +164,18 @@ godot --resolution 1280x800 --script tools/art_validation/capture.gd -- /tmp/tow
 godot --resolution 1120x700 --script tools/art_validation/waterfall.gd -- /tmp/falls
 godot --fixed-fps 8 --resolution 896x560 --script tools/art_validation/waterfall.gd -- /tmp/falls-frames movie
 ```
+
+## 昼夜与天象 1.0
+
+主镇沿用 TownClock 的六点晨钟、十八点暮鼓。DayNightSky 接收时刻与山地权重，统一生成天空、太阳、月亮、环境光、方向光和雾，随后由 lighting_director 应用区域与轮回色调。主镇保留默认天气。
+
+运行 examples/day_night.tscn，数字键 1～4 或手柄十字键左、上、右、下切换时段，R 或 Y 切换雨势，空格或 A 切换速度。接入方式见 addons/day_night/README.md。
+
+```sh
+godot --headless --fixed-fps 60 --script tests/day_night.gd
+godot --headless --fixed-fps 60 --script tests/terraces.gd
+godot --headless --fixed-fps 60 --script tests/inner_bell.gd
+godot --resolution 1280x800 --script tools/art_validation/capture.gd -- /tmp/sky-town bridge upper four-times
+godot --resolution 1120x700 --script tools/art_validation/day_night.gd -- /tmp/sky-sample
+godot --fixed-fps 8 --resolution 896x560 --script tools/art_validation/day_night.gd -- /tmp/sky-frames movie
+```

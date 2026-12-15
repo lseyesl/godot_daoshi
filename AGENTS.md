@@ -15,7 +15,7 @@
 
 ## 插件与资产边界
 
-- 建筑、屋顶、道路、散布已提供独立编辑器节点，组合示例见 `examples/procedural_courtyard.tscn`，回归见 `tests/procedural_kit.gd`。道路与散布 2.0 的路口、台阶和避让回归见 `tests/street_kit.gd`。建筑及屋顶 2.0 样板见 `examples/abandoned_inn.tscn`，用 `examples/inn_walk.tscn` 实走，回归见 `tests/inn_kit.gd`。原镇保留现有手工场景与布局。环境影响插件见 `addons/environment_influence`，客栈样板的材质和苔藓共用影响图，复测用 `tests/environment_influence.gd`。天气插件见 `addons/weather_system`，在 `examples/inn_walk.tscn` 验证雨声、雾、积水和雨后干燥，回归用 `tests/weather_system.gd`。程序化瀑布见 `addons/procedural_waterfall`，主镇两段瀑布用实际岸石网格查找撞击点，天气联动样板见 `examples/waterfall.tscn`，回归用 `tests/waterfall.gd`。后续按复用需求提炼昼夜、区域音效与验收工具。剧情、亡魂、任务、轮回和归灯镇专用坐标留在游戏层。
+- 建筑、屋顶、道路、散布已提供独立编辑器节点，组合示例见 `examples/procedural_courtyard.tscn`，回归见 `tests/procedural_kit.gd`。道路与散布 2.0 的路口、台阶和避让回归见 `tests/street_kit.gd`。建筑及屋顶 2.0 样板见 `examples/abandoned_inn.tscn`，用 `examples/inn_walk.tscn` 实走，回归见 `tests/inn_kit.gd`。原镇保留现有手工场景与布局。环境影响插件见 `addons/environment_influence`，客栈样板的材质和苔藓共用影响图，复测用 `tests/environment_influence.gd`。天气插件见 `addons/weather_system`，在 `examples/inn_walk.tscn` 验证雨声、雾、积水和雨后干燥，回归用 `tests/weather_system.gd`。程序化瀑布见 `addons/procedural_waterfall`，主镇两段瀑布用实际岸石网格查找撞击点，天气联动样板见 `examples/waterfall.tscn`，回归用 `tests/waterfall.gd`。昼夜天象插件见 `addons/day_night`，天气样板见 `examples/day_night.tscn`。主镇只使用 TownClock 计时，光照由 DayNightSky 计算，钟鼓、亡魂和轮回分别用 `tests/terraces.gd` 与 `tests/inner_bell.gd` 复测。后续按复用需求提炼区域音效与验收工具。剧情、亡魂、任务、轮回和归灯镇专用坐标留在游戏层。
 - 编辑器插件放在 `addons/<名称>/`，包含版本、注册与注销入口、使用说明和可调预览。用 `project.godot` 的 editor_plugins 核实启用状态。仅由脚本调用的模块应单独说明。保留 Terrain3D 第三方代码和许可。
 - 生成器使用局部坐标、可复现种子和可替换资源。重建仅清理自身生成物。建筑默认 3 m 开间、3 m 层高，+Y 向上、+Z 朝外。优先复用现有组件，检查门洞、台阶、碰撞、贴地和绘制开销。
 

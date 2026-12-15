@@ -3,20 +3,7 @@ extends Node3D
 const AUDIO := preload("res://scripts/town_audio.gd")
 const PLAYER := preload("res://scripts/player.gd")
 const LANTERN := preload("res://scenes/parts/lantern.tscn")
-const TOWN_SKY := Color("#172734")
-const TOWN_AMBIENT_ENERGY := .165
-const TOWN_MOON_ENERGY := .23
-const TOWN_FOG_DENSITY := .020
-const TOWN_FOG := Color("#374956")
-const TOWN_AMBIENT := Color("#9fb7c8")
-const HILLSIDE_SKY := Color("#192431")
-const HILLSIDE_FOG := Color("#2d414a")
-const HILLSIDE_AMBIENT := Color("#8ea6b6")
-const DAY_SKY := Color("#82949b")
-const DAY_FOG := Color("#697e83")
-const DAY_AMBIENT := Color("#afbfc4")
-const SUN_COLOR := Color("#dfded0")
-const MOON_COLOR := Color("#b5c6e5")
+var sky = preload("res://addons/day_night/sky.gd").new()
 const ITEMS := {"ledger":"账簿","letter":"字条","old_lantern":"旧灯笼"}
 const ITEM_SOUNDS := {"ledger": AUDIO.LEDGER, "letter": AUDIO.LETTER, "old_lantern": AUDIO.LANTERN}
 
@@ -166,34 +153,16 @@ func batch_static_visuals() -> void:
 			visuals[i].hide()
 
 func light_town() -> void:
-	var atmosphere := WorldEnvironment.new()
-	var settings := Environment.new()
-	settings.background_mode=Environment.BG_COLOR
-	settings.background_color=TOWN_SKY
-	settings.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	settings.ambient_light_color=TOWN_AMBIENT
-	settings.ambient_light_energy=TOWN_AMBIENT_ENERGY
-	settings.tonemap_mode=Environment.TONE_MAPPER_FILMIC
-	settings.fog_enabled=true
-	settings.fog_sun_scatter=0.0
-	settings.fog_light_color=TOWN_FOG
-	settings.fog_density=TOWN_FOG_DENSITY
-	settings.fog_sky_affect=.32
-	town_environment=settings
-	atmosphere.environment=settings
-	add_child(atmosphere)
-	sky_light=DirectionalLight3D.new()
-	sky_light.rotation_degrees=Vector3(-51,-36,0)
-	sky_light.light_color=MOON_COLOR
-	sky_light.light_energy=TOWN_MOON_ENERGY
-	sky_light.shadow_enabled=true
+	sky.autonomous = false
+	add_child(sky)
+	town_environment = sky.atmosphere
+	sky_light = sky.key
 	# Keep a fine cascade across the covered bridge, blend into a softer distant pass.
 	sky_light.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sky_light.directional_shadow_split_1=.25
 	sky_light.directional_shadow_blend_splits=true
 	sky_light.directional_shadow_max_distance=36.
 	sky_light.directional_shadow_fade_start=.79
-	add_child(sky_light)
 	point_light(Vector3(.95,2.16,-8.5),Color("#ffc272"),1.9,5.5)
 	desk_light=point_light(Vector3(-2.35,2.50,-8.5),Color("#e49856"),1.1,5)
 	point_light(Vector3(-8.26,1.54,-11.48),Color("#efc080"),.56,2.4)
@@ -220,27 +189,11 @@ func update_hillside_lighting() -> void:
 	for water in [$Valley.main_river, $Valley.tributary] + hillside.channels:
 		if not is_equal_approx(water.daylight, day):
 			water.daylight = day
-	var dusk:=1.-smoothstep(.05,1.25,absf(clock.hour-17.48))
-	var dawn:=1.-smoothstep(.12,1.6,absf(clock.hour-6.35))
 	var morning:=1.-smoothstep(.1,1.8,absf(clock.hour-4.8))
 	walk.set_lamps(maxf(day,morning*.65),float(player.unease))
-	town_environment.tonemap_exposure = lerpf(1.04, .68, day)
-	town_environment.background_color = TOWN_SKY.lerp(HILLSIDE_SKY, hillside_blend).lerp(DAY_SKY, day).lerp(Color("986c5b"),dusk*.72)
-	town_environment.fog_light_color = TOWN_FOG.lerp(HILLSIDE_FOG, hillside_blend).lerp(DAY_FOG, day).lerp(Color("865d51"),dusk*.6).lerp(Color("899994"),dawn*.66)
-	# Keep the mountain trail readable through the creek haze, with deeper blue distance.
 	var ridge := smoothstep(6.,22.,player.global_position.y)
-	var night_fog := lerpf(TOWN_FOG_DENSITY, .019, hillside_blend) + .006 * valley - .003*ridge
-	town_environment.fog_light_color=town_environment.fog_light_color.lerp(Color("354964"),hillside_blend*(1.-day)*.55)
-	town_environment.fog_sky_affect=.32+.17*valley*(1.-day)
-	town_environment.fog_density = lerpf(night_fog, .018 + .003 * valley, day)+dawn*.022+dusk*.005
-	town_environment.ambient_light_color = TOWN_AMBIENT.lerp(HILLSIDE_AMBIENT, hillside_blend).lerp(DAY_AMBIENT, day)
-	town_environment.ambient_light_energy = lerpf(lerpf(TOWN_AMBIENT_ENERGY, .145, hillside_blend), .44, day)
-	sky_light.light_color = MOON_COLOR.lerp(SUN_COLOR, day).lerp(Color("ef9666"),dusk)
-	sky_light.light_energy = lerpf(lerpf(TOWN_MOON_ENERGY, .16, hillside_blend), .42, day)
+	sky.apply_at(clock.hour,hillside_blend,valley,ridge)
 	director.apply(town_environment,player.global_position,clock.hour,day,cycle,tension)
-	var sun_position := clampf((clock.hour - 6.0) / 12.0, 0.0, 1.0)
-	var sun := Vector3(-lerpf(15.0, 58.0, sin(PI * sun_position)), lerpf(-74.0, 28.0, sun_position), 0.0)
-	sky_light.rotation_degrees = Vector3(-51.0, -36.0, 0.0).lerp(sun, day)
 
 func set_apparitions_night(night: bool) -> void:
 	for apparition in apparitions.get_children():

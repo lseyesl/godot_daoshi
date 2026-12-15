@@ -110,8 +110,13 @@ func run():
 			"C":check(counts[0]>10 and counts[0]<120,"Bamboo opening")
 			"D":check(counts[0]>=140 and counts[1]>=100,"Pavilion sightlines")
 			"I":check(counts[1]>=105,"Upper falls sightline")
+	n.set_physics_process(false)
 	for night in [true,false]:
-		n.set_apparitions_night(night)
+		n.clock.hour = 17.999 if night else 5.999
+		n.clock.advance(.2)
+		n.update_hillside_lighting()
+		check(n.clock.is_night()==night and not n.sky.autonomous,"Clock authority")
+		check(n.clock.evening_drum.playing==night and n.clock.morning_bell.playing!=night,"Bell/drum handoff")
 		for ghost in n.apparitions.get_children():check(ghost.night_active==night,"Ghost phase")
 		check(n.innkeeper.night_active==night,"Innkeeper phase")
 	if not errors:print("PASS eight lanes, inn, paper shop, dock, ritual, three viewpoints and ghost phases")

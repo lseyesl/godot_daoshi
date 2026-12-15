@@ -6,6 +6,8 @@ const VIEWS = {
 	"desk": [Vector3(-2.33,0,-7.6),Vector3(-3.55,1.6,-11)],
 	"quay": [Vector3(2.1,0,-13),Vector3(.1,1.4,-8.5)],
 	"bridge": [Vector3(-1,0,-20),Vector3(7,1.2,-23)],
+	"threshold": [Vector3(1.48,0,-8.55),Vector3(-2,1.54,-8.5)],
+	"roof": [Vector3(2,0,-10.8),Vector3(-1.2,6.3,-8.5)],
 	"gate": [Vector3(2.25,.05,25),Vector3(2,2.,19)],
 	"market": [Vector3(-1,.5,14.5),Vector3(.1,2,10.7)],
 	"falls": [Vector3(64.5,13,-48.75),Vector3(80,15,-57)]
@@ -30,6 +32,8 @@ func run():
 	for layer in scene.find_children("*","CanvasLayer",true,false):layer.visible=false
 	var rows={}
 	var debug=0
+	var shadow_probe=args.has("probe-shadows")
+	args.erase("probe-shadows")
 	for arg in args.duplicate():
 		if arg.begins_with("debug="):
 			var value=arg.trim_prefix("debug=")
@@ -60,6 +64,10 @@ func run():
 		p.model.rotation.y=atan2(v.x,v.z)
 		p.velocity=Vector3.ZERO
 		for i in 110:p.update_camera()
+		# Inspection cameras avoid the river rail and preserve the original shoulder views.
+		if key in ["roof","threshold"]:
+			p.camera.global_position = Vector3(4.2,8.65,-12.9) if key=="roof" else Vector3(2.85,1.68,-8.55)
+			p.camera.look_at(VIEWS[key][1])
 		for phase in HOURS:
 			if phase!="day" and (debug or (key!="inn" and not args.is_empty())):continue
 			scene.clock.hour=HOURS[phase]
@@ -74,7 +82,17 @@ func run():
 			rows[id]={"engine":Engine.get_version_info().string,"renderer":RenderingServer.get_current_rendering_method(),
 				"camera":str(p.camera.global_transform),"fov":p.camera.fov,"hour":scene.clock.hour,"debug":debug,
 				"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+				"visible_draws":root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
+				"shadow_draws":root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
 				"primitives":Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)}
+			if shadow_probe:
+				# Compatibility may report zero in the dedicated shadow counter.
+				var light=scene.sky_light
+				var enabled=light.shadow_enabled
+				light.shadow_enabled=false
+				for i in 2:await RenderingServer.frame_post_draw
+				rows[id]["without_sun_shadows"]=Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+				light.shadow_enabled=enabled
 			print(id, " ",rows[id].draw_calls)
 	var file=FileAccess.open(folder.path_join("views.json"),FileAccess.WRITE)
 	if not file:

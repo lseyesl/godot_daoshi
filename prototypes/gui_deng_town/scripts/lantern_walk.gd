@@ -4,6 +4,7 @@ const ROOF = preload("res://scenes/temple_parts/temple_gate_roof.tscn")
 const ROCK = preload("res://addons/procedural_rocks/rock.gd")
 const TREE_BASE = Vector3(-3.75, .84, 7.45)
 var embers: Array[OmniLight3D]=[]
+var roof_mesh:Mesh
 var inn_lamp: OmniLight3D
 
 func _ready():
@@ -19,11 +20,12 @@ func _ready():
 	finish()
 
 func roof(p:Vector3, size:Vector3, yaw:=0.):
-	var piece=ROOF.instantiate()
-	var mesh=piece.get_node("Visual").mesh
+	if not roof_mesh:
+		var piece=ROOF.instantiate()
+		roof_mesh=preload("res://addons/environment_materials/weather.gd").compact_kit(piece.get_node("Visual").mesh)
+		piece.free()
 	var tr=Basis(Vector3.UP,yaw).scaled_local(size/Vector3(6.969,1.636,3.838))
-	stamp(mesh,Transform3D(tr,p-tr.y*2.7445))
-	piece.free()
+	stamp(roof_mesh,Transform3D(tr,p-tr.y*2.7445))
 
 func timber(a:Vector3,b:Vector3,width:float,tint:String):
 	if not blocks.has(tint):

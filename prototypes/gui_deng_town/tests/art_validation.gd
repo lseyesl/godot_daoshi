@@ -28,10 +28,28 @@ func run():
 	var mat = weather.material(0)
 	check(mat.get_shader_parameter("night")==.75 and mat.get_shader_parameter("mode")==4,"Late material lighting and debug")
 	check(mat.get_shader_parameter("condition")==WEATHER.PRESETS[2],"Late material preset")
+	check(mat.get_shader_parameter("detail_tex").resource_path.ends_with("rough_plaster_brick_04_nor_gl.jpg"),"Incorrect plaster normal")
+	check(weather.material(3).get_shader_parameter("detail_tex")==null,"Tiles must not inherit stone detail")
+	var grass=preload("res://scenes/parts/grass.tscn").instantiate()
+	var original=grass.get_node("Visual").mesh
+	var compact=WEATHER.compact_kit(original)
+	check(original.get_surface_count()>1 and compact.get_surface_count()==1,"Grass surface reduction")
+	check(compact.get_faces().size()==original.get_faces().size(),"Grass triangles lost")
+	check(compact.get_aabb().is_equal_approx(original.get_aabb()),"Grass bounds changed")
+	var protected_mesh=original.duplicate()
+	var special=original.surface_get_material(0).duplicate()
+	special.emission_enabled=true
+	protected_mesh.surface_set_material(0,special)
+	check(WEATHER.compact_kit(protected_mesh)==protected_mesh,"Protect luminous parts")
+	grass.free()
 	var scene = preload("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	for i in 6: await physics_frame
 	var arch = scene.get_node("Town/Architecture")
+	for building in ["PaperLanternWorkshop","FerryWaitingShelter"]:
+		check(scene.has_node("Town/Terraces/"+building+"/StaticFrame"),"Missing frame "+building)
+	for bank in [3,6]:
+		check(scene.has_node("Town/TempleHillside/FallBank%d"%bank),"Missing waterfall bank")
 	var ids = {}
 	for mesh in arch.find_children("InnSurface*","MeshInstance3D",false,false):
 		var arrays = mesh.mesh.surface_get_arrays(0)
@@ -46,7 +64,7 @@ func run():
 		scene.set_art_view(mode)
 		for material in scene.weather.materials.values():
 			check(material.get_shader_parameter("mode")==mode,"Debug mode change")
-	if not failures: print("PASS influence, presets, debug and ",ids.size()," architectural parts")
+	if not failures: print("PASS influence, ceramic, plaster, compact kit, banks, frames, debug and ",ids.size()," architectural parts")
 	scene.queue_free()
 	await process_frame
 	# Let the dummy audio mixer release the ambient Ogg streams before shutdown.

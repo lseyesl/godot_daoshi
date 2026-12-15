@@ -27,11 +27,15 @@ func material(family:int)->ShaderMaterial:
 	if materials.has(family):return materials[family]
 	var mat=ShaderMaterial.new()
 	mat.shader=SHADER
-	var maps=[WOOD,WOOD,ROCK,ROCK,FLAGS,WOOD][family]
-	mat.set_shader_parameter("diffuse_tex",preload("res://assets/weather/rough_plaster_brick_04.jpg") if family==0 else maps[0])
-	mat.set_shader_parameter("detail_tex",maps[1])
-	mat.set_shader_parameter("rough_tex",maps[2])
-	mat.set_shader_parameter("exposed_brick",preload("res://assets/weather/damaged_plaster.jpg"))
+	var maps=[WOOD,WOOD,ROCK,[],FLAGS,[]][family]
+	if family==0:
+		mat.set_shader_parameter("diffuse_tex",preload("res://assets/weather/rough_plaster_brick_04.jpg"))
+		mat.set_shader_parameter("detail_tex",preload("res://assets/weather/rough_plaster_brick_04_nor_gl.jpg"))
+		mat.set_shader_parameter("exposed_brick",preload("res://assets/weather/damaged_plaster.jpg"))
+	elif not maps.is_empty():
+		mat.set_shader_parameter("diffuse_tex",maps[0])
+		mat.set_shader_parameter("detail_tex",maps[1])
+		mat.set_shader_parameter("rough_tex",maps[2])
 	mat.set_shader_parameter("metres",[3.1,1.72,2.2,3.,2.65,1.][family])
 	mat.set_shader_parameter("family",family)
 	mat.set_shader_parameter("zones",mask)
@@ -86,6 +90,8 @@ func build_inn(root:Node3D):
 				builder.set_uv2(Vector2(id,0))
 				builder.add_vertex(tr*vertices[i])
 			surface_count+=1
+		if visual.get_parent().get_meta("module_id","")=="roof_slope_3m":
+			append_tile_ends(groups[3],tr,id)
 		sources.append(visual)
 	for family in groups:
 		var item=MeshInstance3D.new()
@@ -96,13 +102,50 @@ func build_inn(root:Node3D):
 	for visual in sources:visual.hide()
 
 # Flatten opaque untextured kit surfaces once per template, before instancing the houses.
-static func simplify(parts:Array)->Array:
+# Twelve round ends on each 3 m slope. Join the tile batch and keep the source ID.
+static func append_tile_ends(st:SurfaceTool,tr:Transform3D,id:int):
+	for j in 12:
+		var center=Vector3(.085+j*.25,-.015,3.55)
+		var tint=Color("43505a").darkened(.035*((j+id)%4))
+		for k in 8:
+			var a=Vector3(cos(k*PI/4),sin(k*PI/4),0)
+			var b=Vector3(cos((k+1)*PI/4),sin((k+1)*PI/4),0)
+			var lip=Vector3.BACK*.052
+			var v=a*.082
+			var w=b*.082
+			for pt in [lip,lip+w,lip+v,v,lip+v,lip+w,v,lip+w,w]:
+				st.set_uv2(Vector2(id,0))
+				st.set_color(tint if pt!=lip else tint.darkened(.45))
+				st.set_normal((tr.basis*(Vector3.BACK if pt==lip else (pt-lip*.5).normalized())).normalized())
+				st.add_vertex(tr*(center+pt))
+
+# Only the untextured, flat-colour modular kit can discard UVs and bake tint.
+# Preserve two-sided rendering, metal, lamps and any custom surface as authored.
+static func compact_kit(mesh:Mesh) -> Mesh:
+	if not mesh is ArrayMesh or mesh.get_surface_count()<2 or mesh.get_blend_shape_count():
+		return mesh
+	var first=mesh.surface_get_material(0)
+	for i in mesh.get_surface_count():
+		var mat=mesh.surface_get_material(i)
+		if not mat is StandardMaterial3D or mat.cull_mode!=BaseMaterial3D.CULL_DISABLED:
+			return mesh
+		if mat.metallic or mat.roughness!=first.roughness or mat.next_pass or mat.normal_enabled:
+			return mesh
+		if mesh.surface_get_primitive_type(i)!=Mesh.PRIMITIVE_TRIANGLES or mesh.surface_get_format(i)&Mesh.ARRAY_FORMAT_TEX_UV:
+			return mesh
+	return simplify([[mesh,Transform3D.IDENTITY]],first)[0][0]
+
+static func simplify(parts:Array, prototype:StandardMaterial3D=null)->Array:
 	var keep=[]
 	var builder=SurfaceTool.new()
 	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var paint=StandardMaterial3D.new()
+	var paint=prototype.duplicate() if prototype else StandardMaterial3D.new()
 	paint.vertex_color_use_as_albedo=true
-	paint.roughness=.87
+	if prototype:
+		paint.albedo_color=Color.WHITE
+		paint.vertex_color_is_srgb=true
+	else:
+		paint.roughness=.87
 	builder.set_material(paint)
 	var used=false
 	for pair in parts:

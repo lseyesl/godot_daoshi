@@ -22,6 +22,8 @@ func _ready():
 	shelter.position=Vector3(11,-.13,-29.6)
 	shelter.rotation.y=PI
 	add_child(shelter)
+	merge_frame(shop)
+	merge_frame(shelter)
 	for building in PLAN.BUILDINGS:
 		if building.id not in [1,30]: house(building)
 	streets()
@@ -29,6 +31,24 @@ func _ready():
 	if blocks.has("a18b71"):blocks["a18b71"].material=plaster(true)
 	mill()
 	finish()
+
+# These two walk-in sets use fixed, plain timber boxes. Retain collision and all props.
+func merge_frame(building:Node3D):
+	var parts=[]
+	var sources=[]
+	for node in building.find_children("*","MeshInstance3D",true,false):
+		if not node.mesh is BoxMesh or not node.visible or node.material_override or node.get_surface_override_material(0):continue
+		var mat=node.mesh.material
+		if not mat is StandardMaterial3D or mat.albedo_texture or mat.transparency or mat.emission_enabled or mat.vertex_color_use_as_albedo:continue
+		if not is_equal_approx(mat.roughness,.91) or mat.metallic:continue
+		parts.append([node.mesh,building.global_transform.affine_inverse()*node.global_transform])
+		sources.append(node)
+	if parts.size()<2:return
+	var frame=MeshInstance3D.new()
+	frame.name="StaticFrame"
+	frame.mesh=preload("res://addons/environment_materials/weather.gd").simplify(parts,parts[0][0].material)[0][0]
+	building.add_child(frame)
+	for node in sources:node.hide()
 
 # Bake the non-uniform fit into render transforms only. Use a solid box for
 # each locked house so small props and eaves cannot snag the camera.
@@ -109,7 +129,7 @@ func house(b):
 	var factor=Vector3(w/limits.size.x,1.22 if kind<2 else 1.12,l/limits.size.z)
 	var tr=Transform3D(Basis(Vector3.UP,yaw).scaled_local(factor),base)
 	tr.origin-=tr.basis*Vector3(limits.get_center().x,limits.position.y,limits.get_center().z)
-	for m in part[1]:stamp(m[0],tr*m[1])
+	for m in part[1]:stamp(m[0],tr*m[1],12. if m[0] is ArrayMesh else 24.)
 	if kind<2:
 		# Side windows keep a human scale even on the long walls of corner houses.
 		for signum in [-1,1]:
@@ -226,7 +246,7 @@ const PROPS=[preload("res://scenes/parts/prop_ceramic_jar.tscn"),preload("res://
 var plots=[]
 func detail():
 	var grass=preload("res://scenes/parts/grass.tscn").instantiate()
-	var tuft=grass.get_node("Visual").mesh
+	var tuft=preload("res://addons/environment_materials/weather.gd").compact_kit(grass.get_node("Visual").mesh)
 	grass.free()
 	for id in PLAN.ROADS.size():
 		var road=PLAN.ROADS[id]
@@ -260,7 +280,7 @@ func detail():
 					if not clear_space(pt,.07):continue
 					for l in 3:
 						var loc=pt+Vector2(rng.randf_range(-.41,.41),rng.randf_range(-.32,.32))
-						stamp(tuft,Transform3D(Basis(Vector3.UP,rng.randf()*TAU),Vector3(loc.x,FIELD.street(loc.x,loc.y)-.08,loc.y)))
+						stamp(tuft,Transform3D(Basis(Vector3.UP,rng.randf()*TAU),Vector3(loc.x,FIELD.street(loc.x,loc.y)-.08,loc.y)),12.)
 	var planted=[]
 	for i in 290:
 		var pt=Vector2(rng.randf_range(-39,34),rng.randf_range(-45,14))

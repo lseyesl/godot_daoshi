@@ -90,14 +90,26 @@ func _ready() -> void:
 	if not DisplayServer.get_name()=="headless":
 		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
+func has_override(model:MeshInstance3D) -> bool:
+	for i in model.get_surface_override_material_count():
+		if model.get_surface_override_material(i):return true
+	return false
+
 func batch_static_visuals() -> void:
 	# Keep editable part instances and collisions. Batch repeated static visuals at runtime.
 	var cells := {}
+	var compact := {}
 	for model: MeshInstance3D in find_children("Visual","MeshInstance3D",true,false):
 		if not model.visible:continue
 		var part := model.get_parent() as Node3D
 		if part.is_in_group("town_collectible") or not part.has_meta("module_id"):
 			continue
+		if model.material_override or has_override(model):
+			continue
+		var original=model.mesh
+		if not compact.has(original):
+			compact[original]=preload("res://addons/environment_materials/weather.gd").compact_kit(original)
+		model.mesh=compact[original]
 		var point := model.global_position
 		var key := "%s_%d_%d" % [part.get_meta("module_id"),floori(point.x/18.0),floori(point.z/18.0)]
 		if not cells.has(key):

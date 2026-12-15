@@ -53,22 +53,44 @@ void fragment(){
 	}
 	float wet=clamp(influence.r*condition.z*(.46+noise)+contact*.45,0.,1.);
 	float moss=smoothstep(.58,1.,noise*.54+grain*.19+influence.g*condition.y*.51+contact*.25+max(axis.y,0.)*.12)*clamp(influence.g+contact,0.,1.);
-	vec3 tex=texture(diffuse_tex,uv).rgb;
-	float r=texture(rough_tex,uv).r;
-	vec3 normal_detail=texture(detail_tex,uv).rgb*2.-1.;
+	vec3 tex=vec3(1.);
+	float r=.92;
+	vec3 normal_detail=vec3(0.);
+	if(family!=3 && family!=5){
+		tex=texture(diffuse_tex,uv).rgb;
+		if(family!=0){r=texture(rough_tex,uv).r;}
+		normal_detail=texture(detail_tex,uv).rgb*2.-1.;
+	}
 	vec3 base=authored;
 	vec3 glow=vec3(0.);
 	if(family==0){
 		float cracks=smoothstep(.60,.76,noise*.59+grain*.11+condition.x*.45+contact*.105);
 		base=mix(tex*vec3(.96,.97,.94),texture(exposed_brick,uv*1.1).rgb*.85,cracks);
 		base*=.86+authored.r*.25;
-		r=.92;
+		// Reduce relief where broken plaster replaces the base layer.
+		normal_detail*=.63*(1.-cracks*.78);
+		float streak=clouds(plane*vec2(6.,.65)+1.7);
+		base*=1.-smoothstep(.59,.85,streak)*(.055+.16*contact)*condition.w;
 	}else if(family==1){
 		base=mix(tex*vec3(.78,.57,.42),authored,.47);
 	}else if(family==2){
 		base=mix(tex*vec3(.83,.90,.86),authored,.19);
 	}else if(family==3){
-		base=authored*vec3(.8,.94,.96)*(.7+tex.r*.48);
+		// Inn spans Z. Tile courses follow the existing 25 cm ribs on both pitches.
+		float pitch=abs(pos.x+3.);
+		float rib=floor((pos.z+.085)*4.);
+		float row=pitch*3.33+hash(vec2(rib,1.))*.045;
+		float local=fract(row);
+		float fired=hash(vec2(rib,floor(row)));
+		float coverage=1.-smoothstep(.12,.5,fwidth(row));
+		float lap=(1.-smoothstep(.015,.12,local))*coverage;
+		float lip=smoothstep(.80,.98,local)*coverage;
+		float facing=smoothstep(.45,.85,axis.y);
+		float aged=smoothstep(.57,.84,noise*.74+grain*.26);
+		float glaze=(.89+.17*fired-.31*lap+.11*lip)*(.90+.2*grain);
+		base=authored*vec3(.80,.94,.99)*mix(.84,glaze,facing);
+		moss=aged*condition.y*facing*(.65+lap);
+		r=mix(.88,.67+.13*fired+.08*aged,facing);
 	}else if(family==4){
 		base=tex*vec3(.59,.65,.64);
 		wet=clamp(wet+.25*smoothstep(.47,.68,noise),0.,1.);
@@ -86,7 +108,7 @@ void fragment(){
 	EMISSION=glow;
 	ROUGHNESS=clamp(mix(.91,r,.66)-wet*.50,.19,1.);
 	// Derivative basis also works on the indexed town kit without UV tangents.
-	if(family!=5 && family!=0){
+	if(family!=5 && family!=3){
 		vec3 dx=dFdx(VERTEX),dy=dFdy(VERTEX);
 		vec2 tx=dFdx(uv),ty=dFdy(uv);
 		vec3 t=dx*ty.y-dy*tx.y;

@@ -79,15 +79,27 @@ func channel():
 		mist.scale=Vector3(.65,1,.23)
 		var stones=RandomNumberGenerator.new()
 		stones.seed=943+i
+		var bank=SurfaceTool.new()
+		bank.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for side in [-1,1]:
 			for j in 7:
 				var t=j/6.
 				var rock=ROCK.build(3,stones.randi(),Vector3(stones.randf_range(2.6,4.6),4.9,stones.randf_range(2.5,4.)),.37)
 				var pos=a.lerp(b,t)+Vector3(stones.randf_range(-.6,1.3),-2.25,side*stones.randf_range(3.25,4.05))
-				stamp(rock,Transform3D(Basis(Vector3.UP,stones.randf_range(-2.,-1.)),pos))
+				bank.append_from(rock,0,Transform3D(Basis(Vector3.UP,stones.randf_range(-2.,-1.)),pos))
 			for j in 5:
 				var rock=ROCK.build(1,stones.randi(),Vector3(1.7,1.45,1.95),.52)
-				stamp(rock,Transform3D(Basis(Vector3.UP,j),b+Vector3(-j*.95,-.12,side*(2.6+.32*sin(j)))))
+				bank.append_from(rock,0,Transform3D(Basis(Vector3.UP,j),b+Vector3(-j*.95,-.12,side*(2.6+.32*sin(j)))))
+
+		# These unique stones share a vertex-colour material; one bound per waterfall.
+		var material=StandardMaterial3D.new()
+		material.vertex_color_use_as_albedo=true
+		material.roughness=.94
+		bank.set_material(material)
+		var bank_mesh=MeshInstance3D.new()
+		bank_mesh.name="FallBank%d"%i
+		bank_mesh.mesh=bank.commit()
+		add_child(bank_mesh)
 
 # Split at the lip, then spread into overlapping ballistic streams over the pool.
 func cascade(a:Vector3,b:Vector3,upper:bool):

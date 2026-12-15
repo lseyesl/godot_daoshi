@@ -16,8 +16,8 @@ func tree(p,kind,s):
 	m.position=p
 	m.scale=Vector3.ONE*s
 
-func stamp(mesh:Mesh,tr:Transform3D):
-	var k=Vector3i(floori(tr.origin.x/24),mesh.get_instance_id(),floori(tr.origin.z/24))
+func stamp(mesh:Mesh,tr:Transform3D,cell_size:=24.0):
+	var k=Vector3i(floori(tr.origin.x/cell_size),mesh.get_instance_id(),floori(tr.origin.z/cell_size))
 	if not batches.has(k):batches[k]=[mesh,[]]
 	batches[k][1].append(tr)
 

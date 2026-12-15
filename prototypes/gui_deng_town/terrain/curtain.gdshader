@@ -13,27 +13,36 @@ float grain(vec2 p){
 		mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
 }
 void fragment(){
-	vec3 light=mix(vec3(.09,.15,.21),vec3(1.),daylight);
-	if(UV2.y>0.5){
+	vec3 light=mix(vec3(.35,.48,.56),vec3(1.),daylight);
+	if(UV2.y>1.5){
+		vec2 q=vec2(UV.x*4.+UV2.x,UV.y*2.-TIME*.84);
+		float cloud=.68*grain(q)+.32*grain(q*3.2);
+		float edge=abs(UV.x*2.-1.);
+		ALPHA=.69*(1.-smoothstep(.12,.95,edge+UV.y*.48+(.48-cloud)*.65))
+			*(1.-smoothstep(.05,.91,UV.y))*smoothstep(.2,.7,cloud);
+		ALBEDO=light*vec3(.8,.94,1.);
+	}else if(UV2.y>0.5){
 		// Radial turbulence and expanding foam around each impact.
 		vec2 p=UV*2.-1.;
 		float r=length(p);
 		float n=grain(p*6.-TIME*.81)*.6+grain(p*16.+TIME)*.4;
-		float wave=.5+.5*sin(r*28.-TIME*5.+n*7.);
-		ALPHA=(1.-smoothstep(.34,1.,r+.34*(n-.5)))*(.45+.5*wave);
+		float wave=.5+.5*sin(r*21.-TIME*6.+n*10.);
+		ALPHA=(1.-smoothstep(.34,1.,r+.34*(n-.5)))*(.37+.28*wave+.35*n);
 		ALBEDO=light*mix(vec3(.34,.59,.57),vec3(.96,1.,1.),n+.3*wave);
 	}else{
 		// V is flight time, so the falling water accelerates.
 		float t=UV.y, u=UV.x, seed=UV2.x;
 		float drift=grain(vec2(u*3.+seed,t*6.-TIME*1.8));
-		float x=u+seed+(drift-.5)*(.04+.19*t);
+		float x=u+seed+(drift-.5)*(.06+.21*t);
+		float strand=grain(vec2(x*9.,t*2.-TIME*1.3));
+		float gap=smoothstep(.14,.49,strand+.17*(1.-t));
 		float n=grain(vec2(x*14.,t*5.-TIME*3.3));
 		float fine=grain(vec2(x*61.,t*12.-TIME*7.8));
 		float spray=grain(vec2(x*36.,t*52.-TIME*27.));
 		float edge=min(u,1.-u);
-		float froth=smoothstep(.52,1.,t);
-		float air=clamp(.09+.49*n+.24*fine+.28*drift+.28*froth*spray,0.,1.);
+		float froth=smoothstep(.35,.98,t);
+		float air=clamp(.02+.38*n+.19*fine+.22*strand+.14*drift+.46*froth*spray,0.,1.);
 		ALBEDO=light*mix(vec3(.10,.25,.27),vec3(.98,1.,1.),air);
-		ALPHA=smoothstep(.0,.13,edge+.18*(n-.5)-.12*t*spray)*(.66+.34*fine);
+		ALPHA=smoothstep(.0,.13,edge+.18*(n-.5)-.12*t*spray)*(.57+.43*fine)*mix(.29,1.,gap);
 	}
 }

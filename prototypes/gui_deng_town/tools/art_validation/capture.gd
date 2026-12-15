@@ -10,6 +10,13 @@ const VIEWS = {
 	"roof": [Vector3(2,0,-10.8),Vector3(-1.2,6.3,-8.5)],
 	"gate": [Vector3(2.25,.05,25),Vector3(2,2.,19)],
 	"market": [Vector3(-1,.5,14.5),Vector3(.1,2,10.7)],
+	"bamboo": [Vector3(50,11.5,-44.8),Vector3(78.5,10,-57)],
+	"upper": [Vector3(94.5,23,-52.5),Vector3(103.5,24,-57)],
+	"ascent": [Vector3(95,30.2,-27),Vector3(106,33.5,-27)],
+	"temple": [Vector3(103,32,-27),Vector3(116,34,-27)],
+	"court": [Vector3(113,32,-27),Vector3(129,34,-27)],
+	"pool": [Vector3(70,7,-57),Vector3(78,8,-57)],
+	"lintel": [Vector3(99.4,32,-27),Vector3(101.5,33.8,-27)],
 	"falls": [Vector3(64.5,13,-48.75),Vector3(80,15,-57)]
 }
 const HOURS={"day":15., "dusk":17.6,"night":0.,"dawn":6.55}
@@ -32,6 +39,8 @@ func run():
 	for layer in scene.find_children("*","CanvasLayer",true,false):layer.visible=false
 	var rows={}
 	var debug=0
+	var pair=args.has("day-night")
+	args.erase("day-night")
 	var shadow_probe=args.has("probe-shadows")
 	args.erase("probe-shadows")
 	for arg in args.duplicate():
@@ -68,8 +77,16 @@ func run():
 		if key in ["roof","threshold"]:
 			p.camera.global_position = Vector3(4.2,8.65,-12.9) if key=="roof" else Vector3(2.85,1.68,-8.55)
 			p.camera.look_at(VIEWS[key][1])
+		if key in ["pool","lintel"]:
+			p.camera.global_position=Vector3(66,9,-54) if key=="pool" else Vector3(97.1,33.55,-27)
+			p.camera.look_at(VIEWS[key][1])
+			p.hide()
+		else:p.show()
 		for phase in HOURS:
-			if phase!="day" and (debug or (key!="inn" and not args.is_empty())):continue
+			if phase!="day":
+				if debug:continue
+				if pair and phase!="night":continue
+				if not pair and key!="inn" and not args.is_empty():continue
 			scene.clock.hour=HOURS[phase]
 			scene.set_apparitions_night(scene.clock.is_night())
 			scene.update_hillside_lighting()

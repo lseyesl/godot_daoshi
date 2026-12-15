@@ -53,6 +53,7 @@ var desk_light:OmniLight3D
 
 func _ready() -> void:
 	var quarter=preload("res://scripts/old_streets.gd").new()
+	hillside.ground_banks($Valley)
 	quarter.name="Terraces"
 	quarter.weather=weather
 	town.add_child(quarter)
@@ -99,6 +100,7 @@ func batch_static_visuals() -> void:
 	# Keep editable part instances and collisions. Batch repeated static visuals at runtime.
 	var cells := {}
 	var compact := {}
+	var temple=preload("res://scripts/temple_finish.gd").new()
 	var bridge_stone=preload("res://terrain/stone/stone.gd").material(false)
 	bridge_stone.vertex_color_use_as_albedo=true
 	bridge_stone.vertex_color_is_srgb=true
@@ -118,6 +120,9 @@ func batch_static_visuals() -> void:
 		# The arched bridge uses stretched kit meshes. Project mineral grain in world metres.
 		if part.get_meta("module_id") in ["bridge_span","bridge_rail","bridge_abutment"] and model.mesh!=original:
 			model.mesh.surface_set_material(0,bridge_stone)
+		var id=part.get_meta("module_id")
+		if temple.library.has(id) and model.mesh!=original:
+			model.mesh.surface_set_material(0,temple.library[id])
 		var point := model.global_position
 		var key := "%s_%d_%d" % [part.get_meta("module_id"),floori(point.x/18.0),floori(point.z/18.0)]
 		if not cells.has(key):

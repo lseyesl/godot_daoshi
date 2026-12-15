@@ -56,6 +56,25 @@ func run():
 		check(scene.has_node("Town/Terraces/"+building+"/StaticFrame"),"Missing frame "+building)
 	for bank in [3,6]:
 		check(scene.has_node("Town/TempleHillside/FallBank%d"%bank),"Missing waterfall bank")
+	var land=scene.get_node("Valley")
+	var gaps=0
+	for sample_point in slope.bank_samples:
+		var height=land.height(sample_point.x,sample_point.z)
+		if not is_finite(height) or sample_point.y>height-.09:gaps+=1
+	check(slope.bank_samples.size()>500 and gaps==0,"Waterfall bank base gaps: %d"%gaps)
+	for name in ["UpperFalls","LowerFalls"]:
+		var mesh=slope.get_node(name).mesh
+		var effects=mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
+		var kinds={}
+		for uv in effects:kinds[int(uv.y)]=true
+		check(kinds.has(0) and kinds.has(1) and kinds.has(2),"Jets, foam or spray missing")
+	for key in ["temple_gate_beams","temple_gate_beams2"]:
+		var beam=slope.get_node("RuinedTemple/"+key)
+		check(beam.has_node("Inscription") and beam.get_node("Inscription").text.length()>0,"Empty gate plaque")
+	for key in ["temple_gate_post","temple_ground","temple_wall_3m","temple_paving_1"]:
+		var surface=slope.get_node("RuinedTemple/"+key+"/Visual").mesh.surface_get_material(0)
+		check(surface is ShaderMaterial and surface.shader==preload("res://addons/environment_materials/temple.gdshader"),"Missing finish "+key)
+	print("Checked ",slope.bank_samples.size()," bank vertices, gaps ",gaps)
 	var ids = {}
 	for mesh in arch.find_children("InnSurface*","MeshInstance3D",false,false):
 		var arrays = mesh.mesh.surface_get_arrays(0)

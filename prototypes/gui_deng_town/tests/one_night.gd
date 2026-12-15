@@ -42,6 +42,7 @@ func run():
 	t.interact("letter")
 	t.advance_time(.01)
 	check(not t.tea.steam.visible,"cold tea")
+	check(not t.innkeeper.figure.visible,"keeper waits for drum")
 	t.interact("old_lantern")
 	t.advance_time(.01)
 	check(t.tea.steam.visible,"steam after second clue")
@@ -55,14 +56,18 @@ func run():
 	check(t.book.index==(page+1)%4 and not t.request_interaction("dusk"),"page turn")
 	await tap(JOY_BUTTON_Y,true)
 	check(not paused and t.candidate().selected=="dusk","inn threshold")
+	var home=t.innkeeper.global_position
 	check(t.request_interaction("dusk") and t.pending_exchange,"dusk trigger")
 	check(t.save_game("user://busy_chapter.save")==ERR_BUSY,"busy save")
 	t.advance_time(.01)
 	check(not t.tea.steam.visible,"tea at dusk")
+	check(not t.innkeeper.figure.visible,"keeper waits for drum")
 	for i in 400:
+		if i==65:check(t.innkeeper.figure.visible and t.innkeeper.global_position.distance_to(home)>10. and t.innkeeper.visual.current=="walk","emerge from inn")
 		t.advance_time(.1)
 		t.exploration.advance(t,.1)
 	check(t.state.run.get("greeted",false) and not t.exchange.active and t.clock.is_night(),"complete greeting")
+	check(not t.encounter.active and t.innkeeper.global_position.is_equal_approx(home),"return to hook")
 	t.queue_free()
 	await process_frame
 	OS.delay_msec(350)

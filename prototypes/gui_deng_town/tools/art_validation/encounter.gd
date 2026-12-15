@@ -29,6 +29,14 @@ func run():
 	town.advance_time(.1)
 	var cup=town.tea.global_position
 	await shot("01-tea",cup+Vector3(.53,.44,.92),cup+Vector3.UP*.17)
+	town.interact("old_lantern")
+	town.player.position=Vector3(3.7,.14,-22.6)
+	town.request_interaction("dusk")
+	town.update_hillside_lighting()
+	for i in 59:
+		town.advance_time(.1)
+		town.exploration.advance(town,.1)
+	await shot("02-door",Vector3(4.4,1.55,-9.45),Vector3(.85,1.16,-8.5))
 	town.queue_free()
 	await process_frame
 	quit()

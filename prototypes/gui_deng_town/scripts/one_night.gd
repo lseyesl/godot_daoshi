@@ -7,6 +7,7 @@ var exchange:=preload("res://addons/story_runtime/sequence.gd").new()
 var last_page:="invitation"
 var pending_exchange:=false
 var previous_cycle:=0
+var encounter:=preload("res://scripts/keeper_encounter.gd").new()
 @onready var tea:=preload("res://scripts/inn_tea.gd").new()
 
 func _ready():
@@ -85,10 +86,12 @@ func on_phase_changed(night:bool):
 	super.on_phase_changed(night)
 	if night and quest.ready(found) and not exploration.rite.released() and not state.run.get("greeted",false):
 		pending_exchange=true
+		encounter.begin(self)
 	refresh_journal()
 
 func advance_time(delta:float):
 	tea.update_heat(self)
+	encounter.advance(self,delta)
 	if inner.age>=0.:return
 	if cycle!=previous_cycle:
 		reset_reading()
@@ -112,6 +115,7 @@ func advance_time(delta:float):
 			else:captions.show("greeting",line,35)
 
 func reset_reading():
+	encounter.finish(self)
 	previous_cycle=cycle
 	last_page="invitation"
 	pending_exchange=false
@@ -119,10 +123,10 @@ func reset_reading():
 	captions.clear("greeting")
 
 func save_game(path:String) -> Error:
-	if pending_exchange or exchange.active:return ERR_BUSY
+	if encounter.active or pending_exchange or exchange.active:return ERR_BUSY
 	return super.save_game(path)
 
 func load_game(path:String) -> bool:
-	if book.visible or not super.load_game(path):return false
+	if encounter.active or book.visible or not super.load_game(path):return false
 	reset_reading()
 	return true

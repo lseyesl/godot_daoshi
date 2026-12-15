@@ -46,11 +46,50 @@ extends Node3D
 		align_normal = value
 		_schedule()
 
+enum Cover { PEBBLE, MOSS, LEAVES, TILE }
+@export var cover: Cover = Cover.PEBBLE:
+	set(value):
+		cover = value
+		_schedule()
+@export var avoid_layout := false:
+	set(value):
+		avoid_layout = value
+		_schedule()
+@export_range(0.,3.) var clearance := 0.12:
+	set(value):
+		clearance = value
+		_schedule()
+@export_range(0.,10.) var edge_band := 0.0:
+	set(value):
+		edge_band = value
+		_schedule()
 var _output: Node3D
 var _pending := false
 
-func _ready() -> void:
+func _enter_tree() -> void:
+	set_notify_transform(true)
+	get_parent().child_order_changed.connect(_schedule)
 	_schedule()
+
+func _exit_tree() -> void:
+	get_parent().child_order_changed.disconnect(_schedule)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED and is_node_ready():
+		_schedule()
+
+func _obstacles() -> Array:
+	var obstacles := []
+	if avoid_layout and is_inside_tree():
+		for node in get_parent().get_children():
+			if not node.has_method("scatter_outline"):
+				continue
+			if node.has_signal("footprint_changed") and not node.is_connected("footprint_changed",_schedule):
+				node.connect("footprint_changed",_schedule)
+			var poly: PackedVector2Array = node.scatter_outline(self)
+			if poly.size() >= 3:
+				obstacles.append(poly)
+	return obstacles
 
 func _schedule() -> void:
 	if is_inside_tree() and not _pending:
@@ -80,12 +119,13 @@ func placements() -> Dictionary:
 		if mesh:
 			batches[mesh] = []
 	if batches.is_empty():
-		var pebble := SphereMesh.new()
-		pebble.radial_segments = 6
-		pebble.rings = 3
-		pebble.radius = 0.18
-		pebble.height = 0.22
-		batches[pebble] = []
+		batches[Placement.cover_mesh(cover)] = []
+	var obstacles := _obstacles()
+	var radii := {}
+	for mesh in batches:
+		var bounds: AABB = mesh.get_aabb()
+		var extent := bounds.position.abs().max(bounds.end.abs())
+		radii[mesh] = Vector2(extent.x,extent.z).length()
 	var choices := batches.keys()
 	var placed := 0
 	for attempt in count*12:
@@ -107,13 +147,16 @@ func placements() -> Dictionary:
 			p = to_local(hit.position)
 			if align_normal:
 				normal = (global_basis.transposed()*hit.normal).normalized()
+		var size := maxf(0.01,rng.randf_range(scale_range.x,scale_range.y))
+		var yaw := rng.randf()*TAU
+		var choice = choices[rng.randi_range(0,choices.size()-1)]
+		if avoid_layout and not Placement.fits(point,obstacles,clearance+size*radii[choice],edge_band):
+			continue
 		var cell := Vector2i((point/spacing).floor())
 		if not grid.has(cell):
 			grid[cell] = []
 		grid[cell].append(point)
-		var size := maxf(0.01,rng.randf_range(scale_range.x,scale_range.y))
-		var basis := Basis(Quaternion(Vector3.UP,normal))*Basis(Vector3.UP,rng.randf()*TAU)
-		var choice = choices[rng.randi_range(0,choices.size()-1)]
+		var basis := Basis(Quaternion(Vector3.UP,normal))*Basis(Vector3.UP,yaw)
 		batches[choice].append(Transform3D(basis.scaled(Vector3.ONE*size),p))
 		placed += 1
 	return batches

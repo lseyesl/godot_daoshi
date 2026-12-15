@@ -91,7 +91,14 @@ func _init() -> void:
 	add_child(_mesh,false,Node.INTERNAL_MODE_BACK)
 	curve_changed.connect(_queue_mesh)
 
+signal footprint_changed
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED and is_node_ready():
+		footprint_changed.emit()
+
 func _ready() -> void:
+	set_notify_transform(true)
 	if not curve:
 		curve = Curve3D.new()
 		curve.add_point(Vector3(0,0,-6))
@@ -115,6 +122,7 @@ func _flush() -> void:
 		rebuild()
 
 func rebuild() -> void:
+	footprint_changed.emit()
 	_dirty = false
 	_mesh.mesh = null
 	if not curve or curve.point_count < 2:
@@ -165,3 +173,20 @@ func bake_obstacles(bounds:Rect2, obstacles:Array, direction:Vector2) -> void:
 	var mask=preload("flow_map.gd").bake(bounds,obstacles,direction)
 	_material.set_shader_parameter("flow_map",ImageTexture.create_from_image(mask))
 	_material.set_shader_parameter("flow_bounds",Vector4(bounds.position.x,bounds.position.y,bounds.size.x,bounds.size.y))
+
+## Use the actual strip edges, including the width profile and fixed-X channels.
+func scatter_outline(target: Node3D) -> PackedVector2Array:
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	if not _mesh.mesh:
+		return left
+	var tr := target.global_transform.affine_inverse()*global_transform
+	var vertices: PackedVector3Array = _mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for i in range(0,vertices.size()-strips,strips+1):
+		var a := tr*vertices[i]
+		var b := tr*vertices[i+strips]
+		left.append(Vector2(a.x,a.z))
+		right.append(Vector2(b.x,b.z))
+	right.reverse()
+	left.append_array(right)
+	return left

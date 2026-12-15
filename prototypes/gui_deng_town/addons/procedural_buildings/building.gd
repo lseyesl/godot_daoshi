@@ -93,7 +93,14 @@ var _boxes := []
 var _output: Node3D
 var _pending := false
 
+signal footprint_changed
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED and is_node_ready():
+		footprint_changed.emit()
+
 func _ready() -> void:
+	set_notify_transform(true)
 	_schedule()
 
 func _schedule() -> void:
@@ -102,6 +109,7 @@ func _schedule() -> void:
 		rebuild.call_deferred()
 
 func rebuild() -> void:
+	footprint_changed.emit()
 	_pending = false
 	if not is_inside_tree():
 		return
@@ -286,3 +294,17 @@ func _batch() -> void:
 		var view := MultiMeshInstance3D.new()
 		view.multimesh = multi
 		_output.add_child(view)
+
+## Include porch and leave a passage in front of the door.
+func scatter_outline(target: Node3D) -> PackedVector2Array:
+	var x := bays*bay_width/2+0.18
+	var z := depth/2
+	var front: float = z + [0.2,1.3,1.1,0.94,0.94][style]
+	var door := minf(x-0.01,bay_width/2)
+	var poly := PackedVector2Array()
+	var tr := target.global_transform.affine_inverse()*global_transform
+	for pt in [Vector2(-x,-z-0.12),Vector2(x,-z-0.12),Vector2(x,front),Vector2(door,front),
+			Vector2(door,front+1.4),Vector2(-door,front+1.4),Vector2(-door,front),Vector2(-x,front)]:
+		var v := tr*Vector3(pt.x,0,pt.y)
+		poly.append(Vector2(v.x,v.z))
+	return poly

@@ -1,5 +1,13 @@
-# ProceduralScatter 1.0.0
+# ProceduralScatter 2.0.0
 
-复制本目录到 addons，启用 Procedural Scatter，添加 ProceduralScatter。meshes 接受多个 Mesh，留空时显示示例石子。以节点为中心，在局部 XZ 平面用 area 指定宽深，exclude 以 Rect2 指定留空区域。固定 seed_value 可复现布局，scale_range 控制缩放，spacing 限制中心间距。count 是期望数量，最多尝试 12 倍，空间不足时实际数量会减少。
+Godot 4.7.2 中复制本目录到 addons，启用 Procedural Scatter，添加 ProceduralScatter。用 area 定义局部 XZ 区域，exclude 用 Rect2 排除点心，spacing 定义点心最小间距。count 是上限，最多尝试 12 倍。固定 seed_value 和场景可复现分布，scale_range 控制大小。meshes 可选多个 Mesh，留空时 cover 提供石子、苔藓、落叶、碎瓦四种低模形状。每种网格由一个 MultiMesh 绘制，不添加碰撞。
 
-启用 project_to_ground 前先为地面添加碰撞体并设置 ground_mask。沿世界 Y 轴上下各 50 米检测，max_slope 为最大坡度角，align_normal 对齐法线。移动节点或地形更新完成后点 Reproject，运行时可在物理帧调用 rebuild()。选择只含地面的碰撞层，避免落在屋顶。排除区和间距按投射前的点心计算。每种网格生成一批 MultiMesh，不添加碰撞。
+## 布局联动
+
+启用 avoid_layout，读取同一父节点下提供 scatter_outline(target) 的对象。支持建筑 2.1 的墙体、前廊和门前通道，道路 2.0 的铺面和沟槽，河水 1.1 的实际边缘及变宽剖面。三个插件均为可选依赖。对象须与散布节点同级。自定义对象可返回目标局部 XZ 坐标的 PackedVector2Array，并在更新时发出 footprint_changed 信号。
+
+clearance 是外加净距，已考虑网格局部 XZ 包围盒外接半径和随机缩放。edge_band 大于零时只在净距以外指定宽度内生成。各层分别计算间距，层间无碰撞约束。斜坡对齐会改变高物件的水平投影，可按需增大净距。
+
+## 贴地
+
+project_to_ground 沿世界 Y 轴上下各 50 米检测，ground_mask 选地形层，max_slope 限制坡度，align_normal 对齐法线。地形变更后点 Reproject 或在物理帧调用 rebuild()。布局屏蔽在局部 XZ 平面计算，不区分高架层。

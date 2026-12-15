@@ -1,5 +1,13 @@
-# ProceduralPath 1.0.0
+# ProceduralPath 2.0.0
 
-复制本目录到 addons，启用 Procedural Path，添加 ProceduralPath。沿 Path3D 编辑 Curve3D 的控制点和切线，第一条默认路沿 +Z。width 为路面净宽，slab_length 控制纵向分段。drains 添加两侧沟槽，stone 可指定材质，默认以顶点色区分石板。自定义材质可打开双面显示及顶点色。collision 生成静态三角网格碰撞。
+Godot 4.7.2 中复制本目录到 addons，启用 Procedural Path，添加 ProceduralPath。沿 Path3D 编辑 Curve3D，width 是净宽，slab_length 控制纵向分段。drains 控制两侧边沟与路缘，gutter_width 和 curb_height 以米计。stone 可替换材质，推荐双面、顶点色及世界三平面贴图。
 
-山路设置控制点高差并启用 stairs。每个分段按 max_rise 细分台阶，建议在平台和坡度转折处加点。适用开放曲线，避免竖直段、原地折返及转弯半径小于半路宽。路口接缝需要布局层处理。street.gd 的 drains 接受路线、半宽函数与可选跳过的路线段索引。
+## 同层路口
+
+把道路放到同一父节点下并打开 join_paths。priority 较大者保留完整铺面，同值按场景树先后顺序。低优先级道路按主路轮廓裁切，双方在交叉处留出边沟开口。位置、曲线或宽度变化后重建。适用于同高、同平面的开放道路。桥上桥下请关闭连接或分组，路口处避免高差、极窄急弯和垂直段。不会自动改变道路走向或修改地形。
+
+## 坡地
+
+启用 project_to_ground 后，沿世界 Y 轴上下各 50 米采样左右边缘，命中后加 surface_offset，未命中保留控制点高度。ground_mask 默认 4，表示第 3 层。地表用专用层，避开路面及建筑碰撞层。修改地形后按 Reproject。stairs 将每段高差细分到 max_rise 以内，踏步横向取两侧均高。collision 使用连续坡面，沟槽与路缘只作装饰。可行走坡度仍受角色限制。
+
+同级 ProceduralScatter 可通过 scatter_outline 获取含沟槽的占地。street.gd 仍供原镇生成器单独调用。

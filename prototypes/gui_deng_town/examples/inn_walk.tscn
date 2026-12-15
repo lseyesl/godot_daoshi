@@ -10,5 +10,5 @@ script = ExtResource("3")
 [node name="Sample" parent="." instance=ExtResource("2")]
 
 [node name="Player" type="CharacterBody3D" parent="."]
-position = Vector3(0,-0.048,10)
+position = Vector3(0,0.002,10)
 script = ExtResource("1")

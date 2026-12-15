@@ -1,4 +1,4 @@
-# River Water 1.0 · 程序化河道
+# River Water 1.1 · 程序化河道
 
 在 Godot 4.7.2 的 GL Compatibility 渲染器中验证。将整个 `addons/river_water` 放到项目根目录下，在「项目设置 → 插件」启用 River Water。添加 `RiverWater` 节点，使用 Path3D 工具拖动曲线。也可以直接给 Path3D 挂载 `river.gd`。未指定曲线时默认创建 12 米长的直河道。
 
@@ -35,3 +35,5 @@ Mouth Center 使用世界坐标 X、Z，Mouth Radius 是半径（米）。在干
 ### 静态障碍物
 
 水道可调用 `bake_obstacles(Rect2(0,0,20,40), [Vector3(10,10,0.7)], Vector2.DOWN)`。矩形使用世界 XZ 坐标，障碍物按 X、Z、半径（米）排列，末项是流向。烘焙适合近似平直、局部流向稳定的河段。改道、永久逆流或移动桥墩后须重新烘焙。
+
+1.1.0 提供 scatter_outline(target)，按生成水面的两侧顶点输出目标局部 XZ 轮廓。同级散布节点可自动避让变宽河道。

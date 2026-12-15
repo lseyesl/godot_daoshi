@@ -121,3 +121,12 @@ godot --resolution 1280x800 --script tools/art_validation/inn_kit.gd -- /tmp/inn
 ```
 
 第二条需显示器。图 0～4 依次为悬山、硬山、歇山、庑殿、攒尖，5～9 为门面、楼梯、近檐、夜景和肩后。插件说明见 addons/procedural_buildings 与 addons/procedural_roofs。
+
+## 道路与散布 2.0
+
+客栈外增加同层交叉口、渠岸、石阶和平台。F6 运行 examples/inn_walk.tscn，从门口向外到路口，朝世界 +X 登阶，沿 -X 到渠边。编辑 examples/abandoned_inn.tscn 的 Street、Lane、Canal 和 Inn，观察同级散布节点留出净空。道路参考第 3 物理层地面，跨层道路请关闭 join_paths。
+
+```sh
+godot --headless --fixed-fps 60 --script tests/street_kit.gd
+godot --resolution 1280x800 --script tools/art_validation/street_kit.gd -- /tmp/street-kit
+```

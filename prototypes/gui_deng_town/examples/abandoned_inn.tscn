@@ -12,6 +12,37 @@
 [ext_resource type="PackedScene" path="res://scenes/parts/table.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/parts/stool.tscn" id="11"]
 
+[ext_resource type="Script" path="res://addons/river_water/river.gd" id="12"]
+
+[ext_resource type="Texture2D" path="res://terrain/stone/cobblestone_floor_08.jpg" id="13"]
+[ext_resource type="Texture2D" path="res://terrain/stone/cobblestone_floor_08_nor_gl.jpg" id="14"]
+
+[sub_resource type="Curve3D" id="cross"]
+_data = {
+"points": PackedVector3Array(0,0,0, 1,0,0, -6.4,0,9.7, -2,0,0, 3,0,0, 0,0,9, -1,0,0, 1,0,0, 5,0,9, -2,0,0, 1,0,0, 10,1.26,10.4, -1,0,0, 0,0,0, 12,1.26,10.4),
+"tilts": PackedFloat32Array(0,0,0,0,0)
+}
+point_count = 5
+
+[sub_resource type="Curve3D" id="water"]
+_data = {
+"points": PackedVector3Array(0,0,0, 0,0,6, -10,0,-14, 0,0,-5, 0,0,5, -8,0,8, 0,0,-6, 0,0,0, -11,0,32),
+"tilts": PackedFloat32Array(0,0,0)
+}
+point_count = 3
+
+[sub_resource type="StandardMaterial3D" id="paving"]
+albedo_texture = ExtResource("13")
+normal_enabled = true
+normal_texture = ExtResource("14")
+normal_scale = 0.48
+albedo_color = Color(1.35,1.36,1.35,1)
+vertex_color_use_as_albedo = true
+cull_mode = 2
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.4,0.4,0.4)
+
 [sub_resource type="StandardMaterial3D" id="wood"]
 albedo_texture = ExtResource("3")
 albedo_color = Color(0.63,0.45,0.35,1)
@@ -28,7 +59,7 @@ uv1_scale = Vector3(0.32,0.32,0.32)
 
 [sub_resource type="StandardMaterial3D" id="stone"]
 albedo_texture = ExtResource("6")
-albedo_color = Color(0.48,0.53,0.54,1)
+albedo_color = Color(0.33,0.35,0.29,1)
 uv1_triplanar = true
 uv1_scale = Vector3(0.28,0.28,0.28)
 
@@ -66,6 +97,13 @@ fog_enabled = true
 fog_light_color = Color(0.29,0.4,0.44,1)
 fog_density = 0.017
 
+[sub_resource type="BoxMesh" id="plinth"]
+size = Vector3(4.3,1.31,4.5)
+material = SubResource("stone")
+
+[sub_resource type="BoxShape3D" id="plinth_shape"]
+size = Vector3(4.3,1.31,4.5)
+
 [node name="AbandonedInn" type="Node3D"]
 
 [node name="Inn" type="Node3D" parent="."]
@@ -88,6 +126,7 @@ rise = 2.4
 upturn = 0.56
 
 [node name="Ground" type="StaticBody3D" parent="."]
+collision_layer = 5
 position = Vector3(0,-0.17,0)
 
 [node name="Mesh" type="MeshInstance3D" parent="Ground"]
@@ -96,20 +135,90 @@ mesh = SubResource("floor")
 [node name="Collision" type="CollisionShape3D" parent="Ground"]
 shape = SubResource("collision")
 
+[node name="Landing" type="StaticBody3D" parent="."]
+position = Vector3(13.8,0.59,10.4)
+
+[node name="Stone" type="MeshInstance3D" parent="Landing"]
+mesh = SubResource("plinth")
+
+[node name="Shape" type="CollisionShape3D" parent="Landing"]
+shape = SubResource("plinth_shape")
+
 [node name="Street" type="Path3D" parent="."]
 curve = SubResource("path")
 script = ExtResource("7")
-stone = SubResource("stone")
+stone = SubResource("paving")
 width = 3.2
+priority = 10
+project_to_ground = true
+surface_offset = 0.07
+
+[node name="Lane" type="Path3D" parent="."]
+curve = SubResource("cross")
+script = ExtResource("7")
+stone = SubResource("paving")
+width = 2.1
+stairs = true
+slab_length = 0.42
+
+[node name="Canal" type="Path3D" parent="."]
+position = Vector3(0,-0.035,0)
+curve = SubResource("water")
+script = ExtResource("12")
+width = 2.8
+amplitude = 0.009
+speed = 0.31
+foam_width = 0.012
+shallow = Color(0.16,0.25,0.24,1)
+optical_depth = 0.12
+reflection = 0.25
+daylight = 0.52
 
 [node name="Rubble" type="Node3D" parent="."]
 position = Vector3(0,-0.053,4)
 script = ExtResource("8")
 meshes = Array[Mesh]([SubResource("rubble")])
-count = 230
+count = 125
 spacing = 0.24
 area = Vector2(18,15)
-exclude = Array[Rect2]([Rect2(-5.2,-8,10.4,8),Rect2(-1.9,0,4.6,8)])
+avoid_layout = true
+clearance = 0.04
+
+[node name="Moss" type="Node3D" parent="."]
+position = Vector3(0,-0.063,5)
+script = ExtResource("8")
+area = Vector2(19,16)
+cover = 1
+avoid_layout = true
+count = 82
+scale_range = Vector2(0.48,1.15)
+edge_band = 0.6
+spacing = 0.36
+clearance = 0.0
+seed_value = 114
+
+[node name="Leaves" type="Node3D" parent="."]
+position = Vector3(0,-0.059,6)
+script = ExtResource("8")
+area = Vector2(18,14)
+cover = 2
+avoid_layout = true
+count = 174
+scale_range = Vector2(0.48,1.1)
+edge_band = 1.1
+spacing = 0.15
+seed_value = 738
+
+[node name="Shards" type="Node3D" parent="."]
+position = Vector3(0,-0.051,2)
+script = ExtResource("8")
+area = Vector2(14,10)
+cover = 3
+avoid_layout = true
+count = 34
+edge_band = 1.1
+spacing = 0.22
+seed_value = 167
 
 [node name="Lantern" parent="." instance=ExtResource("5")]
 position = Vector3(-1.7,2.12,5.04)

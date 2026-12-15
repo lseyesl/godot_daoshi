@@ -12,6 +12,7 @@ const VIEWS = {
 	"market": [Vector3(-1,.5,14.5),Vector3(.1,2,10.7)],
 	"bamboo": [Vector3(50,11.5,-44.8),Vector3(78.5,10,-57)],
 	"upper": [Vector3(94.5,23,-52.5),Vector3(103.5,24,-57)],
+	"farbank": [Vector3(94,23,-52),Vector3(97,25,-65)],
 	"ledge": [Vector3(95,23,-51),Vector3(102,24,-49)],
 	"ascent": [Vector3(95,30.2,-27),Vector3(106,33.5,-27)],
 	"temple": [Vector3(103,32,-27),Vector3(116,34,-27)],

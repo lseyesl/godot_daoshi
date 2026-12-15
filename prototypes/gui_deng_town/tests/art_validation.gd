@@ -69,6 +69,14 @@ func run():
 	for bank in [3,6]:
 		check(scene.has_node("Town/TempleHillside/FallBank%d"%bank),"Missing waterfall bank")
 	var land=scene.get_node("Valley")
+	for index in [3,6]:
+		var grove=slope.get_node("BankGrove%d"%index).mesh
+		check(grove.get_surface_count()==1 and grove.surface_get_material(0).vertex_color_use_as_albedo,"Unbatched or uncoloured bank trees")
+	check(slope.bank_roots.size()==12,"Missing bank trees")
+	for root_point in slope.bank_roots:
+		var floor_y=land.height(root_point.x,root_point.z)
+		check(is_finite(floor_y) and absf(floor_y-root_point.y-.27)<.01,"Incorrect bank tree height")
+		check(slope.field.nearest(Vector2(root_point.x,root_point.z),slope.field.stream,false).x>1.5,"Tree in stream")
 	var gaps=0
 	for sample_point in slope.bank_samples:
 		var height=land.height(sample_point.x,sample_point.z)

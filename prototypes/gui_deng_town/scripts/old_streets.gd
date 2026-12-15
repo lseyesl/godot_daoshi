@@ -60,22 +60,14 @@ func merge_frame(building:Node3D):
 func template(kind):
 	if templates.has(kind):return templates[kind]
 	var house_root=HOUSE[kind].instantiate()
-	var bounds=AABB()
-	var parts=[]
-	for mesh in house_root.find_children("*","MeshInstance3D",true,false):
-		if not mesh.mesh or not mesh.visible:continue
-		var tr=mesh.transform
-		var parent=mesh.get_parent()
-		while parent!=house_root:
-			tr=parent.transform*tr
-			parent=parent.get_parent()
-		var box=tr*mesh.get_aabb()
-		bounds=box if parts.is_empty() else bounds.merge(box)
-		var surface=mesh.mesh
+	var kit=preload("res://addons/procedural_buildings/kit.gd")
+	var collected=kit.collect(house_root,func(surface):
 		if surface is BoxMesh and surface.size.x>3.8 and surface.size.y>2.4:
 			surface=surface.duplicate()
 			surface.material=plaster(kind==1)
-		parts.append([surface,tr])
+		return surface)
+	var bounds=collected[0]
+	var parts=collected[1]
 	templates[kind]=[bounds,preload("res://addons/environment_materials/weather.gd").simplify(parts)]
 	house_root.free()
 	return templates[kind]
@@ -135,7 +127,7 @@ func house(b):
 		if mesh is ArrayMesh and m[1]==Transform3D.IDENTITY and mesh.get_surface_count()==1:
 			var key=Vector2i(kind,grade)
 			if not aged.has(key):
-				aged[key]=preload("res://addons/procedural_buildings/weathered_roof.gd").deform(mesh,limits,grade)
+				aged[key]=preload("res://addons/procedural_roofs/weathered_roof.gd").deform(mesh,limits,grade)
 			mesh=aged[key]
 		stamp(mesh,tr*m[1],12. if mesh is ArrayMesh else 24.)
 	var orientation=Basis(Vector3.UP,yaw)
@@ -257,8 +249,8 @@ func pave(st,a,b,half,idx):
 		var cols=4 if j%2 else 3
 		var p=a.lerp(b,float(j)/n)
 		var q=a.lerp(b,float(j+1)/n)
-		var left=side*STREET.width_at(p,half)
-		var right=side*STREET.width_at(q,half)
+		var left=side*preload("res://scripts/street_profile.gd").width_at(p,half)
+		var right=side*preload("res://scripts/street_profile.gd").width_at(q,half)
 		for k in cols:
 			var u=2.*k/cols-1
 			var v=2.*(k+1)/cols-1
@@ -344,7 +336,7 @@ func detail():
 					var pt=start+dir*k+face*side*(road[1]*.5+rng.randf_range(.13,.62))
 					if not clear_space(pt,.07):continue
 					for l in 3:
-						var loc=pt+Vector2(rng.randf_range(-.41,.41),rng.randf_range(-.32,.32))
+						var loc=preload("res://addons/procedural_scatter/placement.gd").jitter(rng,pt,Vector2(.41,.32))
 						stamp(tuft,Transform3D(Basis(Vector3.UP,rng.randf()*TAU),Vector3(loc.x,FIELD.street(loc.x,loc.y)-.08,loc.y)),12.)
 	var planted=[]
 	for i in 290:

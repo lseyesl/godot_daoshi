@@ -6,7 +6,7 @@ const BOUNDS = Vector4(-44,-52,84,80)
 const STEP = .25
 
 static func gutters() -> Array:
-	return preload("res://addons/procedural_paths/street.gd").drains(PLAN.ROADS)
+	return preload("res://scripts/street_profile.gd").drains(PLAN.ROADS)
 
 static func bake() -> Image:
 	var size = Vector2i(BOUNDS.z/STEP,BOUNDS.w/STEP)

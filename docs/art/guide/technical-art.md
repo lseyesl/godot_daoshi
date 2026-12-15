@@ -271,3 +271,27 @@ godot --headless --fixed-fps 60 --script tests/art_validation.gd
 |前院望内门|726 / 743|748 / 765|
 
 最高增量为前院的 22 次。后续在独显上检查透明水雾的过绘和远处薄水带的闪烁，再考虑降低远处水滴密度。保留上层栈台视角，继续处理右侧大块山壁和近处木板之间的材质反差。
+
+## 21　V11 旧寺前院与背后的脚步
+
+### 21.1　玩家进院时的视线和听觉
+
+夜里从内门望向正殿，先让两盏供灯照出坐像、残缺的金色背光和两排牌位。旧幡压低两侧亮度，院子保留冷色。玩家越过门槛后，三次脚步分别在第 0.20、0.93、1.71 秒响起。每次依据当前镜头方向重新放置声源，距角色从 3.6 米缩短到 1.08 米。第 3.05 秒由固定在西鼓亭的声源应答。鼓面颤动、亭灯闪亮，正殿供光短暂变暗，积水荡开波纹。玩家可以自由回头，也可以直接离开。
+
+事件在场景运行期间每夜触发一次。暮鼓报时期间让出声道，报时结束时玩家须仍在门内触发区。走出前院或天亮即停止声效、收回字幕并复位鼓面和水纹，次夜重新启用。本轮仅实现第四章的前院提示，不推进任务、不改变鬼魂出没条件，也不保存跨读档的触发状态。
+
+观瀑栈台沿用两种木板底色，调整旧木纹的重复比例。上下潭右岸分别批量生成石块和蕨叶。上层栈台另按视角布置两块近石，避免山壁遮住全部细节。沿用河岸石脚埋深检查。
+
+### 21.2　复验
+
+用 V11 的取景脚本分别拍摄 V10 和 V11，固定下午三点和午夜。静帧检查空间和材质，动态事件单独录制。回放脚本只安排起点、相机和界面，转向西鼓亭的动作只在回放中执行。
+
+```sh
+godot --audio-driver Dummy --resolution 1280x800 --script tools/art_validation/capture.gd -- /tmp/v11-route courtyard drum hall altar upper falls day-night
+godot --audio-driver Dummy --resolution 1280x800 --script tools/art_validation/capture.gd -- /tmp/v11-detail shrine west day-night
+godot --resolution 800x500 --fixed-fps 12 --write-movie /tmp/court.avi --script tools/art_validation/court_replay.gd
+godot --headless --fixed-fps 60 --script tests/court_echo.gd
+godot --headless --fixed-fps 60 --script tests/art_validation.gd
+```
+
+Godot 4.7.2 Compatibility 软件渲染下，前院午夜绘制调用从 750 增至 752，上层栈台从 649 增至 656，下亭双瀑从 739 增至 761。下亭增幅约 3%，后续优先检查木板批次和远景细节。岸石 6432 个底部采样点没有悬空。上层右侧仍有一段平整山壁，下一轮可调整山体本身的轮廓。上述调用数无法推算独显帧率。

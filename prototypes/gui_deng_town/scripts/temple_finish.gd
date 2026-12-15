@@ -24,7 +24,7 @@ func _init():
 		library["temple_"+key]=wood
 	for key in ["wall_3m","wall_broken_3m","wall_pier","hall_wall_3m"]:
 		library["temple_"+key]=wall
-	for key in ["paving_1","paving_2","paving_3","stairs","rubble","stone_lantern"]:
+	for key in ["paving_1","paving_2","paving_3","stairs","hall_plinth","rubble","stone_lantern"]:
 		library["temple_"+key]=paving
 	library["temple_ground"]=finish(GRANITE,4.8,.93)
 

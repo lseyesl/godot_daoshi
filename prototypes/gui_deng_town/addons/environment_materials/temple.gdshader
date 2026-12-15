@@ -4,6 +4,8 @@ uniform sampler2D grain_map : source_color,repeat_enable,filter_linear_mipmap_an
 uniform float metres = 2.5;
 uniform float base_height = 32.0;
 uniform float dampness = .45;
+uniform bool puddle = false;
+uniform float beat = -1.0;
 uniform bool mineral = false;
 varying vec3 world;
 varying vec3 axis;
@@ -36,4 +38,18 @@ void fragment(){
 	ALBEDO=colour*(1.-wet*.39);
 	ROUGHNESS=clamp(.95-.38*wet-.14*stain,.43,.97);
 	SPECULAR=.29;
+	// A shallow wet patch spans the existing apron and the uneven stone courses.
+	if(puddle && axis.y>.68 && world.y<32.28){
+		vec2 q=world.xz-vec2(121.15,-28.9);
+		float mask=1.-smoothstep(.78,1.,length(q/vec2(2.04,1.55))+.23*(coarse-.5));
+		float ripple=0.;
+		if(beat>=0.){
+			float d=length(q+vec2(.42,1.11))-beat*1.64;
+			ripple=pow(.5+.5*cos(21.*d),6.)*smoothstep(-1.,-.36,d)*(1.-smoothstep(.0,.16,d));
+			ripple*=1.-smoothstep(1.4,2.5,beat);
+		}
+		ALBEDO=mix(ALBEDO,vec3(.083,.118,.139)+coarse*.062,mask*.85);
+		ROUGHNESS=mix(ROUGHNESS,.22,mask);
+		EMISSION=vec3(.45,.63,.67)*mask*ripple*.57;
+	}
 }

@@ -46,6 +46,7 @@ const INFLUENCE = preload("res://scripts/inn_influence.gd")
 var weather=preload("res://addons/environment_materials/weather.gd").new(INFLUENCE.bake(), INFLUENCE.BOUNDS)
 var walk=preload("res://scripts/lantern_walk.gd").new()
 var echo_caption:=Label.new()
+var court_echo=preload("res://scripts/court_echo.gd").new()
 var echo_time:=-1.
 var echoes:=0
 var threshold:AudioStreamPlayer3D
@@ -101,6 +102,7 @@ func batch_static_visuals() -> void:
 	var cells := {}
 	var compact := {}
 	var temple=preload("res://scripts/temple_finish.gd").new()
+	court_echo.setup(self,temple.library)
 	var bridge_stone=preload("res://terrain/stone/stone.gd").material(false)
 	bridge_stone.vertex_color_use_as_albedo=true
 	bridge_stone.vertex_color_is_srgb=true
@@ -190,6 +192,7 @@ func update_hillside_lighting() -> void:
 	var valley := hillside_blend * (1.0 - smoothstep(5.0, 20.0, absf(east - 40.0)))
 	var day: float = clock.daylight()
 	weather.lighting(day)
+	court_echo.lighting(day)
 	hillside.curtain.set_shader_parameter("daylight",day)
 	for water in [$Valley.main_river, $Valley.tributary] + hillside.channels:
 		if not is_equal_approx(water.daylight, day):
@@ -388,6 +391,7 @@ func _physics_process(delta: float) -> void:
 		refresh_journal()
 	if arrived or clock.hour < 17.5 or clock.is_night():
 		clock.advance(delta)
+	court_echo.advance(delta,player,clock)
 	refresh_clock(delta)
 	update_hillside_lighting()
 	soundscape.update_soundscape(player.global_position, clock.is_night(), delta)

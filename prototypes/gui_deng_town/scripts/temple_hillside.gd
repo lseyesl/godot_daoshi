@@ -15,6 +15,7 @@ func _ready() -> void:
 	ascent()
 	grove()
 	preload("res://scripts/temple_finish.gd").dress_gate(self)
+	preload("res://scripts/hall_dressing.gd").build(self)
 	finish()
 	for lantern in lanterns:
 		steady_energy.append(lantern.light_energy)
@@ -110,6 +111,7 @@ func ground_banks(land):
 				var pos=b.lerp(a,t)+Vector3(-.18,0,side*stones.randf_range(2.58,3.38))
 				var size=Vector3(stones.randf_range(1.56,2.45),stones.randf_range(1.08,1.84),stones.randf_range(1.34,2.48))
 				add_bank_rock(land,bank,stones,1,pos,size)
+		ledge_garden(land,bank,i==3)
 		bank.generate_normals()
 		var surface=preload("res://scripts/temple_finish.gd")
 		var material=surface.finish(surface.GRANITE,2.43,.8,b.y,true)
@@ -118,6 +120,50 @@ func ground_banks(land):
 		bank_mesh.name="FallBank%d"%i
 		bank_mesh.mesh=bank.commit()
 		add_child(bank_mesh)
+
+# Use a separate seed so changing a fern cannot move a rock or an existing tree.
+func ledge_garden(land,bank:SurfaceTool,upper:bool):
+	var random=RandomNumberGenerator.new()
+	random.seed=816 if upper else 602
+	var fronds=TREE.new()
+	fronds.surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	fronds.surface.set_smooth_group(-1)
+	var lush=StandardMaterial3D.new()
+	lush.vertex_color_use_as_albedo=true
+	lush.cull_mode=BaseMaterial3D.CULL_DISABLED
+	lush.roughness=.93
+	fronds.surface.set_material(lush)
+	var foot=field.stream[3 if upper else 6]
+	if upper:
+		# Frame the right edge of the overlook, clear of the 6.6 m deck.
+		add_bank_rock(land,bank,random,1,Vector3(100.9,0,-51.2),Vector3(2.1,3.5,2.3))
+		add_bank_rock(land,bank,random,1,Vector3(101.5,0,-50.2),Vector3(2.6,2.1,2.1))
+	for i in 22:
+		var v=foot+Vector3(random.randf_range(-1.3,2.7),0,random.randf_range(3.4,6.2))
+		if field.nearest(Vector2(v.x,v.z),field.trail,true).x<3.5:continue
+		var size=Vector3(random.randf_range(1.2,3.),random.randf_range(1.8,4.2),random.randf_range(1.3,3.2))
+		add_bank_rock(land,bank,random,1,v,size)
+	for i in 40:
+		var root=foot+Vector3(random.randf_range(-4.,2.3),0,random.randf_range(2.9,7.1))
+		if field.nearest(Vector2(root.x,root.z),field.trail,true).x<2.5:continue
+		root.y=land.height(root.x,root.z)-.055
+		if not root.is_finite() or root.y<foot.y-.07:continue
+		var length=random.randf_range(.53,1.13)
+		for j in 9:
+			var dir=fronds.radial(j*2.4+i)
+			var side=dir.cross(Vector3.UP)
+			var mid=root+length*(dir*.31+Vector3.UP*random.randf_range(.44,.79))
+			var tip=root+length*(dir*.83+Vector3.UP*random.randf_range(.11,.59))
+			var tint=Color(["586342","4a6038","697144","304933"][j%4])
+			var w=side*length*.083
+			fronds.triangle(root,mid-w,mid+w,tint.darkened(.29))
+			fronds.triangle(mid-w,tip,mid+w,tint)
+	fronds.surface.generate_normals()
+	var draw=MeshInstance3D.new()
+	draw.name="UpperFerns" if upper else "LowerFerns"
+	draw.mesh=fronds.surface.commit()
+	draw.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(draw)
 
 func add_bank_rock(land,bank:SurfaceTool,stones:RandomNumberGenerator,kind:int,pos:Vector3,size:Vector3):
 	var rock=ROCK.build(kind,stones.randi(),size,stones.randf_range(.1,.62))

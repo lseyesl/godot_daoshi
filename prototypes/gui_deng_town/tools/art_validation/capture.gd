@@ -17,6 +17,12 @@ const VIEWS = {
 	"court": [Vector3(113,32,-27),Vector3(129,34,-27)],
 	"pool": [Vector3(70,7,-57),Vector3(78,8,-57)],
 	"lintel": [Vector3(99.4,32,-27),Vector3(101.5,33.8,-27)],
+	"courtyard": [Vector3(120,32.10,-27),Vector3(137,34,-27)],
+	"drum": [Vector3(121.7,32.08,-27.6),Vector3(120.45,33.05,-31.7)],
+	"hall": [Vector3(129,32.1,-26.2),Vector3(138.44,33.8,-27)],
+	"altar": [Vector3(135.3,32.53,-27),Vector3(138.44,33.86,-27)],
+	"shrine": [Vector3(135.4,32.55,-28),Vector3(138.45,33.74,-27)],
+	"west": [Vector3(123.1,32.1,-26.3),Vector3(120.46,33.1,-31.7)],
 	"falls": [Vector3(64.5,13,-48.75),Vector3(80,15,-57)]
 }
 const HOURS={"day":15., "dusk":17.6,"night":0.,"dawn":6.55}
@@ -77,7 +83,11 @@ func run():
 		if key in ["roof","threshold"]:
 			p.camera.global_position = Vector3(4.2,8.65,-12.9) if key=="roof" else Vector3(2.85,1.68,-8.55)
 			p.camera.look_at(VIEWS[key][1])
-		if key in ["pool","lintel"]:
+		if key=="shrine":
+			p.camera.global_position=Vector3(134.7,34.12,-28.36)
+			p.camera.look_at(VIEWS[key][1])
+			p.hide()
+		elif key in ["pool","lintel"]:
 			p.camera.global_position=Vector3(66,9,-54) if key=="pool" else Vector3(97.1,33.55,-27)
 			p.camera.look_at(VIEWS[key][1])
 			p.hide()

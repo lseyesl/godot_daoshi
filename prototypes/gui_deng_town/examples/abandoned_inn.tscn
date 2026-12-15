@@ -1,0 +1,150 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/procedural_buildings/building.gd" id="1"]
+[ext_resource type="Script" path="res://addons/procedural_roofs/roof.gd" id="2"]
+[ext_resource type="Texture2D" path="res://addons/environment_materials/textures/rough_wood.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/weather/damaged_plaster.jpg" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/parts/lantern.tscn" id="5"]
+[ext_resource type="Texture2D" path="res://addons/environment_materials/textures/mossy_stone_wall.jpg" id="6"]
+[ext_resource type="Script" path="res://addons/procedural_paths/path.gd" id="7"]
+[ext_resource type="Script" path="res://addons/procedural_scatter/scatter.gd" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/parts/barrel.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/parts/table.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/parts/stool.tscn" id="11"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_texture = ExtResource("3")
+albedo_color = Color(0.63,0.45,0.35,1)
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.55,0.55,0.55)
+
+[sub_resource type="StandardMaterial3D" id="wall"]
+albedo_texture = ExtResource("4")
+albedo_color = Color(0.85,0.84,0.78,1)
+uv1_triplanar = true
+uv1_world_triplanar = true
+uv1_scale = Vector3(0.32,0.32,0.32)
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_texture = ExtResource("6")
+albedo_color = Color(0.48,0.53,0.54,1)
+uv1_triplanar = true
+uv1_scale = Vector3(0.28,0.28,0.28)
+
+[sub_resource type="BoxMesh" id="floor"]
+size = Vector3(72,0.2,72)
+material = SubResource("stone")
+
+[sub_resource type="BoxShape3D" id="collision"]
+size = Vector3(72,0.2,72)
+
+[sub_resource type="Curve3D" id="path"]
+_data = {
+"points": PackedVector3Array(0,0,0, 0,0,2, 0,0,4, 0,0,-2, 0,0,3, 0.9,-0.05,9, 0,0,-2, 0,0,0, -1,-0.05,18),
+"tilts": PackedFloat32Array(0,0,0)
+}
+point_count = 3
+
+[sub_resource type="StandardMaterial3D" id="rock"]
+albedo_color = Color(0.24,0.22,0.17,1)
+
+[sub_resource type="SphereMesh" id="rubble"]
+material = SubResource("rock")
+radius = 0.16
+height = 0.15
+radial_segments = 7
+rings = 3
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.14,0.21,0.25,1)
+ambient_light_source = 2
+ambient_light_color = Color(0.64,0.75,0.86,1)
+ambient_light_energy = 0.57
+fog_enabled = true
+fog_light_color = Color(0.29,0.4,0.44,1)
+fog_density = 0.017
+
+[node name="AbandonedInn" type="Node3D"]
+
+[node name="Inn" type="Node3D" parent="."]
+script = ExtResource("1")
+style = 1
+bay_width = 3.4
+floors = 2
+depth = 8.0
+storey = 3.2
+decay = 0.53
+timber = SubResource("wood")
+plaster = SubResource("wall")
+
+[node name="Roof" type="Node3D" parent="Inn"]
+script = ExtResource("2")
+auto_fit = true
+form = 2
+overhang = 1.1
+rise = 2.4
+upturn = 0.56
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0,-0.17,0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("floor")
+
+[node name="Collision" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("collision")
+
+[node name="Street" type="Path3D" parent="."]
+curve = SubResource("path")
+script = ExtResource("7")
+stone = SubResource("stone")
+width = 3.2
+
+[node name="Rubble" type="Node3D" parent="."]
+position = Vector3(0,-0.053,4)
+script = ExtResource("8")
+meshes = Array[Mesh]([SubResource("rubble")])
+count = 230
+spacing = 0.24
+area = Vector2(18,15)
+exclude = Array[Rect2]([Rect2(-5.2,-8,10.4,8),Rect2(-1.9,0,4.6,8)])
+
+[node name="Lantern" parent="." instance=ExtResource("5")]
+position = Vector3(-1.7,2.12,5.04)
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(-1.7,2.1,5.13)
+light_color = Color(1,0.48,0.17,1)
+light_energy = 4.5
+omni_range = 5.6
+
+[node name="StairLight" type="OmniLight3D" parent="."]
+position = Vector3(3.2,3.9,-2.7)
+light_color = Color(1,0.59,0.27,1)
+light_energy = 2.6
+omni_range = 6.0
+
+[node name="Barrel" parent="." instance=ExtResource("9")]
+position = Vector3(-4.15,-0.07,4.65)
+
+[node name="Desk" parent="." instance=ExtResource("10")]
+position = Vector3(0,0,-2.6)
+
+[node name="Stool" parent="." instance=ExtResource("11")]
+position = Vector3(-0.8,0,-1.7)
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-35,48,0)
+light_energy = 0.62
+light_color = Color(0.78,0.86,1,1)
+shadow_enabled = true
+
+[node name="Atmosphere" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(10,6,17)
+rotation_degrees = Vector3(-7,31,0)
+fov = 38

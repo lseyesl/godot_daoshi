@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1"]
+[ext_resource type="PackedScene" path="res://examples/abandoned_inn.tscn" id="2"]
+[ext_resource type="Script" path="res://examples/inn_walk.gd" id="3"]
+
+[node name="InnWalk" type="Node3D"]
+script = ExtResource("3")
+
+[node name="Sample" parent="." instance=ExtResource("2")]
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0,-0.048,10)
+script = ExtResource("1")

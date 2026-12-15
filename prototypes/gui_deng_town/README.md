@@ -110,3 +110,14 @@ godot --headless --path . --script scripts/assemble_east_bank.gd
 收齐线索到桥头挂灯，夜里穿过旧寺内门。脚步和鼓声平息后，到西鼓亭归还鼓槌。到东钟亭的两张纸签前移动，交互提示随站位变为“拓下四人的姓名”或“拓下那一夜的口供”。选定后再次按调查键牵动内绳。日常晨钟保留进度，内绳会让沈照回到山口。信背记录保留至重启场景或退出程序。
 
 可用 `godot --headless --fixed-fps 60 --script tests/inner_bell.gd` 验证两个分支，用 `godot --headless --fixed-fps 60 --script tests/temple_walk.gd` 验证前院往返。用 `godot --audio-driver Dummy --script tools/art_validation/bell_replay.gd -- /tmp/inner-bell` 导出五张演示图。
+
+## 建筑与屋顶 2.0 样板
+
+打开 `examples/abandoned_inn.tscn` 编辑双层废弃客栈。使用 `examples/inn_walk.tscn` 按 F6 实走，进入正门沿右墙上楼，Q 换肩，R 回街口，Esc 释放鼠标，单击重新捕获。样板与主线地图独立。默认主工程 F5 仍进入归灯镇。
+
+```sh
+godot --headless --fixed-fps 60 --script tests/inn_kit.gd
+godot --resolution 1280x800 --script tools/art_validation/inn_kit.gd -- /tmp/inn-kit
+```
+
+第二条需显示器。图 0～4 依次为悬山、硬山、歇山、庑殿、攒尖，5～9 为门面、楼梯、近檐、夜景和肩后。插件说明见 addons/procedural_buildings 与 addons/procedural_roofs。

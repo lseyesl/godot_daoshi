@@ -42,6 +42,54 @@ extends Node3D
 		plaster = value
 		_schedule()
 
+enum Style { HOUSE, INN, SHOP, SHRINE, TEMPLE }
+@export var style: Style = Style.HOUSE:
+	set(value):
+		style = value
+		_schedule()
+@export_tool_button("Apply dimensions") var apply_dimensions = apply_preset
+@export var exterior_only := false:
+	set(value):
+		exterior_only = value
+		_schedule()
+@export var partitions := true:
+	set(value):
+		partitions = value
+		_schedule()
+@export_range(0., 1.) var decay := 0.0:
+	set(value):
+		decay = value
+		_schedule()
+@export var seed_value := 41:
+	set(value):
+		seed_value = value
+		_schedule()
+
+func apply_preset() -> void:
+	var preset: Array = [[3,1,3.,3.,6.],[3,2,3.4,3.2,8.],[3,1,2.8,3.,5.],[5,1,3.,3.6,8.],[5,1,3.6,4.2,10.]][style]
+	bays = preset[0]
+	floors = preset[1]
+	bay_width = preset[2]
+	storey = preset[3]
+	depth = preset[4]
+
+func stair_run() -> float:
+	return minf(depth-2.6,storey*1.52)
+
+func has_stairs() -> bool:
+	return not exterior_only and floors > 1 and bays*bay_width >= 4.5 and stair_run() >= storey*1.08
+
+func _get_configuration_warnings() -> PackedStringArray:
+	if floors > 1 and not exterior_only and not has_stairs():
+		return ["No stair clearance. Increase depth to 2.6 + 1.08 × storey and width to 4.5 m or more."]
+	return []
+
+@export var batch_geometry := true:
+	set(value):
+		batch_geometry = value
+		_schedule()
+
+var _boxes := []
 var _output: Node3D
 var _pending := false
 
@@ -61,7 +109,19 @@ func rebuild() -> void:
 		_output.free()
 	_output = Node3D.new()
 	add_child(_output, false, Node.INTERNAL_MODE_BACK)
+	_boxes.clear()
 	_generate()
+	if batch_geometry:
+		_batch()
+	_boxes.clear()
+	if Engine.is_editor_hint():
+		update_configuration_warnings()
+	for child in get_children():
+		if child.has_method("fit_building"):
+			fit_roof(child)
+
+func fit_roof(child: Node3D) -> void:
+	child.fit_building(bays*bay_width,depth,floors*storey,decay,seed_value)
 
 func _box(label: String, p: Vector3, size: Vector3, mat: Material, solid := false) -> void:
 	var piece := MeshInstance3D.new()
@@ -72,6 +132,7 @@ func _box(label: String, p: Vector3, size: Vector3, mat: Material, solid := fals
 	piece.name = label
 	piece.position = p
 	_output.add_child(piece, true)
+	_boxes.append(piece)
 	if solid and collision:
 		var body := StaticBody3D.new()
 		var shape := CollisionShape3D.new()
@@ -81,6 +142,8 @@ func _box(label: String, p: Vector3, size: Vector3, mat: Material, solid := fals
 		piece.add_child(body)
 
 func _generate() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
 	var paper := StandardMaterial3D.new()
 	paper.albedo_color = Color("837660")
 	var frame := timber
@@ -95,7 +158,16 @@ func _generate() -> void:
 	var z := depth / 2.0
 	for level in floors:
 		var y := level * storey
-		_box("Floor", Vector3(0,y-0.08,0), Vector3(w,0.16,depth), frame, true)
+		if not exterior_only:
+			_interior(level,w,y,frame,wall)
+		if style == Style.INN or style == Style.SHOP:
+			_canopy(w,z,y,frame)
+		if style >= Style.SHRINE:
+			for post in bays+1:
+				var x := post*bay_width-w/2
+				_box("Pillar",Vector3(x,y+storey/2,z+0.58),Vector3(0.32,storey,0.32),frame,true)
+				_box("Foot",Vector3(x,y+0.18,z+0.58),Vector3(0.54,0.36,0.54),wall)
+			_box("Portico",Vector3(0,y+storey-0.18,z+0.58),Vector3(w+0.7,0.36,0.42),frame)
 		_box("Back", Vector3(0,y+storey/2,-z), Vector3(w,storey,0.14), wall, true)
 		for side in [-1,1]:
 			_box("End", Vector3(side*w/2,y+storey/2,0), Vector3(0.14,storey,depth), wall, true)
@@ -106,12 +178,15 @@ func _generate() -> void:
 			if i == bays:
 				continue
 			x += bay_width/2
-			var entrance := level == 0 and i == floori(bays/2.0) and open_door
+			var entrance := level == 0 and i == floori(bays/2.0) and open_door and not exterior_only
 			var lintel := 2.25 if entrance else 2.1
 			_box("Lintel", Vector3(x,y+(storey+lintel)/2,z), Vector3(bay_width,storey-lintel,0.14), wall, true)
 			if entrance:
 				continue
 			_box("Sill", Vector3(x,y+0.45,z), Vector3(bay_width,0.9,0.14), wall, true)
+			if exterior_only and i == floori(bays/2.0) and level == 0:
+				_box("Closed", Vector3(x,y+1.06,z+0.1), Vector3(bay_width-0.2,2.12,0.16),frame,true)
+				continue
 			if window_module:
 				var module = window_module.instantiate()
 				if module is Node3D:
@@ -121,7 +196,12 @@ func _generate() -> void:
 				module.free()
 			_box("Paper", Vector3(x,y+1.5,z), Vector3(bay_width,1.2,0.06), paper, true)
 			for bar in range(-3,4):
+				if rng.randf() < decay*0.42:
+					continue
 				_box("Lattice", Vector3(x+bar*bay_width/8,y+1.5,z+0.06), Vector3(0.06,1.2,0.07), frame)
+			if rng.randf() < decay:
+				_box("Repair",Vector3(x,y+1.36,z+0.14),Vector3(bay_width*0.83,0.17,0.06),frame)
+				_output.get_child(-1).rotation.z = rng.randf_range(-0.29,0.29)
 			for h in [0.9,1.2,1.8,2.1]:
 				_box("Rail", Vector3(x,y+h,z+0.06), Vector3(bay_width,0.07,0.07), frame)
 		for side in [-1,1]:
@@ -129,3 +209,80 @@ func _generate() -> void:
 				_box("SidePost", Vector3(side*w/2,y+storey/2,z-j*depth/2), Vector3(0.22,storey,0.22), frame)
 			for h in [0.18,storey-0.13]:
 				_box("SideRail", Vector3(side*w/2,y+h,0),Vector3(0.2,0.22,depth),frame)
+
+func _canopy(w: float,z: float,y: float,frame: Material) -> void:
+	if y > 0.0:
+		return
+	var reach := 1.16 if style == Style.INN else 0.86
+	_box("Awning",Vector3(0,storey-0.42,z+reach/2),Vector3(w+0.6,0.12,reach+0.22),frame)
+	_output.get_child(-1).rotation.x = 0.18
+	for i in ceili(w/0.32):
+		var x := -w/2 + i*0.32
+		_box("Rafter",Vector3(x,storey-0.51,z+reach/2),Vector3(0.09,0.13,reach+0.34),frame)
+		_output.get_child(-1).rotation.x = 0.18
+	for side in [-1,1]:
+		_box("ShopPost",Vector3(side*(w/2-0.1),storey/2-0.26,z+reach-0.12),Vector3(0.18,storey-0.46,0.18),frame,true)
+	if style == Style.SHOP and bays >= 3:
+		_box("Counter",Vector3(-bay_width,0.44,z+0.3),Vector3(bay_width-0.4,0.88,0.62),frame,true)
+
+func _interior(level: int,w: float,y: float,frame: Material,wall: Material) -> void:
+	var run := stair_run()
+	var lane := 1.8
+	var x := (w-lane)/2
+	if level == 0 or not has_stairs():
+		_box("Floor",Vector3(0,y-0.08,0),Vector3(w,0.16,depth),frame,true)
+	else:
+		_box("Floor",Vector3(-lane/2,y-0.08,0),Vector3(w-lane,0.16,depth),frame,true)
+		for side in [-1,1]:
+			_box("Landing",Vector3(x,y-0.08,side*(depth+run)/4),Vector3(lane,0.16,(depth-run)/2),frame,true)
+		_box("Guard",Vector3(x-lane/2,y+0.48,0),Vector3(0.1,0.96,run),frame,true)
+	if partitions and bays >= 3:
+		for side in [-1,1]:
+			var length := (depth-1.64)/2
+			_box("Screen",Vector3(-bay_width/2,y+storey/2,side*(length/2+0.82)),Vector3(0.13,storey,length),wall,true)
+			_box("Jamb",Vector3(-bay_width/2,y+storey/2,side*0.82),Vector3(0.19,storey,0.13),frame,true)
+		_box("Header",Vector3(-bay_width/2,y+storey-0.2,0),Vector3(0.19,0.4,1.7),frame,true)
+	if level+1 >= floors or not has_stairs():
+		return
+	var n := ceili(storey/0.17)
+	for i in n:
+		var f := (i+0.5)/n
+		_box("Tread",Vector3(x,y+storey*f,run*(0.5-f)),Vector3(lane,storey/n,run/n+0.006),frame)
+	# A continuous collider prevents a capsule catching on individual risers.
+	var angle := atan2(storey,run)
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(lane,0.12,Vector2(run,storey).length())
+	shape.shape = box
+	body.rotation.x = angle
+	body.position = Vector3(x,y+storey/2,0)-body.basis.y*0.06
+	body.add_child(shape)
+	if collision:
+		_output.add_child(body)
+	else:
+		body.free()
+	_box("Stringer",Vector3(x-lane/2,y+storey/2+0.35,0),Vector3(0.11,0.85,box.size.z),frame,true)
+	_output.get_child(-1).rotation.x = angle
+
+## Only generated boxes enter the batch. Keep the original collider transforms.
+func _batch() -> void:
+	var groups := {}
+	for piece in _boxes:
+		var mat = piece.mesh.material
+		if not groups.has(mat):
+			groups[mat] = []
+		groups[mat].append(piece.transform.scaled_local(piece.mesh.size))
+		piece.mesh = null
+	for mat in groups:
+		var mesh := BoxMesh.new()
+		mesh.material = mat
+		var multi := MultiMesh.new()
+		multi.transform_format = MultiMesh.TRANSFORM_3D
+		multi.mesh = mesh
+		multi.instance_count = groups[mat].size()
+		for i in multi.instance_count:
+			multi.set_instance_transform(i,groups[mat][i])
+		var view := MultiMeshInstance3D.new()
+		view.multimesh = multi
+		_output.add_child(view)

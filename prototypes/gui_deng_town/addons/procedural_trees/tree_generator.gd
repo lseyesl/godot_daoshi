@@ -18,6 +18,9 @@ var bark: Color
 var leaf: Color
 var species: int
 var simple: bool
+# Run the same shape and pigment streams for both meshes. Only omit microgeometry.
+var reduce_detail := false
+var omit_tuft := false
 
 func build(kind: int, tree_seed: int, colour_seed := 0, distant := false) -> ArrayMesh:
 	species = kind
@@ -47,6 +50,7 @@ func shade(tint: Color, value: float) -> Color:
 	return Color(tint.r*value, tint.g*value, tint.b*value).clamp()
 
 func triangle(a: Vector3, b: Vector3, c: Vector3, tint: Color) -> void:
+	if omit_tuft:return
 	surface.set_color(tint)
 	surface.add_vertex(a)
 	surface.add_vertex(b)
@@ -89,9 +93,11 @@ func crown(p: Vector3, width: float, depth: float, rise: float, tint: Color) -> 
 func foliage(p: Vector3, size: float, light: float) -> void:
 	var tone := shade(leaf, light*pigment.randf_range(.86,1.13))
 	var flat := .44 if species == Species.PINE else .83
-	crown(p,size,size*.88,size*flat,tone)
+	var radius := size*(1.16 if reduce_detail and not simple else 1.)
+	crown(p,radius,radius*.88,radius*flat,tone)
 	if simple:
 		return
+	omit_tuft=reduce_detail
 	for j in shape.randi_range(3,5):
 		var offset := radial(j*GOLDEN_ANGLE+shape.randf()*.6)*size*.73
 		var tuft := p+offset+Vector3.UP*size*shape.randf_range(-.16,.32)
@@ -109,6 +115,8 @@ func foliage(p: Vector3, size: float, light: float) -> void:
 				var gold := shade(tone,pigment.randf_range(1.03,1.36))
 				triangle(stem,tip-side,tip+dir*.06,gold)
 				triangle(stem,tip+dir*.06,tip+side,gold)
+
+	omit_tuft=false
 
 func willow_spray(start: Vector3, offset: Vector3) -> void:
 	var drop := minf(start.y-.75,shape.randf_range(1.1,2.62))
@@ -165,7 +173,9 @@ func grow() -> void:
 		limb(joint,elbow,r*.79,r*.53,4,bark)
 		limb(elbow,end,r*.58,.024,4,bark)
 		if bare:
+			omit_tuft=reduce_detail
 			dead_fork(elbow,end,angle)
+			omit_tuft=false
 		else:
 			var size := shape.randf_range(.72,1.08)*(1.18-.31*t)
 			foliage(end,size,.72+.36*t)

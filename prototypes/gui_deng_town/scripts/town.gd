@@ -187,6 +187,12 @@ func light_town() -> void:
 
 func update_hillside_lighting() -> void:
 	hillside.update_ambience(player.global_position)
+	hillside.update_groves(player.camera.global_position)
+	# Keep town shadows intact and hold the near cascade at nine metres.
+	var reach=lerpf(36.,26.,smoothstep(31.,55.,player.global_position.x))
+	if not is_equal_approx(reach,sky_light.directional_shadow_max_distance):
+		sky_light.directional_shadow_max_distance=reach
+		sky_light.directional_shadow_split_1=9./reach
 	var east := player.global_position.x
 	var hillside_blend := smoothstep(20.0, 33.0, east)
 	var valley := hillside_blend * (1.0 - smoothstep(5.0, 20.0, absf(east - 40.0)))

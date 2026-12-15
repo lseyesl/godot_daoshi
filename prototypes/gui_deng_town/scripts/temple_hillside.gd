@@ -24,6 +24,17 @@ func _ready() -> void:
 		loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		loop.loop_end = roundi(loop.get_length() * loop.mix_rate)
 		sound.stream = loop
+var groves: Array=[]
+func update_groves(eye:Vector3):
+	for g in groves:
+		var distance=eye.distance_to(g.center)
+		# A five metre hysteresis band prevents oscillation at the path switchback.
+		var far=distance>(24. if g.far else 29.)
+		if g.far!=far:
+			g.far=far
+			g.node.mesh=g.low if far else g.high
+			g.node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
 func update_ambience(listener_position: Vector3) -> void:
 	for sound in ambience:
 		var within_range := sound.global_position.distance_squared_to(listener_position) < sound.max_distance ** 2.0
@@ -112,6 +123,15 @@ func ground_banks(land):
 				var pos=b.lerp(a,t)+Vector3(-.18,0,side*stones.randf_range(2.58,3.38))
 				var size=Vector3(stones.randf_range(1.56,2.45),stones.randf_range(1.08,1.84),stones.randf_range(1.34,2.48))
 				add_bank_rock(land,bank,stones,1,pos,size)
+		if i==6:
+			# Reverse bank seen from the lower pavilion. The pool lip remains open.
+			for j in 12:
+				var p=Vector3(77.+j*1.37,0,-50.4+sin(j*1.9)*1.15)
+				var span=Vector3(2.8+j%3,(1.9+.87*(j%4))*(.35 if j>=5 else 1.),2.9+.43*(j%3))
+				add_bank_rock(land,bank,stones,1,p,span)
+			for j in 6:
+				var foot=Vector3(74.+j*.81,0,-48.3+sin(j*2.)*.65)
+				add_bank_rock(land,bank,stones,1,foot,Vector3(3.,2.3+j%3,3.4))
 		far_bank(land,bank,i)
 		ledge_garden(land,bank,i==3)
 		bank.generate_normals()
@@ -140,6 +160,14 @@ func far_bank(land,bank:SurfaceTool,index:int):
 		var foot=site+Vector3(0,0,.45)
 		add_bank_rock(land,bank,stones,1,foot,Vector3(2.65,1.8,2.45))
 	# A few leaning pines and a bare snag break the regular ridge silhouettes.
+	var group=MeshInstance3D.new()
+	group.name="BankGrove%d"%index
+	group.mesh=grove_mesh(land,index,pool,false)
+	add_child(group)
+	groves.append({"node":group,"center":group.mesh.get_aabb().get_center(),"high":group.mesh,
+		"low":grove_mesh(land,index,pool,true),"far":false})
+
+func grove_mesh(land,index,pool,far):
 	var forest=SurfaceTool.new()
 	forest.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var sites=[[-11.3,-6.35,.94],[-8.1,-5.9,1.21],[-6.3,-5.15,.61],[-4.4,-5.8,.87],[-2.7,-6.6,1.06],[-.9,-5.3,.7]]
@@ -149,19 +177,18 @@ func far_bank(land,bank:SurfaceTool,index:int):
 		root.y=land.height(root.x,root.z)
 		if not is_finite(root.y):root.y=field.surface(root.x,root.z,0)
 		root.y-=.27
-		bank_roots.append(root)
+		if not far:bank_roots.append(root)
 		var kind=TREE.Species.LOCUST if j==3 else TREE.Species.PINE
-		var mesh=TREE.new().build(kind,873+index*11+j,357,j!=1)
+		var tree=TREE.new()
+		tree.reduce_detail=far
+		var mesh=tree.build(kind,873+index*11+j,357,j!=1)
 		if j==0:
 			var mat=mesh.surface_get_material(0)
 			mat.albedo_color=Color("c9bdb4")
 			forest.set_material(mat)
 		var basis=Basis(Vector3.RIGHT,.13+.055*(j%3))*Basis(Vector3.UP,j*2.4)
 		forest.append_from(mesh,0,Transform3D(basis.scaled(Vector3.ONE*site[2]),root))
-	var group=MeshInstance3D.new()
-	group.name="BankGrove%d"%index
-	group.mesh=forest.commit()
-	add_child(group)
+	return forest.commit()
 
 # Use a separate seed so changing a fern cannot move a rock or an existing tree.
 func ledge_garden(land,bank:SurfaceTool,upper:bool):

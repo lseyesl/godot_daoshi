@@ -77,6 +77,13 @@ func run():
 		var floor_y=land.height(root_point.x,root_point.z)
 		check(is_finite(floor_y) and absf(floor_y-root_point.y-.27)<.01,"Incorrect bank tree height")
 		check(slope.field.nearest(Vector2(root_point.x,root_point.z),slope.field.stream,false).x>1.5,"Tree in stream")
+	check(slope.groves.size()==2,"Missing grove LOD pairs")
+	for g in slope.groves:
+		check(g.low.get_faces().size()<g.high.get_faces().size(),"LOD does not reduce geometry")
+		for step in [[0.,false],[30.,true],[26.,true],[23.,false],[26.,false]]:
+			slope.update_groves(g.center+Vector3.RIGHT*step[0])
+			check(g.far==step[1] and g.node.mesh==(g.low if g.far else g.high),"LOD hysteresis")
+			check((g.node.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)==g.far,"LOD caster state")
 	var gaps=0
 	for sample_point in slope.bank_samples:
 		var height=land.height(sample_point.x,sample_point.z)

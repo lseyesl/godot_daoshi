@@ -47,6 +47,8 @@ func run():
 	for layer in scene.find_children("*","CanvasLayer",true,false):layer.visible=false
 	var rows={}
 	var debug=0
+	var full=args.has("four-times")
+	args.erase("four-times")
 	var pair=args.has("day-night")
 	args.erase("day-night")
 	var shadow_probe=args.has("probe-shadows")
@@ -98,7 +100,7 @@ func run():
 			if phase!="day":
 				if debug:continue
 				if pair and phase!="night":continue
-				if not pair and key!="inn" and not args.is_empty():continue
+				if not full and not pair and key!="inn" and not args.is_empty():continue
 			scene.clock.hour=HOURS[phase]
 			scene.set_apparitions_night(scene.clock.is_night())
 			scene.update_hillside_lighting()

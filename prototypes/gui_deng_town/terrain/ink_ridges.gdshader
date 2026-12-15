@@ -171,6 +171,7 @@ void vertex() {
 }
 
 
+#include "res://terrain/soil/ground.gdshaderinc"
 uniform vec3 slate : source_color = vec3(.474,.437,.415);
 uniform vec3 shale : source_color = vec3(.295,.284,.306);
 uniform vec3 moss : source_color = vec3(.35,.326,.277);
@@ -204,5 +205,6 @@ void fragment() {
 	float damp = 1.-smoothstep(-.75,.95,p.y);
 	ALBEDO = col * (1.-.39*damp) * (.90+.14*mottling);
 	ROUGHNESS = .94-.38*damp;
+	town_ground(p,CAMERA_POSITION_WORLD,n,ALBEDO,ROUGHNESS);
 	NORMAL = normalize(mat3(VIEW_MATRIX)*n);
 }

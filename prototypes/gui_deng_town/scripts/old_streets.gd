@@ -7,17 +7,12 @@ var grades=[0,0,0,0]
 var landmarks={}
 const SIGNS={15:"旧戏台",7:"沈氏祠",31:"义庄",5:"水磨坊"}
 var wheel := Node3D.new()
-const HOUSE = [
-	preload("res://scenes/buildings/shuttered_single_house.tscn"),
-	preload("res://scenes/buildings/shuttered_tall_house.tscn"),
-	preload("res://scenes/buildings/grain_store.tscn"),
-	preload("res://scenes/buildings/riverside_tea_shop.tscn"),
-	preload("res://scenes/buildings/paper_workshop.tscn")]
+
 func _ready():
 	rng.seed=2183
 	# Swap the small paper stall with lot 30 so the original walk-in
 	# workshop fits, with its door facing the lane behind the inn.
-	var shop=HOUSE[4].instantiate()
+	var shop=preload("res://scenes/buildings/paper_workshop.tscn").instantiate()
 	shop.name="PaperLanternWorkshop"
 	shop.position=Vector3(-7.25,0,-1.45)
 	shop.rotation.y=PI
@@ -31,7 +26,11 @@ func _ready():
 	merge_frame(shelter)
 	for building in PLAN.BUILDINGS:
 		if building.id not in [1,30]: house(building)
+	door.free()
+	window.free()
 	streets()
+	# Freeze the original scatter stream independently of paving tessellation.
+	rng.state=785591846898219903
 	detail()
 	if blocks.has("a18b71"):blocks["a18b71"].material=plaster(true)
 	mill()
@@ -55,22 +54,9 @@ func merge_frame(building:Node3D):
 	building.add_child(frame)
 	for node in sources:node.hide()
 
-# Bake the non-uniform fit into render transforms only. Use a solid box for
-# each locked house so small props and eaves cannot snag the camera.
-func template(kind):
-	if templates.has(kind):return templates[kind]
-	var house_root=HOUSE[kind].instantiate()
-	var kit=preload("res://addons/procedural_buildings/kit.gd")
-	var collected=kit.collect(house_root,func(surface):
-		if surface is BoxMesh and surface.size.x>3.8 and surface.size.y>2.4:
-			surface=surface.duplicate()
-			surface.material=plaster(kind==1)
-		return surface)
-	var bounds=collected[0]
-	var parts=collected[1]
-	templates[kind]=[bounds,preload("res://addons/environment_materials/weather.gd").simplify(parts)]
-	house_root.free()
-	return templates[kind]
+const ROOF=preload("res://scenes/parts/joinery/street_roof.gd")
+var door=preload("res://scenes/parts/joinery/door.tscn").instantiate()
+var window=preload("res://scenes/parts/joinery/window.tscn").instantiate()
 
 func plaster(exposed:bool):
 	return weather.street_plaster(exposed)
@@ -111,56 +97,87 @@ func house(b):
 	for v in [Vector2(-1,-1),Vector2(1,-1),Vector2(1,1),Vector2(-1,1)]:
 		corners.append(c+(v*Vector2(w,l)*.5).rotated(-yaw))
 	plots.append(PackedVector2Array(corners))
-	var part=template(kind)
-	var limits:AABB=part[0]
-	var h=FIELD.street(c.x,c.y)
-	h=maxf(h,FIELD.street(c.x+toward.x*l*.46,c.y+toward.y*l*.46))
+	var h=maxf(FIELD.street(c.x,c.y),FIELD.street(c.x+toward.x*l*.46,c.y+toward.y*l*.46))
 	var base=Vector3(c.x,h,c.y)
-	var factor=Vector3(w/limits.size.x,1.22 if kind<2 else 1.12,l/limits.size.z)
-	var tr=Transform3D(Basis(Vector3.UP,yaw).scaled_local(factor),base)
-	tr.origin-=tr.basis*Vector3(limits.get_center().x,limits.position.y,limits.get_center().z)
 	var slot=((b.id-(3 if b.id>30 else 2))*17)%45
 	var grade=0 if slot<9 else (1 if slot<27 else (2 if slot<41 else 3))
 	grades[grade]+=1
-	for m in part[1]:
-		var mesh=m[0]
-		if mesh is ArrayMesh and m[1]==Transform3D.IDENTITY and mesh.get_surface_count()==1:
-			var key=Vector2i(kind,grade)
-			if not aged.has(key):
-				aged[key]=preload("res://addons/procedural_roofs/weathered_roof.gd").deform(mesh,limits,grade)
-			mesh=aged[key]
-		stamp(mesh,tr*m[1],12. if mesh is ArrayMesh else 24.)
-	var orientation=Basis(Vector3.UP,yaw)
-	if kind<2:
-		var eave=base+orientation*Vector3(0,2.93 if kind==0 else 5.92,-l*.46)
-		for k in 11:
-			if grade>1 and k in [7,8]:continue
-			block(eave+orientation.x*(k-5)*w*.085,Vector3(.086,.11,.49),"483629",yaw)
-		if grade>=2:
-			var end=eave+orientation.x*w*.22
-			stamp(blocks["483629"],Transform3D(orientation*Basis(Vector3.RIGHT,-.57),end).scaled_local(Vector3(.11,.12,.82)))
-	if SIGNS.has(b.id):dress_front(b.id,base,orientation,w,l)
-	if kind<2:
-		# Side windows keep a human scale even on the long walls of corner houses.
-		for signum in [-1,1]:
-			var face=base+tr.basis*Vector3(signum*1.98,1.48,0)
-			var along=Basis(Vector3.UP,yaw).z
-			block(face,Vector3(.08,.86,1.25),"352d28",yaw)
-			for j in 8:
-				block(face+along*(j-3.5)*.16,Vector3(.14,.86,.046),"72553b",yaw)
-			for j in [-1,1]:
-				block(face+Vector3.UP*.44*j,Vector3(.21,.1,1.47),"543c2f",yaw)
-	var tall=limits.size.y*factor.y*.8
-	block(base-Vector3.UP*1.55,Vector3(w*.92,3.2,l*.92),"514e46",yaw)
+	var basis=Basis(Vector3.UP,yaw)
+	var tr=Transform3D(basis,base)
+	var width=w-2*ROOF.OVERHANG
+	var depth=l-2*ROOF.OVERHANG
+	var floors=2 if kind==1 else 1
+	var tall=floors*3.
+	var key=Vector3(w,l,b.id)
+	aged[key]=ROOF.build(w,l,grade,b.id)
+	stamp(aged[key],tr.translated_local(Vector3.UP*tall))
+	block(base-Vector3.UP*1.45,Vector3(width+.19,3.14,depth+.19),"514e46",yaw)
 	collider(base+Vector3.UP*(tall-3)*.5,Vector3(.87*w,tall+3,.87*l),yaw)
+	for x in [-1,1]:
+		for z in [-1,1]:
+			var post=tr*Vector3(x*(width*.5-.06),0,z*(depth*.5-.06))
+			block(post+Vector3.UP*tall*.5,Vector3(.232,tall,.232),"572f23",yaw)
+			block(post+Vector3.UP*.22,Vector3(.31,.36,.31),"72685a",yaw)
+	for level in floors:
+		for face in 4:
+			var span=width if face%2==0 else depth
+			var inset=depth if face%2==0 else width
+			var frame=tr*Transform3D(Basis(Vector3.UP,face*PI*.5),Vector3.UP*level*3.)
+			frame=frame.translated_local(Vector3.FORWARD*inset*.5)
+			var openings=[]
+			if face==0 and level==0:
+				if SIGNS.has(b.id):
+					openings=[[0.,door]]
+				elif span>=5.15:
+					openings=[[-span*.32,window],[0.,door],[span*.32,window]]
+				else:
+					openings=[[-span*.226,window],[span*.211,door]]
+			elif span>=4.1 and face%2==0:
+				openings=[[-span*.23,window],[span*.23,window]]
+			else:
+				openings=[[0.,window]]
+			wall(frame,span,openings,kind==1 or grade>=2)
+			if face%2==0 and level==floors-1:
+				for j in 11:
+					var x=span*(j-5)*.098
+					var y=3.+.12*pow(absf(j-5)/5.,4)
+					block(frame*Vector3(x,y,-.1),Vector3(.115,.16,.52),"674934",yaw)
+				block(frame*Vector3(0,3.03,.095),Vector3(span,.28,.19),"392820",yaw)
+	if SIGNS.has(b.id):dress_front(b.id,base,basis,width,depth)
 	if b.id%3==0 or b.id<7:
-		var p=base+Basis(Vector3.UP,yaw)*Vector3(w*.27,2.59,-l*.5-.1)
-		lantern(p)
+		var hook=tr*Vector3(-width*.36,2.73,-depth*.5)
+		block(hook-basis.z*.29,Vector3(.074,.088,.68),"482e21",yaw)
+		lantern(hook-basis.z*.53-Vector3.UP*.16)
 		get_child(-1).set_meta("ambient_flame",true)
+
+func wall(frame,span,openings,exposed):
+	if not templates.has(exposed):
+		var panel=BoxMesh.new()
+		panel.material=plaster(exposed)
+		templates[exposed]=panel
+	var fill=func(x0,x1,y0,y1):
+		if x1-x0<.001:return
+		var center=Vector3((x0+x1)*.5,(y0+y1)*.5,.093)
+		stamp(templates[exposed],frame.translated_local(center).scaled_local(Vector3(x1-x0,y1-y0,.186)))
+	var edge=-span*.5
+	for bay in openings:
+		var x=bay[0]
+		var component=bay[1]
+		var w=component.W
+		var y=.12 if component==door else .92
+		fill.call(edge,x-w*.5,0.,3.)
+		fill.call(x-w*.5,x+w*.5,0.,y)
+		fill.call(x-w*.5,x+w*.5,y+component.H,3.)
+		stamp(component.mesh,frame.translated_local(Vector3(x,y,0)))
+		edge=x+w*.5
+	fill.call(edge,span*.5,0.,3.)
+	var yaw=frame.basis.get_euler().y
+	block(frame*Vector3(0,2.83,0),Vector3(span+.13,.23,.29),"40291e",yaw)
+	block(frame*Vector3(0,.07,0),Vector3(span,.134,.228),"503a2a",yaw)
 
 func dress_front(id,base,basis,w,l):
 	var yaw=basis.get_euler().y
-	var front=base-basis.z*(l*.5+.1)
+	var front=base-basis.z*(l*.5+.12)
 	var dark="382e27"
 	var fabric="71312a" if id==15 else "ada381"
 	var marker=Label3D.new()
@@ -201,30 +218,35 @@ func dress_front(id,base,basis,w,l):
 	elif id==31:
 		for y in [.88,1.4,1.92]:block(front+Vector3.UP*y,Vector3(2.2,.21,.18),dark,yaw)
 
+const PROFILE=preload("res://scripts/street_profile.gd")
+
 func streets():
 	var st=SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(-1)
+	var verge=SurfaceTool.new()
+	for surface in [st,verge]:
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		surface.set_smooth_group(-1)
+	var land=get_node("../../Valley")
 	for idx in PLAN.ROADS.size():
 		var route=PLAN.ROADS[idx]
 		var pts=STREET.centreline(route[2],FIELD.street)
-		var half=route[1]*.5
-		for i in range(1,pts.point_count):
-			var a=field.flat(pts.get_point_position(i-1))
-			var b=field.flat(pts.get_point_position(i))
-			var dir=(b-a).normalized()
-			if idx==1 and i==1:
-				pave(st,a,Vector2(FIELD.banks(a.y).x,a.y),half,idx)
-				pave(st,Vector2(FIELD.banks(b.y).y,b.y),b,half,idx)
-			else:
-				pave(st,a-dir*.46,b+dir*.46,half,idx)
-	st.set_material(weather.material(4))
-	st.generate_normals()
-	var model=MeshInstance3D.new()
-	model.mesh=st.commit()
-	add_child(model)
-	model.set_meta("module_id","street")
-	model.create_trimesh_collision()
+		var line=[]
+		for i in pts.point_count:line.append(field.flat(pts.get_point_position(i)))
+		if idx==1:
+			var banks=FIELD.banks(line[0].y)
+			pave(st,verge,[line[0],Vector2(banks.x,line[0].y)],route[1]*.5,idx,land)
+			line[0]=Vector2(banks.y,line[0].y)
+		pave(st,verge,line,route[1]*.5,idx,land)
+	for surface in [st,verge]:
+		surface.set_material(weather.material(4 if surface==st else 2))
+		surface.generate_normals()
+		surface.index()
+		var model=MeshInstance3D.new()
+		model.name="Paving" if surface==st else "RoadBed"
+		model.mesh=surface.commit()
+		add_child(model)
+		model.set_meta("module_id","street")
+		model.create_trimesh_collision()
 	# Quay, mooring posts and ferry landing.
 	for bank in 2:
 		for z in range(-48,14):
@@ -243,22 +265,50 @@ func streets():
 	for x in [9.2,12.8]:
 		for z in [-32,-27]:block(Vector3(x,-.55,z),Vector3(.24,1.9,.24),"42352a")
 
-func pave(st,a,b,half,idx):
-	var side=(b-a).normalized().orthogonal()
-	var n=ceili(a.distance_to(b)/.64)
-	for j in n:
-		var cols=4 if j%2 else 3
-		var p=a.lerp(b,float(j)/n)
-		var q=a.lerp(b,float(j+1)/n)
-		var left=side*preload("res://scripts/street_profile.gd").width_at(p,half)
-		var right=side*preload("res://scripts/street_profile.gd").width_at(q,half)
-		for k in cols:
-			var u=2.*k/cols-1
-			var v=2.*(k+1)/cols-1
-			var tint=Color.WHITE.darkened(rng.randf_range(.01,.07))
-			st.set_color(tint)
-			for pt in [p+left*u,p+left*v,q+right*u,p+left*v,q+right*v,q+right*u]:
-				st.add_vertex(Vector3(pt.x,FIELD.street(pt.x,pt.y)+.016+idx*.002,pt.y))
+# Both segments share the same cross-section at a bend. The ribbons stop at
+# the bridge abutments. The sloping apron also carries the character onto the pavement.
+func pave(st,verge,line,half,idx,land):
+	var offsets=[]
+	var loop=line.front()==line.back()
+	for i in line.size():
+		var p=line[i]
+		var prev=line[i-1] if i else (line[-2] if loop else p)
+		var next=line[i+1] if i+1<line.size() else (line[1] if loop else p)
+		var a=(p-prev).normalized().orthogonal()
+		var b=(next-p).normalized().orthogonal()
+		var m=(a+b).normalized()
+		offsets.append(m/maxf(.62,m.dot(a if a!=Vector2.ZERO else b)))
+	var cols=ceili(half*2/.36)
+	var last=[]
+	for i in range(1,line.size()):
+		var steps=ceili(line[i-1].distance_to(line[i])/.37)
+		for j in range(0 if i==1 else 1,steps+1):
+			var t=float(j)/steps
+			var p=line[i-1].lerp(line[i],t)
+			var side=offsets[i-1].lerp(offsets[i],t)*PROFILE.width_at(p,half)
+			# First east-bank run is only 1.2 m. A full 1.5 m miter folds
+			# the inside corner back into the river. Taper that side at the quay.
+			if idx==0 and i==1:
+				side=Vector2(-1.8,0).lerp(side,smoothstep(0.,1.,t))
+			var inner=side
+			if idx==1 and line.size()>2 and i<=2:
+				inner.x=1.05*t if i==1 else lerpf(1.05,side.x,t)
+			var row=[]
+			for k in range(-1,cols+2):
+				var dir=signf(k-cols*.5)*side.normalized()
+				var pt=p+(inner if k<cols*.5 else side)*clampf(2.*k/cols-1.,-1.,1.)
+				var y=PROFILE.surface(pt,land)+idx*.002
+				if idx==0 and i==1:y=lerpf(.043,y,smoothstep(0.,.23,t))
+				if k<0 or k>cols:
+					pt+=dir*.38
+					y=minf(y-.11,PROFILE.ground(pt,land)-.026)
+				row.append(Vector3(pt.x,y,pt.y))
+				if last and row.size()>1:
+					var target=verge if k==0 or k>cols else st
+					target.set_color(Color("71685b") if target==verge else Color("f5f5f5"))
+					for v in [last[k],last[k+1],row[k],last[k+1],row[k+1],row[k]]:
+						target.add_vertex(v)
+			last=row
 
 func mill():
 	add_child(wheel)
@@ -301,6 +351,7 @@ func clear_space(p,margin):
 const PROPS=[preload("res://scenes/parts/prop_ceramic_jar.tscn"),preload("res://scenes/parts/prop_woven_basket.tscn"),preload("res://scenes/parts/barrel.tscn"),preload("res://scenes/parts/crate.tscn"),preload("res://scenes/parts/prop_grain_sack.tscn")]
 var plots=[]
 func detail():
+	var land=get_node("../../Valley")
 	var grass=preload("res://scenes/parts/grass.tscn").instantiate()
 	var tuft=preload("res://addons/environment_materials/weather.gd").compact_kit(grass.get_node("Visual").mesh)
 	grass.free()
@@ -338,7 +389,7 @@ func detail():
 					if not clear_space(pt,.07):continue
 					for l in 3:
 						var loc=preload("res://addons/procedural_scatter/placement.gd").jitter(rng,pt,Vector2(.41,.32))
-						stamp(tuft,Transform3D(Basis(Vector3.UP,rng.randf()*TAU),Vector3(loc.x,FIELD.street(loc.x,loc.y)-.08,loc.y)),12.)
+						stamp(tuft,Transform3D(Basis(Vector3.UP,rng.randf()*TAU),Vector3(loc.x,PROFILE.ground(loc,land)-.012,loc.y)),12.)
 	var planted=[]
 	for i in 290:
 		var pt=Vector2(rng.randf_range(-39,34),rng.randf_range(-45,14))

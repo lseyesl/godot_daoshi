@@ -272,3 +272,11 @@ F6 打开 [角色试装台](examples/character_swap.tscn)，左右选择沈照�
 在工程目录运行 `godot --headless --fixed-fps 60 --script tests/one_night.gd` 检查输入与时序。运行 `godot --headless --fixed-fps 60 --script tests/story_walk.gd -- chapter` 实走两轮。两项已纳入 story_suite。需要复拍时使用支持图形输出的环境执行 `godot --resolution 1280x800 --fixed-fps 30 --script tools/art_validation/one_night.gd -- /tmp/one-night`。截图脚本直接布置证物和桥头机位，路线验证以实走测试为准。
 
 用同一命令替换脚本为 `tools/art_validation/encounter.gd` 可以复拍茶碗、门槛、抬腕、贴符和两侧投影。取到第二件证物后，回柜台可看到茶碗冒出热气，入夜后消散。
+
+## 原镇街屋和路基
+
+- 运行主场景查看。45 栋封闭建筑由 `scripts/old_streets.gd` 按地块组装。手工客栈、纸扎铺和渡口候船棚沿用原场景。封闭房屋仍用整体碰撞，不可推门进入。
+- 可分别打开 `scenes/parts/joinery/door.tscn` 与 `window.tscn`。局部 −Z 朝街，原点对准门槛或窗洞下沿。洞口分别为 1.36 × 2.24 米和 1.22 × 1.26 米。修改对应脚本的构件尺寸后重开场景。运行时共享网格并按街区批量绘制。
+- `scenes/parts/joinery/street_roof.gd` 接收含檐口的地块宽深，单边退墙 0.36 米。屋顶和山墙共用坡面函数，破损只影响瓦片。别对整栋建筑做非均匀缩放。
+- 镇内石板与南路在 Z=24 米接合。路面和沟边通过 `scripts/street_profile.gd` 获取地形插值。临河路段保留设计标高，路基侧面接入岸坡。土壤贴图、来源和着色器见 `terrain/soil/`。
+- 在工程目录运行 `godot --headless --fixed-fps 60 --script tests/street_fit.gd`。去掉 `--headless` 可同时检查三张贴图绑定。复拍用 `godot --resolution 960x600 --fixed-fps 30 --script tools/art_validation/streets.gd -- /tmp town`。

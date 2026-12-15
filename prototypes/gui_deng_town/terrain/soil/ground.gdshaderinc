@@ -1,0 +1,20 @@
+uniform sampler2D soil_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D soil_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D soil_roughness : filter_linear_mipmap, repeat_enable;
+
+// World metres. Keep the rock strata and the underwater bed intact.
+void town_ground(vec3 p, vec3 eye, inout vec3 n, inout vec3 tint, inout float rough) {
+	float blend = (1.-smoothstep(39.,54.,max(abs(p.x),abs(p.z+15.))))
+		* smoothstep(.72,.93,n.y)*smoothstep(-1.1,-.45,p.y)
+		* (1.-smoothstep(33.,58.,distance(p,eye)));
+	if (blend>0.) {
+		vec2 uv = p.xz/3.6;
+		vec3 dirt = texture(soil_color,uv).rgb;
+		float lum = dot(dirt,vec3(.25,.62,.13));
+		vec3 dust = mix(vec3(lum),dirt,.44);
+		tint = mix(tint, dust*vec3(.96,1.02,1.09)*(.46+tint*1.6),.85*blend);
+		rough = mix(rough,texture(soil_roughness,uv).r*.76+.15,blend*.74);
+		vec2 bump = texture(soil_normal,uv).rg*2.-1.;
+		n = normalize(n + vec3(bump.x,0.,-bump.y)*.42*blend);
+	}
+}

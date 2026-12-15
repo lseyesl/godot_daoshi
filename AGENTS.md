@@ -33,6 +33,7 @@
 
 - 建筑、屋顶、道路、散布已提供独立编辑器节点，组合示例见 `examples/procedural_courtyard.tscn`，回归见 `tests/procedural_kit.gd`。
 - 道路与散布 2.0 的路口、台阶和避让回归见 `tests/street_kit.gd`。建筑及屋顶 2.0 样板见 `examples/abandoned_inn.tscn`，用 `examples/inn_walk.tscn` 实走，回归见 `tests/inn_kit.gd`。原镇保留现有手工场景与布局。
+- 原镇封闭民居按地块生成，门窗与瓦顶见 `scenes/parts/joinery/`，地面材质见 `terrain/soil/`。调整街屋、路肩或地形后复测 `tests/street_fit.gd`、`tests/terraces.gd` 和剧情实走，用 `tools/art_validation/streets.gd` 复拍。
 - 环境影响插件见 `addons/environment_influence`，客栈样板的材质和苔藓共用影响图，复测用 `tests/environment_influence.gd`。天气插件见 `addons/weather_system`，在 `examples/inn_walk.tscn` 验证雨声、雾、积水和雨后干燥，回归用 `tests/weather_system.gd`。
 - 程序化瀑布见 `addons/procedural_waterfall`，主镇两段瀑布用实际岸石网格查找撞击点，天气联动样板见 `examples/waterfall.tscn`，回归用 `tests/waterfall.gd`。
 - 局部流雾插件 `addons/local_fog/` 只管理有限雾区。主镇 `scripts/town_atmosphere.gd` 协调雾区、潮湿与环境灯，剧情灯和寺院回声仍归各自脚本。复测 `tests/local_fog.gd`、`tests/town_atmosphere.gd`、`tests/story_suite.sh`，同机位工具见 `tools/art_validation/local_fog.md`。

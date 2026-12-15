@@ -235,18 +235,20 @@ func bridge():
 			timber(p,p+Vector3(rng.randf_range(-.18,.18),rng.randf_range(.4,1.2),rng.randf_range(-.17,.17)),.028,"576343")
 
 func verges():
+	var land=get_node("../../Valley")
+	var profile=preload("res://scripts/street_profile.gd")
 	# Leave intersections open. Each gutter follows the sampled street elevation.
 	for line in preload("res://scripts/inn_influence.gd").gutters():
 		var dir:Vector2 = line[1]
 		var yaw = -dir.angle()
 		for k in line[2]:
 			var v:Vector2 = line[0]+dir*.51*k
-			var pos=Vector3(v.x,FIELD.street(v.x,v.y),v.y)
+			var pos=Vector3(v.x,profile.surface(v,land)-.01,v.y)
 			block(pos+Vector3.UP*.019,Vector3(.49,.018,.215),"353830",yaw)
 			block(pos+Vector3.UP*.039,Vector3(.48,.092,.083),"67665a",yaw)
 			for m in 4:
 				var leaf=v+dir*rng.randf_range(-.32,.32)+dir.orthogonal()*rng.randf_range(-.42,.42)
-				var at=Vector3(leaf.x,FIELD.street(leaf.x,leaf.y)+.034,leaf.y)
+				var at=Vector3(leaf.x,profile.surface(leaf,land)+.021,leaf.y)
 				block(at,Vector3(.11,.009,.055),["735533","847448","4e5332"][m%3],rng.randf()*TAU)
 
 func market():

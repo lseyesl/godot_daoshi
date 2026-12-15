@@ -90,6 +90,7 @@ func finish(surface: SurfaceTool, title: String, solid: bool) -> void:
 	material.vertex_color_use_as_albedo = true
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.roughness = .96
+	if title == "Gorge":material=preload("res://terrain/soil/maps.gd").fallback()
 	if title == "PilgrimRoad":
 		material=preload("res://terrain/stone/wet.gd").make(true,Color("988e7c"))
 	surface.set_material(material)
@@ -204,6 +205,10 @@ func point(z: float, side: float, y: float) -> Vector3:
 
 func build_road() -> void:
 	for z in range(15,115):
+		# The town ribbon now owns the first nine metres. Preserve planting RNG.
+		if z<24:
+			for i in 8:rng.randf()
+			continue
 		if z >= 32 and z < 39:
 			continue
 		var w := ROAD_WIDTH*.5

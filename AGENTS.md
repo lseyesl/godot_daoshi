@@ -12,6 +12,7 @@
 - 现有地图包括山口、街巷、客栈与后院、纸扎铺、桥头与渡口、竹林瀑布、山阶和旧寺。保留山谷封闭边界、可通行路径与第三人称镜头净空。外观民居和可进入建筑分开处理。
 - 客栈取账簿，后院找字条和旧灯笼，桥头挂灯。入夜转向山路摇铃，送走掌柜，拾取渡牌。渡口目前仅有到访提示，取得渡牌即可夜间完成内院回声，在西鼓亭还槌，东钟亭选姓名或口供，再主动牵内绳回山口。普通晨钟不重置任务。牵绳回门清理本轮状态并保留拓印记忆。默认入口保留序章，完整四章尚未接入。
 - 《住一宿》用 F6 运行继承场景 `scenes/one_night.tscn`。证物和对话见 `story/one_night.tres`，候暮与演出见 `scripts/one_night.gd`，翻阅见 `scripts/evidence_book.gd`。J 或手柄 Y 翻阅，取齐后在门槛或桥钩按 E 或手柄 X 候暮。茶碗和试灯见 `scripts/inn_tea.gd`、`scripts/yard_lamp.gd`，追近、贴符、遮挡与重试见 `scripts/keeper_encounter.gd` 和 `scripts/one_night.gd`。改街巷时复验掌柜路线，搬灯时复验两侧投影。保持默认场景的独立时钟，回归同时覆盖两个入口。
+- 两个入口共用 `scripts/interaction_hud.gd`。F1 或手柄 Start 打开行路手记。保持与信物页互斥，提示和目标使用当前交互判定，复拍用 `tools/art_validation/interaction_hud.gd`。
 - `scripts/town.gd` 协调场景，`scripts/old_streets.gd` 与 `terrain/` 负责街区及地形，`scripts/temple_hillside.gd` 负责山路场景。修改前查调用点，保留人工编辑内容，避免用旧导出流程覆盖现有布局。
 
 ## 剧情运行时与改动入口

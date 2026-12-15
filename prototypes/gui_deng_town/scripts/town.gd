@@ -44,6 +44,7 @@ var capture_mouse := true
 @onready var clock_label := Label.new()
 var phase_notice := 0.0
 var target: String
+var field_guide
 var using_gamepad := false
 var town_environment: Environment
 var sky_light: DirectionalLight3D
@@ -294,6 +295,7 @@ func point_light(at: Vector3, color: Color, energy: float, distance: float) -> O
 	return light
 
 func make_hud() -> void:
+	Interaction.bind("field_guide",KEY_F1,JOY_BUTTON_START)
 	var hud:=CanvasLayer.new()
 	add_child(hud)
 	var font:=SystemFont.new()
@@ -328,6 +330,9 @@ func make_hud() -> void:
 	prompt.offset_bottom=-76
 	prompt.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	prompt.add_theme_font_size_override("font_size",23)
+	field_guide=preload("res://scripts/interaction_hud.gd").new()
+	hud.add_child(field_guide)
+	field_guide.setup(self)
 
 func refresh_controls() -> void:
 	if using_gamepad:

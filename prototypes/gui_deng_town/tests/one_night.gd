@@ -26,8 +26,21 @@ func run():
 	var t=preload("res://scenes/one_night.tscn").instantiate()
 	root.add_child(t)
 	for i in 6:await physics_frame
+	await tap(KEY_F1)
+	check(paused and t.field_guide.opened and not t.using_gamepad,"keyboard guide")
+	var frozen=t.clock.hour
+	await tap(KEY_J)
+	check(not t.book.visible and frozen==t.clock.hour,"modal input isolation")
+	await tap(KEY_ESCAPE)
+	check(not paused and not t.field_guide.opened and t.echo_caption.visible,"resume")
+	await tap(JOY_BUTTON_START,true)
+	check(paused and t.field_guide.opened and t.using_gamepad,"pad guide")
+	await tap(JOY_BUTTON_B,true)
+	check(not paused and not t.field_guide.opened,"pad cancel")
 	await tap(KEY_J)
 	check(paused and t.book.visible and t.book.pages.size()==1,"invitation")
+	await tap(KEY_F1)
+	check(not t.field_guide.opened and t.book.visible,"book owns pause")
 	var time=t.clock.hour
 	await tap(KEY_RIGHT)
 	check(time==t.clock.hour and t.book.index==0,"pause while reading")

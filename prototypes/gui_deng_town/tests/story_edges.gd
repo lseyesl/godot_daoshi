@@ -9,6 +9,14 @@ func run():
 	var t=preload("res://scenes/main.tscn").instantiate()
 	root.add_child(t)
 	for i in 6:await physics_frame
+	for opening in [true,false]:
+		for pressed in [true,false]:
+			var guide_key:=InputEventKey.new()
+			guide_key.keycode=KEY_F1
+			guide_key.pressed=pressed
+			Input.parse_input_event(guide_key)
+			await process_frame
+		check(t.field_guide.opened==opening and paused==opening and not t.field_guide.chapter,"free roam help toggle")
 	t.set_physics_process(false)
 	t.player.playback_enabled=false
 	t.player.position=Vector3(3.7,.14,-22.6)

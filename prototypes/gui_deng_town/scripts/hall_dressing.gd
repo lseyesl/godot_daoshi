@@ -49,16 +49,6 @@ static func build(hill):
 		if i%2==0:
 			var p=back+radius*1.055-Vector3.RIGHT*.09
 			hill.stamp(hill.blocks[GOLD],Transform3D(Basis(Vector3.RIGHT,radius,tangent).scaled_local(Vector3(.04,.22,.029)),p))
-	# Weathered deck boards on both overlooks. Keep the original alternating tints.
-	for tint in ["675039","79593e"]:
-		var mat=hill.blocks[tint].material.duplicate()
-		mat.remove_meta("plain_block")
-		mat.albedo_texture=preload("res://addons/environment_materials/textures/rough_wood.jpg")
-		mat.albedo_color=Color("cdb196") if tint=="675039" else Color("e0c4a5")
-		mat.roughness=.79
-		mat.uv1_scale=Vector3(.62,.74,1.)
-		hill.blocks[tint].material=mat
-
 static func flame(hill,pos:Vector3):
 	var wick=MeshInstance3D.new()
 	var mesh=SphereMesh.new()

@@ -54,6 +54,18 @@ func run():
 	var arch = scene.get_node("Town/Architecture")
 	for building in ["PaperLanternWorkshop","FerryWaitingShelter"]:
 		check(scene.has_node("Town/Terraces/"+building+"/StaticFrame"),"Missing frame "+building)
+	for key in ["I","D"]:
+		var deck=slope.get_node("Deck"+key)
+		var boards=deck.multimesh
+		check(boards.instance_count==20 and boards.mesh.get_surface_count()==1 and boards.use_colors,"Deck batching "+key)
+		check(boards.mesh.material.albedo_texture!=null and boards.mesh.material.vertex_color_use_as_albedo,"Deck grain "+key)
+		check(boards.mesh.size.is_equal_approx(Vector3(6.6,.55,.323)),"Deck dimensions "+key)
+		# The dummy renderer does not retain MultiMesh transforms.
+		if DisplayServer.get_name()=="headless":continue
+		for row in boards.instance_count:
+			var t=boards.get_instance_transform(row)
+			var expected=Vector3(0,-.29,(row-9.5)*.33)
+			check(t.origin.distance_to(expected)<.001 and t.basis.y.is_equal_approx(Vector3.UP),"Deck placement "+key)
 	for bank in [3,6]:
 		check(scene.has_node("Town/TempleHillside/FallBank%d"%bank),"Missing waterfall bank")
 	var land=scene.get_node("Valley")

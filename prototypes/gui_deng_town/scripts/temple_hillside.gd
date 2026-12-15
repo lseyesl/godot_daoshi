@@ -149,15 +149,20 @@ func ledge_garden(land,bank:SurfaceTool,upper:bool):
 		root.y=land.height(root.x,root.z)-.055
 		if not root.is_finite() or root.y<foot.y-.07:continue
 		var length=random.randf_range(.53,1.13)
-		for j in 9:
-			var dir=fronds.radial(j*2.4+i)
-			var side=dir.cross(Vector3.UP)
-			var mid=root+length*(dir*.31+Vector3.UP*random.randf_range(.44,.79))
-			var tip=root+length*(dir*.83+Vector3.UP*random.randf_range(.11,.59))
-			var tint=Color(["586342","4a6038","697144","304933"][j%4])
-			var w=side*length*.083
-			fronds.triangle(root,mid-w,mid+w,tint.darkened(.29))
-			fronds.triangle(mid-w,tip,mid+w,tint)
+		add_fronds(fronds,random,root,length,i)
+	if upper:
+		# Two offset courses follow the bend from the pool to the ascent.
+		# Keep their western faces outside the platform and the stairs.
+		var ridge=RandomNumberGenerator.new()
+		ridge.seed=313
+		for section in [
+			[101.3,-52.1,3.1,4.7,3.7],[100.6,-50.8,2.6,3.4,2.3],
+			[101.1,-49.1,3.5,5.8,3.8],[100.3,-47.3,2.4,2.5,3.4],
+			[101.6,-46.3,4.1,4.7,4.5],[100.3,-44.7,3.4,3.2,3.5],
+			[102.6,-51.4,4.4,3.6,3.7],[102.3,-48.0,4.5,3.5,4.1]]:
+			var centre=Vector3(section[0],0,section[1])
+			var span=Vector3(section[2],section[3],section[4])
+			add_bank_rock(land,bank,ridge,1,centre,span,fronds)
 	fronds.surface.generate_normals()
 	var draw=MeshInstance3D.new()
 	draw.name="UpperFerns" if upper else "LowerFerns"
@@ -165,7 +170,18 @@ func ledge_garden(land,bank:SurfaceTool,upper:bool):
 	draw.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(draw)
 
-func add_bank_rock(land,bank:SurfaceTool,stones:RandomNumberGenerator,kind:int,pos:Vector3,size:Vector3):
+func add_fronds(fronds,random,root:Vector3,length:float,i:int):
+	for j in 9:
+		var dir=fronds.radial(j*2.4+i)
+		var side=dir.cross(Vector3.UP)
+		var mid=root+length*(dir*.31+Vector3.UP*random.randf_range(.44,.79))
+		var tip=root+length*(dir*.83+Vector3.UP*random.randf_range(.11,.59))
+		var tint=Color(["586342","4a6038","697144","304933"][j%4])
+		var w=side*length*.083
+		fronds.triangle(root,mid-w,mid+w,tint.darkened(.29))
+		fronds.triangle(mid-w,tip,mid+w,tint)
+
+func add_bank_rock(land,bank:SurfaceTool,stones:RandomNumberGenerator,kind:int,pos:Vector3,size:Vector3,plants=null):
 	var rock=ROCK.build(kind,stones.randi(),size,stones.randf_range(.1,.62))
 	var yaw=stones.randf_range(-1.9,-1.2) if kind==3 else stones.randf_range(-PI,PI)
 	var floor_y=land.height(pos.x,pos.z)
@@ -178,6 +194,9 @@ func add_bank_rock(land,bank:SurfaceTool,stones:RandomNumberGenerator,kind:int,p
 	var vertices=data[Mesh.ARRAY_VERTEX]
 	for i in vertices.size():
 		var point=tr*vertices[i]
+		if plants and point.x<99.8:
+			point.x=99.42+.38*exp((point.x-99.8)/.38)
+			vertices[i]=tr.affine_inverse()*point
 		var bed=land.height(point.x,point.z)
 		if not is_finite(bed):bed=field.surface(point.x,point.z,0)
 		# Let the shoulders follow the slope, rather than stretching a whole face
@@ -187,9 +206,23 @@ func add_bank_rock(land,bank:SurfaceTool,stones:RandomNumberGenerator,kind:int,p
 			continue
 		vertices[i].y=minf(vertices[i].y,bed-pos.y-.11)
 		bank_samples.append(tr*vertices[i])
+	# Pick exposed vertices after fitting the foot, so leaves follow the rock.
+	var shade=1.
+	if plants:
+		var foliage=RandomNumberGenerator.new()
+		foliage.seed=int(pos.z*100.)
+		shade=foliage.randf_range(.68,1.62)
+		var roots=[]
+		for v in vertices:
+			var point=tr*v
+			if point.x>100.25 or point.y<23.2 or point.y>28.:continue
+			if roots.any(func(other):return point.distance_to(other)<1.1):continue
+			roots.append(point)
+			add_fronds(plants,foliage,point+Vector3.RIGHT*.045,foliage.randf_range(.74,1.48),roots.size())
+			if roots.size()>=3:break
 	# Emit separate face normals so newly buried feet do not round the cliff edges.
 	for i in vertices.size():
-		bank.set_color(data[Mesh.ARRAY_COLOR][i])
+		bank.set_color(data[Mesh.ARRAY_COLOR][i]*Color(shade,shade,shade))
 		bank.add_vertex(tr*vertices[i])
 
 # Split at the lip, then spread into overlapping ballistic streams over the pool.
@@ -301,6 +334,31 @@ func trail_collision(centers):
 	body.add_child(child)
 	add_child(body)
 
+# One culling volume per platform. Board colour no longer splits the batch.
+func overlook_deck(p:Vector3,key:String):
+	var mat=StandardMaterial3D.new()
+	mat.albedo_texture=preload("res://addons/environment_materials/textures/rough_wood.jpg")
+	mat.roughness=.79
+	mat.vertex_color_use_as_albedo=true
+	mat.uv1_scale=Vector3(.62,.74,1.)
+	var board=BoxMesh.new()
+	board.size=Vector3(6.6,.55,.323)
+	board.material=mat
+	var boards=MultiMesh.new()
+	boards.mesh=board
+	boards.transform_format=MultiMesh.TRANSFORM_3D
+	boards.use_colors=true
+	boards.instance_count=20
+	for row in boards.instance_count:
+		var rotation_y=PI if row%4>=2 else 0.
+		boards.set_instance_transform(row,Transform3D(Basis(Vector3.UP,rotation_y),Vector3(0,-.29,(row-9.5)*.33)))
+		boards.set_instance_color(row,Color("cdb196") if row%2==0 else Color("e0c4a5"))
+	var draw=MultiMeshInstance3D.new()
+	draw.name="Deck"+key
+	draw.multimesh=boards
+	add_child(draw)
+	draw.position=p
+
 func ascent():
 	var mason=preload("res://terrain/stone/steps.gd").new()
 	var road=field.trail.duplicate()
@@ -360,8 +418,7 @@ func ascent():
 			for row in 12:
 				mason.row(self,p+Vector3((row-5.5)*.55,-.015,0),5.,.55,PI*.5,false)
 		else:
-			for row in 20:
-				block(p+Vector3(0,-.29,(row-9.5)*.33),Vector3(6.6,.55,.323),["675039","79593e"][row%2])
+			overlook_deck(p,key)
 		collider(p-Vector3.UP*.18,Vector3(6.6,.32,5. if key=="G" else 6.6),0.)
 		if key=="G":continue
 		for dx in [-2,2]:

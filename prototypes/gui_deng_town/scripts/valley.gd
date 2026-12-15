@@ -28,6 +28,8 @@ var main_river: RIVER
 var tributary: RIVER
 var path := SurfaceTool.new()
 var stone := SurfaceTool.new()
+var checkpoints:=preload("res://addons/story_runtime/checkpoints.gd").new()
+var phase:="approach"
 var last_safe := Vector3.ZERO
 var woods := Node3D.new()
 
@@ -75,7 +77,7 @@ func _ready() -> void:
 	build_water()
 	plant()
 	last_safe = Vector3(lane(START_Z), grade(START_Z)+.18, START_Z)
-	get_node("../Town/Markers/spawn").position = last_safe
+	checkpoints.remember(last_safe,phase)
 
 func quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, tint: Color) -> void:
 	for tri in [[a,b,c],[a,c,d]]:
@@ -351,7 +353,14 @@ func check_bounds(player: CharacterBody3D) -> void:
 		var brook:Vector3=fallback.terraces.nearest(Vector2(p.x,p.z),fallback.terraces.stream,false)
 		underwater=brook.x<0 and p.y<brook.y-.28
 	if p.y < -.92 or distance > 6.5 or underwater:
-		player.reset_at(last_safe)
+		var probe:=func(point:Vector3):
+			return checkpoints.clear_at(player,player.capsule,player.body.position,point)
+		var safe:=checkpoints.recover(phase,player.spawn,probe)
+		if safe.is_finite():
+			last_safe=safe
+			player.reset_at(safe)
+		else:
+			push_error("No valid recovery point for "+phase)
 	elif player.is_on_floor() and distance < -.5 and p.y >= -.18 and player.get_floor_normal().y > .94:
-		if p.distance_to(last_safe) > 2.0:
-			last_safe = p + Vector3.UP * .06
+		checkpoints.remember(p+Vector3.UP*.06,phase)
+		last_safe=checkpoints.history.back().point

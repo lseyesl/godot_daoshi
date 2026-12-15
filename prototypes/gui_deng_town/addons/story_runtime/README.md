@@ -16,3 +16,8 @@ Interaction.offer 收集已通过距离和遮挡检测的候选。优先级高�
 ## 演出
 
 sequence.gd 的 start 接收按秒排序的 at/event 数组。advance 依序返回当帧跨越的所有事件，每项只发一次。paused 暂停，cancel 中断后由调用者释放道具和光照。presentation.gd 按 ID 和分支查询文本和声音，缺音时 play 返回 false。captions.gd 按所有者和优先级显示字幕，清除上层后恢复下层。编辑共享资源前使用 duplicate(true)。
+
+## 空间区域与恢复点
+
+region.gd 以 Node3D 和局部 AABB 构建。contains 查询世界点，follow 绑定声光节点，bind_grade 更新调色中心和包围范围。锚点移动后调用 refresh。旋转调色区使用世界轴对齐外包框。
+checkpoints.gd 记录稳定地面位置及阶段 ID。封路区域写入 exclusions。recover 跳过旧阶段、禁区和探测失败的位置，再验证入口。无候选返回 Vector3.INF。clear_at 检查地面坡度和角色形状净空。

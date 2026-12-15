@@ -44,6 +44,7 @@ var gait_key := ""
 const MOUSE_LOOK_SENSITIVITY := 0.0032
 const STICK_LOOK_SPEED := Vector2(2.8, 2.1)
 
+var room
 var camera := Camera3D.new()
 var orbit_yaw := 0.0
 var orbit_pitch := -0.16
@@ -128,7 +129,7 @@ var shoulder_target:=1.
 var reach:=3.
 
 func update_camera() -> void:
-	var interior=AUDIO.INN_ROOM.has_point(global_position)
+	var interior=room.contains(global_position) if room else AUDIO.INN_ROOM.has_point(global_position)
 	var lane=global_position.z<15 and global_position.z>-22 and absf(global_position.x)<9
 	var hill=global_position.x>28
 	var length=1.8 if interior else (2.2 if lane else (3.2 if hill else 3.))

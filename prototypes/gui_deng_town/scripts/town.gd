@@ -22,6 +22,8 @@ var actors := preload("res://addons/story_runtime/actors.gd").new()
 var innkeeper
 var player: CharacterBody3D
 var item_nodes: Dictionary = {}
+const Region=preload("res://addons/story_runtime/region.gd")
+var regions:={}
 var anchors := preload("res://addons/story_runtime/anchors.gd").new()
 var state := preload("res://addons/story_runtime/state.gd").new()
 var found:Dictionary:
@@ -77,7 +79,7 @@ func _ready() -> void:
 	captions.label=echo_caption
 	clock.lock_duration=cues.phase_lock
 	anchors.scan(self)
-	if not anchors.require(["town.spawn","bridge.hook","bridge.span","temple.bell","temple.drum","temple.hide","inn.room"]):
+	if not anchors.require(["town.spawn","town.entry","bridge.hook","bridge.span","temple.bell","temple.drum","temple.hide","inn.room"]):
 		push_error(str(anchors.errors))
 		set_physics_process(false)
 		return
@@ -96,9 +98,17 @@ func _ready() -> void:
 		[Vector3(48,9,-34),Vector3(5,6,10),7.,Color("244538"),1.18,.96],
 		[Vector3(73,20,-23),Vector3(5,4,4),6.,Color("334874"),1.31,.94],
 		[Vector3(136,34,-27),Vector3(3,3,4),2.,Color("7d4028"),.56,1.03]]
+	regions.inn=Region.new(anchors.at("inn.room"),AABB(Vector3(-4.8,-.285,-2.93),AUDIO.INN_ROOM.size))
+	regions.shop=Region.new(quarter.get_node("PaperLanternWorkshop"),AUDIO.WORKSHOP_ROOM)
+	regions.hall=Region.new(clock.get_parent(),AUDIO.HALL_ROOM)
+	regions.entry=Region.new(anchors.at("town.entry"),AABB(Vector3(-160,-8,-200),Vector3(400,110,200)))
+	regions.inn.bind_grade(director.zones[1],Vector3(-1.32,.965,0))
+	regions.shop.bind_grade(director.zones[2],Vector3(-.25,1,0))
+	regions.hall.bind_grade(director.zones[6],Vector3(0,2,-7))
 	walk.name="LanternWalk"
 	town.add_child(walk)
 	threshold=AUDIO.emitter(self,"Threshold",Vector3(.24,.14,-8.5),9.,3.)
+	regions.inn.follow(threshold,Transform3D(Basis.IDENTITY,Vector3(1.92,.105,0)))
 	threshold.volume_db=-6.
 	weather.build_inn($Town/Architecture)
 	weather.preset(1)
@@ -122,6 +132,8 @@ func _ready() -> void:
 		return
 	player=PLAYER.new()
 	player.name="Player"
+	player.room=regions.inn
+	anchors.at("town.spawn").global_position=$Valley.last_safe
 	player.position=to_local(anchors.point("town.spawn"))
 	player.spawn=player.position
 	add_child(player)
@@ -215,8 +227,10 @@ func light_town() -> void:
 	sky_light.directional_shadow_blend_splits=true
 	sky_light.directional_shadow_max_distance=36.
 	sky_light.directional_shadow_fade_start=.79
-	point_light(Vector3(.95,2.16,-8.5),Color("#ffc272"),1.9,5.5)
-	desk_light=point_light(Vector3(-2.35,2.50,-8.5),Color("#e49856"),1.1,5)
+	var porch:=point_light(Vector3.ZERO,Color("#ffc272"),1.9,5.5)
+	regions.inn.follow(porch,Transform3D(Basis.IDENTITY,Vector3(2.63,2.125,0)))
+	desk_light=point_light(Vector3.ZERO,Color("#e49856"),1.1,5)
+	regions.inn.follow(desk_light,Transform3D(Basis.IDENTITY,Vector3(-.67,2.465,0)))
 	point_light(Vector3(-8.26,1.54,-11.48),Color("#efc080"),.56,2.4)
 	point_light(Vector3(-3.82,1.95,-2.85),Color("#8dabc1"),.39,5.2)
 	point_light(Vector3(3.40,1.23,-21.05),Color("#9dbacb"),.54,6.8)
@@ -458,8 +472,10 @@ func advance_echo(delta:float):
 
 func _physics_process(delta: float) -> void:
 	inner.advance(self,delta)
+	for region in regions.values():region.refresh()
+	$Valley.phase="released" if exploration.rite.released() else ("town" if arrived else "approach")
 	$Valley.check_bounds(player)
-	if not arrived and player.position.z < $Valley.SOUTH_BANK:
+	if not arrived and regions.entry.contains(player.global_position):
 		arrived = true
 		refresh_journal()
 	if inner.age<0. and (arrived or clock.hour < 17.5 or clock.is_night()):

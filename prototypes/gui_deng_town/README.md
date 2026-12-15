@@ -238,3 +238,5 @@ F6 打开 [角色试装台](examples/character_swap.tscn)，左右选择沈照�
 玩家输入使用 request_interaction，演出及测试可直接调用 interact。方向选择使用 turn_hill、turn_bridge。亡魂使用 actor_id，灯笼绳头使用 socket_id=cord。可动机关在根节点加 story_dynamic 元数据以退出静态合批。
 
 演出资源在 `story/presentation.tres`。修改 tracks 的 at 调节转灯演出，保持既有事件顺序。beats 对应七个桥面脚印、四次内院声响和账簿的两声脚步及结束点。phase_lock 控制钟鼓后的交互保留时间，单位为秒。字幕按内绳、桥灯、账簿、内院的优先级调度。玩家离开或天亮会取消尚未完成的桥灯演出。
+
+区域与恢复见 `tests/story_regions.gd`。移动客栈时请同时移动 inn.room 标记。纸铺和正殿直接跟随建筑。安全点按进镇前、进镇后、掌柜离开后三阶段筛选。新封路需要向 Valley.checkpoints.exclusions 登记封闭体积。

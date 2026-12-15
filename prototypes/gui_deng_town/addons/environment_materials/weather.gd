@@ -76,6 +76,10 @@ func build_inn(root:Node3D):
 	var sources=[]
 	for visual in root.find_children("Visual","MeshInstance3D",true,false):
 		if not visual.visible or visual.mesh==null:continue
+		var parent:Node=visual
+		while parent and parent!=root and not parent.get_meta("story_dynamic",false):
+			parent=parent.get_parent()
+		if parent!=root:continue
 		var id=part_paths.size()+1
 		part_paths[id]=str(root.get_path_to(visual))
 		var tr=root.global_transform.affine_inverse()*visual.global_transform

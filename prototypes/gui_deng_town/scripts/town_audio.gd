@@ -46,16 +46,16 @@ func zone(kind: int, label: String, day: AudioStream, night: AudioStream, db: fl
 	mixer.add_child(area,true)
 	return area
 
-func room_at(anchor: Node3D, bounds: AABB) -> void:
+func room_at(region) -> void:
 	var area := zone(Zone.Kind.ROOM,"Shelter",null,null,0.)
-	area.room_size = bounds.size
-	area.transform = global_transform.affine_inverse()*anchor.global_transform*Transform3D(Basis.IDENTITY,bounds.get_center())
+	area.room_size=region.bounds.size
+	region.follow(area,Transform3D(Basis.IDENTITY,region.bounds.get_center()))
 
 func _ready() -> void:
 	mixer.automatic = false
-	room_at(town,INN_ROOM)
-	room_at(workshop,WORKSHOP_ROOM)
-	room_at(temple,HALL_ROOM)
+	var regions=get_parent().regions
+	add_child(mixer)
+	for key in ["inn","shop","hall"]:room_at(regions[key])
 	zone(Zone.Kind.OUTDOOR,"Wildlife",BIRDS,INSECTS,-17.).night_db = -18.
 	zone(Zone.Kind.OUTDOOR,"Leaves",LEAVES,LEAVES,-26.).night_db = -22.
 	zone(Zone.Kind.INDOOR,"Room",ROOM,ROOM,-23.)
@@ -75,13 +75,17 @@ func _ready() -> void:
 		point.unit_size = template.unit_size
 		point.start_offset = offset
 		offset += 3.
-	for anchor: Node3D in [town.get_node("Markers/sample_inn_inside"), workshop, town.get_node("Terraces/FerryWaitingShelter"), temple.get_node("Markers/HallEntrance")]:
+	for anchor:Node3D in [regions.inn.anchor,workshop,town.get_node("Terraces/FerryWaitingShelter"),temple.get_node("Markers/HallEntrance")]:
 		var creak := zone(Zone.Kind.EVENT,"TimberCreak",CREAK,CREAK,-22.)
 		creak.position = to_local(anchor.global_position + Vector3.UP * 1.15)
+		for key in ["inn","shop","hall"]:
+			var region=regions[key]
+			if region.anchor==anchor or region.anchor.is_ancestor_of(anchor):
+				region.follow(creak,region.anchor.global_transform.affine_inverse()*creak.global_transform)
 		creak.unit_size = 2.3
 		creak.radius = 6.
 		creak.night_db = -19.
-	add_child(mixer)
+	mixer.rebuild()
 
 func _exit_tree() -> void:
 	feedback.stop()

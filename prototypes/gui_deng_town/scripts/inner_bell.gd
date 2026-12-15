@@ -178,7 +178,11 @@ func return_to_gate(town):
 	town.court_echo.spent=false
 	var p=town.player
 	p.reset_at(p.spawn)
-	town.get_node("Valley").last_safe=p.spawn
+	var valley=town.get_node("Valley")
+	valley.last_safe=p.spawn
+	valley.phase="approach"
+	valley.checkpoints.history.clear()
+	valley.checkpoints.remember(p.spawn,valley.phase)
 	p.orbit_yaw=0.
 	p.orbit_pitch=-.14
 	p.model.rotation.y=PI

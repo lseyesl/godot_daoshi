@@ -67,6 +67,12 @@ var tension:=0.
 var exploration := preload("res://scripts/exploration_director.gd").new()
 
 func _ready() -> void:
+	var errors:=preload("res://story/validate.gd").check(quest,cues)
+	if not errors.is_empty():
+		push_error(str(errors))
+		set_physics_process(false)
+		set_process_input(false)
+		return
 	Interaction.bind("turn_hill",KEY_LEFT,JOY_BUTTON_DPAD_LEFT)
 	Interaction.bind("turn_bridge",KEY_RIGHT,JOY_BUTTON_DPAD_RIGHT)
 	for actor in get_children()+apparitions.get_children():
@@ -78,6 +84,7 @@ func _ready() -> void:
 		return
 	captions.label=echo_caption
 	clock.lock_duration=cues.phase_lock
+	clock.dawn_duration=cues.dawn_lock
 	anchors.scan(self)
 	if not anchors.require(["town.spawn","town.entry","bridge.hook","bridge.span","temple.bell","temple.drum","temple.hide","inn.room"]):
 		push_error(str(anchors.errors))
@@ -114,7 +121,6 @@ func _ready() -> void:
 	weather.preset(1)
 	batch_static_visuals()
 	light_town()
-	var errors := quest.issues()
 	for key in quest.items:
 		ITEMS[key]=quest.items[key].name
 		if not cues.stream(quest.items[key].sound):push_warning("Missing item sound "+key)
@@ -437,14 +443,7 @@ func interact(key: String) -> void:
 			echo_time=0.
 			captions.show("ledger",cues.line("ledger","again" if cycle>0 else ""),30)
 	elif key=="hook" and quest.can_start("lamp",facts()) and not ritual_done:
-		hanging_lantern=LANTERN.instantiate()
-		hanging_lantern.transform=global_transform.affine_inverse()*anchors.frame("bridge.hook")
-		add_child(hanging_lantern)
-		lantern_prop.bind(hanging_lantern)
-		hook_light=point_light(hanging_lantern.position-Vector3.UP*.22,Color("#ffd082"),2.15,5.3)
-		ritual_done=true
-		exploration.rite.mount(self,exploration.bridge)
-		exploration.rite.turn(false)
+		mount_lamp()
 		soundscape.play_prop(hanging_lantern.global_position, AUDIO.HANG, -8.)
 	elif key == "hook" and not ritual_done:
 		soundscape.play_feedback(AUDIO.BLOCKED)
@@ -503,3 +502,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
 		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+
+func mount_lamp():
+	hanging_lantern=LANTERN.instantiate()
+	hanging_lantern.transform=global_transform.affine_inverse()*anchors.frame("bridge.hook")
+	add_child(hanging_lantern)
+	lantern_prop.bind(hanging_lantern)
+	hook_light=point_light(hanging_lantern.position-Vector3.UP*.22,Color("#ffd082"),2.15,5.3)
+	ritual_done=true
+	exploration.rite.mount(self,exploration.bridge)
+	exploration.rite.turn(false)
+
+func save_game(path:String) -> Error:
+	return preload("res://story/save.gd").write(self,path)
+
+func load_game(path:String) -> bool:
+	return preload("res://story/save.gd").read(self,path)

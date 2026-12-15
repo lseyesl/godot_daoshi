@@ -3,7 +3,8 @@ extends Resource
 @export var sounds:Dictionary={}
 @export var tracks:Dictionary={}
 @export var beats:Dictionary={}
-@export var phase_lock:=.75
+@export var phase_lock:=3.62
+@export var dawn_lock:=10.8
 
 func line(id:String,variant:="") -> String:
 	return lines.get(id+"."+variant,lines.get(id,""))

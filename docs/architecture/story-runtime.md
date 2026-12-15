@@ -45,3 +45,24 @@
 6. 自动化剧情验收。检查引用、前置死锁、目标可达与多轮重置，运行主镇及插件回归。
 
 每阶段在兼容现有序章的前提下测试并单独提交推送。通用功能集中在独立的 story_runtime 插件，剧情资源、关卡适配和剧情规则由游戏层持有。
+
+## 实现与维护索引
+
+上文描述的是基准提交 458ac20 的风险。以下为迁移后的使用方式。通用能力通过一个 Story Runtime 插件提供，使用 Godot Resource 和无全局状态的运行时对象。各系统可以独立取用。保留原有的角色、昼夜、音频、光照和天气插件。
+
+|阶段|实现入口|修改内容后重点检查|
+|---|---|---|
+|1|addons/story_runtime/anchors.gd、state.gd|场景里的 anchor_id，世界坐标与局部坐标，回门时钟和任务清理|
+|2|story/prologue.tres、addons/story_runtime/quest.gd|必需线索 ID、目标 needs、可跳过的 ferry 规则|
+|3|addons/story_runtime/interaction.gd、actors.gd、prop.gd|角色 actor_id，灯绳 socket_id，story_dynamic，手柄与键盘|
+|4|story/presentation.tres、sequence.gd、captions.gd|事件时间顺序、字幕优先级、声源池、昼夜叙事窗口|
+|5|addons/story_runtime/region.gd、checkpoints.gd|局部区域与声光节点、阶段、封路体积和入口可用性|
+|6|story/validate.gd、story/save.gd、tests/story_suite.sh|缺失引用、错误顺序、跨轮状态、存档回读和连续实走|
+
+### 如何改动序章
+
+- 移动客栈时同步移动 inn.room 标记，移动桥时同步调整桥面和 bridge.hook。载入时重新生成脚印和亭内机关。场景锚点不能替代建筑本身的碰撞和地表。纸铺与正殿的区域跟随建筑根节点。
+- 取牌默认可以直接去旧寺。移除 optional_goals 中的 ferry 后要先到渡口。该事实表示抵达地点，未来若要完成船工委托，应增加独立事实和事件处理器。
+- 修改现有演出可直接编辑时间和台词。具体行动、解谜、音画效果和时序回调仍由游戏脚本实现。支持的序章事件顺序由启动检查约束。修改世界通行性时必须登记禁区或调整恢复阶段。
+- 主场景 save_game 和 load_game 只在显式调用时读写。恢复已提交的任务里程碑后从入口出发。旧版本拒绝读入，不猜测迁移。没有新存档菜单、自动存档或新剧情章节。
+- 在工程目录运行 godot --headless --import，再执行 bash tests/story_suite.sh。实走测试使用当前默认地图的路线、玩家控制器和交互输入。它不遍历任意地图或所有可能的操作顺序。工作流的检查范围见工程 README 与测试脚本。

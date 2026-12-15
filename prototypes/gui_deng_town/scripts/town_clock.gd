@@ -17,11 +17,12 @@ const DUSK := 18.0
 		hour=fposmod(value,24.)
 		if before!=is_night():cue_remaining=0.
 
-var lock_duration:=.75
+var lock_duration:=3.62
+var dawn_duration:=10.8
 var cue_remaining:=0.
 
 func begin_cue():
-	cue_remaining=lock_duration
+	cue_remaining=lock_duration if is_night() else dawn_duration
 
 func is_night() -> bool:
 	return hour < DAWN or hour >= DUSK

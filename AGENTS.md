@@ -41,3 +41,4 @@
 ## 剧情运行时
 
 - 六阶段方案见 `docs/architecture/story-runtime.md`。通用脚本在工程 `addons/story_runtime/`，关卡数据在 `story/`。主镇使用 `scenes/inn_quarter.tscn`。增加交互地点先注册稳定 anchor_id，避免直接依赖节点名或世界坐标。运行时状态按临时、本轮、跨轮和永久划分。普通天亮不得清除线索。
+- 序章配置为 `story/prologue.tres` 和 `story/presentation.tres`，校验规则在 `story/validate.gd`。改任务、路线、交互、声画或轮回后，在工程目录运行 `bash tests/story_suite.sh`。保留 `tests/story_walk.gd` 从出生点连续实走两轮的覆盖。存档入口见 `story/save.gd`，变更格式需处理旧版本。

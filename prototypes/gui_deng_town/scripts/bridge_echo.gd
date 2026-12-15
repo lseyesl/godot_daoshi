@@ -104,7 +104,8 @@ func piece(parent: Node3D, pos: Vector3, size: Vector3, tint: Color) -> MeshInst
 func remember(town) -> void:
 	for child in memory_tags.get_children():
 		child.free()
-	mount.show()
+	mount.visible=not town.inner.memory.is_empty()
+	if not mount.visible:return
 	var names: bool = town.inner.memory=="names"
 	var number := 4 if names else 1
 	for i in number:

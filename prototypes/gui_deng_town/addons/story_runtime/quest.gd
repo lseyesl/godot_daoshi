@@ -39,6 +39,9 @@ func issues() -> PackedStringArray:
 	var reachable:={}
 	var seen:={}
 	for goal in goals:
+		if not goal.get("needs",[]) is Array:
+			errors.append("Invalid prerequisite list")
+			return errors
 		if not goal.has_all(["id","text"]) or seen.has(goal.get("id","")) or str(goal.get("id","")).is_empty():
 			errors.append("Invalid or duplicate goal")
 			continue

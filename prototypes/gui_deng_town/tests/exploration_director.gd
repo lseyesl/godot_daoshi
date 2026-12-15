@@ -45,6 +45,8 @@ func run():
 	director.advance(town,.3)
 	check(bridge.elapsed<0.,"dusk drum overlap")
 	clock.evening_drum.stop()
+	check(not town.exploration.rite.available(town),"Stopped audio bypassed the narrative window")
+	director.advance(town,clock.lock_duration)
 	p.position.y = 15.
 	director.advance(town,.5)
 	check(bridge.elapsed<0.,"wrong elevation")

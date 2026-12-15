@@ -237,6 +237,14 @@ F6 打开 [角色试装台](examples/character_swap.tscn)，左右选择沈照�
 
 玩家输入使用 request_interaction，演出及测试可直接调用 interact。方向选择使用 turn_hill、turn_bridge。亡魂使用 actor_id，灯笼绳头使用 socket_id=cord。可动机关在根节点加 story_dynamic 元数据以退出静态合批。
 
-演出资源在 `story/presentation.tres`。修改 tracks 的 at 调节转灯演出，保持既有事件顺序。beats 对应七个桥面脚印、四次内院声响和账簿的两声脚步及结束点。phase_lock 控制钟鼓后的交互保留时间，单位为秒。字幕按内绳、桥灯、账簿、内院的优先级调度。玩家离开或天亮会取消尚未完成的桥灯演出。
+演出资源在 `story/presentation.tres`。修改 tracks 的 at 调节转灯演出，保持既有事件顺序。beats 对应七个桥面脚印、四次内院声响和账簿的两声脚步及结束点。phase_lock 和 dawn_lock 分别控制暮鼓和晨钟后的保留时间，单位为秒。字幕按内绳、桥灯、账簿、内院的优先级调度。玩家离开或天亮会取消尚未完成的桥灯演出。
 
 区域与恢复见 `tests/story_regions.gd`。移动客栈时请同时移动 inn.room 标记。纸铺和正殿直接跟随建筑。安全点按进镇前、进镇后、掌柜离开后三阶段筛选。新封路需要向 Valley.checkpoints.exclusions 登记封闭体积。
+
+### 存读与验收
+
+主场景提供 `save_game("user://slot1.bin")` 和 `load_game("user://slot1.bin")`。前者返回 Error，后者返回 bool。脚本主动调用，默认无新菜单或自动写盘。存档保存已提交的任务、线索、时钟、灯与渡牌状态、鼓槌和拓印、轮回及记忆，读档从入口继续。演出瞬间、角色外观和精确站位不入档。拉铃、降绳和回门过渡期间拒绝操作。不兼容版本或无效进度保留当前场景。
+
+初始化检查见 `story/validate.gd`。增加新的事实类型或事件处理器时同步维护该文件和 `scripts/town.gd`。序章支持配置已有目标和前置规则，新增交互行为仍需接入对应脚本。
+
+在工程目录执行 `godot --headless --import`，然后执行 `bash tests/story_suite.sh /tmp/gui-deng-checks`。需要 Bash、GNU timeout 和 Godot 4.7.2。脚本逐项检查退出码与错误日志，输出目录可自选。单独运行 `godot --headless --fixed-fps 60 --script tests/story_walk.gd` 可验证默认地图连续两轮实走。改动路网时需更新测试中的路径和预期目标，不能用任务状态写入绕过路线。

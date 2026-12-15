@@ -32,8 +32,24 @@ func run():
 	var debug=0
 	for arg in args.duplicate():
 		if arg.begins_with("debug="):
-			debug=int(arg.get_slice("=",1))
+			var value=arg.trim_prefix("debug=")
+			if not value.is_valid_int() or int(value) not in range(9):
+				push_error("Expected debug=0..8")
+				quit(1)
+				return
+			debug=int(value)
 			args.erase(arg)
+		elif not VIEWS.has(arg):
+			push_error("Unknown view: "+arg)
+			quit(1)
+			return
+	if debug==7:
+		var parts=FileAccess.open(folder.path_join("parts.json"),FileAccess.WRITE)
+		if not parts:
+			quit(1)
+			return
+		parts.store_string(JSON.stringify(scene.weather.part_paths,"\t"))
+		parts.close()
 	if debug>0: scene.call("set_art_view",debug)
 	for key in VIEWS:
 		if args.size() and not key in args:continue
@@ -55,11 +71,15 @@ func run():
 			if frame.save_png(folder.path_join(id+".png"))!=OK:
 				quit(1)
 				return
-			rows[id]={"camera":str(p.camera.global_transform),"fov":p.camera.fov,"hour":scene.clock.hour,"debug":debug,
+			rows[id]={"engine":Engine.get_version_info().string,"renderer":RenderingServer.get_current_rendering_method(),
+				"camera":str(p.camera.global_transform),"fov":p.camera.fov,"hour":scene.clock.hour,"debug":debug,
 				"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 				"primitives":Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)}
 			print(id, " ",rows[id].draw_calls)
 	var file=FileAccess.open(folder.path_join("views.json"),FileAccess.WRITE)
+	if not file:
+		quit(1)
+		return
 	file.store_string(JSON.stringify(rows,"\t"))
 	file.close()
 	scene.queue_free()

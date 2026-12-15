@@ -1,0 +1,54 @@
+extends SceneTree
+
+const AREA = preload("res://scripts/inn_influence.gd")
+const WEATHER = preload("res://addons/environment_materials/weather.gd")
+var failures := 0
+
+func _initialize():
+	call_deferred("run")
+
+func check(ok, message):
+	if not ok:
+		failures += 1
+		push_error(message)
+
+func sample(image:Image,x:float,z:float) -> Color:
+	return image.get_pixel(floori((x-AREA.BOUNDS.x)/AREA.STEP),floori((z-AREA.BOUNDS.y)/AREA.STEP))
+
+func run():
+	var image = AREA.bake()
+	check(sample(image,-3,-9).a < .01,"Interior must be sheltered")
+	check(sample(image,0,-8.5).b < sample(image,0,-10).b,"Keep the threshold clear")
+	check(sample(image,4,-9).r > sample(image,2,-9).r,"Damp river bank")
+	check(sample(image,.42,-10).r > sample(image,.42,-3).r,"Gutter must follow the bend")
+	var weather = WEATHER.new(image,AREA.BOUNDS)
+	weather.lighting(.25)
+	weather.preset(2)
+	weather.debug(4)
+	var mat = weather.material(0)
+	check(mat.get_shader_parameter("night")==.75 and mat.get_shader_parameter("mode")==4,"Late material lighting and debug")
+	check(mat.get_shader_parameter("condition")==WEATHER.PRESETS[2],"Late material preset")
+	var scene = preload("res://scenes/main.tscn").instantiate()
+	root.add_child(scene)
+	for i in 6: await physics_frame
+	var arch = scene.get_node("Town/Architecture")
+	var ids = {}
+	for mesh in arch.find_children("InnSurface*","MeshInstance3D",false,false):
+		var arrays = mesh.mesh.surface_get_arrays(0)
+		for uv in arrays[Mesh.ARRAY_TEX_UV2]:
+			ids[int(uv.x)] = true
+		check(arrays[Mesh.ARRAY_NORMAL].size()==arrays[Mesh.ARRAY_VERTEX].size(),"Missing normals")
+	check(ids.size()>0 and ids.size()==scene.weather.part_paths.size(),"Lost part IDs")
+	for id in ids:
+		var source = arch.get_node_or_null(scene.weather.part_paths.get(id,""))
+		check(source and not source.visible,"Original visual must be hidden")
+	for mode in [7,0]:
+		scene.set_art_view(mode)
+		for material in scene.weather.materials.values():
+			check(material.get_shader_parameter("mode")==mode,"Debug mode change")
+	if not failures: print("PASS influence, presets, debug and ",ids.size()," architectural parts")
+	scene.queue_free()
+	await process_frame
+	# Let the dummy audio mixer release the ambient Ogg streams before shutdown.
+	OS.delay_msec(350)
+	quit(1 if failures else 0)

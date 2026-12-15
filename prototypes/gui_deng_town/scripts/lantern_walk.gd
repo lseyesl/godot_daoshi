@@ -221,25 +221,18 @@ func bridge():
 
 func verges():
 	# Leave intersections open. Each gutter follows the sampled street elevation.
-	for route in PLAN.ROADS.slice(0,3):
-		var pts=route[2]
-		for j in range(1,pts.size()):
-			if route==PLAN.ROADS[1] and j==1:continue
-			var a=Vector2(pts[j-1][0],pts[j-1][1])
-			var b=Vector2(pts[j][0],pts[j][1])
-			var dir=(b-a).normalized()
-			var yaw=-dir.angle()
-			for side in [-1,1]:
-				var edge=a+side*dir.orthogonal()*(route[1]*.5-.12)
-				for k in range(2,floori(a.distance_to(b)/.51)-1):
-					var v=edge+dir*.51*k
-					var pos=Vector3(v.x,FIELD.street(v.x,v.y),v.y)
-					block(pos+Vector3.UP*.019,Vector3(.49,.018,.215),"353830",yaw)
-					block(pos+Vector3.UP*.039,Vector3(.48,.092,.083),"67665a",yaw)
-					for m in 4:
-						var leaf=v+dir*rng.randf_range(-.32,.32)+dir.orthogonal()*rng.randf_range(-.42,.42)
-						var at=Vector3(leaf.x,FIELD.street(leaf.x,leaf.y)+.034,leaf.y)
-						block(at,Vector3(.11,.009,.055),["735533","847448","4e5332"][m%3],rng.randf()*TAU)
+	for line in preload("res://scripts/inn_influence.gd").gutters():
+		var dir:Vector2 = line[1]
+		var yaw = -dir.angle()
+		for k in line[2]:
+			var v:Vector2 = line[0]+dir*.51*k
+			var pos=Vector3(v.x,FIELD.street(v.x,v.y),v.y)
+			block(pos+Vector3.UP*.019,Vector3(.49,.018,.215),"353830",yaw)
+			block(pos+Vector3.UP*.039,Vector3(.48,.092,.083),"67665a",yaw)
+			for m in 4:
+				var leaf=v+dir*rng.randf_range(-.32,.32)+dir.orthogonal()*rng.randf_range(-.42,.42)
+				var at=Vector3(leaf.x,FIELD.street(leaf.x,leaf.y)+.034,leaf.y)
+				block(at,Vector3(.11,.009,.055),["735533","847448","4e5332"][m%3],rng.randf()*TAU)
 
 func market():
 	var center=Vector3(.5,1.,11.46)

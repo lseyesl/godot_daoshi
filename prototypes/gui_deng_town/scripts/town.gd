@@ -42,7 +42,8 @@ var using_gamepad := false
 var town_environment: Environment
 var sky_light: DirectionalLight3D
 var soundscape: AUDIO
-var weather=preload("res://addons/environment_materials/weather.gd").new()
+const INFLUENCE = preload("res://scripts/inn_influence.gd")
+var weather=preload("res://addons/environment_materials/weather.gd").new(INFLUENCE.bake(), INFLUENCE.BOUNDS)
 var walk=preload("res://scripts/lantern_walk.gd").new()
 var echo_caption:=Label.new()
 var echo_time:=-1.

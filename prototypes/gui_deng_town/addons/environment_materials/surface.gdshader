@@ -44,9 +44,15 @@ void fragment(){
 	float noise=clouds(plane*.83+17.)*.62+clouds(plane*3.5)*.38;
 	float grain=clouds(plane*10.);
 	float contact=1.-smoothstep(.02,.65+noise*.5,max(pos.y,0.));
-	if(family==4){contact=influence.b;}
+	if(family==4){
+		contact=influence.b;
+	}else{
+		float outside=influence.a;
+		influence.rg*=outside*(1.-smoothstep(.4,2.1,pos.y));
+		contact*=outside*(.35+.65*influence.b);
+	}
 	float wet=clamp(influence.r*condition.z*(.46+noise)+contact*.45,0.,1.);
-	float moss=smoothstep(.58,1.,noise*.54+grain*.19+influence.g*condition.y*.51+contact*.25+max(axis.y,0.)*.12);
+	float moss=smoothstep(.58,1.,noise*.54+grain*.19+influence.g*condition.y*.51+contact*.25+max(axis.y,0.)*.12)*clamp(influence.g+contact,0.,1.);
 	vec3 tex=texture(diffuse_tex,uv).rgb;
 	float r=texture(rough_tex,uv).r;
 	vec3 normal_detail=texture(detail_tex,uv).rgb*2.-1.;
@@ -68,7 +74,7 @@ void fragment(){
 		wet=clamp(wet+.25*smoothstep(.47,.68,noise),0.,1.);
 	}else if(family==5){
 		base=vec3(.28,.19,.115)*(.58+noise*.52);
-		glow=vec3(1.,.45,.135)*(.11+.53*night)*(.56+.48*noise);
+		glow=vec3(1.,.45,.135)*(.025+.615*night)*(.56+.48*noise);
 		wet=0.;moss=0.;r=.9;
 	}
 	base=mix(base,vec3(dot(base,vec3(.299,.587,.114))),fade*.35);
@@ -80,7 +86,7 @@ void fragment(){
 	EMISSION=glow;
 	ROUGHNESS=clamp(mix(.91,r,.66)-wet*.50,.19,1.);
 	// Derivative basis also works on the indexed town kit without UV tangents.
-	if(family!=5){
+	if(family!=5 && family!=0){
 		vec3 dx=dFdx(VERTEX),dy=dFdy(VERTEX);
 		vec2 tx=dFdx(uv),ty=dFdy(uv);
 		vec3 t=dx*ty.y-dy*tx.y;

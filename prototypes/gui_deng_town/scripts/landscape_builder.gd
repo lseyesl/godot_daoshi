@@ -22,12 +22,31 @@ func stamp(mesh:Mesh,tr:Transform3D):
 	batches[k][1].append(tr)
 
 func finish():
-	for entry in batches.values():
+	# Wait until all material overrides have been applied. Keep textured blocks separate.
+	var box=BoxMesh.new()
+	var paint=StandardMaterial3D.new()
+	paint.vertex_color_use_as_albedo=true
+	box.material=paint
+	var cells={}
+	for key in batches.keys():
+		var batch=batches[key]
+		var mesh=batch[0]
+		if not mesh is BoxMesh or mesh not in blocks.values() or not mesh.material.get_meta("plain_block",false):
+			continue
+		var cell=Vector2i(key.x,key.z)
+		if not cells.has(cell):cells[cell]=[box,[],[]]
+		cells[cell][1].append_array(batch[1])
+		for tr in batch[1]:cells[cell][2].append(mesh.material.albedo_color)
+		batches.erase(key)
+	for entry in batches.values()+cells.values():
 		var mm=MultiMesh.new()
 		mm.transform_format=MultiMesh.TRANSFORM_3D
 		mm.mesh=entry[0]
+		mm.use_colors=entry.size()==3
 		mm.instance_count=entry[1].size()
-		for i in mm.instance_count:mm.set_instance_transform(i,entry[1][i])
+		for i in mm.instance_count:
+			mm.set_instance_transform(i,entry[1][i])
+			if mm.use_colors:mm.set_instance_color(i,entry[2][i])
 		var draw=MultiMeshInstance3D.new()
 		draw.multimesh=mm
 		add_child(draw)
@@ -38,6 +57,7 @@ func block(pos,size,tint,yaw=0.,hit=false):
 		var mesh=BoxMesh.new()
 		var mat=StandardMaterial3D.new()
 		mat.albedo_color=Color(tint)
+		mat.set_meta("plain_block",true)
 		mesh.material=mat
 		blocks[tint]=mesh
 	stamp(blocks[tint],Transform3D(Basis(Vector3.UP,yaw).scaled_local(size),pos))

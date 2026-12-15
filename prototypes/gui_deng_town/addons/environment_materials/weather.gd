@@ -5,7 +5,8 @@ const WOOD=[preload("textures/rough_wood.jpg"),preload("textures/rough_wood_nor_
 const ROCK=[preload("textures/mossy_stone_wall.jpg"),preload("textures/mossy_stone_wall_nor_gl.jpg"),preload("textures/mossy_stone_wall_rough.jpg")]
 const FLAGS=[preload("res://terrain/stone/cobblestone_floor_08.jpg"),preload("res://terrain/stone/cobblestone_floor_08_nor_gl.jpg"),preload("res://terrain/stone/cobblestone_floor_08_rough.jpg")]
 const PRESETS=[Vector4(.1,.05,.15,.1),Vector4(.45,.35,.45,.5),Vector4(.85,.70,.65,.80)]
-const BOUNDS=Vector4(-16,-32,40,48)
+var bounds:Vector4
+var selected:=1
 var materials: Dictionary={}
 var mask: ImageTexture
 var part_paths: Dictionary={}
@@ -13,19 +14,14 @@ var surface_count:=0
 var mode:=0
 var previous_night:=-1.
 
-func _init():
-	var image=Image.create(160,192,false,Image.FORMAT_RGB8)
-	for y in image.get_height():
-		for x in image.get_width():
-			var p=Vector2(BOUNDS.x+(x+.5)*.25,BOUNDS.y+(y+.5)*.25)
-			var edge=minf(minf(x,y),minf(159-x,191-y))
-			var river=1.-smoothstep(2.,8.,absf(p.x-8.))
-			var wall=1.-smoothstep(0.,.95,p.distance_to(p.clamp(Vector2(-6,-13),Vector2(0,-4))))
-			var drain=1.-smoothstep(.15,1.15,absf(p.x-.55))
-			var yard=1.-smoothstep(1.,4.,p.distance_to(Vector2(-8,-9)))
-			var values=Color(.14+.71*river+.43*drain,.19+.48*river+.57*yard,.6*wall+.22*drain)
-			image.set_pixel(x,y,values*smoothstep(0.,6.,edge))
+func _init(image:Image, area:Vector4):
+	bounds=area
 	mask=ImageTexture.create_from_image(image)
+
+func apply_settings(mat:ShaderMaterial):
+	mat.set_shader_parameter("condition",PRESETS[selected])
+	mat.set_shader_parameter("fade",[.05,.30,.65][selected])
+	mat.set_shader_parameter("night",maxf(0.,previous_night))
 
 func material(family:int)->ShaderMaterial:
 	if materials.has(family):return materials[family]
@@ -39,15 +35,15 @@ func material(family:int)->ShaderMaterial:
 	mat.set_shader_parameter("metres",[3.1,1.72,2.2,3.,2.65,1.][family])
 	mat.set_shader_parameter("family",family)
 	mat.set_shader_parameter("zones",mask)
-	mat.set_shader_parameter("bounds",BOUNDS)
+	mat.set_shader_parameter("bounds",bounds)
+	apply_settings(mat)
 	mat.set_shader_parameter("mode",mode)
 	materials[family]=mat
 	return mat
 
 func preset(index:int):
-	for mat in materials.values():
-		mat.set_shader_parameter("condition",PRESETS[index])
-		mat.set_shader_parameter("fade",[.05,.30,.65][index])
+	selected=index
+	for mat in materials.values():apply_settings(mat)
 
 func lighting(day:float):
 	var night=1.-day

@@ -45,6 +45,9 @@ func candidate() -> Interaction:
 		choice.offer("dusk",button+"候暮 · 等候鼓声",45)
 	elif choice.selected=="hook" and not quest.ready(found):
 		choice.hint=button+"察看钩下的焦痕"
+	elif choice.selected in ["hook","ring"] and encounter.active:
+		choice.selected=""
+		choice.hint="闻名莫回头" if not encounter.chasing else "绕到墙后，避开掌柜"
 	elif choice.selected=="ring" and (pending_exchange or exchange.active):
 		choice.hint="灯下有人在等你。"
 	elif choice.selected=="" and not arrived:
@@ -62,6 +65,7 @@ func request_interaction(id:String) -> bool:
 		state.run.scorch=true
 		refresh_journal()
 		return true
+	if id in ["hook","ring"] and encounter.active:return false
 	if id=="ring" and (pending_exchange or exchange.active):return false
 	return super.request_interaction(id)
 
@@ -91,6 +95,7 @@ func on_phase_changed(night:bool):
 
 func advance_time(delta:float):
 	tea.update_heat(self)
+	if encounter.active:exploration.cooldown=maxf(exploration.cooldown,.25)
 	encounter.advance(self,delta)
 	if inner.age>=0.:return
 	if cycle!=previous_cycle:

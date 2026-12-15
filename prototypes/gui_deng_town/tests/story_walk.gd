@@ -61,8 +61,8 @@ func cycle(choice:String):
 	if town.has_method("can_wait"):
 		await action("dusk")
 		if not town.pending_exchange and not town.exchange.active:fail("Missing greeting")
-		for frame in 1400:
-			if not town.pending_exchange and not town.exchange.active:break
+		for frame in 1900:
+			if not town.pending_exchange and not town.exchange.active and not town.encounter.active:break
 			await physics_frame
 	await action("hook")
 	await action("ring",1500)

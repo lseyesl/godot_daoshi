@@ -258,7 +258,7 @@ F6 打开 [角色试装台](examples/character_swap.tscn)，左右选择沈照�
 3. 回客栈门槛或桥钩按 E 或手柄 X 候暮。听完暮鼓、脚步和掌柜的问话，挂灯并朝山摇铃。掌柜离场后时间恢复流动。
 4. 沿用序章的渡牌、旧寺与回门流程。第二轮读信时会留下上一轮选择的拓印。
 
-本次只接入开场和取证段。掌柜已从门槛走向桥头。追逐、贴符脱身和后院转灯投影尚未制作。
+本次只接入开场和取证段。掌柜已从门槛走向桥头。他喊沈照时，回头看他会引起追逐。贴符脱身和后院转灯投影尚未制作。
 
 在工程目录运行 `godot --headless --fixed-fps 60 --script tests/one_night.gd` 检查输入与时序。运行 `godot --headless --fixed-fps 60 --script tests/story_walk.gd -- chapter` 实走两轮。两项已纳入 story_suite。需要复拍时使用支持图形输出的环境执行 `godot --resolution 1280x800 --fixed-fps 30 --script tools/art_validation/one_night.gd -- /tmp/one-night`。截图脚本直接布置证物和桥头机位，路线验证以实走测试为准。
 取到第二件证物后，回柜台可看到茶碗冒出热气，入夜后消散。

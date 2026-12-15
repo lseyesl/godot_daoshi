@@ -62,7 +62,17 @@ func run():
 	t.advance_time(.01)
 	check(not t.tea.steam.visible,"tea at dusk")
 	check(not t.innkeeper.figure.visible,"keeper waits for drum")
+	t.player.position=Vector3(2,.14,-16)
+	t.player.camera.global_position=Vector3(2,1.6,-17)
+	t.player.camera.look_at(Vector3(2,1.5,-20))
+	var distance:=0.
 	for i in 400:
+		if i==108:
+			check(not t.encounter.chasing,"looking away")
+			t.player.camera.look_at(t.innkeeper.global_position+Vector3.UP*1.5)
+			distance=t.innkeeper.global_position.distance_to(t.player.global_position)
+		if i==117:
+			check(t.encounter.chasing and t.innkeeper.global_position.distance_to(t.player.global_position)<distance-.4,"look back approach")
 		if i==65:check(t.innkeeper.figure.visible and t.innkeeper.global_position.distance_to(home)>10. and t.innkeeper.visual.current=="walk","emerge from inn")
 		t.advance_time(.1)
 		t.exploration.advance(t,.1)

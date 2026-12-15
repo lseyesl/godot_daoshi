@@ -54,7 +54,7 @@ func finish():
 		add_child(draw)
 	batches.clear()
 
-func block(pos,size,tint,yaw=0.,hit=false):
+func box_for(tint)->BoxMesh:
 	if not blocks.has(tint):
 		var mesh=BoxMesh.new()
 		var mat=StandardMaterial3D.new()
@@ -62,7 +62,10 @@ func block(pos,size,tint,yaw=0.,hit=false):
 		mat.set_meta("plain_block",true)
 		mesh.material=mat
 		blocks[tint]=mesh
-	stamp(blocks[tint],Transform3D(Basis(Vector3.UP,yaw).scaled_local(size),pos))
+	return blocks[tint]
+
+func block(pos,size,tint,yaw=0.,hit=false):
+	stamp(box_for(tint),Transform3D(Basis(Vector3.UP,yaw).scaled_local(size),pos))
 	if hit:collider(pos,size,yaw)
 
 func collider(pos,size,yaw):

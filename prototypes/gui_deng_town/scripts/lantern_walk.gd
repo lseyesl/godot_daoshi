@@ -234,22 +234,32 @@ func bridge():
 		for k in 4:
 			timber(p,p+Vector3(rng.randf_range(-.18,.18),rng.randf_range(.4,1.2),rng.randf_range(-.17,.17)),.028,"576343")
 
+var kerb_count=0
+var leaf_count=0
+
 func verges():
-	var land=get_node("../../Valley")
-	var profile=preload("res://scripts/street_profile.gd")
-	# Leave intersections open. Each gutter follows the sampled street elevation.
+	var paving=get_node("../Terraces/Paving").mesh
+	var contacts=preload("res://scripts/paving_contacts.gd").new(paving)
 	for line in preload("res://scripts/inn_influence.gd").gutters():
-		var dir:Vector2 = line[1]
-		var yaw = -dir.angle()
+		var dir:Vector2=line[1]
 		for k in line[2]:
-			var v:Vector2 = line[0]+dir*.51*k
-			var pos=Vector3(v.x,profile.surface(v,land)-.01,v.y)
-			block(pos+Vector3.UP*.019,Vector3(.49,.018,.215),"353830",yaw)
-			block(pos+Vector3.UP*.039,Vector3(.48,.092,.083),"67665a",yaw)
+			var v:Vector2=line[0]+dir*.51*k
+			var tr=contacts.frame(v,dir,.235)
+			if tr!=Transform3D.IDENTITY:
+				# Preserve the projected joint spacing on inclines.
+				var length=.49/sqrt(1.-tr.basis.x.y*tr.basis.x.y)
+				stamp(box_for("353830"),tr.scaled_local(Vector3(length,.024,.193)))
+				stamp(box_for("67665a"),tr.translated_local(Vector3.UP*.02).scaled_local(Vector3(length-.01,.084,.089)))
+				kerb_count+=1
 			for m in 4:
 				var leaf=v+dir*rng.randf_range(-.32,.32)+dir.orthogonal()*rng.randf_range(-.42,.42)
-				var at=Vector3(leaf.x,profile.surface(leaf,land)+.021,leaf.y)
-				block(at,Vector3(.11,.009,.055),["735533","847448","4e5332"][m%3],rng.randf()*TAU)
+				var axis=Vector2.from_angle(rng.randf()*TAU)
+				if absf((leaf-v).dot(dir.orthogonal()))<.107:continue
+				var bed=contacts.frame(leaf,axis,.054)
+				if bed==Transform3D.IDENTITY:continue
+				var tint=["735533","847448","4e5332","77553a"][m]
+				stamp(box_for(tint),bed.translated_local(Vector3.UP*.006).scaled_local(Vector3(.11,.008,.055)))
+				leaf_count+=1
 
 func market():
 	var center=Vector3(.5,1.,11.46)

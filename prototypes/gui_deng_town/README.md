@@ -276,7 +276,7 @@ F6 打开 [角色试装台](examples/character_swap.tscn)，左右选择沈照�
 ## 原镇街屋和路基
 
 - 运行主场景查看。45 栋封闭建筑由 `scripts/old_streets.gd` 按地块组装。手工客栈、纸扎铺和渡口候船棚沿用原场景。封闭房屋仍用整体碰撞，不可推门进入。
-- 可分别打开 `scenes/parts/joinery/door.tscn` 与 `window.tscn`。局部 −Z 朝街，原点对准门槛或窗洞下沿。洞口分别为 1.36 × 2.24 米和 1.22 × 1.26 米。修改对应脚本的构件尺寸后重开场景。运行时共享网格并按街区批量绘制。
+- 可分别打开 `scenes/parts/joinery/door.tscn` 与 `window.tscn`。局部 −Z 朝街，原点对准门槛或窗洞下沿。洞口分别为 1.36 × 2.24 米和 1.22 × 1.26 米。在检查器的 Style 选择素门、镶板门、封门，或纸窗、菱格窗、破纸窗、木板窗。运行时按地块用途、楼层和破损等级选择样式，复用构件再按 22 米分区合并静态网格。只把相同材质、相同剔除方式的构件合在一起。
 - `scenes/parts/joinery/street_roof.gd` 接收含檐口的地块宽深，单边退墙 0.36 米。屋顶和山墙共用坡面函数，破损只影响瓦片。别对整栋建筑做非均匀缩放。
-- 镇内石板与南路在 Z=24 米接合。路面和沟边通过 `scripts/street_profile.gd` 获取地形插值。临河路段保留设计标高，路基侧面接入岸坡。土壤贴图、来源和着色器见 `terrain/soil/`。
+- 镇内石板与南路在 Z=24 米接合。路面通过 `scripts/street_profile.gd` 获取地形插值。装饰用的路缘和落叶按 `scripts/paving_contacts.gd` 读取最终路面三角形。先生成 Terraces/Paving 再生成 LanternWalk，不要把路缘单独抬高。临河路段保留设计标高，路基侧面接入岸坡。土壤贴图、来源和着色器见 `terrain/soil/`。
 - 在工程目录运行 `godot --headless --fixed-fps 60 --script tests/street_fit.gd`。去掉 `--headless` 可同时检查三张贴图绑定。复拍用 `godot --resolution 960x600 --fixed-fps 30 --script tools/art_validation/streets.gd -- /tmp town`。

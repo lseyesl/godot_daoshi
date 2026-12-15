@@ -3,13 +3,51 @@ extends MeshInstance3D
 ## Paper and timber are separate layers behind a stepped frame.
 const W=1.22
 const H=1.26
+enum Style { PAPER, DIAMOND, TORN, SHUTTER }
+@export var style:Style=Style.PAPER:
+	set(value):
+		style=value
+		rebuild()
 func _init():
+	rebuild()
+
+func rebuild():
 	var m=preload("timber.gd").new()
 	m.box(Vector3(0,.63,.135),Vector3(W,H,.08),"241f1d")
 	for s in [-1,1]:
-		m.box(Vector3(.278*s,.63,.083),Vector3(.54,1.12,.04),"b8a583")
+		if style==Style.SHUTTER:
+			for i in 4:
+				m.box(Vector3((.079+i*.133)*s,.63,.041),Vector3(.129,1.12,.09),["59402d","493328","644734","543929"][i])
+			for y in [.21,.99]:
+				m.box(Vector3(.274*s,y,-.039),Vector3(.523,.086,.078),"36241b",s*.043)
+				for x in [-.2,.2]:
+					m.box(Vector3(.274*s+x,y+x*s*.043,-.085),Vector3(.034,.034,.018),"947048",PI/4)
+		elif style==Style.TORN:
+			# The two ragged edges meet at the ends of each tear. Sample in
+			# increasing local X so both halves face the street (-Z).
+			var lower=[.66,.66,.61,.63,.53,.42,.57,.54,.67,.66,.66] if s>0 else [.47,.47,.46,.41,.38,.47,.47,.47,.47,.47,.47]
+			var upper=[.66,.66,.77,.74,.91,.84,.87,.71,.67,.66,.66] if s>0 else [.47,.47,.55,.75,.62,.47,.47,.47,.47,.47,.47]
+			for i in 10:
+				var x=.278*s-.27+i*.054
+				var a=Vector3(x,lower[i],.062)
+				var b=Vector3(x+.054,lower[i+1],.062)
+				var c=Vector3(x,upper[i],.062)
+				var d=Vector3(x+.054,upper[i+1],.062)
+				m.quad(Vector3(x,.065,.062),Vector3(b.x,.065,.062),b,a,"917e61")
+				m.quad(c,d,Vector3(b.x,1.19,.062),Vector3(x,1.19,.062),"917e61")
+				if upper[i]>lower[i] and upper[i+1]>lower[i+1]:
+					m.quad(d,c,c+Vector3(0,-.015,-.013),d+Vector3(0,-.015,-.013),"b19b78")
+		else:
+			m.box(Vector3(.278*s,.63,.083),Vector3(.54,1.12,.04),"b8a583" if style==Style.PAPER else "a6997a")
 		m.box(Vector3(.615*s,.63,-.012),Vector3(.109,1.26,.212),"4a3022")
 		m.box(Vector3(.541*s,.63,.007),Vector3(.048,1.14,.107),"765038")
+		if style==Style.SHUTTER:continue
+		if style==Style.DIAMOND:
+			for a in [-1,1]:
+				for b in [-1,1]:
+					m.box(Vector3(.266*s+.117*a,.63+.117*b,-.01),Vector3(.346,.036,.062),"462c20",-a*b*PI/4)
+			for y in [.326,.934]:
+				m.box(Vector3(.266*s,y,-.021),Vector3(.52,.035,.055),"553325")
 		for x in [.139,.394]:
 			m.box(Vector3(x*s,.63,.015),Vector3(.033,1.14,.068),"5e3927")
 		for y in [.246,1.014]:

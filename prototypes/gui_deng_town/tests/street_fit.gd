@@ -11,6 +11,8 @@ func check(ok,message):
 		push_error(message)
 
 func run():
+	check_eaves(4.46,3.82)
+	check_eaves(7.4,5.9)
 	var town=preload("res://scenes/main.tscn").instantiate()
 	root.add_child(town)
 	for i in 6:await physics_frame
@@ -30,9 +32,24 @@ func run():
 		item.free()
 	check(streets.aged.size()==45,"One roof per closed house")
 	for key in streets.aged:
-		var bounds=streets.aged[key].get_aabb()
+		var bounds=streets.aged[key]
 		check(bounds.size.x<=key.x+.001 and bounds.size.z<=key.y+.001,"Eaves outside plot "+str(key))
 		check(bounds.size.x>key.x-.2 and bounds.size.z>key.y-.2,"Short roof "+str(key))
+	var groups=streets.find_children("Roof_*","MeshInstance3D",false,false)
+	var total=0
+	for group in groups:
+		check(group.mesh.surface_get_material(0).cull_mode==BaseMaterial3D.CULL_DISABLED,"Missing roof underside")
+		total+=group.mesh.surface_get_array_index_len(0)/3
+	check(groups.size()<30 and total>0 and total==streets.roof_triangles,"Roof merge lost geometry")
+	check(streets.door_styles.min()>0 and streets.door_styles.reduce(func(a,b):return a+b)==45,"Door styles")
+	check(streets.window_styles.min()>0,"Missing window style")
+	check(town.walk.kerb_count>500 and town.walk.leaf_count>500,"Incomplete verge placement")
+	print("Roof cells ",groups.size()," triangles ",total," door/window counts ",streets.door_styles,streets.window_styles)
+	print("Contacts ",town.walk.kerb_count," kerbs ",town.walk.leaf_count," leaves")
+	var contacts=preload("res://scripts/paving_contacts.gd").new(streets.get_node("Paving").mesh)
+	var contact=contacts.frame(Vector2(-15.,3.6),Vector2.LEFT,.235)
+	check(contact.basis.x.y>.3 and contact.basis.is_conformal(),"High lane kerb tilt")
+	check(contacts.frame(Vector2(8,-22.5),Vector2.LEFT,.1)==Transform3D.IDENTITY,"Scatter over river")
 	var faces=streets.get_node("Paving").mesh.get_faces()
 	var steep=0
 	var buried=0
@@ -63,3 +80,26 @@ func run():
 	await process_frame
 	OS.delay_msec(350)
 	quit(int(failures>0))
+
+# Every top edge of a front/rear infill panel must also be an edge
+# of an underside triangle. An AABB match alone cannot catch light leaks.
+func check_eaves(span,depth):
+	var kit=preload("res://scenes/parts/joinery/street_roof.gd")
+	var roof=kit.build(span,depth,2,19)
+	var vertices=roof.get_faces()
+	var plane_z=depth*.5-kit.OVERHANG
+	var counts={}
+	for i in range(0,vertices.size(),3):
+		for j in 3:
+			var a=vertices[i+j]
+			var b=vertices[i+(j+1)%3]
+			if not is_equal_approx(absf(a.z),plane_z) or not is_equal_approx(a.z,b.z):continue
+			if minf(a.y,b.y)<0. or absf(a.x-b.x)<.01:continue
+			if maxf(absf(a.x),absf(b.x))>span*.5-kit.OVERHANG+.001:continue
+			var key=[a,b] if a.x<b.x else [b,a]
+			counts[key]=counts.get(key,0)+1
+	var seams=0
+	for edge in counts:
+		# Two underside strips, the vertical tile lip and the wall infill.
+		if counts[edge]==4:seams+=1
+	check(seams==2*(ceili((span-.18)/.24)-2),"Open eaves on %.2f x %.2f"%[span,depth])

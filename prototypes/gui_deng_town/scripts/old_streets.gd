@@ -2,6 +2,10 @@ extends "res://scripts/landscape_builder.gd"
 const STREET=preload("res://addons/procedural_paths/street.gd")
 var weather
 var templates := {}
+var variants={}
+var foundation=BoxMesh.new()
+var door_styles=[0,0,0]
+var window_styles=[0,0,0,0]
 var aged={}
 var grades=[0,0,0,0]
 var landmarks={}
@@ -10,6 +14,7 @@ var wheel := Node3D.new()
 
 func _ready():
 	rng.seed=2183
+	foundation.material=weather.material(2)
 	# Swap the small paper stall with lot 30 so the original walk-in
 	# workshop fits, with its door facing the lane behind the inn.
 	var shop=preload("res://scenes/buildings/paper_workshop.tscn").instantiate()
@@ -28,6 +33,8 @@ func _ready():
 		if building.id not in [1,30]: house(building)
 	door.free()
 	window.free()
+	variants.clear()
+	finish_parts()
 	streets()
 	# Freeze the original scatter stream independently of paving tessellation.
 	rng.state=785591846898219903
@@ -109,9 +116,12 @@ func house(b):
 	var floors=2 if kind==1 else 1
 	var tall=floors*3.
 	var key=Vector3(w,l,b.id)
-	aged[key]=ROOF.build(w,l,grade,b.id)
-	stamp(aged[key],tr.translated_local(Vector3.UP*tall))
-	block(base-Vector3.UP*1.45,Vector3(width+.19,3.14,depth+.19),"514e46",yaw)
+	var roof=ROOF.build(w,l,grade,b.id)
+	aged[key]=roof.get_aabb()
+	roof_triangles+=roof.surface_get_array_index_len(0)/3
+	collect_part(roof,tr.translated_local(Vector3.UP*tall),true)
+	stamp(foundation,tr.translated_local(Vector3.DOWN*1.45).scaled_local(Vector3(width+.19,3.14,depth+.19)))
+	block(base+Vector3.UP*.085,Vector3(width+.24,.085,depth+.24),"666153",yaw)
 	collider(base+Vector3.UP*(tall-3)*.5,Vector3(.87*w,tall+3,.87*l),yaw)
 	for x in [-1,1]:
 		for z in [-1,1]:
@@ -136,13 +146,13 @@ func house(b):
 				openings=[[-span*.23,window],[span*.23,window]]
 			else:
 				openings=[[0.,window]]
-			wall(frame,span,openings,kind==1 or grade>=2)
-			if face%2==0 and level==floors-1:
-				for j in 11:
-					var x=span*(j-5)*.098
-					var y=3.+.12*pow(absf(j-5)/5.,4)
-					block(frame*Vector3(x,y,-.1),Vector3(.115,.16,.52),"674934",yaw)
-				block(frame*Vector3(0,3.03,.095),Vector3(span,.28,.19),"392820",yaw)
+			# Choose by facade, never by scatter order. Keep story signboards clear.
+			var entry=door.Style.PANEL if kind==1 or b.id%3==2 else door.Style.PLAIN
+			var sash=window.Style.DIAMOND if (b.id+face+level)%3==0 or kind==1 else window.Style.PAPER
+			if grade>=2 and (b.id+face+level)%2==0:sash=window.Style.TORN
+			if grade==3 or kind==2 and face!=0:sash=window.Style.SHUTTER
+			if not SIGNS.has(b.id) and (grade==3 or b.id==3):entry=door.Style.SEALED
+			wall(frame,span,openings,kind==1 or grade>=2,entry,sash)
 	if SIGNS.has(b.id):dress_front(b.id,base,basis,width,depth)
 	if b.id%3==0 or b.id<7:
 		var hook=tr*Vector3(-width*.36,2.73,-depth*.5)
@@ -150,7 +160,36 @@ func house(b):
 		lantern(hook-basis.z*.53-Vector3.UP*.16)
 		get_child(-1).set_meta("ambient_flame",true)
 
-func wall(frame,span,openings,exposed):
+# Each roof has a different span and broken-tile pattern. Bake rigid transforms
+# into nearby meshes only. Keep timber one-sided and roof undersides visible.
+const CELL_SIZE=22.
+var panels={}
+var roof_triangles=0
+func collect_part(mesh,tr,is_roof):
+	var cell=Vector3i(roundi(tr.origin.x/CELL_SIZE),int(is_roof),roundi(tr.origin.z/CELL_SIZE))
+	if not panels.has(cell):
+		var tool=SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		tool.set_material(mesh.surface_get_material(0))
+		panels[cell]=tool
+	panels[cell].append_from(mesh,0,tr)
+
+func finish_parts():
+	for cell in panels:
+		var part=MeshInstance3D.new()
+		part.name=("Roof" if cell.y else "Joinery")+"_%d_%d"%[cell.x,cell.z]
+		part.mesh=panels[cell].commit()
+		add_child(part)
+	panels.clear()
+
+func part_mesh(component,style):
+	var key=Vector2i(int(component==door),style)
+	if not variants.has(key):
+		component.style=style
+		variants[key]=component.mesh
+	return variants[key]
+
+func wall(frame,span,openings,exposed,entry,sash):
 	if not templates.has(exposed):
 		var panel=BoxMesh.new()
 		panel.material=plaster(exposed)
@@ -168,7 +207,9 @@ func wall(frame,span,openings,exposed):
 		fill.call(edge,x-w*.5,0.,3.)
 		fill.call(x-w*.5,x+w*.5,0.,y)
 		fill.call(x-w*.5,x+w*.5,y+component.H,3.)
-		stamp(component.mesh,frame.translated_local(Vector3(x,y,0)))
+		if component==door:door_styles[entry]+=1
+		else:window_styles[sash]+=1
+		collect_part(part_mesh(component,entry if component==door else sash),frame.translated_local(Vector3(x,y,0)),false)
 		edge=x+w*.5
 	fill.call(edge,span*.5,0.,3.)
 	var yaw=frame.basis.get_euler().y

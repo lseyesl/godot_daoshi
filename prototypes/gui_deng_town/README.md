@@ -191,3 +191,15 @@ godot --headless --fixed-fps 60 --script tests/ambient_audio.gd
 godot --headless --fixed-fps 60 --script tests/art_validation.gd
 godot --fixed-fps 12 --write-movie /tmp/ambient/walk.png res://examples/ambient_audio.tscn -- --record-walk
 ```
+
+## 技术美术验收 1.0
+
+打开底部“技术美术验收”，默认机位 bridge upper，选择昼夜或四时段。先“保存新基准”，改动并保存后再“运行验收”。机位清单见 tools/art_validation/capture.gd 的 VIEWS。勾选性能采样后主镇使用 1920×1080，每机位每时段预热 8 帧、采样 30 帧。普通模式使用 1280×800。结果在 user://art_validation，详见 addons/art_validation/README.md。
+
+主镇检查岸树根部、瀑布岸石和山崖底环、同层屋顶投影与 Terrain3D 分区边界。边界在 X 或 Z 为 0 的两条线上每米取一组，两侧各偏移 2 毫米，跳过非地形碰撞，分别核对与边线插值的高差，达到 5 厘米即标记。未登记模型和局部材质仍需人工比对。原有命令行参数和跨渲染器 audit.py 保留。
+
+```sh
+godot --headless --script tests/art_review.gd
+godot --resolution 1280x800 --script tools/art_validation/capture.gd -- /tmp/art-base bridge upper day-night review=
+godot --resolution 1280x800 --script tools/art_validation/capture.gd -- /tmp/art-after bridge upper day-night review=/tmp/art-base
+```

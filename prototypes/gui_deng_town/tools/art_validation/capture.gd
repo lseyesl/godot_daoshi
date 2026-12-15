@@ -46,6 +46,13 @@ func run():
 		return
 	var folder=ProjectSettings.globalize_path(args.pop_front())
 	DirAccess.make_dir_recursive_absolute(folder)
+	var review := false
+	var baseline := ""
+	for arg in args.duplicate():
+		if arg.begins_with("review="):
+			review = true
+			baseline = arg.trim_prefix("review=")
+			args.erase(arg)
 	var profile=args.has("profile")
 	args.erase("profile")
 	if profile:
@@ -74,6 +81,10 @@ func run():
 			return
 	if debug==11:RenderingServer.set_debug_generate_wireframes(true)
 	if debug==13:debug_collisions_hint=true
+	if review and (args.is_empty() or debug or not (pair or full)):
+		push_error("Review requires explicit views and day-night or four-times")
+		quit(1)
+		return
 	var scene=preload("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	for i in 6:await physics_frame
@@ -82,6 +93,47 @@ func run():
 	p.playback_enabled=false
 	for layer in scene.find_children("*","CanvasLayer",true,false):layer.visible=false
 	var rows={}
+	var checks = preload("res://addons/art_validation/geometry.gd").new()
+	if review:
+		var slope = scene.hillside
+		var land = scene.get_node("Valley")
+		var roofs = scene.get_node("Town/Terraces").plots
+		checks.record("覆盖","树根 / 岸石 / 屋顶",slope.bank_roots.size()>=12 and slope.bank_samples.size()>500 and roofs.size()>=45,"检查采样集是否完整")
+		for point in slope.bank_roots:
+			checks.grounded("岸树",point,land.height(point.x,point.z),.27)
+		for point in slope.bank_samples:
+			checks.seam("瀑布岸石",point,land.height(point.x,point.z))
+		checks.footprints(roofs)
+		# Four baked regions meet at X=0 and Z=0. Probe each side 2 mm from the join.
+		var cliffs := 0
+		if land.terrain:
+			var space = land.get_world_3d().direct_space_state
+			for i in range(-254,255):
+				for axis in [Vector2.RIGHT,Vector2.DOWN]:
+					var start: Vector2 = axis*i
+					var end: Vector2 = start+axis
+					var expected := lerpf(land.height(start.x,start.y),land.height(end.x,end.y),.37)
+					var center: Vector2 = start+axis*.37
+					var margin: Vector2 = axis.orthogonal()*.002
+					var a := terrain_hit(space,land.terrain,center-margin)
+					var b := terrain_hit(space,land.terrain,center+margin)
+					var error := maxf(absf(a-expected),absf(b-expected))
+					checks.record("分区边界",str(center),is_finite(a) and is_finite(b) and is_finite(expected) and error<.05,"两侧 %.4f / %.4f m，边线 %.4f m"%[a,b,expected])
+			var slopes = land.get_node("Slopes")
+			for batch in slopes.get_children():
+				if not batch is MultiMeshInstance3D:
+					continue
+				var multi: MultiMesh = batch.multimesh
+				var kind = slopes.meshes.find_key(multi.mesh)
+				if kind==null or kind<slopes.CLIFF_START:
+					continue
+				for j in multi.instance_count:
+					var transform: Transform3D = batch.global_transform*multi.get_instance_transform(j)
+					cliffs += 1
+					for foot in slopes.feet[kind]:
+						var base: Vector3 = transform*foot
+						checks.seam("山岩 %d"%cliffs,base,land.height(base.x,base.z),.44)
+		checks.record("覆盖","Terrain3D",cliffs>0,"分区或山岩采样缺失")
 	if debug==7:
 		var parts=FileAccess.open(folder.path_join("parts.json"),FileAccess.WRITE)
 		if not parts:
@@ -182,6 +234,26 @@ func run():
 		return
 	file.store_string(JSON.stringify(rows,"\t"))
 	file.close()
+	var passed := not rows.is_empty()
+	if review:
+		var report = preload("res://addons/art_validation/report.gd").new()
+		passed = report.finish(folder,baseline,checks,args.size()*(4 if full else 2))
+		print("Review ",passed," ",checks.counts," issues ",report.issues.size())
 	scene.queue_free()
 	await process_frame
-	quit(1 if rows.is_empty() else 0)
+	quit(0 if passed else 1)
+
+# get_height() samples the cell, not the continuous surface. Use the actual
+# terrain collision on both sides and skip any roofs, roads or props above it.
+func terrain_hit(space: PhysicsDirectSpaceState3D, terrain: Node, point: Vector2) -> float:
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(point.x,200,point.y),Vector3(point.x,-30,point.y))
+	var excluded: Array[RID] = []
+	for attempt in 32:
+		var hit := space.intersect_ray(ray)
+		if hit.is_empty():
+			break
+		if hit.collider==terrain:
+			return hit.position.y
+		excluded.append(hit.rid)
+		ray.exclude = excluded
+	return NAN

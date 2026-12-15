@@ -13,8 +13,8 @@ var step: AudioStreamPlayer3D
 var splash: AudioStreamPlayer3D
 var caption := ""
 var energy := 0.
-var paper: StandardMaterial3D
 var emission := 0.
+
 var mount := Node3D.new()
 var memory_tags := Node3D.new()
 
@@ -121,9 +121,7 @@ func remember(town) -> void:
 func clear(town) -> void:
 	if elapsed>=0. and is_instance_valid(town.hook_light):
 		town.hook_light.light_energy = energy
-	if paper:
-		paper.emission_energy_multiplier = emission
-		paper = null
+	town.lantern_prop.glow(1.)
 	if town.echo_caption.text==caption:
 		town.echo_caption.text = ""
 	for mark in marks:
@@ -144,10 +142,7 @@ func advance(town, delta: float, allowed: bool) -> void:
 			return
 		elapsed = 0.
 		energy = town.hook_light.light_energy
-		var lantern = town.hanging_lantern.get_node("Visual")
-		paper = lantern.get_active_material(0).duplicate()
-		lantern.set_surface_override_material(0,paper)
-		emission = paper.emission_energy_multiplier
+		if not town.lantern_prop.materials.is_empty():emission=town.lantern_prop.materials.values()[0]
 		caption = "灯下的石板，一块接一块地湿了。"
 		if town.inner.memory=="names":
 			caption = "桥柱上多了四张名签。"
@@ -169,7 +164,7 @@ func advance(town, delta: float, allowed: bool) -> void:
 			splash.play()
 	var dim := smoothstep(.3,3.65,elapsed)*(1.-smoothstep(4.1,5.8,elapsed))
 	town.hook_light.light_energy = energy*(1.-.95*dim)
-	paper.emission_energy_multiplier = emission*(1.-.99*dim)
+	town.lantern_prop.glow(1.-.99*dim)
 	for i in count:
 		marks[i].transparency = smoothstep(4.4+i*.13,6.4+i*.13,elapsed)
 	if elapsed>=7.3:

@@ -13,7 +13,11 @@ const ITEM_SOUNDS := {"ledger": AUDIO.LEDGER, "letter": AUDIO.LETTER, "lantern":
 @onready var hillside = $Town/TempleHillside
 @onready var apparitions: Node3D = $Apparitions
 @onready var clock = $Town/TempleHillside/RuinedTemple/TownClock
-@onready var innkeeper = $InnkeeperSpawn
+const Interaction = preload("res://addons/story_runtime/interaction.gd")
+const Prop = preload("res://addons/story_runtime/prop.gd")
+var lantern_prop := Prop.new()
+var actors := preload("res://addons/story_runtime/actors.gd").new()
+var innkeeper
 var player: CharacterBody3D
 var item_nodes: Dictionary = {}
 var anchors := preload("res://addons/story_runtime/anchors.gd").new()
@@ -59,6 +63,15 @@ var tension:=0.
 var exploration := preload("res://scripts/exploration_director.gd").new()
 
 func _ready() -> void:
+	Interaction.bind("turn_hill",KEY_LEFT,JOY_BUTTON_DPAD_LEFT)
+	Interaction.bind("turn_bridge",KEY_RIGHT,JOY_BUTTON_DPAD_RIGHT)
+	for actor in get_children()+apparitions.get_children():
+		if actor.has_meta("actor_id"):actors.register(actor)
+	innkeeper=actors.actor("InnkeeperSpawn")
+	if not innkeeper or not actors.actor("FerryWorker") or not actors.errors.is_empty():
+		push_error("Invalid actor bindings "+str(actors.errors))
+		set_physics_process(false)
+		return
 	anchors.scan(self)
 	if not anchors.require(["town.spawn","bridge.hook","bridge.span","temple.bell","temple.drum","temple.hide","inn.room"]):
 		push_error(str(anchors.errors))
@@ -149,7 +162,7 @@ func batch_static_visuals() -> void:
 	for model: MeshInstance3D in find_children("Visual","MeshInstance3D",true,false):
 		if not model.visible:continue
 		var part := model.get_parent() as Node3D
-		if part.is_in_group("town_collectible") or not part.has_meta("module_id"):
+		if Prop.dynamic(part) or not part.has_meta("module_id"):
 			continue
 		if model.material_override or has_override(model):
 			continue
@@ -309,8 +322,8 @@ func on_joy_connection_changed(_device: int, connected: bool) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event.is_pressed() and not event.is_echo():
-		var left: bool = event is InputEventKey and event.keycode==KEY_LEFT or event is InputEventJoypadButton and event.button_index==JOY_BUTTON_DPAD_LEFT
-		var right: bool = event is InputEventKey and event.keycode==KEY_RIGHT or event is InputEventJoypadButton and event.button_index==JOY_BUTTON_DPAD_RIGHT
+		var left: bool = event.is_action_pressed("turn_hill")
+		var right: bool = event.is_action_pressed("turn_bridge")
 		if (left or right) and exploration.rite.available(self) and choose_target()=="ring":
 			exploration.rite.turn(left)
 	if event is InputEventJoypadButton and event.pressed:
@@ -353,26 +366,38 @@ func visible_from_player(at: Vector3) -> bool:
 	return hit.is_empty() or hit.position.distance_to(at)<.12
 
 func choose_target() -> String:
-	var nearest:String=inner.target(self)
-	if not nearest.is_empty():return nearest
-	var best := 2.0
-	for key: String in item_nodes:
-		if found.has(key):
-			continue
-		var at: Vector3=item_nodes[key].global_position+Vector3.UP*.09
-		var distance: float=player.global_position.distance_to(at)
-		if distance<best and visible_from_player(at):
-			nearest=key
-			best=distance
-	var hook: Vector3=anchors.point("bridge.hook")
-	var rite = exploration.rite
+	return candidate().selected
+
+func candidate() -> Interaction:
+	var choice:=Interaction.new()
+	var button := "X  " if using_gamepad else "E  "
+	var action:String=inner.target(self)
+	if action!="":choice.offer(action,button+inner.ACTIONS[action],40)
+	for key:String in item_nodes:
+		if found.has(key):continue
+		var at:Vector3=item_nodes[key].global_position+Vector3.UP*.09
+		var distance:=player.global_position.distance_to(at)
+		if distance<2. and visible_from_player(at):
+			choice.offer(key,button+"调查"+ITEMS[key],10,distance)
+	var hook:=anchors.point("bridge.hook")
+	var rite=exploration.rite
 	if rite.stage==rite.Stage.RELEASED and visible_from_player(rite.drop):
-		return "token"
-	if player.global_position.distance_to(hook-Vector3.UP*2.65)<1.6:
-		if visible_from_player(hook-Vector3.UP*1.1):
-			if not ritual_done:return "hook"
-			if rite.stage==rite.Stage.READY:return "ring"
-	return nearest
+		choice.offer("token",button+"拾取渡牌",30)
+	if player.global_position.distance_to(hook-Vector3.UP*2.65)<1.6 and visible_from_player(hook-Vector3.UP*1.1):
+		if not ritual_done:
+			choice.offer("hook",button+"挂灯" if quest.can_start("lamp",facts()) else "找到客栈和后院的必要线索后再回来",20)
+		elif rite.stage==rite.Stage.READY:
+			var facing:="山路" if rite.hill else "桥面"
+			var hint:=("十字键 " if using_gamepad else "")+"← 山路　→ 桥面　灯朝"+facing+"　"+button+"摇铃"
+			if not clock.is_night():hint="等暮鼓声落，再摇铃"
+			elif not rite.available(self):hint="等声音散去…"
+			choice.offer("ring",hint,20)
+	return choice
+
+func request_interaction(id:String) -> bool:
+	if id=="" or id!=choose_target() or inner.age>=0.:return false
+	interact(id)
+	return true
 
 func interact(key: String) -> void:
 	if inner.age>=0.:return
@@ -397,6 +422,7 @@ func interact(key: String) -> void:
 		hanging_lantern=LANTERN.instantiate()
 		hanging_lantern.transform=global_transform.affine_inverse()*anchors.frame("bridge.hook")
 		add_child(hanging_lantern)
+		lantern_prop.bind(hanging_lantern)
 		hook_light=point_light(hanging_lantern.position-Vector3.UP*.22,Color("#ffd082"),2.15,5.3)
 		ritual_done=true
 		exploration.rite.mount(self,exploration.bridge)
@@ -436,27 +462,10 @@ func _physics_process(delta: float) -> void:
 	refresh_clock(delta)
 	update_hillside_lighting()
 	soundscape.mixer.advance(player.global_position + Vector3.UP * 1.4, float(not clock.is_night()), delta)
-	target=choose_target()
-	var interact_button := "X" if using_gamepad else "E"
-	if target in inner.ACTIONS:
-		prompt.text=interact_button+"  "+inner.ACTIONS[target]
-	elif target=="token":
-		prompt.text=interact_button+"  拾取渡牌"
-	elif target=="ring":
-		var rite = exploration.rite
-		if not clock.is_night():prompt.text="等暮鼓声落，再摇铃"
-		elif not rite.available(self):prompt.text="等声音散去…"
-		else:
-			var facing := "山路" if rite.hill else "桥面"
-			prompt.text=("十字键 " if using_gamepad else "")+"← 山路　→ 桥面　灯朝"+facing+"　"+interact_button+" 摇铃"
-	elif target=="hook":
-		prompt.text=interact_button + "  挂灯" if quest.can_start("lamp",facts()) else "找到客栈和后院的必要线索后再回来"
-	elif ITEMS.has(target):
-		prompt.text=interact_button + "  调查" + ITEMS[target]
-	else:
-		prompt.text=""
-	if Input.is_action_just_pressed("interact"):
-		interact(target)
+	var choice:=candidate()
+	target=choice.selected
+	prompt.text=choice.hint
+	if Input.is_action_just_pressed("interact"):request_interaction(target)
 	if Input.is_action_just_pressed("restart"):
 		get_tree().set_meta("town_reset_cue", true)
 		get_tree().reload_current_scene()

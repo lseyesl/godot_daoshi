@@ -157,6 +157,9 @@ func can_be_seen(player_position: Vector3, camera: Camera3D) -> bool:
 	# A door jamb can hide the face while the shoulder is still visible.
 	var side=camera.global_basis.x*.23
 	var center=global_position+Vector3.UP*sight_height
+	if visual and visual.socket_index("head")>=0:
+		center=visual.socket_transform("head").origin
+		side=camera.global_basis.x*clampf(visual.metrics.width*.8,.10,.38)
 	for point in [center,center+side-Vector3.UP*.24,center-side-Vector3.UP*.24,center-Vector3.UP*.64]:
 		if not camera.is_position_in_frustum(point):continue
 		var ray=PhysicsRayQueryParameters3D.create(camera.global_position,point,1)

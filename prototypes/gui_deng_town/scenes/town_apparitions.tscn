@@ -18,6 +18,7 @@
 [node name="Apparitions" type="Node3D"]
 
 [node name="PaperEffigy" type="Node3D" parent="."]
+metadata/actor_id = "PaperEffigy"
 position = Vector3(-6.46, 0.015, -1.37)
 script = ExtResource("1")
 signature_sound = ExtResource("paper-effigy")
@@ -42,6 +43,7 @@ light_energy = 0.52
 omni_range = 2.25
 
 [node name="RiverLight" type="Node3D" parent="."]
+metadata/actor_id = "RiverLight"
 position = Vector3(7.51, -0.855, -30.60)
 script = ExtResource("1")
 signature_sound = ExtResource("river-light")
@@ -67,6 +69,7 @@ omni_range = 3.6
 omni_attenuation = 1.58
 
 [node name="TempleKeeper" type="Node3D" parent="."]
+metadata/actor_id = "TempleKeeper"
 position = Vector3(129.38, 32.02, -43.55)
 script = ExtResource("1")
 signature_sound = ExtResource("temple-keeper")
@@ -96,6 +99,7 @@ omni_range = 2.90
 
 
 [node name="PaperArtisan" type="Node3D" parent="."]
+metadata/actor_id = "PaperArtisan"
 position = Vector3(-8.42, 0.012, -1.62)
 script = ExtResource("1")
 signature_sound = ExtResource("paper-artisan")
@@ -124,6 +128,7 @@ light_energy = 0.78
 omni_range = 2.55
 
 [node name="FerryWorker" type="Node3D" parent="."]
+metadata/actor_id = "FerryWorker"
 position = Vector3(10.14, 0.036, -29.22)
 script = ExtResource("1")
 signature_sound = ExtResource("ferry-worker")

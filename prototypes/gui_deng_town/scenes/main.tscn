@@ -30,6 +30,7 @@ script = ExtResource("1")
 script = ExtResource("valley")
 
 [node name="InnkeeperSpawn" type="Marker3D" parent="."]
+metadata/actor_id = "InnkeeperSpawn"
 position = Vector3(2.55, 0.026, -23.52)
 script = ExtResource("8")
 signature_sound = ExtResource("innkeeper")

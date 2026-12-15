@@ -23,12 +23,24 @@ func run():
 	for i in 6:await physics_frame
 	t.set_physics_process(false)
 	t.player.playback_enabled=false
+	var worker=t.actors.actor("FerryWorker")
+	worker.name="Renamed"
+	check(t.actors.actor("FerryWorker")==worker,"actor id independent of node name")
+	check(not t.request_interaction("ledger"),"no remote input")
+	var pick=t.Interaction.new()
+	pick.offer("clue","inspect",10,.5)
+	pick.offer("token","pick up",30,1.)
+	check(pick.selected=="token" and pick.hint=="pick up","prompt arbitration")
 	t.markers.position.x+=.5
 	t.player.position=Vector3(3.7,.14,-22.6)
 	for key in t.ITEMS:t.interact(key)
 	t.advance_echo(7.)
 	t.interact(t.choose_target())
 	check(t.hanging_lantern.global_position.distance_to(t.anchors.point("bridge.hook"))<.001,"moving hook")
+	var socket=t.lantern_prop.point("cord")
+	check(socket.distance_to(t.hanging_lantern.to_global(Vector3(-.09,-.32,0)))<.001,"cord socket")
+	t.hanging_lantern.set_meta("story_dynamic",true)
+	check(t.Prop.dynamic(t.hanging_lantern.get_child(0)),"dynamic prop opt out")
 	t.clock.starting_hour=21.
 	t.inner.return_to_gate(t)
 	check(t.clock.is_night() and t.innkeeper.night_active and t.apparitions.get_child(0).night_active,"night reset")

@@ -59,7 +59,7 @@ func _sightings(town, delta: float, allowed: bool) -> void:
 		return
 	var best := -1
 	for ghost in town.apparitions.get_children():
-		var rank := priority(town,ghost.name)
+		var rank := priority(town,ghost.get_meta("actor_id",""))
 		if rank<=best or ghost.seen or not ghost.night_active:
 			continue
 		if ghost.can_be_seen(p.global_position,p.camera):
@@ -91,7 +91,7 @@ func advance(town, delta: float) -> void:
 	elif ledger: focus = "ledger"
 	elif court: focus = "court"
 	elif crossing: focus = "bridge"
-	elif active_ghost: focus = str(active_ghost.name)
+	elif active_ghost: focus = str(active_ghost.get_meta("actor_id",""))
 	town.soundscape.mixer.events_enabled = focus.is_empty() and cooldown<=0.
 	var target := 0.
 	if not returning:

@@ -115,3 +115,7 @@ metadata/module_id = "lantern"
 
 [node name="Visual" type="MeshInstance3D" parent="." unique_id=961983245]
 mesh = SubResource("ArrayMesh_4aubl")
+
+[node name="Cord" type="Marker3D" parent="."]
+position = Vector3(-0.09, -0.32, 0)
+metadata/socket_id = "cord"

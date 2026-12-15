@@ -109,7 +109,7 @@ func grip(town, weight: float) -> void:
 	if not visual or not visual.reach_hand("left",hook,weight) or visual.socket_index("left_hand")<0:
 		cord.hide()
 		return
-	var start: Vector3 = town.hanging_lantern.to_global(Vector3(-.09,-.32,0))
+	var start: Vector3 = town.lantern_prop.point("cord",Vector3(-.09,-.32,0))
 	var palm: Vector3 = visual.socket_transform("left_hand").origin
 	var end := start.lerp(palm,smoothstep(0.,.55,weight))
 	cord.visible = start.distance_to(end)>.01
@@ -184,7 +184,7 @@ func reset(town) -> void:
 func advance(town, delta: float) -> void:
 	var bridge = town.exploration.bridge
 	if stage==Stage.TAKEN and not visited:
-		var ferry = town.apparitions.get_node("FerryWorker")
+		var ferry = town.actors.actor("FerryWorker")
 		if town.player.global_position.distance_to(ferry.global_position)<4.:
 			visited = true
 			town.refresh_journal()

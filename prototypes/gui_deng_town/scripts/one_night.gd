@@ -7,10 +7,13 @@ var exchange:=preload("res://addons/story_runtime/sequence.gd").new()
 var last_page:="invitation"
 var pending_exchange:=false
 var previous_cycle:=0
+@onready var tea:=preload("res://scripts/inn_tea.gd").new()
 
 func _ready():
 	Interaction.bind("story_book",KEY_J,JOY_BUTTON_Y)
 	super._ready()
+	regions.inn.anchor.add_child(tea)
+	tea.position=Vector3(-.25,1.045,-1.68)
 	var layer:=CanvasLayer.new()
 	layer.layer=15
 	add_child(layer)
@@ -85,6 +88,7 @@ func on_phase_changed(night:bool):
 	refresh_journal()
 
 func advance_time(delta:float):
+	tea.update_heat(self)
 	if inner.age>=0.:return
 	if cycle!=previous_cycle:
 		reset_reading()

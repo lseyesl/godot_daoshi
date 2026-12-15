@@ -12,3 +12,7 @@ quest.gd 是 Resource。items 的每个稳定 ID 对应 name、note、sound。re
 ## 交互、身份和道具
 
 Interaction.offer 收集已通过距离和遮挡检测的候选。优先级高者获选，同级按距离和 ID 选择。交互前重新取候选。bind 只补缺失的 InputMap 动作，不覆盖自定义绑定。actors.register 以 actor_id 元数据注册，并拒绝重复。prop.bind 按 socket_id 注册子节点，在实例上复制发光材质。动态根节点设置 story_dynamic=true，合批前调用 Prop.dynamic。
+
+## 演出
+
+sequence.gd 的 start 接收按秒排序的 at/event 数组。advance 依序返回当帧跨越的所有事件，每项只发一次。paused 暂停，cancel 中断后由调用者释放道具和光照。presentation.gd 按 ID 和分支查询文本和声音，缺音时 play 返回 false。captions.gd 按所有者和优先级显示字幕，清除上层后恢复下层。编辑共享资源前使用 duplicate(true)。

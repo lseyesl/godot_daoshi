@@ -236,3 +236,5 @@ F6 打开 [角色试装台](examples/character_swap.tscn)，左右选择沈照�
 序章资源在 `story/prologue.tres`，默认允许取牌后直接归还鼓槌。清空 optional_goals 后需要先到渡口。任务验证见 `tests/story_quests.gd`。
 
 玩家输入使用 request_interaction，演出及测试可直接调用 interact。方向选择使用 turn_hill、turn_bridge。亡魂使用 actor_id，灯笼绳头使用 socket_id=cord。可动机关在根节点加 story_dynamic 元数据以退出静态合批。
+
+演出资源在 `story/presentation.tres`。修改 tracks 的 at 调节转灯演出，保持既有事件顺序。beats 对应七个桥面脚印、四次内院声响和账簿的两声脚步及结束点。phase_lock 控制钟鼓后的交互保留时间，单位为秒。字幕按内绳、桥灯、账簿、内院的优先级调度。玩家离开或天亮会取消尚未完成的桥灯演出。

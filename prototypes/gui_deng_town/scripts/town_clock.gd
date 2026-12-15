@@ -11,7 +11,17 @@ const DUSK := 18.0
 
 @onready var morning_bell: AudioStreamPlayer3D = $BellPavilion/Sound
 @onready var evening_drum: AudioStreamPlayer3D = $DrumPavilion/Sound
-@onready var hour := fposmod(starting_hour, 24.0)
+@onready var hour:float = fposmod(starting_hour,24.):
+	set(value):
+		var before:=is_night()
+		hour=fposmod(value,24.)
+		if before!=is_night():cue_remaining=0.
+
+var lock_duration:=.75
+var cue_remaining:=0.
+
+func begin_cue():
+	cue_remaining=lock_duration
 
 func is_night() -> bool:
 	return hour < DAWN or hour >= DUSK
@@ -25,6 +35,7 @@ func advance(delta: float) -> void:
 	var night := is_night()
 	if night == was_night:
 		return
+	begin_cue()
 	if night:
 		morning_bell.stop()
 		evening_drum.play()

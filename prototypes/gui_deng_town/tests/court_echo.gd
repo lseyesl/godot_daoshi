@@ -23,10 +23,13 @@ func run():
 	e.advance(1.,p,clock)
 	check(e.elapsed<0 and not e.spent,"Daytime trigger")
 	clock.hour=18.
+	clock.begin_cue()
 	clock.evening_drum.play()
 	e.advance(.25,p,clock)
 	check(not e.spent,"Should not obscure the dusk drum")
 	clock.evening_drum.stop()
+	check(clock.cue_remaining>0.,"Audio cutoff changed story window")
+	clock.cue_remaining=0.
 	p.position=Vector3(122,23,-27)
 	e.advance(.4,p,clock)
 	check(not e.spent,"Triggered below court")

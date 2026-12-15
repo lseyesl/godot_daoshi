@@ -7,7 +7,9 @@ var sky = preload("res://addons/day_night/sky.gd").new()
 const Quest = preload("res://addons/story_runtime/quest.gd")
 @export var quest:Quest = preload("res://story/prologue.tres")
 var ITEMS := {}
-const ITEM_SOUNDS := {"ledger": AUDIO.LEDGER, "letter": AUDIO.LETTER, "lantern": AUDIO.LANTERN}
+const Presentation=preload("res://addons/story_runtime/presentation.gd")
+@export var cues:Presentation=preload("res://story/presentation.tres")
+var captions:=preload("res://addons/story_runtime/captions.gd").new()
 @onready var town: Node3D = $Town
 @onready var markers: Node3D = $Town/Markers
 @onready var hillside = $Town/TempleHillside
@@ -72,6 +74,8 @@ func _ready() -> void:
 		push_error("Invalid actor bindings "+str(actors.errors))
 		set_physics_process(false)
 		return
+	captions.label=echo_caption
+	clock.lock_duration=cues.phase_lock
 	anchors.scan(self)
 	if not anchors.require(["town.spawn","bridge.hook","bridge.span","temple.bell","temple.drum","temple.hide","inn.room"]):
 		push_error(str(anchors.errors))
@@ -103,7 +107,7 @@ func _ready() -> void:
 	var errors := quest.issues()
 	for key in quest.items:
 		ITEMS[key]=quest.items[key].name
-		if not ITEM_SOUNDS.has(quest.items[key].sound):errors.append("Missing item sound "+key)
+		if not cues.stream(quest.items[key].sound):push_warning("Missing item sound "+key)
 	for node:Node3D in get_tree().get_nodes_in_group("town_collectible"):
 		if not is_ancestor_of(node):continue
 		var id:String=node.get_meta("collect","")
@@ -355,7 +359,7 @@ func refresh_journal() -> void:
 		for key in quest.items:
 			if found.has(key):journal.text+="\n"+quest.items[key].note
 	if cycle>0:
-		journal.text+="\n信背 · "+("四个人的姓名" if inner.memory=="names" else "桥灯是我挂的")
+		journal.text+="\n信背 · "+cues.line("memory",inner.memory)
 
 func visible_from_player(at: Vector3) -> bool:
 	var origin: Vector3=player.global_position+Vector3.UP*player.model.settings.interaction_height
@@ -412,12 +416,12 @@ func interact(key: String) -> void:
 		return
 	if ITEMS.has(key) and not found.has(key):
 		var item: Node3D = item_nodes[key]
-		soundscape.play_prop(item.global_position, ITEM_SOUNDS[quest.items[key].sound], -9.)
+		soundscape.play_prop(item.global_position, cues.stream(quest.items[key].sound), -9.)
 		found[key] = true
 		item.hide()
 		if key=="ledger":
 			echo_time=0.
-			echo_caption.text="续住。" if cycle>0 else "末页写着沈照。往前翻一页，还是沈照。"
+			captions.show("ledger",cues.line("ledger","again" if cycle>0 else ""),30)
 	elif key=="hook" and quest.can_start("lamp",facts()) and not ritual_done:
 		hanging_lantern=LANTERN.instantiate()
 		hanging_lantern.transform=global_transform.affine_inverse()*anchors.frame("bridge.hook")
@@ -436,18 +440,20 @@ func interact(key: String) -> void:
 func advance_echo(delta:float):
 	if echo_time<0:return
 	echo_time+=delta
-	while echoes<2 and echo_time>=2.65+.68*echoes:
-		threshold.stream=PLAYER.STEPS[&"wood"][echoes]
+	var beats:Array=cues.beats.ledger
+	while echoes<2 and echo_time>=beats[echoes]:
 		threshold.pitch_scale=.72+.13*echoes
-		threshold.play()
+		cues.play(threshold,"wood",echoes)
 		echoes+=1
-	if echo_time>2.65:
-		echo_caption.text="门外，有人在门槛上蹭了两下鞋底。"
-		var pulse=absf(echo_time-2.65)<.22 or absf(echo_time-3.33)<.28
+	if echo_time>beats[0]:
+		captions.show("ledger",cues.line("threshold"),30)
+		var pulse=absf(echo_time-beats[0])<.22 or absf(echo_time-beats[1])<.28
 		desk_light.light_energy=.09 if pulse else 1.1
 		player.unease=pulse
-	if echo_time>6.6:
-		echo_caption.text=""
+	if echo_time>beats[2]:
+		captions.clear("ledger")
+		player.unease=false
+		desk_light.light_energy=1.1
 		echo_time=-1.
 
 func _physics_process(delta: float) -> void:

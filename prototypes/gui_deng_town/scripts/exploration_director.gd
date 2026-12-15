@@ -71,14 +71,16 @@ func _sightings(town, delta: float, allowed: bool) -> void:
 func advance(town, delta: float) -> void:
 	cooldown = maxf(0.,cooldown-delta)
 	var clock = town.clock
+	clock.cue_remaining=maxf(0.,clock.cue_remaining-delta)
 	var returning: bool = town.inner.age>=0.
-	var reserved: bool = returning or town.inner.message_time>0. or clock.evening_drum.playing or clock.morning_bell.playing
+	var reserved: bool = returning or town.inner.message_time>0. or clock.cue_remaining>0.
 	if not returning:
 		var was_reading: bool = town.echo_time>=0.
 		town.advance_echo(delta)
 		if was_reading and town.echo_time<0.:
 			cooldown = maxf(cooldown,2.)
-		town.court_echo.advance(delta,town.player,clock)
+		if town.court_echo.elapsed>=0. or (town.echo_time<0. and not rite.active() and not reserved):
+			town.court_echo.advance(delta,town.player,clock)
 	var ledger: bool = town.echo_time>=0.
 	var court: bool = town.court_echo.elapsed>=0.
 	var free_slot: bool = not (reserved or ledger or court)

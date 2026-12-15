@@ -94,6 +94,7 @@ func make_player(label: String) -> AudioStreamPlayer:
 	return source
 
 func play_prop(at: Vector3, stream: AudioStream, gain: float) -> void:
+	if not stream:return
 	prop.global_position = at
 	prop.stream = stream
 	prop.volume_db = gain

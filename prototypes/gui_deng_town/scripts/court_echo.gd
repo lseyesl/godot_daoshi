@@ -3,9 +3,10 @@ extends RefCounted
 const AUDIO=preload("res://scripts/town_audio.gd")
 const ENTRY=AABB(Vector3(118.8,31.55,-29.6),Vector3(4.6,1.5,5.2))
 const COURT=AABB(Vector3(115,30.6,-37),Vector3(18,3.8,20))
-const BEATS=[.2,.93,1.71,3.05]
-const STEPS=[preload("res://assets/foley/stone-step-1.ogg"),preload("res://assets/foley/stone-step-3.ogg"),preload("res://assets/foley/stone-step-4.ogg")]
-const CAPTIONS=["身后传来脚步声。","脚步近了。","脚步停在背后。","西侧鼓亭响了一声，地上的积水泛起波纹。"]
+var BEATS:Array
+var CAPTIONS:=[]
+var cues
+var captions
 var elapsed:=-1.
 var next:=0
 var spent:=false
@@ -15,13 +16,15 @@ var west:OmniLight3D
 var altar:OmniLight3D
 var face:MeshInstance3D
 var rest:Vector3
-var caption:Label
 var surfaces:Array=[]
 var phase:=0.
 var daylight:=0.
 
 func setup(town,materials):
-	caption=town.echo_caption
+	captions=town.captions
+	cues=town.cues
+	BEATS=cues.beats.court
+	for i in 4:CAPTIONS.append(cues.line("court",str(i)))
 	face=town.anchors.at("temple.hide")
 	rest=face.position
 	step=AUDIO.emitter(town,"FootfallBehind",Vector3.ZERO,9.,2.)
@@ -50,7 +53,7 @@ func clear():
 	next=0
 	step.stop()
 	drum.stop()
-	if caption.text in CAPTIONS:caption.text=""
+	captions.clear("court")
 	face.position=rest
 	for m in surfaces:m.set_shader_parameter("beat",-1.)
 	lighting(daylight)
@@ -64,7 +67,7 @@ func advance(delta:float,player,clock):
 	var pos=player.global_position
 	var local_pos=Vector3(129,32,-27)+Basis(Vector3.UP,-PI/2.)*clock.to_local(pos)
 	if elapsed<0.:
-		if spent or not ENTRY.has_point(local_pos) or clock.evening_drum.playing:return
+		if spent or not ENTRY.has_point(local_pos) or clock.cue_remaining>0.:return
 		spent=true
 		elapsed=0.
 	if not COURT.has_point(local_pos):
@@ -76,11 +79,10 @@ func advance(delta:float,player,clock):
 			var behind=player.camera.global_basis.z
 			behind.y=0.
 			step.global_position=pos+behind.normalized()*(3.6-next*1.26)+Vector3.UP*.12
-			step.stream=STEPS[next]
 			step.volume_db=-5.+next
-			step.play()
+			cues.play(step,"court",next)
 		else:drum.play()
-		if caption.text.is_empty() or caption.text in CAPTIONS:caption.text=CAPTIONS[next]
+		captions.show("court",CAPTIONS[next],10)
 		next+=1
 	var t=elapsed-BEATS[3]
 	if t>=0.:

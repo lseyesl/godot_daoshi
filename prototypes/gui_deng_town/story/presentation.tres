@@ -1,0 +1,46 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://addons/story_runtime/presentation.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/foley/stone-step-1.ogg" id="s1"]
+[ext_resource type="AudioStream" path="res://assets/foley/stone-step-2.ogg" id="s2"]
+[ext_resource type="AudioStream" path="res://assets/foley/stone-step-3.ogg" id="s3"]
+[ext_resource type="AudioStream" path="res://assets/foley/stone-step-4.ogg" id="s4"]
+[ext_resource type="AudioStream" path="res://assets/foley/wood-step-1.ogg" id="w1"]
+[ext_resource type="AudioStream" path="res://assets/foley/wood-step-2.ogg" id="w2"]
+[ext_resource type="AudioStream" path="res://assets/foley/letter.ogg" id="letter"]
+[ext_resource type="AudioStream" path="res://assets/foley/ledger.ogg" id="ledger"]
+[ext_resource type="AudioStream" path="res://assets/foley/lantern.ogg" id="lantern"]
+
+[resource]
+script = ExtResource("1")
+lines = {
+"ledger":"末页写着沈照。往前翻一页，还是沈照。",
+"ledger.again":"续住。",
+"threshold":"门外，有人在门槛上蹭了两下鞋底。",
+"cross":"灯下的石板，一块接一块地湿了。",
+"cross.names":"桥柱上多了四张名签。",
+"cross.words":"桥灯是我挂的。",
+"memory.names":"四个人的姓名",
+"memory.words":"桥灯是我挂的",
+"hill":"铃尾未断，脚步声转向了高处。",
+"keeper":"掌柜低声说：「这回，没往桥上去。」",
+"wrong":"掌柜攥紧灯绳。脚印停在桥缝前。",
+"drum":"鼓声落下，东亭垂下一截红绳。",
+"rub.names":"纸背留着四个人的名字。",
+"rub.words":"纸背留着一句话。桥灯是我挂的。",
+"court.0":"身后传来脚步声。",
+"court.1":"脚步近了。",
+"court.2":"脚步停在背后。",
+"court.3":"西侧鼓亭响了一声，地上的积水泛起波纹。"
+}
+sounds = {
+"stone":[ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4")],
+"court":[ExtResource("s1"), ExtResource("s3"), ExtResource("s4")],
+"wood":[ExtResource("w1"), ExtResource("w2")],
+"ledger":ExtResource("ledger"), "letter":ExtResource("letter"), "lantern":ExtResource("lantern")
+}
+tracks = {
+"hill":[{"at":2.6,"event":"speak"},{"at":5.0,"event":"drop"},{"at":6.0,"event":"release"}],
+"bridge":[{"at":3.65,"event":"wrong"},{"at":7.3,"event":"end"}]
+}
+beats = {"bridge":[0.75,1.39,1.96,2.45,2.88,3.26,3.61],"court":[0.2,0.93,1.71,3.05],"ledger":[2.65,3.33,6.6]}

@@ -86,7 +86,7 @@ func setup(town):
 
 func target(town)->String:
 	if age>=0. or not town.facts().token or not town.clock.is_night():return ""
-	if town.clock.evening_drum.playing or town.court_echo.elapsed>=0. or lowering>0.:return ""
+	if town.clock.cue_remaining>0. or town.court_echo.elapsed>=0. or lowering>0.:return ""
 	if not armed:return "drum" if town.quest.can_start("drum",town.facts()) and town.visible_from_player(WEST) else ""
 	if not town.visible_from_player(EAST):return ""
 	if not imprint.is_empty():return "rope" if town.quest.can_start("rope",town.facts()) else ""
@@ -95,7 +95,7 @@ func target(town)->String:
 
 func say(town,text):
 	hint=text
-	town.echo_caption.text=text
+	town.captions.show("inner",text,50)
 	message_time=3.2
 
 func interact(town,key):
@@ -108,12 +108,12 @@ func interact(town,key):
 			cord.show()
 			lowering=1.25
 			advance(town,0.)
-			say(town,"鼓声落下，东亭垂下一截红绳。")
+			say(town,town.cues.line("drum"))
 		"names","words":
 			imprint=key
 			tags.hide()
 			town.soundscape.play_prop(EAST,town.AUDIO.LETTER,-8.)
-			say(town,"纸背留着四个人的名字。" if key=="names" else "纸背留着一句话。桥灯是我挂的。")
+			say(town,town.cues.line("rub",key))
 		"rope":
 			age=0.
 			veil.show()
@@ -129,7 +129,7 @@ func advance(town,dt:float):
 		cord.position.y=EAST.y+1.56*raised
 	if message_time>0.:
 		message_time-=dt
-		if message_time<=0. and town.echo_caption.text==hint:town.echo_caption.text=""
+		if message_time<=0.:town.captions.clear("inner")
 	lamp.light_energy=1.85 if armed and town.clock.is_night() else 0.
 	if age<0.:return
 	age+=dt
@@ -162,7 +162,9 @@ func return_to_gate(town):
 	town.hook_light=null
 	town.echo_time=-1.
 	town.echoes=0
-	town.echo_caption.text=""
+	town.captions.reset()
+	message_time=0.
+	town.clock.cue_remaining=0.
 	town.desk_light.light_energy=1.1
 	town.player.unease=false
 	town.tension=0.

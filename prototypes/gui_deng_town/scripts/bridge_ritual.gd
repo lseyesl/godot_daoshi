@@ -4,6 +4,8 @@ enum Stage { READY, BRIDGE, HILL, RELEASED, TAKEN }
 var stage := Stage.READY
 var hill := false
 var elapsed := 0.
+var timeline:=preload("res://addons/story_runtime/sequence.gd").new()
+var drop_time:=-1.
 var visited := false
 var direction: Node3D
 var beam: SpotLight3D
@@ -123,11 +125,13 @@ func turn(toward_hill: bool) -> void:
 	direction.rotation.y = -PI+.32 if hill else -.32
 
 func available(town) -> bool:
-	return town.quest.can_start("release",town.facts()) and stage==Stage.READY and town.clock.is_night() and town.echo_time<0. and not town.clock.evening_drum.playing and town.exploration.cooldown<=0. and town.inner.age<0. and town.exploration.active_ghost==null
+	return town.quest.can_start("release",town.facts()) and stage==Stage.READY and town.clock.is_night() and town.echo_time<0. and town.clock.cue_remaining<=0. and town.court_echo.elapsed<0. and town.exploration.cooldown<=0. and town.inner.age<0. and town.exploration.active_ghost==null
 
 func ring(town) -> void:
 	if not available(town) or town.choose_target()!="ring":
 		return
+	if not timeline.start(town.cues.tracks["hill" if hill else "bridge"]):return
+	drop_time=-1.
 	stage = Stage.HILL if hill else Stage.BRIDGE
 	elapsed = 0.
 	steps = 0
@@ -135,11 +139,11 @@ func ring(town) -> void:
 	bell.stream = tones[int(hill)]
 	bell.play()
 	if hill:
-		say(town,"铃尾未断，脚步声转向了高处。")
+		say(town,town.cues.line("hill"))
 
 func say(town, text: String) -> void:
 	caption = text
-	town.echo_caption.text = text
+	town.captions.show("rite",text,40)
 
 func collect(town) -> void:
 	if stage!=Stage.RELEASED or not town.quest.can_start("token",town.facts()) or town.choose_target()!="token":
@@ -162,8 +166,8 @@ func stop(town) -> void:
 	town.hanging_lantern.rotation.z = 0.
 	beam.light_energy = 4.5
 	token.hide()
-	if town.echo_caption.text==caption:
-		town.echo_caption.text = ""
+	timeline.cancel()
+	town.captions.clear("rite")
 	stage = Stage.READY
 	steps = 0
 	elapsed = 0.
@@ -193,7 +197,9 @@ func advance(town, delta: float) -> void:
 	if not town.clock.is_night() or town.player.global_position.distance_to(bridge.ORIGIN)>8.:
 		stop(town)
 		return
-	elapsed += delta
+	if timeline.paused:return
+	var due:=timeline.advance(delta)
+	elapsed=timeline.elapsed
 	var keeper = town.innkeeper
 	if stage==Stage.BRIDGE:
 		bridge.advance(town,delta,true)
@@ -201,8 +207,8 @@ func advance(town, delta: float) -> void:
 		town.hanging_lantern.rotation.z = -.22*pull
 		beam.light_energy = town.hook_light.light_energy*2.
 		grip(town,pull)
-		if elapsed>=3.65 and elapsed<7.3:
-			say(town,"掌柜攥紧灯绳。脚印停在桥缝前。")
+		if "wrong" in due:
+			say(town,town.cues.line("wrong"))
 		if bridge.elapsed<0.:
 			stop(town)
 		return
@@ -210,21 +216,21 @@ func advance(town, delta: float) -> void:
 		var mark := prints[steps]
 		mark.show()
 		bridge.step.global_position = mark.global_position
-		bridge.step.stream = bridge.WOOD[&"stone"][steps%4]
 		bridge.step.pitch_scale = 1.
 		bridge.step.volume_db = -8.-steps*.85
-		bridge.step.play()
+		town.cues.play(bridge.step,"stone",steps)
 		steps += 1
 	for i in steps:
 		prints[i].transparency = smoothstep(3.7,5.8,elapsed)
 	grip(town,smoothstep(0.,.35,elapsed)*(1.-smoothstep(.55,1.75,elapsed)))
 	keeper.set_manifestation(1.-smoothstep(3.,5.55,elapsed))
-	if elapsed>=2.6:
-		say(town,"掌柜低声说：「这回，没往桥上去。」")
-	if elapsed>=5.:
+	if "speak" in due:say(town,town.cues.line("keeper"))
+	if "drop" in due:drop_time=town.cues.tracks.hill[1].at
+	if drop_time>=0.:
 		token.show()
-		token.position = town.hanging_lantern.position.lerp(drop,pow(clampf((elapsed-5.)/.85,0.,1.),2.))
-	if elapsed>=6.:
+		token.global_position=town.hanging_lantern.global_position.lerp(drop,pow(clampf((elapsed-drop_time)/.85,0.,1.),2.))
+	if "release" in due:
+		token.global_position=drop
 		stop(town)
 		stage = Stage.RELEASED
 		keeper.set_night_active(false)

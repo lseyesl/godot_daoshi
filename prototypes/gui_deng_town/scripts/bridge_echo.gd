@@ -1,8 +1,7 @@
 extends RefCounted
 ## The prints follow the visible sloping deck, independently of its simplified collider.
 const FOOT := preload("res://assets/foley/creak.ogg")
-const WOOD := preload("res://scripts/player.gd").STEPS
-const BEATS := [.75,1.39,1.96,2.45,2.88,3.26,3.61]
+var BEATS:Array
 var ORIGIN:Vector3
 var span:Node3D
 var elapsed := -1.
@@ -19,6 +18,7 @@ var mount := Node3D.new()
 var memory_tags := Node3D.new()
 
 func setup(town) -> void:
+	BEATS=town.cues.beats.bridge
 	span = town.anchors.at("bridge.span")
 	ORIGIN = span.to_global(Vector3(.38,0,-1.25))
 	step = town.AUDIO.emitter(town,"CrossingSteps",ORIGIN,14.,4.)
@@ -122,8 +122,7 @@ func clear(town) -> void:
 	if elapsed>=0. and is_instance_valid(town.hook_light):
 		town.hook_light.light_energy = energy
 	town.lantern_prop.glow(1.)
-	if town.echo_caption.text==caption:
-		town.echo_caption.text = ""
+	town.captions.clear("cross")
 	for mark in marks:
 		mark.hide()
 	step.stop()
@@ -143,22 +142,17 @@ func advance(town, delta: float, allowed: bool) -> void:
 		elapsed = 0.
 		energy = town.hook_light.light_energy
 		if not town.lantern_prop.materials.is_empty():emission=town.lantern_prop.materials.values()[0]
-		caption = "灯下的石板，一块接一块地湿了。"
-		if town.inner.memory=="names":
-			caption = "桥柱上多了四张名签。"
-		elif town.inner.memory=="words":
-			caption = "桥灯是我挂的。"
-		town.echo_caption.text = caption
+		caption = town.cues.line("cross",town.inner.memory)
+		town.captions.show("cross",caption,20)
 	elapsed += delta
 	while count<BEATS.size() and elapsed>=BEATS[count]:
 		spent = true
 		var mark := marks[count]
 		mark.show()
 		step.global_position = mark.global_position
-		step.stream = WOOD[&"stone"][count%4]
 		step.volume_db = -9.+count*.65
 		step.pitch_scale = .84+count*.048
-		step.play()
+		town.cues.play(step,"stone",count)
 		count += 1
 		if count==BEATS.size():
 			splash.play()
@@ -167,5 +161,5 @@ func advance(town, delta: float, allowed: bool) -> void:
 	town.lantern_prop.glow(1.-.99*dim)
 	for i in count:
 		marks[i].transparency = smoothstep(4.4+i*.13,6.4+i*.13,elapsed)
-	if elapsed>=7.3:
+	if elapsed>=town.cues.tracks.bridge[-1].at:
 		clear(town)

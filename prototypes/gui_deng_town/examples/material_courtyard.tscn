@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://examples/material_courtyard.gd" id="0"]
+[ext_resource type="Script" path="res://addons/procedural_buildings/building.gd" id="1"]
+[ext_resource type="Script" path="res://addons/procedural_roofs/roof.gd" id="2"]
+[ext_resource type="Script" path="res://addons/procedural_paths/path.gd" id="3"]
+[ext_resource type="Script" path="res://addons/environment_influence/field.gd" id="4"]
+[ext_resource type="Script" path="res://addons/environment_influence/patch.gd" id="5"]
+[ext_resource type="Script" path="res://addons/weather_system/weather.gd" id="6"]
+[ext_resource type="Script" path="res://examples/material_rain_boundary.gd" id="7"]
+[sub_resource type="Curve3D" id="drive"]
+resource_local_to_scene = true
+_data = {"tilts": PackedFloat32Array(0,0), "points": PackedVector3Array(0,0,0,0,0,0,0,0,-0.5,0,0,0,0,0,0,0,0,9)}
+point_count = 2
+
+[node name="Court" type="Node3D"]
+script = ExtResource("0")
+
+[node name="West" type="Node3D" parent="."]
+position = Vector3(-4.8,0,0)
+
+[node name="House" type="Node3D" parent="West"]
+script = ExtResource("1")
+position = Vector3(0,0,-2.5)
+bay_width = 2.6
+depth = 5.0
+style = 1
+collision = false
+
+[node name="Roof" type="Node3D" parent="West/House"]
+script = ExtResource("2")
+auto_fit = true
+overhang = 0.70
+damage = 0.025
+rise = 1.65
+
+[node name="Drive" type="Path3D" parent="West"]
+script = ExtResource("3")
+curve = SubResource("drive")
+width = 9.6
+drains = false
+collision = false
+curb_height = 0.0
+
+[node name="Field" type="Node3D" parent="West"]
+script = ExtResource("4")
+rain = 0.0
+extent = 36.0
+position = Vector3(0,0,2)
+
+[node name="Hollow" type="Node3D" parent="West/Field"]
+script = ExtResource("5")
+position = Vector3(0.75,0,2)
+scale = Vector3(1.65,1,0.9)
+radius = 1.95
+
+[node name="Eaves" type="Node3D" parent="West/Field"]
+script = ExtResource("5")
+position = Vector3(0,0,-1.93)
+kind = 2
+scale = Vector3(9,1,1.15)
+
+[node name="East" type="Node3D" parent="."]
+position = Vector3(4.8,0,0)
+
+[node name="House" type="Node3D" parent="East"]
+script = ExtResource("1")
+position = Vector3(0,0,-2.5)
+bay_width = 2.6
+depth = 5.0
+style = 1
+collision = false
+
+[node name="Roof" type="Node3D" parent="East/House"]
+script = ExtResource("2")
+auto_fit = true
+overhang = 0.70
+damage = 0.025
+rise = 1.65
+
+[node name="Drive" type="Path3D" parent="East"]
+script = ExtResource("3")
+curve = SubResource("drive")
+width = 9.6
+drains = false
+collision = false
+curb_height = 0.0
+
+[node name="Field" type="Node3D" parent="East"]
+script = ExtResource("4")
+rain = 0.0
+extent = 36.0
+position = Vector3(0,0,2)
+
+[node name="Hollow" type="Node3D" parent="East/Field"]
+script = ExtResource("5")
+position = Vector3(0.75,0,2)
+scale = Vector3(1.65,1,0.9)
+radius = 1.95
+
+[node name="Eaves" type="Node3D" parent="East/Field"]
+script = ExtResource("5")
+position = Vector3(0,0,-1.93)
+kind = 2
+scale = Vector3(9,1,1.15)
+
+[node name="RainBoundary" type="Node3D" parent="West"]
+script = ExtResource("7")
+position = Vector3(4.8,0,0)
+
+[node name="Weather" type="Node3D" parent="West"]
+script = ExtResource("6")
+field_path = NodePath("../Field")
+sound_enabled = false
+transition_seconds = 0.8
+soak_seconds = 3.0
+dry_seconds = 12.0
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42,-32,0)
+shadow_enabled = true
+directional_shadow_max_distance = 55.0
+
+[node name="Sky" type="WorldEnvironment" parent="."]
+
+[node name="View" type="Camera3D" parent="."]
+position = Vector3(0.85,4.7,15.65)
+fov = 48.0

@@ -5,6 +5,7 @@
 - F1 或手柄 Start 打开「行路手记」，暂停游戏并查看当前目标和操作。再次按原键、Esc 或手柄 B 返回。阅读信物时请先收起信物。左上角目标更新后显示约 8 秒，靠近可交互对象时显示菱形标记和按键。追逐中红色提示会先说明避险方法，出现「贴符定身」时才可贴符。
 - 键鼠可用 WASD 移动，按住 Shift 跑，Space 跳，鼠标控制右肩镜头，方向键左右转灯，E 调查、挂灯和摇铃，R 重置，Esc 释放鼠标。
 - 手柄可用左摇杆移动，右摇杆控制镜头。按住 LB 跑，A 跳，十字键左右转灯，X 调查、挂灯和摇铃，View 重置。PlayStation 手柄对应 L1、×、□、Share 或 Create。游戏按最近使用的设备切换按键提示，手柄提示使用 Xbox 键名。
+- [材质库 1.0](addons/material_library/README.md) 在编辑器底部。F6 运行 `examples/material_gallery.tscn` 查看图鉴，`examples/material_courtyard.tscn` 查看双区院落。院落内 R 切雨、A 切老化、M 看影响图、N 切昼夜。见[验收记录](tools/art_validation/material_library.md)。
 - 从主街进入客栈取账簿，沿客栈南侧窄巷进后院，在杂物棚找到字条和旧灯笼，再到桥头挂灯。也可从客栈后门进后院、越过石桥探路。
 - 四个新增插件可在项目设置的插件页管理。打开 `examples/procedural_courtyard.tscn` 按 F6 查看独立组合示例，选中 House、Roof、Lane、Scatter 修改参数。各插件目录内的 README 说明尺寸、碰撞及限制。执行 `godot --headless --script tests/procedural_kit.gd` 复测。
 - 原始模块存放在 scenes/town.tscn。正式布局由 scenes/inn_quarter.tscn 和 scripts/old_streets.gd 组成，在 scenes/parts 中按文件名选择独立模块并放入场景。对路、墙和梁柱等主体优先使用 0.25 m 网格吸附。建筑标准为 3 m 开间、1.5 m 半开间、3 m 楼层。每块墙的 +X 沿跨度由左到右，+Y 向上，+Z 朝外。临街民居、铺面和客栈都引用该模块库。

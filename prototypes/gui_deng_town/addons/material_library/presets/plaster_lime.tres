@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MLMaterialPreset" format=3]
+
+[ext_resource type="Script" path="res://addons/material_library/preset.gd" id="s"]
+[ext_resource type="Texture2D" path="res://addons/material_library/textures/rough_plaster_brick_04.jpg" id="albedo"]
+[ext_resource type="Texture2D" path="res://addons/material_library/textures/rough_plaster_brick_04_nor_gl.jpg" id="normal_gl"]
+
+[resource]
+script = ExtResource("s")
+id = "plaster_lime"
+title = "灰泥墙"
+category = "墙面"
+tags = "灰墙,白灰"
+source = "Poly Haven · CC0 · https://polyhaven.com/a/rough_plaster_brick_04"
+albedo = ExtResource("albedo")
+normal_gl = ExtResource("normal_gl")
+parameters = {"kind": 2, "metres": 2.4, "mapping": 2, "blend": 0.78, "relief": 0.32, "rough": 0.78, "vertex_mix": 0.55, "wet": 0.0, "puddle": 0.0, "moss": 0.0, "stain": 0.08, "aging": 0.0, "damage": 0.0, "wear": 0.15, "variation": 17, "angle": 0.0, "tint": Color(0.95686,0.92941,0.87843,1), "shift": Vector2(0,0)}

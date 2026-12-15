@@ -25,6 +25,7 @@
 - **轮回与存档** 区分临时、本轮、跨轮记忆和永久状态。主场景通过 `save_game(path)`、`load_game(path)` 显式存读，见 `story/save.gd`。读档恢复已提交的进度，从入口继续，不还原精确站位或演出瞬间。尚无存档菜单和自动存档。变更格式时检查版本和迁移策略，拒绝不兼容数据时保留当前进度。
 
 ## 插件与资产边界
+- 独立材质库见 `addons/material_library/`，只改选中表面或生成器公开槽，仅在 `examples/material_courtyard.tscn` 演示环境联动。保留旧 `environment_materials`、原镇和人工资产。复测 `tests/material_library.gd`、`tests/material_library_integration.gd`，有图形环境时按 `tools/art_validation/material_library.md` 复拍。
 
 - Character System 2.0 位于 `addons/character_system`，五份模型配置和两份独立动作配置在 `characters/`。使用 switch_motion 切换动作，自动测量时从 visual.settings 读取本次有效尺寸。角色控制器和剧情状态保留在游戏层，换模通过 switch_profile，演出读取标准挂点，不直接查找导入骨名。试装见 `examples/character_swap.tscn`，回归用 `tests/character_matrix.gd`、`tests/character_system.gd`、`tests/character_standalone.gd` 与 `tests/bridge_ritual.gd`。
 

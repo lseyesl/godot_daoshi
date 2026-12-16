@@ -22,7 +22,7 @@ func solid(center:Vector3,size:Vector3)->CollisionShape3D:
 	shell.add_child(shape)
 	return shape
 
-func build(id:int,w:float,d:float,x:float,meshes:Array):
+func build(id:int,w:float,d:float,x:float,meshes:Array,small_props:=false):
 	name="Dwelling%d"%id
 	lot=id
 	width=w
@@ -38,7 +38,8 @@ func build(id:int,w:float,d:float,x:float,meshes:Array):
 	solid(Vector3(0,2.91,d*.5),Vector3(w,.18,d))
 	rear=solid(Vector3(0,1.5,d-.09),Vector3(w,3.,.18))
 	solid(Vector3(-w*.5+.65,.55,d-.71),Vector3(.77,.82,.91))
-	solid(Vector3(w*.5-.51,.42,d-.83),Vector3(.53,.5,.91))
+	if small_props:solid(Vector3(w*.5-.51,.42,d-.83),Vector3(.53,.5,.91))
+	else:solid(Vector3(w*.5-.76,.55,d-.81),Vector3(.83,.74,.82))
 	for s in [-1,1]:
 		solid(Vector3(s*(w*.5-.09),1.5,d*.5),Vector3(.18,3.,d))
 		var span:float=w*.5-s*x-.61

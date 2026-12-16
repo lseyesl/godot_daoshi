@@ -34,7 +34,7 @@
 - 建筑、屋顶、道路、散布已提供独立编辑器节点，组合示例见 `examples/procedural_courtyard.tscn`，回归见 `tests/procedural_kit.gd`。
 - 道路与散布 2.0 的路口、台阶和避让回归见 `tests/street_kit.gd`。建筑及屋顶 2.0 样板见 `examples/abandoned_inn.tscn`，用 `examples/inn_walk.tscn` 实走，回归见 `tests/inn_kit.gd`。原镇保留现有手工场景与布局。
 - 街屋按原地块编号生成，门窗与瓦顶见 `scenes/parts/joinery/`，地面材质见 `terrain/soil/`。调整街屋、路肩或地形后复测 `tests/street_fit.gd`、`tests/terraces.gd` 和剧情实走，用 `tools/art_validation/streets.gd` 复拍。
-- 室内方案见仓库 `docs/design/building-interiors.md`。门框局部 +Z 进入室内。`addons/building_interiors/house.gd` 负责壳体、门窗及通行，`scripts/dwellings.gd` 负责交互、近距加载和存档，独立内景在 `scenes/interiors/`。1、30 号沿用手工客栈和纸扎铺，3 号为封门铺。移动门窗和室内实例不得静态合批，门前通道要避让院墙与杂物。
+- 室内方案见仓库 `docs/design/building-interiors.md`。门框局部 +Z 进入室内。`addons/building_interiors/house.gd` 负责壳体、门窗及通行，`scripts/dwellings.gd` 负责交互、近距加载和存档，独立内景在 `scenes/interiors/`。1、30 号沿用手工客栈和纸扎铺，3 号为封门铺。44 户默认调查内容在 `scenes/interiors/residents.gd`，优先读取 `residents.tres` 的 edits。使用编辑器「住户与物件」预览、按户修改和导出目录，详见 `addons/resident_catalog/README.md`。改目录后运行 `tests/resident_catalog.gd` 和 `tests/resident_visit.gd`。物件造型见 `keepsakes.gd`。复拍使用 `tools/art_validation/residents.gd` 和 `resident_hud.gd`。保留日夜查阅状态和剧情字幕优先级。移动门窗和室内实例不得静态合批，门前通道要避让院墙与杂物。
 - 改街屋后运行 `godot --headless --fixed-fps 60 --script tests/interiors.gd`，再用 `tools/art_validation/interiors.gd` 检查室内、实际肩后镜头和异常空间。回归要包含两个游戏入口、读档与归门，不能只检查门前触发器。
 - 环境影响插件见 `addons/environment_influence`，客栈样板的材质和苔藓共用影响图，复测用 `tests/environment_influence.gd`。天气插件见 `addons/weather_system`，在 `examples/inn_walk.tscn` 验证雨声、雾、积水和雨后干燥，回归用 `tests/weather_system.gd`。
 - 程序化瀑布见 `addons/procedural_waterfall`，主镇两段瀑布用实际岸石网格查找撞击点，天气联动样板见 `examples/waterfall.tscn`，回归用 `tests/waterfall.gd`。

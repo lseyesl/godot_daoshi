@@ -31,6 +31,12 @@ func run():
 	var system=town.dwellings
 	check(system.homes.size()==45,"street inventory")
 	var peak=0
+	var lines={}
+	var kinds={}
+	var bad={"opened":false,"vented":false,"dark":false,"seen":4}
+	check(not system.valid({2:bad}),"invalid reading mask")
+	bad.seen=1
+	check(not system.valid({3:bad}),"shop rejects unrelated records")
 	check(system.valid({}) and not system.valid({3:{"opened":true}}),"legacy and malformed states")
 	for id in system.homes:
 		var h=system.homes[id]
@@ -80,6 +86,30 @@ func run():
 			await walk_to(h,h.entry,.58)
 			check(not town.request_interaction(label) and h.opened,"door sweep guard")
 		if id!=3:
+			check(h.content.bounce.visible,"indoor bounce %d"%id)
+			var row=h.content.resident
+			kinds[row[0]]=true
+			var key="home/%d/trace"%id
+			check(not town.request_interaction(key),"distant trace %d"%id)
+			await walk_to(h,h.width*.5-1.57,h.depth-.86)
+			for phase in 2:
+				town.clock.hour=14. if phase==0 else 22.
+				check("察看" in town.candidate().hint,"new observation %d %s"%[id,town.candidate().hint])
+				check(town.request_interaction(key),"trace %d %s"%[id,h.to_local(p.global_position)])
+				check(town.captions.entries.get("resident",[]).has(row[2+phase]),"caption %d"%id)
+				check("再看" in town.candidate().hint,"remembered %d"%id)
+				check(not lines.has(row[2+phase]),"duplicate text")
+				lines[row[2+phase]]=true
+			if id==11:
+				town.captions.show("story_test","优先显示剧情",30)
+				check(town.request_interaction(key) and town.captions.label.text=="优先显示剧情","story priority")
+				town.captions.clear("story_test")
+				await settle(365)
+				check(not town.captions.entries.has("resident"),"reading timeout")
+				await walk_to(h,0.,h.depth-1.56)
+				await walk_to(h,-h.width*.5+.78,h.depth-1.55)
+				check(town.request_interaction("home/11/lamp") and not h.content.bounce.visible,"darkness")
+			await walk_to(h,0.,h.depth*.5-.39)
 			await walk_to(h,-h.width*.5+.88,h.depth*.5-.39)
 			check(town.request_interaction("home/%d/window"%id),"window %d %s %s"%[id,town.choose_target(),h.to_local(p.global_position)])
 			await settle(28)
@@ -87,8 +117,12 @@ func run():
 			await walk_to(h,h.entry,1.33)
 		var outside=await walk_to(h,h.entry,-1.21)
 		check(outside.z<-.8 and not p.in_dwelling,"Return %d %s"%[id,outside])
+		if id!=3:check(not h.content.bounce.visible,"no light leak %d"%id)
+		check(not town.captions.entries.has("resident"),"caption cleanup")
 		check(town.request_interaction(label),"Close %d"%id)
 		print("LOT ",id," ",h.global_position,"  ",h.width," x ",h.depth,"   IN ",inside," OUT ",outside)
+	check(lines.size()==88 and kinds.size()==12,"plot and prop coverage")
+	print("Observation texts ",lines.size()," prop sets ",kinds.size())
 	print("Peak resident rooms sampled at 45 entrances ",peak)
 	check(peak<45,"unload distant rooms")
 	check(not system.homes[11].content,"room released")
@@ -145,6 +179,8 @@ func anomaly():
 
 	check(town.load_game(path),"read")
 	await settle(8)
+	for lot in system.homes:
+		if lot!=3:check(town.state.run.houses[lot].get("seen",0)==3,"restored readings %d"%lot)
 	check(h.opened and system.homes[11].vented,"door and window restore")
 	p.reset_at(h.to_global(Vector3(.2,.22,1.7)))
 	await settle(8)

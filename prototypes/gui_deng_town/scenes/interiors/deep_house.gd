@@ -1,3 +1,4 @@
+@tool
 extends Node3D
 ## One long gallery opening into a columned hall. Origin is the rear threshold.
 const Timber=preload("res://scenes/parts/joinery/timber.gd")

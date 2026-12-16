@@ -1,9 +1,13 @@
+@tool
 extends Node3D
 const Timber=preload("res://scenes/parts/joinery/timber.gd")
 const Front=preload("res://scenes/parts/joinery/frontage.gd")
 var lamp:=OmniLight3D.new()
 var flame:MeshInstance3D
 var desk:Vector3
+var trace:Vector3
+var resident:Array=[]
+var bounce:OmniLight3D
 var panel:Node3D
 var slip:MeshInstance3D
 var slide:=0.
@@ -14,7 +18,7 @@ func part(m,parent=self):
 	parent.add_child(mesh)
 	return mesh
 
-func furnish(h):
+func furnish(h,preview_row:Array=[]):
 	var w:float=h.width
 	var d:float=h.depth
 	var m=Timber.new()
@@ -42,7 +46,7 @@ func furnish(h):
 		m.box(Vector3(desk.x,y,d-.25),Vector3(.65,.048,.06),"916336")
 	m.box(Vector3(desk.x,1.86,d-.23),Vector3(.52,1.34,.045),"635644")
 	m.box(Vector3(desk.x,1.86,d-.26),Vector3(.39,1.09,.024),"baa575")
-	Front.rag(m,Vector3(w*.5-.64,2.46,d-.24),.68,1.49,h.lot%2==0)
+	if h.lot==3:Front.rag(m,Vector3(w*.5-.64,2.46,d-.24),.68,1.49,h.lot%2==0)
 	var cup:=desk+Vector3(-.07,.095,.17)
 	m.box(cup,Vector3(.22,.11,.22),"594438")
 	m.box(cup+Vector3.UP*.12,Vector3(.075,.19,.075),"d19963")
@@ -60,13 +64,24 @@ func furnish(h):
 	lamp.light_energy=1.35
 	var props=Front.new(Transform3D.IDENTITY,w,h.lot,0,false,false)
 	props.kit=m
-	for i in 3:
-		var p:=Vector3(w*.5-.51,.19,d-.52-i*.31)
-		if h.lot%3==0:props.jar(p,1.42-i*.26,"70503a")
-		else:
-			m.box(p+Vector3.UP*.22,Vector3(.54,.44,.29),"69412b")
-			m.box(p+Vector3.UP*.46,Vector3(.57,.052,.32),"916339")
-	if h.lot==3:
+	if h.lot!=3:
+		resident=preview_row if not preview_row.is_empty() else preload("res://scenes/interiors/residents.tres").row(h.lot)
+		var furnishing=preload("res://scenes/interiors/keepsakes.gd").new()
+		furnishing.furnish(m,h,props,resident[0])
+		trace=furnishing.origin
+		# A short, shadowless return from the oil lamp. Only the occupied room
+		# uses it, including when the street door and shutter are both closed.
+		bounce=OmniLight3D.new()
+		add_child(bounce)
+		bounce.position=trace+Vector3(-.66,1.62,-.85)
+		bounce.light_cull_mask=1<<16
+		bounce.light_color=Color("ffc38d")
+		bounce.light_energy=.86
+		bounce.omni_range=2.42
+		bounce.hide()
+	else:
+		for i in 3:
+			props.jar(Vector3(w*.5-.51,.19,d-.52-i*.31),1.42-i*.26,"70503a")
 		var paper=Timber.new()
 		var pos:=Vector3(w*.5-.71,1.56,d-.32)
 		paper.box(pos,Vector3(.3,.45,.027),"e1bc79")
@@ -93,10 +108,12 @@ func furnish(h):
 		for y in [.46,2.23]:screen.box(Vector3(0,y,d-.235),Vector3(1.7,.09,.06),"422b22")
 		screen.box(Vector3(0,1.52,d-.226),Vector3(.21,.71,.03),"b4803b")
 		part(screen,panel)
-	part(m)
+	var furniture=part(m)
+	if bounce:furniture.layers |= 1<<16
 	set_process(false)
 
 func illuminate(lit:bool):
+	if bounce and not lit:bounce.hide()
 	lamp.visible=lit
 	flame.visible=lit
 

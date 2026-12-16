@@ -135,6 +135,10 @@ func marker():
 	var id:String=town.target
 	var point:Vector3
 	if town.item_nodes.has(id):point=town.item_nodes[id].global_position
+	elif id.begins_with("home/") and id.ends_with("/trace"):
+		var h=town.dwellings.homes.get(int(id.get_slice("/",1)))
+		if not h or not h.content:return
+		point=h.to_global(h.content.trace+Vector3.UP*1.08)
 	elif id=="token":point=town.exploration.rite.drop
 	elif id=="seal":point=town.innkeeper.global_position+Vector3.UP*1.35
 	elif id in ["hook","ring","dusk"]:

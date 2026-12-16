@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 ## Local frame at front wall on foundation datum. -Z faces the lane.
 const Timber=preload("timber.gd")

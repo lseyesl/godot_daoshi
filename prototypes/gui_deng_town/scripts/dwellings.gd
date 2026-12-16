@@ -1,5 +1,6 @@
 extends RefCounted
 ## Town-specific routing. No reference from the reusable shell back to story state.
+const RECORDS=preload("res://scenes/interiors/residents.tres")
 const ROOM="res://scenes/interiors/room.tscn"
 const HALL="res://scenes/interiors/deep_house.tscn"
 const SHOP=3
@@ -12,6 +13,9 @@ var voice:=AudioStreamPlayer3D.new()
 var rain:=preload("res://addons/weather_system/weather.gd").new()
 var resources:={}
 var waiting:={}
+var reading:=0
+var read_time:=0.
+
 
 func bind(town,buildings):
 	homes=buildings
@@ -57,14 +61,20 @@ func advance(town):
 		if not h.content and resources.has(ROOM):
 			h.content=resources[ROOM].instantiate()
 			h.add_child(h.content)
-			h.content.furnish(h)
+			h.content.furnish(h,RECORDS.row(h.lot))
 			if h.content.slip:h.content.slip.visible=not recorded(town)
 			h.content.illuminate(not town.state.run.get("houses",{}).get(h.lot,{}).get("dark",false))
 		var p:Vector3=h.to_local(at)
 		if current or h.contains(p):inside=h.lot
 		if current:
 			h.rear.disabled=h.content.slide==1.
+		if h.content and h.content.bounce:h.content.bounce.visible=h.content.flame.visible and inside==h.lot
 		if h.content:h.content.lamp.visible=h.content.flame.visible and (inside==h.lot or (h.opened or h.vented) and gap<49.)
+	if reading:
+		read_time-=town.get_physics_process_delta_time()
+		if read_time<=0 or inside!=reading:
+			town.captions.clear("resident")
+			reading=0
 	town.player.in_dwelling=inside!=0
 	rain.target_rain=town.sky.effective_rain
 	rain.covered=inside!=0 or town.regions.inn.contains(at) or town.regions.shop.contains(at) or town.regions.hall.contains(at)
@@ -88,6 +98,12 @@ func offer(town,choice,button):
 		var lamp_dist:=Vector2(p.x-h.content.desk.x,p.z-h.content.desk.z).length()
 		if lamp_dist<1.15 and p.z>h.depth-1.74:
 			choice.offer(prefix+"lamp",button+("熄灯" if h.content.flame.visible else "点灯"),4,lamp_dist)
+		if not h.content.resident.is_empty() and p.z>h.depth-1.68:
+			var distance:=Vector2(p.x-h.content.trace.x,p.z-h.content.trace.z).length()
+			if distance<1.16:
+				var seen=int(town.state.run.get("houses",{}).get(h.lot,{}).get("seen",0))
+				var action="再看" if seen & (2 if town.clock.is_night() else 1) else "察看"
+				choice.offer(prefix+"trace",button+action+h.content.resident[1],5,distance)
 		if h.lot==SHOP and not hall and p.z>h.depth-1.4 and p.x>=.7 and h.content.slip.visible:
 			choice.offer(prefix+"paper",button+"取下九灯纸 · 日间可叩后壁",5)
 		if h.lot==SHOP and not hall and p.z>h.depth-1.4 and absf(p.x)<.7:
@@ -100,7 +116,15 @@ func use(town,id:String)->bool:
 	var h=homes[int(id.get_slice("/",1))]
 	if not h.content:return false
 	var p:Vector3=h.to_local(town.player.global_position)
-	match id.get_slice("/",2):
+	var seen:int=town.state.run.get("houses",{}).get(h.lot,{}).get("seen",0)
+	var action=id.get_slice("/",2)
+	match action:
+		"trace":
+			var night=town.clock.is_night()
+			seen|=2 if night else 1
+			reading=h.lot
+			read_time=6.
+			town.captions.show("resident",h.content.resident[3 if night else 2],12)
 		"door":
 			if h.obstructed(p,town.player.capsule.radius):return false
 			if hall:leave(town)
@@ -122,6 +146,8 @@ func use(town,id:String)->bool:
 	if not town.state.run.has("houses"):town.state.run.houses={}
 	town.state.run.houses[h.lot]={"opened":h.opened,"vented":h.vented,"dark":not h.content.flame.visible}
 	if h.lot==SHOP and not h.content.slip.visible:town.state.run.houses[h.lot].paper=true
+	if seen:town.state.run.houses[h.lot].seen=seen
+	if action=="trace":return true
 	voice.global_position=town.player.global_position+Vector3.UP
 	voice.play()
 	return true
@@ -149,11 +175,14 @@ func valid(data)->bool:
 	for id in data:
 		if not id is int or not homes.has(id):return false
 		var row=data[id]
-		if not row is Dictionary or row.size()!=3+int(row.has("paper")) or not row.get("vented") is bool or (id==SHOP and row.vented) or not row.get("opened") is bool or not row.get("dark") is bool:return false
+		if not row is Dictionary or row.size()!=3+int(row.has("paper"))+int(row.has("seen")) or not row.get("vented") is bool or (id==SHOP and row.vented) or not row.get("opened") is bool or not row.get("dark") is bool:return false
+		if row.has("seen") and (id==SHOP or not row.seen is int or row.seen<1 or row.seen>3):return false
 		if row.has("paper") and (id!=SHOP or not row.paper is bool):return false
 	return true
 
 func restore(town):
+	reading=0
+	town.captions.clear("resident")
 	leave(town)
 	inside=0
 	town.player.in_dwelling=false

@@ -6,6 +6,7 @@ var book:=preload("res://scripts/evidence_book.gd").new()
 var exchange:=preload("res://addons/story_runtime/sequence.gd").new()
 var last_page:="invitation"
 var pending_exchange:=false
+var hook_time:=0.
 var previous_cycle:=0
 var checkpoint:={}
 var encounter:=preload("res://scripts/keeper_encounter.gd").new()
@@ -55,7 +56,7 @@ func candidate() -> Interaction:
 	elif can_wait():
 		choice.offer("dusk",button+"候暮 · 等候鼓声",45)
 	elif choice.selected=="hook" and not quest.ready(found):
-		choice.hint=button+"察看钩下的焦痕"
+		choice.hint=button+("再看桥钩" if state.run.get("scorch",false) else "察看钩下的焦痕")
 	elif choice.selected in ["hook","ring"] and encounter.active:
 		choice.selected=""
 		choice.hint="闻名莫回头" if not encounter.chasing else "绕到墙后，避开掌柜"
@@ -77,7 +78,13 @@ func request_interaction(id:String) -> bool:
 		clock.advance(.002*clock.cycle_seconds/24.)
 		return true
 	if id=="hook" and not quest.ready(found) and choose_target()=="hook":
+		if not state.run.get("scorch",false):
+			soundscape.play_prop(anchors.point("bridge.hook"),AUDIO.LETTER,-8.)
 		state.run.scorch=true
+		last_page="scorch"
+		hook_time=4.5
+		var detail:="纸角的断口，正合灯罩上那道缺。" if found.has("old_lantern") else "钩底粘着半枚朱印……客栈后院，补灯。"
+		captions.show("hook_paper",detail+("　Y 翻阅" if using_gamepad else "　J 翻阅"),20)
 		refresh_journal()
 		return true
 	if id in ["hook","ring"] and encounter.active:return false
@@ -86,8 +93,13 @@ func request_interaction(id:String) -> bool:
 
 func refresh_journal():
 	super.refresh_journal()
-	if not exploration.rite.released() and state.run.get("scorch",false):
-		journal.text+="\n钩下的焦痕朝着河面。谁摘了灯？"
+	if not quest.ready(found) and state.run.get("scorch",false):
+		if not found.has("old_lantern"):
+			journal.text+="\n纸角 · 客栈后院有人补过灯。"
+		elif not found.has("letter"):
+			journal.text+="\n补灯的棚里，纸片还压在杂物下。"
+		elif not found.has("ledger"):
+			journal.text+="\n谁付的灯油钱？回柜台翻翻账簿。"
 	if quest.ready(found) and not clock.is_night() and not exploration.rite.released():
 		journal.text="住一宿\n在客栈门槛或桥灯下候暮"
 
@@ -116,7 +128,13 @@ func on_phase_changed(night:bool):
 	refresh_journal()
 
 func advance_time(delta:float):
+	if hook_time>0.:
+		hook_time-=delta
+		if hook_time<=0. or choose_target()!="hook":
+			hook_time=0.
+			captions.clear("hook_paper")
 	yard.refresh(self)
+	yard.advance(self,delta)
 	tea.update_heat(self)
 	if encounter.active:exploration.cooldown=maxf(exploration.cooldown,.25)
 	encounter.advance(self,delta)
@@ -147,6 +165,9 @@ func advance_time(delta:float):
 			else:captions.show("greeting",line,35)
 
 func reset_reading():
+	hook_time=0.
+	captions.clear("hook_paper")
+	yard.silence(self)
 	encounter.finish(self)
 	previous_cycle=cycle
 	last_page="invitation"

@@ -51,13 +51,32 @@ func action(id:String,wait:=12):
 func cycle(choice:String):
 	var entry:=[]
 	for z in range(102,24,-2):entry.append([town.get_node("Valley").lane(z),z])
-	await walk(entry+PLAN.ROADS[0][2].slice(0,6)+[[.65,-8.5],[-2.8,-8.45]])
-	await action("ledger")
-	await walk([[.65,-8.5],[2,-8.5],[2,-12],[.9,-13.9],[-7.5,-14],[-7.5,-10.4],[-9,-10.4]])
+	var bridge_first:bool=choice=="words" and town.has_method("can_wait")
+	await walk(entry+PLAN.ROADS[0][2].slice(0,6))
+	if bridge_first:
+		await walk([[2,-12],[.9,-13.9],[-4.8,-16],[-2,-19],[2.3,-22.5],[3.7,-22.6]])
+		await action("hook")
+		if not town.state.run.get("scorch",false) or town.ritual_done or not town.found.is_empty():
+			fail("Bridge investigation must not grant quest items")
+		town.book.open(town,town.last_page)
+		if town.book.pages[town.book.index].id!="scorch":fail("Missing hook scrap")
+		town.book.close()
+		await walk([[2.3,-22.5],[-2,-19],[-4.8,-16],[-7.5,-14]])
+	else:
+		await walk([[.65,-8.5],[-2.8,-8.45]])
+		await action("ledger")
+		await walk([[.65,-8.5],[2,-8.5],[2,-12],[.9,-13.9],[-7.5,-14]])
+	await walk([[-7.5,-10.4],[-9,-10.4]])
 	await action("letter")
 	await walk([[-8.24,-10.98]])
 	await action("old_lantern")
-	await walk([[-7.5,-10.4],[-7.5,-14],[-4.8,-16],[-2,-19],[2.3,-22.5],[3.7,-22.6]])
+	if bridge_first:
+		await walk([[-7.5,-10.4],[-7.5,-14],[.9,-13.9],[2,-12],[2,-8.5],[.65,-8.5],[-2.8,-8.45]])
+		await action("ledger")
+		await walk([[.65,-8.5],[2,-8.5],[2,-12],[.9,-13.9]])
+		await walk([[-4.8,-16],[-2,-19],[2.3,-22.5],[3.7,-22.6]])
+	else:
+		await walk([[-7.5,-10.4],[-7.5,-14],[-4.8,-16],[-2,-19],[2.3,-22.5],[3.7,-22.6]])
 	if town.has_method("can_wait"):
 		await action("dusk")
 		if not town.pending_exchange and not town.exchange.active:fail("Missing greeting")

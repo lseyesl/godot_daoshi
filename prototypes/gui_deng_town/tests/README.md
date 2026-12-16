@@ -61,7 +61,7 @@ godot --headless --fixed-fps 60 --script tests/red_walk.gd -- reverse
 - [story_sequence](runtime/story_sequence.gd) — 演出顺序、暂停与取消
 - [story_standalone](runtime/story_standalone.gd) — 独立锚点和重载
 - [story_validation](runtime/story_validation.gd) — 剧情引用与静默模式
-- [story_walk](runtime/story_walk.gd) — 实走序章，传 chapter 走《住一宿》
+- [story_walk](runtime/story_walk.gd) — 实走序章，传 chapter 走《住一宿》两轮，分别从账簿与桥钩开始
 
 ## 单元剧与交互
 

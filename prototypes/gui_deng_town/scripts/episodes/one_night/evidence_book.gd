@@ -22,12 +22,16 @@ func open(town,preferred:String):
 	hud=town.journal.get_parent()
 	var ids=["invitation"]
 	for key in town.chapter.pages:
-		if town.found.has(key):ids.append(key)
+		if town.found.has(key) or (key=="scorch" and town.state.run.get("scorch",false)):ids.append(key)
 	if town.inner.memory!="":ids.append("memory")
 	for id in ids:
 		var page:Dictionary=town.chapter.pages[id].duplicate()
 		page.id=id
 		if id=="memory":page.body=town.cues.line("memory",town.inner.memory)
+		if id=="scorch" and town.found.has("old_lantern"):
+			page.remark=page.get("comparison",page.remark)
+		if id=="old_lantern" and town.state.run.get("heard_hill",false) and town.state.run.get("heard_river",false):
+			page.remark=page.get("comparison",page.remark)
 		pages.append(page)
 	index=maxi(0,ids.find(preferred))
 	hud.hide()

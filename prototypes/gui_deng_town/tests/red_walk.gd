@@ -117,13 +117,23 @@ func branch(id):
 		await face(10,-.4,-.28)
 		await use(10,"lamp")
 		verify(t.bits&1,"darkness")
+		verify("棉絮落了" in t.echo_caption.text,"cotton feedback")
+		await snap("cotton")
 	else:
 		await snap("thread")
 		await walk([point(12,-.92,2.72)])
 		await face(12,-1.57)
 		await use(12,"window")
 		verify(t.bits&2,"wind")
+		verify("窗外没有风" in t.echo_caption.text,"window feedback")
+		if not movie:
+			verify(t.cord.swatch.visible and t.cord.drift>0.,"fabric leaves frame")
+			await wait_frames(48)
+		await snap("window")
 	await wait_frames(95 if movie else 15)
+	if id==12 and not movie:
+		await wait_frames(50)
+		verify(not t.cord.swatch.visible,"fabric gathered")
 	await leave(id)
 
 func run():
@@ -199,11 +209,25 @@ func run():
 		await branch(12)
 		await walk(reverse(SOUTH))
 	verify(t.stage==3 and t.bits==3,"joined")
-	await walk(reverse(LANE))
+	verify("以母寿" not in t.journal.text,"no premature inscription")
+	await walk(reverse(LANE).slice(0,3))
+	verify(t.cord.pulling and t.cord.wound>0. and t.cord.returning.visible,"return knot")
+	await snap("return")
+	if not movie:
+		await wait_frames(70)
+		var resting=t.cord.wound
+		await wait_frames(20)
+		verify(is_equal_approx(resting,t.cord.wound),"knot waits for player")
+	await walk(reverse(LANE).slice(3))
+	verify(not t.cord.returning.visible,"knot reached loom")
 	await enter(22)
 	await trace(22)
 	verify(t.stage==4,"return loom")
-	if captures!="":await wait_frames(178)
+	verify("以母寿" in t.echo_caption.text,"inscription at loom")
+	if not movie:
+		await wait_frames(175)
+		verify("朱印" in t.echo_caption.text and t.cord.folded.is_visible_in_tree(),"seal reveal")
+	elif captures!="":await wait_frames(178)
 	await snap("woven")
 	await wait_frames(70 if movie else 0)
 	await leave(22)
@@ -212,9 +236,12 @@ func run():
 	await trace(9)
 	verify(t.stage==5 and t.cord.wrist.visible,"sleeve")
 	verify(t.loom.global_position.distance_to(p.global_position)<.4,"last sound moves to sleeve")
+	if not movie:
+		verify("送药人" not in t.echo_caption.text,"wrist before caption")
 	await snap("sleeve")
 	await face(9,.95,-.60,55)
 	await wait_frames(112)
+	verify("送药人" in t.echo_caption.text,"delayed ledger line")
 	await snap("end")
 	if captures!="":
 		var guide=InputEventAction.new()

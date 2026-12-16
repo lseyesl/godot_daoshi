@@ -11,9 +11,76 @@ var tie:Node3D
 var cotton:MeshInstance3D
 var swatch:MeshInstance3D
 var receipt:MeshInstance3D
+var folded:MeshInstance3D
+var returning:Node3D
+var returning_line:=Curve3D.new()
+var sections:=[]
+var wound:=0.
+var pulling:=false
+var pull_sound:AudioStreamPlayer3D
+
 var marks:MeshInstance3D
 var houses
 var wrist:Node3D
+var swatch_home:Transform3D
+var drift:=-1.
+var next_section:=0
+
+func reset_effects():
+	drift=-1.
+	if swatch:swatch.transform=swatch_home
+	reset_return()
+
+func animate_swatch(game,age:float):
+	if drift<0.:
+		if swatch.visible:swatch.rotation.x=.04*sin(age*2.3)
+		return
+	drift+=game.get_physics_process_delta_time()
+	if drift>=2.2 or game.dwellings.inside!=12:
+		drift=-1.
+		swatch.hide()
+		swatch.transform=swatch_home
+		return
+	var t=smoothstep(0.,1.55,drift)
+	var start=houses[12].to_global(swatch_home.origin)
+	var hand=game.player.model.socket_transform("right_hand").origin
+	var arc=sin(PI*t)
+	swatch.global_position=start.lerp(hand,t)+Vector3.UP*(.6*arc-.14*t)
+	swatch.rotation=Vector3(.35*arc*sin(8.*drift),-1.3*t,.09+.6*arc)
+	swatch.scale=Vector3.ONE*(1.-.48*t)*(1.-smoothstep(1.85,2.2,drift))
+
+func reset_return():
+	pulling=false
+	wound=0.
+	next_section=0
+	for section in sections:section[0].show()
+	if pull_sound:pull_sound.stop()
+
+# The knot runs a short distance ahead, then waits if the player turns away.
+func reel(game):
+	returning.visible=false
+	if game.stage!=3:
+		if pulling:reset_return()
+		return
+	var pos=game.player.global_position
+	var length=returning_line.get_baked_length()
+	var point=returning_line.sample_baked(wound)
+	if not pulling and pos.distance_to(point)<3. and not game.dwellings.inside:
+		pulling=true
+		returning.global_position=point
+		pull_sound.play()
+	if not pulling:return
+	var near=returning_line.get_closest_offset(pos)
+	var target=minf(near+4.2,length)
+	if wound<target:
+		wound=move_toward(wound,target,game.get_physics_process_delta_time()*4.6)
+	while next_section<sections.size() and sections[next_section][1]<=wound:
+		sections[next_section][0].hide()
+		next_section+=1
+	returning.visible=wound<length
+	returning.global_position=returning_line.sample_baked(wound)+Vector3.UP*(.21+.04*sin(wound*4.))
+	returning.rotation.y=atan2(pos.x-returning.position.x,pos.z-returning.position.z)
+
 
 func pigment(m,color,energy):
 	m.albedo_color=Color(color)
@@ -78,7 +145,27 @@ func path(points:Array,ground:bool):
 				pos.z+=.058*sin(pos.x*2.4)
 			line.append(pos)
 	line.append(points[-1])
-	street.append(rope(line,.022,self,silk))
+	if street.is_empty():
+		street.append(rope(line,.022,self,silk))
+		return
+	var span=Node3D.new()
+	add_child(span)
+	if street.size()==1:
+		line.reverse()
+		for pt in line:returning_line.add_point(pt)
+		for i in range(0,line.size()-1,4):
+			var last=mini(i+4,line.size()-1)
+			var strand=rope(line.slice(i,last+1),.022,span,silk)
+			sections.append([strand,returning_line.get_closest_offset(line[last])])
+	else:
+		# Leave a break between the two houses, with matching tied ends.
+		var mid=line.size()>>1
+		rope(line.slice(0,mid-8),.022,span,silk)
+		rope(line.slice(mid+9),.022,span,silk)
+		for pt in [line[mid-9],line[mid+9]]:
+			var end=knot(span,pt,.92)
+			end.rotation.x=PI*.5
+	street.append(span)
 
 func outside(id):
 	var h=houses[id]
@@ -98,12 +185,23 @@ func clues(id,h,base):
 	match id:
 		9:
 			# A torn bill on the floor crossed by the strand.
-			prop.box(Vector3.ZERO,Vector3(.32,.008,.39),"d6bc82")
+			prop.box(Vector3.ZERO,Vector3(.47,.008,.59),"efdca3")
+			# Broken ink strokes in vertical columns, with uneven prescription lengths.
 			for i in 5:
-				prop.box(Vector3(.045*i-.08,.006,-.052),Vector3(.011,.004,.12+.022*(i%3)),"49372c")
-			prop.box(Vector3(.095,.008,.102),Vector3(.055,.004,.055),"962823")
-			receipt=evidence(h,Vector3(h.entry-.16,.201,1.96),prop)
-			receipt.rotation.y=-.34
+				for j in [4,3,5,3,2][i]:
+					var x=.069*i-.141+.006*sin(i*7.+j)
+					var z=-.202+.063*j
+					prop.box(Vector3(x,.006,z),Vector3(.012,.004,.046),"49372c")
+					prop.box(Vector3(x,.007,z-.012),Vector3(.038,.004,.009),"49372c")
+					prop.box(Vector3(x+.007,.007,z+.009),Vector3(.026,.004,.009),"604531")
+			prop.box(Vector3(-.15,.009,.165),Vector3(.065,.004,.064),"962823")
+			# A red half seal broken by the lower edge, repeated on the loom.
+			for i in 12:
+				var angle=PI*(i+.5)/12.
+				prop.box(Vector3(.06+.111*cos(angle),.009,.293-.111*sin(angle)),Vector3(.032,.004,.032),"a61912")
+			prop.box(Vector3(.06,.01,.261),Vector3(.029,.005,.068),"a61912")
+			receipt=evidence(h,Vector3(h.entry-.23,.209,3.04),prop)
+			receipt.rotation.y=-.27
 		10:
 			for i in 4:
 				prop.box(Vector3(i*.023-.035,.012*(i%2),0),Vector3(.041,.076,.09),"eedcbc",i*.36)
@@ -119,6 +217,7 @@ func clues(id,h,base):
 				prop.box(center+Vector3(sign_x*.054,.02,0),Vector3(.025,.061,.009),"854637",-.66*sign_x)
 			swatch=evidence(h,base+Vector3(0,1.51,.056),prop)
 			swatch.rotation.z=.09
+			swatch_home=swatch.transform
 		22:
 			for i in 4:
 				prop.box(Vector3(.014*i-.024,.07-.023*i,.032*i-.06),Vector3(.011,.16,.018),"673532",.05)
@@ -154,6 +253,11 @@ func build(game):
 			cloth.mesh=m.finish()
 			h.add_child(cloth)
 			cloth.position=base+Vector3(0,1.84,.071)
+			folded=MeshInstance3D.new()
+			folded.mesh=receipt.mesh
+			cloth.add_child(folded)
+			folded.rotation.x=-PI*.5
+			folded.position=Vector3(0,-.33,-.031)
 		if id==12:
 			tie=knot(h,Vector3(-h.width*.5+.17,1.58,h.depth*.5),1.04)
 		if id==10:
@@ -161,6 +265,10 @@ func build(game):
 	path([outside(9),Vector3(-23.33,3.44,-8.22),Vector3(-25.6,4.02,-8.55),Vector3(-28,5.1,-9),outside(22)],true)
 	path([outside(22),Vector3(-28,5.1,-9),Vector3(-29.05,5.5,-3.5),Vector3(-30,6.03,1),Vector3(-26.65,5.17,3.4),Vector3(-23,3.24,6),Vector3(-21.94,3.,7.88),outside(10)],true)
 	path([outside(10),Vector3(-21.94,3.,7.88),Vector3(-21.2,2.92,5.47),Vector3(-17.1,2.04,4.2),Vector3(-13,1.02,3),Vector3(-12.83,1.02,6.67),outside(12)],true)
+	returning=knot(self,Vector3.ZERO,1.42)
+	returning.hide()
+	pull_sound=game.AUDIO.emitter(returning,"ReturningBell",Vector3.ZERO,10.,2.)
+	pull_sound.stream=game.Tones.cue("bell")
 	wrist=Node3D.new()
 	add_child(wrist)
 	knot(wrist,Vector3(0,.09,0),.86)
@@ -173,18 +281,19 @@ func display(stage:int,bits:int):
 		if (id==10 and bits&1) or (id==12 and bits&2):ends[id][1].hide()
 	street[0].visible=stage>=1 and stage<5
 	street[1].visible=stage in [2,3]
-	street[2].visible=stage in [2,3]
+	street[2].visible=stage==2 or (stage==3 and not pulling)
 	receipt.visible=stage<4
 	cotton.visible=not bits&1
-	swatch.visible=not bits&2
+	swatch.visible=drift>=0. or not bits&2
 	tie.visible=stage==2 and not bits&2
 	if bits&1:ends[10][-1].hide()
 	cloth.visible=stage>=4
 	wrist.visible=stage==5
 
 func animate(game,age:float,working:bool):
+	reel(game)
 	marks.visible=game.saw and not is_instance_valid(game.echo) and not houses[22].vented
-	if swatch.visible:swatch.rotation.x=.04*sin(age*2.3)
+	animate_swatch(game,age)
 	needle.position.x=houses[22].width*.5-.76+(.16*sin(age*6.7) if working else 0.)
 	if cloth.visible:
 		stitch=move_toward(stitch,1.,game.get_physics_process_delta_time()*.36)

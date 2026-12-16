@@ -26,8 +26,26 @@ var bell:AudioStreamPlayer3D
 var last_room:=0
 var line_time:=0.
 var beat:=0.
+var reveal_delay:=0.
+var reveal_room:=0
+var reveal_text:=""
+
 var lights={}
 var eye_height:float
+
+func after_reveal(room:int,seconds:float,text:String):
+	reveal_room=room
+	reveal_delay=seconds
+	reveal_text=text
+
+func update_reveal(delta:float):
+	if reveal_delay<=0.:return
+	if dwellings.inside!=reveal_room:
+		reveal_delay=0.
+		return
+	reveal_delay-=delta
+	if reveal_delay<=0.:say(reveal_text)
+
 
 func prepare():
 	episodes.configure([])
@@ -76,7 +94,8 @@ func refresh_journal():
 	if bits&1:lines.append("灯一灭，铃舌里的棉絮就落下了。")
 	if touched&2 and not bits&2:lines.append("布样上的小手印，像是在推窗。")
 	if bits&2:lines.append("风把半幅襁褓吹了下来。")
-	if stage>=3:lines.append("两端合缝。针脚里绣着「以母寿，续儿命」。")
+	if stage==3:lines.append("两截线恰能接上。织架上还缺最后一针。")
+	if stage>=4:lines.append("针脚里绣着「以母寿，续儿命」。")
 	if stage>=4:lines.append("襁褓里包的，竟是我进门时踩过的药方。")
 	if stage>=5:lines.append("账上新添了一行：送药人，沈照。")
 	journal.text="\n".join(lines)
@@ -112,12 +131,13 @@ func request_interaction(id:String)->bool:
 					say("桃儿高热，赊药一包。押物：长命缕。")
 				elif stage==4:
 					stage=5
-					say("账上新添了一行：送药人，沈照。")
+					captions.clear("thread")
+					after_reveal(9,1.4,"账上新添了一行：送药人，沈照。")
 					loom.position=loom.get_parent().to_local(player.global_position)
 					loom.play()
 					beat=3.5
-				elif stage==5:say("这线……是从我袖子里出来的。")
-				else:say("这一头拴着药屉。另一头呢？")
+				elif stage==5 and reveal_delay<=0.:say("这线……是从我袖子里出来的。")
+				elif stage!=5:say("这一头拴着药屉。另一头呢？")
 			22:
 				if stage==1:
 					if not clock.is_night():clock.advance((18.02-clock.hour)*clock.cycle_seconds/24.)
@@ -129,10 +149,13 @@ func request_interaction(id:String)->bool:
 					loom.position=Vector3(h.width*.5-.76,1.34,h.depth-.81)
 					loom.play()
 					beat=3.5
-					say("襁褓里包的，竟是我进门时踩过的药方。")
+					say("针脚里绣着一行字……以母寿，续儿命。")
+					after_reveal(22,3.25,"这半枚朱印……是我进门时踩过的药方。")
 				elif stage==2:
 					if not saw and clock.is_night():show_woman()
 					say("梭子还在发热。")
+				elif stage==4:
+					if reveal_delay<=0.:say("半枚朱印。那张药方怎么会在这里？")
 				else:say("织架上只剩一处空针。")
 			10:
 				touched|=1
@@ -147,11 +170,11 @@ func request_interaction(id:String)->bool:
 			say("棉絮落了。铃里藏着半截红线。")
 		if action in ["trace","window"] and lot==12 and touched&2 and not bits&2 and h.vented:
 			bits|=2
+			cord.drift=0.
 			wind_at(h)
 			say("窗外没有风。半幅襁褓却飘到了手上。")
 		if bits==3:
 			stage=3
-			say("接起来，刚好补上织架绣的字：以母寿，续儿命。")
 	if lot==22 and action=="window":dismiss()
 	if id=="home/22/trace" and stage==2 and is_instance_valid(echo):knock.play()
 	refresh_journal()
@@ -242,6 +265,15 @@ func _physics_process(delta:float):
 	if not cord.wrist:cord.build(self)
 	time+=delta
 	advance_window(delta)
+	update_reveal(delta)
+	# Leave the lower frame clear for the wrist and drawer.
+	var final_frame=stage==5 and dwellings.inside==9
+	var edge=0. if final_frame else 1.
+	if echo_caption.anchor_top!=edge:
+		echo_caption.anchor_top=edge
+		echo_caption.anchor_bottom=edge
+		echo_caption.offset_top=64 if final_frame else -205
+		echo_caption.offset_bottom=127 if final_frame else -142
 	if line_time>0.:
 		line_time-=delta
 		if line_time<=0:captions.clear("thread")
@@ -281,6 +313,8 @@ func load_game(path:String)->bool:
 	knock.stop()
 	bell.stop()
 	beat=0.
+	reveal_delay=0.
+	cord.reset_effects()
 	line_time=0.
 	captions.clear("thread")
 	stage=data[0]

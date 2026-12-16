@@ -19,6 +19,6 @@ Godot 4.7.2 编辑器插件。复制 addons/art_validation 并在项目设置启
 
 ## 接入其他工程
 
-默认使用插件自带 capture.gd，机位为名称唯一的 Camera3D，名字须为合法标识符。主场景根节点实现 set_validation_hour(hour) 和 validation_geometry(checks)。在第二个方法里登记实际采样，参考配套样板 examples/art_review.gd。编辑器中填写 Front Side 可复测样板。把 East 向上移动 0.2 米，或横向移至西侧方块上再运行验收，可验证错误定位。
+默认使用插件自带 capture.gd，机位为名称唯一的 Camera3D，名字须为合法标识符。主场景根节点实现 set_validation_hour(hour) 和 validation_geometry(checks)。在第二个方法里登记实际采样，参考配套样板 examples/validation/art_review.gd。主工程使用主镇复拍脚本，独立拍摄 Front 和 Side 请按[示例索引](../../examples/README.md)操作。把 East 向上移动 0.2 米，或横向移至西侧方块上再运行验收，可验证错误定位。
 
 自定义项目可在 project.godot 的 [art_validation] 下配置 views 和 capture_script。适配脚本继承 SceneTree，参数依次为输出目录、机位列表、day-night 或 four-times、可选 profile、最后是 review=基准目录（留空表示生成基准）。实现须写出 views.json 并调用 report.gd 的 finish，未通过时以非零退出。截图必须在图形环境运行，自动化几何和报告测试可用 headless。

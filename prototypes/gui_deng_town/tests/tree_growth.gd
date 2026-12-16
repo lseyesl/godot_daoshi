@@ -1,7 +1,7 @@
 extends SceneTree
 const Plant = preload("res://addons/procedural_trees/tree.gd")
 const Growth = preload("res://addons/procedural_trees/growth.gd")
-const Study = preload("res://examples/tree_growth.gd")
+const Study = preload("res://examples/vegetation/tree_growth.gd")
 var failures := 0
 var checks := 0
 
@@ -190,7 +190,7 @@ func run():
 	for k in 4:await species(k,baseline)
 	check(intersects(Vector3(-1,0,0),Vector3(1,0,0),Vector3(0,1,0),Vector3(.001,.02,.02)),"thin plane")
 	for id in ["courtyard","bank","cliff","avenue"]:
-		var demo = load("res://examples/tree_"+id+".tscn").instantiate()
+		var demo = load("res://examples/vegetation/tree_"+id+".tscn").instantiate()
 		root.add_child(demo)
 		var t = demo.plant
 		demo.configure(false)

@@ -56,5 +56,5 @@ godot --resolution 1600x1000 --audio-driver Dummy --fixed-fps 30 --script tools/
 ## 文件
 
 - addons/material_library/ 内含编辑器、预设资源、材质工厂、绑定节点、预览、着色器、图鉴和离线资源。material-library-1.0.zip 为独立发布包。
-- examples/material_gallery.tscn、material_courtyard.tscn、material_courtyard.gd、material_rain_boundary.gd 为工程样板。project-samples.zip 包含这些文件、测试和拍摄工具，需配合主工程的现有插件与独立包。
+- examples/materials/material_gallery.tscn、material_courtyard.tscn、material_courtyard.gd、material_rain_boundary.gd 为工程样板。project-samples.zip 包含这些文件、测试和拍摄工具，需配合主工程的现有插件与独立包。
 - tests/material_library*.gd 与 tools/art_validation/material_*.gd 用于回归及拍摄。project.godot、工程 README.md 和仓库 AGENTS.md 分别更新注册、使用入口和插件边界。完整变更路径见 files.txt。

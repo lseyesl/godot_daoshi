@@ -1,5 +1,7 @@
 # 《归灯镇》技术美术设计与执行顺序
 
+[工程示例索引](../../../prototypes/gui_deng_town/examples/README.md) 收录建筑、植被、材质、环境、声音、角色和验收场景。复拍客栈使用 `examples/architecture/abandoned_inn.tscn`，实走使用 `examples/architecture/inn_walk.tscn`。
+
 本文件整理自技术美术评审。规划覆盖全镇，先在归灯客栈验证。第 01～16 节是全镇目标。客栈样板的实测结果、复验命令与未达标项见第 17～26 节，全镇复测与交付边界见第 27 节。美术图板和场景尺度参见同目录 README.md。
 
 ## 01　诊断与方向

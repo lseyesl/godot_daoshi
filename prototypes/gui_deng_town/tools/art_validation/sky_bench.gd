@@ -19,7 +19,7 @@ func run():
 	sky.hour=12.
 	if mode>0:
 		sky.set("quality",mini(2,mode))
-		if mode==3:load("res://examples/sky_maps/setup.gd").install(sky)
+		if mode==3:load("res://examples/environment/day_night/sky_maps/setup.gd").install(sky)
 	root.add_child(sky)
 	camera=Camera3D.new()
 	root.add_child(camera)

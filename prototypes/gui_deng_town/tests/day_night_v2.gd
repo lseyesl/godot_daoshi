@@ -1,6 +1,6 @@
 extends SceneTree
 const SkyNode=preload("res://addons/day_night/sky.gd")
-const Maps=preload("res://examples/sky_maps/setup.gd")
+const Maps=preload("res://examples/environment/day_night/sky_maps/setup.gd")
 var failures:=0
 class InputWeather extends Node:
 	var wind:=Vector2.ZERO

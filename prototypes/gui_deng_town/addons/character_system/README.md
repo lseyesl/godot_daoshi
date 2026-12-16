@@ -38,7 +38,7 @@ if report.errors.is_empty() and visual.switch_profile(next_profile):
 
 ## 试装和回归
 
-独立试装工程 CharacterStudio2.zip 可直接解压导入。主工程可 F6 打开 examples/character_swap.tscn。左右选角色，上下选动作，M 或手柄 Y 切换动作库，空格暂停或继续，拖拽转身。试装台的跳跃只播放骨骼动作，不模拟玩家离地轨迹。四名鬼魂的行走、跑动和跳跃用于检验重定向，原镇显形仍用原有演出。
+独立试装工程 CharacterStudio2.zip 可直接解压导入。主工程可 F6 打开 examples/characters/character_swap.tscn。左右选角色，上下选动作，M 或手柄 Y 切换动作库，空格暂停或继续，拖拽转身。试装台的跳跃只播放骨骼动作，不模拟玩家离地轨迹。四名鬼魂的行走、跑动和跳跃用于检验重定向，原镇显形仍用原有演出。
 
 在主工程目录执行以下命令。
 

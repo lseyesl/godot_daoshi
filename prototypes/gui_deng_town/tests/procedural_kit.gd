@@ -1,6 +1,6 @@
 extends SceneTree
 
-const EXAMPLE = preload("res://examples/procedural_courtyard.tscn")
+const EXAMPLE = preload("res://examples/architecture/procedural_courtyard.tscn")
 var failed := false
 
 func _initialize():

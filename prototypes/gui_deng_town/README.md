@@ -1,13 +1,15 @@
 # 《归灯镇》序章 · 小镇模块原型
 
+[示例索引](examples/README.md) · 按用途查找 14 个场景、操作和复拍入口。
+
 用 Godot 4.7.2 导入这个目录的 project.godot，按 F6 运行已打开的场景，或按 F5 运行项目。首次导入需要处理沈照的 GLB 贴图。
 
 - F1 或手柄 Start 打开「行路手记」，暂停游戏并查看当前目标和操作。再次按原键、Esc 或手柄 B 返回。阅读信物时请先收起信物。左上角目标更新后显示约 8 秒，靠近可交互对象时显示菱形标记和按键。追逐中红色提示会先说明避险方法，出现「贴符定身」时才可贴符。
 - 键鼠可用 WASD 移动，按住 Shift 跑，Space 跳，鼠标控制右肩镜头，方向键左右转灯，E 调查、挂灯和摇铃，R 重置，Esc 释放鼠标。
 - 手柄可用左摇杆移动，右摇杆控制镜头。按住 LB 跑，A 跳，十字键左右转灯，X 调查、挂灯和摇铃，View 重置。PlayStation 手柄对应 L1、×、□、Share 或 Create。游戏按最近使用的设备切换按键提示，手柄提示使用 Xbox 键名。
-- [材质库 1.0](addons/material_library/README.md) 在编辑器底部。F6 运行 `examples/material_gallery.tscn` 查看图鉴，`examples/material_courtyard.tscn` 查看双区院落。院落内 R 切雨、A 切老化、M 看影响图、N 切昼夜。见[验收记录](tools/art_validation/material_library.md)。
+- [材质库 1.0](addons/material_library/README.md) 在编辑器底部。F6 运行 `examples/materials/material_gallery.tscn` 查看图鉴，`examples/materials/material_courtyard.tscn` 查看双区院落。院落内 R 切雨、A 切老化、M 看影响图、N 切昼夜。见[验收记录](tools/art_validation/material_library.md)。
 - 从主街进入客栈取账簿，沿客栈南侧窄巷进后院，在杂物棚找到字条和旧灯笼，再到桥头挂灯。也可从客栈后门进后院、越过石桥探路。
-- 四个新增插件可在项目设置的插件页管理。打开 `examples/procedural_courtyard.tscn` 按 F6 查看独立组合示例，选中 House、Roof、Lane、Scatter 修改参数。各插件目录内的 README 说明尺寸、碰撞及限制。执行 `godot --headless --script tests/procedural_kit.gd` 复测。
+- 四个新增插件可在项目设置的插件页管理。打开 `examples/architecture/procedural_courtyard.tscn` 按 F6 查看独立组合示例，选中 House、Roof、Lane、Scatter 修改参数。各插件目录内的 README 说明尺寸、碰撞及限制。执行 `godot --headless --script tests/procedural_kit.gd` 复测。
 - 原始模块存放在 scenes/town.tscn。正式布局由 scenes/inn_quarter.tscn 和 scripts/old_streets.gd 组成，在 scenes/parts 中按文件名选择独立模块并放入场景。对路、墙和梁柱等主体优先使用 0.25 m 网格吸附。建筑标准为 3 m 开间、1.5 m 半开间、3 m 楼层。每块墙的 +X 沿跨度由左到右，+Y 向上，+Z 朝外。临街民居、铺面和客栈都引用该模块库。
 - 仅在替换整套 Blender 导出时，使用随包提供的 town-kit.glb、town-recipe.json 和 scripts/assemble.gd 执行下方命令重建 parts 和 town 场景。通过 Godot 编辑器改过的生成场景应另存。
 
@@ -115,7 +117,7 @@ godot --headless --path . --script scripts/assemble_east_bank.gd
 
 ## 建筑与屋顶 2.0 样板
 
-打开 `examples/abandoned_inn.tscn` 编辑双层废弃客栈。使用 `examples/inn_walk.tscn` 按 F6 实走，进入正门沿右墙上楼，Q 换肩，R 回街口，Esc 释放鼠标，单击重新捕获。样板与主线地图独立。默认主工程 F5 仍进入归灯镇。
+打开 `examples/architecture/abandoned_inn.tscn` 编辑双层废弃客栈。使用 `examples/architecture/inn_walk.tscn` 按 F6 实走，进入正门沿右墙上楼，Q 换肩，R 回街口，Esc 释放鼠标，单击重新捕获。样板与主线地图独立。默认主工程 F5 仍进入归灯镇。
 
 ```sh
 godot --headless --fixed-fps 60 --script tests/inn_kit.gd
@@ -126,7 +128,7 @@ godot --resolution 1280x800 --script tools/art_validation/inn_kit.gd -- /tmp/inn
 
 ## 道路与散布 2.0
 
-客栈外增加同层交叉口、渠岸、石阶和平台。F6 运行 examples/inn_walk.tscn，从门口向外到路口，朝世界 +X 登阶，沿 -X 到渠边。编辑 examples/abandoned_inn.tscn 的 Street、Lane、Canal 和 Inn，观察同级散布节点留出净空。道路参考第 3 物理层地面，跨层道路请关闭 join_paths。
+客栈外增加同层交叉口、渠岸、石阶和平台。F6 运行 examples/architecture/inn_walk.tscn，从门口向外到路口，朝世界 +X 登阶，沿 -X 到渠边。编辑 examples/architecture/abandoned_inn.tscn 的 Street、Lane、Canal 和 Inn，观察同级散布节点留出净空。道路参考第 3 物理层地面，跨层道路请关闭 join_paths。
 
 ```sh
 godot --headless --fixed-fps 60 --script tests/street_kit.gd
@@ -135,7 +137,7 @@ godot --resolution 1280x800 --script tools/art_validation/street_kit.gd -- /tmp/
 
 ## 环境影响 1.0
 
-在 examples/abandoned_inn.tscn 选择 Influence，调整 Rain、Bank Reach 和 View，移动子节点改变积水或遮雨位置。材质和苔藓共享影响图，参考 addons/environment_influence/README.md。旧镇保留原有区域参数，复用排水沟栅格化函数。
+在 examples/architecture/abandoned_inn.tscn 选择 Influence，调整 Rain、Bank Reach 和 View，移动子节点改变积水或遮雨位置。材质和苔藓共享影响图，参考 addons/environment_influence/README.md。旧镇保留原有区域参数，复用排水沟栅格化函数。
 
 ```sh
 godot --headless --fixed-fps 60 --script tests/environment_influence.gd
@@ -144,7 +146,7 @@ godot --resolution 1280x800 --script tools/art_validation/influence.gd -- /tmp/f
 
 ## 天气样板 1.0
 
-运行 examples/inn_walk.tscn，按数字键 1、2、3 或手柄十字键左、下、右选择停雨、小雨、大雨。默认雨势从零逐渐升至 0.66。进屋听屋檐雨声，去水渠看雨纹，在门外停雨观察积水逐渐消退。样板设置全量润湿 14 秒、干燥 38 秒。主镇默认天气保持原状。详见 addons/weather_system/README.md。
+运行 examples/architecture/inn_walk.tscn，按数字键 1、2、3 或手柄十字键左、下、右选择停雨、小雨、大雨。默认雨势从零逐渐升至 0.66。进屋听屋檐雨声，去水渠看雨纹，在门外停雨观察积水逐渐消退。样板设置全量润湿 14 秒、干燥 38 秒。主镇默认天气保持原状。详见 addons/weather_system/README.md。
 
 ```sh
 godot --headless --fixed-fps 60 --script tests/weather_system.gd
@@ -158,7 +160,7 @@ godot --resolution 896x560 --script tools/art_validation/weather.gd -- /tmp/rain
 
 ## 程序化瀑布 1.0
 
-旧寺上瀑、下瀑沿用溪流控制点和昼夜调色，水帘由 addons/procedural_waterfall 生成。岸石生成后重新计算撞击点。主镇保留原天气，独立样板使用 Weather System 1.1 展示雨势变化。运行 examples/waterfall.tscn，按 1、2、3 或手柄 X、Y、B 切换雨量，空格或手柄 A 看撞岩近景。参数限制见 addons/procedural_waterfall/README.md。
+旧寺上瀑、下瀑沿用溪流控制点和昼夜调色，水帘由 addons/procedural_waterfall 生成。岸石生成后重新计算撞击点。主镇保留原天气，独立样板使用 Weather System 1.1 展示雨势变化。运行 examples/environment/waterfall/waterfall.tscn，按 1、2、3 或手柄 X、Y、B 切换雨量，空格或手柄 A 看撞岩近景。参数限制见 addons/procedural_waterfall/README.md。
 
 ```sh
 godot --headless --fixed-fps 60 --script tests/waterfall.gd
@@ -175,7 +177,7 @@ godot --fixed-fps 8 --resolution 896x560 --script tools/art_validation/waterfall
 
 主镇沿用 TownClock 的六点晨钟、十八点暮鼓。DayNightSky 接收时刻与山地权重，统一生成天空、太阳、月亮、环境光、方向光和雾，随后由 lighting_director 应用区域与轮回色调。主镇保留默认天气。
 
-运行 examples/day_night.tscn，数字键 1～4 或手柄十字键左、上、右、下切换时段，R 或 Y 切换雨势，空格或 A 切换速度。F 冻结相位，T 停时，H 切换 HDRI，M 切月相，L 预览闪电，C 切档。主镇默认标准程序化，保留颜色环境光。见[插件说明](addons/day_night/README.md)及[验收和复拍](tools/art_validation/sky_v2.md)。
+运行 examples/environment/day_night/day_night.tscn，数字键 1～4 或手柄十字键左、上、右、下切换时段，R 或 Y 切换雨势，空格或 A 切换速度。F 冻结相位，T 停时，H 切换 HDRI，M 切月相，L 预览闪电，C 切档。主镇默认标准程序化，保留颜色环境光。见[插件说明](addons/day_night/README.md)及[验收和复拍](tools/art_validation/sky_v2.md)。
 
 ```sh
 godot --headless --fixed-fps 60 --script tests/day_night.gd
@@ -191,12 +193,12 @@ godot --fixed-fps 8 --resolution 896x560 --script tools/art_validation/day_night
 
 主镇使用 AmbientMixer。按角色脚底上方 1.4 米判断房间和音源距离，鸟鸣与虫鸣跟随 TownClock 的白天和黑夜平滑切换。客栈、纸扎铺和大殿共享室内底声，河流、溪水、竹林风与两段瀑布保留空间定位。钟鼓、亡魂、脚步、交互声和内院回声保持独立。
 
-运行 examples/ambient_audio.tscn 自动试听，左右移动，确认键切换昼夜，取消键恢复自动。编辑器配置见 addons/ambient_audio/README.md。录制前创建输出目录。
+运行 examples/audio/ambient_audio.tscn 自动试听，左右移动，确认键切换昼夜，取消键恢复自动。编辑器配置见 addons/ambient_audio/README.md。录制前创建输出目录。
 
 ```sh
 godot --headless --fixed-fps 60 --script tests/ambient_audio.gd
 godot --headless --fixed-fps 60 --script tests/art_validation.gd
-godot --fixed-fps 12 --write-movie /tmp/ambient/walk.png res://examples/ambient_audio.tscn -- --record-walk
+godot --fixed-fps 12 --write-movie /tmp/ambient/walk.png res://examples/audio/ambient_audio.tscn -- --record-walk
 ```
 
 ## 技术美术验收 1.0
@@ -234,7 +236,7 @@ godot --fixed-fps 10 --write-movie /tmp/bridge-movie/bridge.png --script tools/a
 
 ## 角色换模
 
-F6 打开 [角色试装台](examples/character_swap.tscn)，左右选择沈照、掌柜、船工、女匠或守殿人，上下切换动作，M 或手柄 Y 切换原版与短步动作库，空格暂停，鼠标拖动转身。角色配置位于 `characters/`，详见 [Character System 2.0](addons/character_system/README.md)。运行时调用 `player.switch_profile(profile, motion)` 或 `player.switch_motion(motion)`，四名人形鬼魂通过 `visual.switch_profile(profile)` 换模。角色外观选择不写入跨进程存档。
+F6 打开 [角色试装台](examples/characters/character_swap.tscn)，左右选择沈照、掌柜、船工、女匠或守殿人，上下切换动作，M 或手柄 Y 切换原版与短步动作库，空格暂停，鼠标拖动转身。角色配置位于 `characters/`，详见 [Character System 2.0](addons/character_system/README.md)。运行时调用 `player.switch_profile(profile, motion)` 或 `player.switch_motion(motion)`，四名人形鬼魂通过 `visual.switch_profile(profile)` 换模。角色外观选择不写入跨进程存档。
 
 ## 剧情运行时
 

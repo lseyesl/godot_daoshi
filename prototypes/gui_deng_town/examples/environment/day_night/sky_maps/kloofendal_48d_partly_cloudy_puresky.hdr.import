@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nbweouo1rhb5"
-path="res://.godot/imported/qwantani_dusk_1_puresky.hdr-9115393c70d54d5301e6bdd8b77251b7.ctex"
+uid="uid://bckxpu4ihnx52"
+path="res://.godot/imported/kloofendal_48d_partly_cloudy_puresky.hdr-6ae35ec6d8be62bec7ae89bcd6e91cc0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://examples/sky_maps/qwantani_dusk_1_puresky.hdr"
-dest_files=["res://.godot/imported/qwantani_dusk_1_puresky.hdr-9115393c70d54d5301e6bdd8b77251b7.ctex"]
+source_file="res://examples/environment/day_night/sky_maps/kloofendal_48d_partly_cloudy_puresky.hdr"
+dest_files=["res://.godot/imported/kloofendal_48d_partly_cloudy_puresky.hdr-6ae35ec6d8be62bec7ae89bcd6e91cc0.ctex"]
 
 [params]
 

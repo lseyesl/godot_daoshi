@@ -19,7 +19,7 @@ func run():
 	scene.clock.hour=17.5
 	for mode in ["compat","standard","hybrid"]:
 		sky.quality=0 if mode=="compat" else 2
-		if mode=="hybrid":preload("res://examples/sky_maps/setup.gd").install(sky)
+		if mode=="hybrid":preload("res://examples/environment/day_night/sky_maps/setup.gd").install(sky)
 		scene.update_hillside_lighting()
 		for i in 4:await RenderingServer.frame_post_draw
 		print(mode," ",cam.global_transform," ",sky.atmosphere.tonemap_exposure)

@@ -66,7 +66,7 @@ Area Size 控制局部 XZ 矩形，Density 为每 100 平方米的采样次数�
 
 ### 工程样板与复拍
 
-F6 运行 examples/tree_courtyard.tscn、tree_bank.tscn、tree_cliff.tscn、tree_avenue.tscn。样板运行时搭建。空格比较开关，D 调试，R 重建，Tab 循环附加状态。院墙切换单墙和移除，河岸切换左侧湿源与反向人工引导，山崖旋转全组再移去下坡地面，银杏朝道路偏生再解除净空。样板使用工程已有的环境图和风材质，单独安装插件无需这两个模块。
+F6 运行 [树木庭院](../../examples/vegetation/tree_courtyard.tscn)、[树木水岸](../../examples/vegetation/tree_bank.tscn)、[树木崖壁](../../examples/vegetation/tree_cliff.tscn)、[树木街道](../../examples/vegetation/tree_avenue.tscn)。样板运行时搭建。空格比较开关，D 调试，R 重建，Tab 循环附加状态。院墙切换单墙和移除，河岸切换左侧湿源与反向人工引导，山崖旋转全组再移去下坡地面，银杏朝道路偏生再解除净空。样板使用工程已有的环境图和风材质，单独安装插件无需这两个模块。
 
 ```sh
 godot --headless --import

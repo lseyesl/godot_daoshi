@@ -4,7 +4,7 @@ func _initialize():
 	call_deferred("run")
 
 func run():
-	var scene = preload("res://examples/inn_walk.tscn").instantiate()
+	var scene = preload("res://examples/architecture/inn_walk.tscn").instantiate()
 	root.add_child(scene)
 	await create_timer(0.75).timeout
 	var controller = scene.get_node("Weather")

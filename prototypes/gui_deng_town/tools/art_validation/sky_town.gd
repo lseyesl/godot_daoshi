@@ -30,7 +30,7 @@ func run():
 			scene.clock.hour=h
 			scene.set_apparitions_night(scene.clock.is_night())
 			for mode in ([version,"hybrid"] if version!="old" and key in ["bridge","quay"] else [version]):
-				if mode=="hybrid":load("res://examples/sky_maps/setup.gd").install(sky)
+				if mode=="hybrid":load("res://examples/environment/day_night/sky_maps/setup.gd").install(sky)
 				elif version!="old":sky.hdri_enabled=false
 				scene.update_hillside_lighting()
 				for i in 4:await RenderingServer.frame_post_draw

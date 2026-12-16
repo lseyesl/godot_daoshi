@@ -13,4 +13,4 @@
 - waterfalls 填入 ProceduralWaterfall 的节点路径数组。天气节点就绪时收集目标，逐帧传递当前雨势，退出时重置为晴天水量。可留空。
 - 上述路径在场景启动时读取。天气强度可从脚本直接设置，例如 `$Weather.target_rain = 0.75`。自动回放时先 set_process(false)，再按固定小步长调用 advance(delta)。
 
-完整演示见 examples/inn_walk.tscn。数字键 1、2、3 或手柄方向键左、下、右分别设置停雨、小雨、大雨。
+完整演示见 [客栈漫游](../../examples/architecture/inn_walk.tscn)。数字键 1、2、3 或手柄方向键左、下、右分别设置停雨、小雨、大雨。

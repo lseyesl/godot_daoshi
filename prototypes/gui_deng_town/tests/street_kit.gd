@@ -46,7 +46,7 @@ func audit_layout(scene):
 		print(id," ",total)
 
 func run():
-	var scene = preload("res://examples/abandoned_inn.tscn").instantiate()
+	var scene = preload("res://examples/architecture/abandoned_inn.tscn").instantiate()
 	root.add_child(scene)
 	await settle()
 	audit_layout(scene)

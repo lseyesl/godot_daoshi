@@ -11,7 +11,7 @@ func check(ok: bool, label: String):
 		push_error(label)
 
 func run():
-	var scene = preload("res://examples/abandoned_inn.tscn").instantiate()
+	var scene = preload("res://examples/architecture/abandoned_inn.tscn").instantiate()
 	root.add_child(scene)
 	var inn = scene.get_node("Inn")
 	var roof = inn.get_node("Roof")

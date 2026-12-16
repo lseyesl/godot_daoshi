@@ -1,13 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://examples/material_courtyard.gd" id="0"]
+[ext_resource type="Script" path="res://examples/materials/material_courtyard.gd" id="0"]
 [ext_resource type="Script" path="res://addons/procedural_buildings/building.gd" id="1"]
 [ext_resource type="Script" path="res://addons/procedural_roofs/roof.gd" id="2"]
 [ext_resource type="Script" path="res://addons/procedural_paths/path.gd" id="3"]
 [ext_resource type="Script" path="res://addons/environment_influence/field.gd" id="4"]
 [ext_resource type="Script" path="res://addons/environment_influence/patch.gd" id="5"]
 [ext_resource type="Script" path="res://addons/weather_system/weather.gd" id="6"]
-[ext_resource type="Script" path="res://examples/material_rain_boundary.gd" id="7"]
+[ext_resource type="Script" path="res://examples/materials/material_rain_boundary.gd" id="7"]
 [sub_resource type="Curve3D" id="drive"]
 resource_local_to_scene = true
 _data = {"tilts": PackedFloat32Array(0,0), "points": PackedVector3Array(0,0,0,0,0,0,0,0,-0.5,0,0,0,0,0,0,0,0,9)}

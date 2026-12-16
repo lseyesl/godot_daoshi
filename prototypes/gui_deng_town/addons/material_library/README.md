@@ -11,7 +11,7 @@
 
 ## 雨后石板路
 
-在主工程打开 `examples/material_courtyard.tscn`。选 West/Drive 的 stone 槽，选石板路、世界投影、2.65 米，选择跟随 West/Field 并应用。East/Drive 同样操作但跟随 East/Field。保持相邻段旋转、偏移和米数一致。山石默认 1.85 米。屋面 tiles 使用局部投影的青灰瓦，墙体 plaster 可用灰泥墙或剥落灰墙。
+在主工程打开 `examples/materials/material_courtyard.tscn`。选 West/Drive 的 stone 槽，选石板路、世界投影、2.65 米，选择跟随 West/Field 并应用。East/Drive 同样操作但跟随 East/Field。保持相邻段旋转、偏移和米数一致。山石默认 1.85 米。屋面 tiles 使用局部投影的青灰瓦，墙体 plaster 可用灰泥墙或剥落灰墙。
 
 按 F6 运行院落。R 切换西院降雨，约 3 秒浸润，停雨后约 12 秒干燥。M 循环西院正常、湿润、适生、接触、暴露和积水。N 切夜景。A 演示西院老化和还原，会临时重设西院样板槽。启动仅填充空槽，演示不写回场景。编辑器里的雨中和雨后只是独立模拟，石材选平面查看积水。
 

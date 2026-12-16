@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://examples/ambient_audio.gd" id="1"]
+[ext_resource type="Script" path="res://examples/audio/ambient_audio.gd" id="1"]
 [ext_resource type="Script" path="res://addons/ambient_audio/mixer.gd" id="2"]
 [ext_resource type="Script" path="res://addons/ambient_audio/zone.gd" id="3"]
 [ext_resource type="AudioStream" path="res://assets/foley/birds.ogg" id="4"]

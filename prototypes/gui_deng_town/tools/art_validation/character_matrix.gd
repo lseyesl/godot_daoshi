@@ -1,7 +1,7 @@
 extends SceneTree
 func _initialize():call_deferred("run")
 func run():
-	var stage = preload("res://examples/character_swap.tscn").instantiate()
+	var stage = preload("res://examples/characters/character_swap.tscn").instantiate()
 	root.add_child(stage)
 	var folder = OS.get_cmdline_user_args()[0]
 	DirAccess.make_dir_recursive_absolute(folder)

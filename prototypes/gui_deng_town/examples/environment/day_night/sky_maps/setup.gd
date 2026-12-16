@@ -2,7 +2,7 @@ extends RefCounted
 const Slot=preload("res://addons/day_night/panorama.gd")
 static func slot(id:String,h:float,ev:float):
 	var result=Slot.new()
-	result.path="res://examples/sky_maps/"+id+"_puresky.hdr"
+	result.path="res://examples/environment/day_night/sky_maps/"+id+"_puresky.hdr"
 	result.time=h
 	result.ev=ev
 	return result

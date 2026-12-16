@@ -12,7 +12,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
-	var scene = preload("res://examples/art_review.tscn").instantiate()
+	var scene = preload("res://examples/validation/art_review.tscn").instantiate()
 	root.add_child(scene)
 	var good := Geometry.new()
 	scene.validation_geometry(good)

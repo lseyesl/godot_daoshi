@@ -17,7 +17,7 @@ func run():
 	folder = OS.get_cmdline_user_args()[0]
 	DirAccess.make_dir_recursive_absolute(folder)
 	for id in ["courtyard","bank","cliff","avenue"]:
-		scene = load("res://examples/tree_"+id+".tscn").instantiate()
+		scene = load("res://examples/vegetation/tree_"+id+".tscn").instantiate()
 		root.add_child(scene)
 		for i in 3:await physics_frame
 		scene.configure(false)

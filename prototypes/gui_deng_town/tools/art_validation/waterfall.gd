@@ -9,7 +9,7 @@ func run():
 		quit(1)
 		return
 	DirAccess.make_dir_recursive_absolute(args[0])
-	var scene = preload("res://examples/waterfall.tscn").instantiate()
+	var scene = preload("res://examples/environment/waterfall/waterfall.tscn").instantiate()
 	root.add_child(scene)
 	var weather = scene.get_node("Weather")
 	var falls = scene.get_node("Falls")

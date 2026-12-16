@@ -4,7 +4,7 @@ func _initialize():
 	call_deferred("run")
 
 func run():
-	var scene = preload("res://examples/abandoned_inn.tscn").instantiate()
+	var scene = preload("res://examples/architecture/abandoned_inn.tscn").instantiate()
 	root.add_child(scene)
 	var cam = scene.get_node("Camera")
 	var folder = OS.get_cmdline_user_args()[0]

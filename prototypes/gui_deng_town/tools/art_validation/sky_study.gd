@@ -28,7 +28,7 @@ func shot(name:String,h:float,wet:=0.):
 func run():
 	folder=OS.get_cmdline_user_args()[0]
 	root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
-	scene=load("res://examples/day_night.tscn").instantiate()
+	scene=load("res://examples/environment/day_night/day_night.tscn").instantiate()
 	root.add_child(scene)
 	sky=scene.get_node("Sky")
 	camera=scene.get_node("Camera")

@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://examples/day_night.gd" id="1"]
+[ext_resource type="Script" path="res://examples/environment/day_night/day_night.gd" id="1"]
 [ext_resource type="Script" path="res://addons/day_night/sky.gd" id="2"]
 [ext_resource type="Script" path="res://addons/weather_system/weather.gd" id="3"]
 [ext_resource type="Script" path="res://addons/river_water/river.gd" id="4"]

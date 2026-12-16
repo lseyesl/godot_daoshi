@@ -1,6 +1,6 @@
 extends SceneTree
 
-const SCENE = preload("res://examples/abandoned_inn.tscn")
+const SCENE = preload("res://examples/architecture/abandoned_inn.tscn")
 var failed := false
 
 func _initialize():

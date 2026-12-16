@@ -3,7 +3,7 @@ const ROCK := preload("res://addons/procedural_rocks/rock.gd")
 
 func _ready() -> void:
 	super()
-	preload("res://examples/sky_maps/setup.gd").install($Sky)
+	preload("res://examples/environment/day_night/sky_maps/setup.gd").install($Sky)
 	$Sky.hdri_enabled=false
 	$River.curve = Curve3D.new()
 	$River.curve.add_point(Vector3(0,0,110))

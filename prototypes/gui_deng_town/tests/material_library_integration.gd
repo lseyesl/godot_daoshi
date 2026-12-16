@@ -15,7 +15,7 @@ func rendered(node,mat):
 
 func _initialize():call_deferred("run")
 func run():
-	var t=preload("res://examples/material_courtyard.tscn").instantiate()
+	var t=preload("res://examples/materials/material_courtyard.tscn").instantiate()
 	root.add_child(t)
 	var west=t.get_node("West")
 	var east=t.get_node("East")

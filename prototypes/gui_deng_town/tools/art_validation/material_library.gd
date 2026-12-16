@@ -1,6 +1,6 @@
 extends SceneTree
 const Report=preload("res://addons/art_validation/report.gd")
-const Court=preload("res://examples/material_courtyard.tscn")
+const Court=preload("res://examples/materials/material_courtyard.tscn")
 var folder:String
 var t
 var stats:={}
@@ -109,7 +109,7 @@ func run():
 	Report.write(folder.path_join("metrics.json"),JSON.stringify(stats,"  "))
 	t.free()
 	await frames()
-	var gallery=load("res://examples/material_gallery.tscn").instantiate()
+	var gallery=load("res://examples/materials/material_gallery.tscn").instantiate()
 	root.add_child(gallery)
 	await shot("gallery")
 	gallery.free()

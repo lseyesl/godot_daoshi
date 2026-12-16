@@ -19,7 +19,7 @@ P0 和 P1 都属于 2.0 开发范围。先验收 P0，再逐项引入 P1。主�
 - 使用 Godot 4.7.2、GDScript 和 Compatibility。沿用 addons/day_night/、DayNightSky 节点、sky.gd、sky.gdshader 和现有导出属性。提供 1.0 兼容预设，旧场景无需迁移即可恢复原画面。新样板明确选用 2.0 预设。
 - 保留 autonomous、hour、cycle_seconds、apply_at(hour, highland, valley, ridge)、daylight(hour)、atmosphere 和 key。主镇由 TownClock 唯一计时，脚本 scripts/town.gd 先调用天空更新，再由 addons/lighting_director/director.gd 应用区域调色。设置环境基准值后再叠加局部效果，避免逐帧累积。
 - 保持 06:00～07:12 渐亮、16:48～18:00 渐暗的原有 daylight 曲线。云层、月相、闪电和 HDRI 只改变画面，不能改变游戏判定、触发晨钟或重置轮回。日月共用原有投影方向光，每个世界仅有一个有效 WorldEnvironment。
-- 保留 examples/day_night.tscn 的键鼠与手柄操作。插件独立安装不依赖原镇、天气、河流、Terrain3D、网络或脚本全局单例。额外 HDRI 示例资源随样板单独管理。
+- 保留 examples/environment/day_night/day_night.tscn 的键鼠与手柄操作。插件独立安装不依赖原镇、天气、河流、Terrain3D、网络或脚本全局单例。额外 HDRI 示例资源随样板单独管理。
 
 ## 3. P0 核心功能
 

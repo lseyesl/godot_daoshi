@@ -10,7 +10,7 @@ func run():
 		return
 	var folder = args[0]
 	DirAccess.make_dir_recursive_absolute(folder)
-	var scene = preload("res://examples/inn_walk.tscn").instantiate()
+	var scene = preload("res://examples/architecture/inn_walk.tscn").instantiate()
 	scene.capture_mouse = false
 	root.add_child(scene)
 	var player = scene.get_node("Player")

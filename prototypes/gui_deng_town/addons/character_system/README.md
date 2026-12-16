@@ -9,7 +9,10 @@
 3. Bone Map 使用 Godot SkeletonProfileHumanoid 的标准槽位。未指定时自动识别标准名、Pelvis、UpperArm.L、upper_arm.L、forearm.L、thigh.L 等。其他命名用 BoneMap 明确映射。Sockets 的键是剧情使用的挂点名，值是标准槽位。Socket Offsets 在目标骨局部空间调整挂点。
 4. Actions 将小写动作名映射到 AnimationPlayer 中的片段。可直接使用内置动画。外部 Library 为默认库，原始默认库在 native/ 下保留。跨骨架使用时同时指定 Source Scene 和必要的 Source Map。源骨架应唯一，两套骨架使用一致的坐标轴。不同角色的旋转键通过两套骨架的静置姿势换算，位置按头脚距离缩放。跨骨架只转换单骨位置和旋转轨道，不转移事件、缩放、表情、道具或根节点移动。被舍弃的轨道出现在 warnings。
 5. 将必需动作、挂点填进 Required Actions 和 Required Sockets。点击 Validate and rebuild 检查并重建。配置资源可共享，调整单个实例前使用“设为唯一”或 duplicate(true)。候选不合格时保留原对象，先检查 report.errors 和 report.warnings。首次失败不创建外观。
-6. 默认关闭 Plant Feet。按需开启并设置地面层、脚踝高度、关节弯曲方向和权重。双段 IK 要求上臂、前臂、手或大腿、小腿、脚保持祖先关系，中间可以有辅助骨。脚部针对静态地面射线，不修正骨盆、台阶边缘或任意身材的穿衣问题。强制开启可能改变原步态。
+6. 新配置默认关闭 Plant Feet，归灯镇五个角色已开启。将 Floor Mask 设为地面碰撞层，默认第 1 层。双段 IK 要求上臂、前臂、手或大腿、小腿、脚保持祖先关系，中间可以有辅助骨。运行时可在 visual.metrics 的 left_sole 和 right_sole 查看脚跟、脚尖、踝高、腿长和样本数。缺少可用鞋底权重时用 Ankle Height 估算。
+   - 物理帧探测脚下静态地面，过滤法线 Y 小于 0.7 或距角色基准高度超过 28 厘米的命中。每脚沿足长探测四处，按坡面和台阶调整踝部、膝盖和骨盆。脚底预留约 4 毫米。走跑时按动作资源 contacts 和 stance 短暂锁定支撑脚，替换动作时需同步校准这两个字段。
+   - 骨骼修正在混合后临时生效，可在 modification_processed 信号内采样。仅用于待机、走、跑，保留跳跃和出场动作。角色根节点和碰撞体仍由控制器驱动。无命中时按角色基准平面回退。移动平台、横向窄棱和独立布料需要另行验证。
+   - 在项目目录执行 `godot --headless --fixed-fps 60 --script tests/ground_contact.gd` 检查鞋底及低位衣摆。追加 `-- baseline` 可测关闭接地修正的平地基线。
 
 ## 每个模型的步态
 
@@ -72,3 +75,9 @@ else:
 - CharacterMotionProfile 的 library、source_scene、source_map 指定动作来源，clips 覆盖逻辑动作名映射。rates 是倍率，blends 是过渡秒数，loops 控制循环，fallback 配置可选动作回退。required_actions 仍须直接存在。walk/run 的 speed 为米每秒，stride 为米每周期，后者优先。scale_by_legs 按腿长与 reference_leg 的比值调整。contacts 为左右脚接触相位，stance 为支撑期长度。脚步信号由玩家发出。takeoff、landing 是跳跃归一化时刻，impulse 为起跳速度。
 - root_motion 提取步态 Root 骨从首帧到末帧的水平前进曲线，优先于 stride。要求首末都有位置键且净水平位移非零。只在副本上去除水平位移。玩家按输入方向用 pace 和 move_and_slide 消费距离。面向由控制器负责，不支持带转身的二维路径、节点根轨或垂直根位移驱动跳跃。独立使用插件时需自行实现移动与碰撞。
 - A 库是沈照原有原地动作，B 库通过 `godot --headless --script tools/build_short_steps.gd` 从女匠静置姿势离线烘焙。试装工程展示视觉切换。带物理、音效及桥边交互的测试在主工程执行。
+
+## 袖口避让
+
+宽袖或腰间有挂件的模型可以在 CharacterProfile 的 Sleeve Clearance 分别设置 Walk Clearance 和 Run Clearance，单位为度。X 控制大臂向身体两侧展开。Y 控制前臂，走路时向外展开，跑步时向外转。先小幅调整大臂，再用前臂给袖口留出空间。两项默认为零。
+
+修正在动作重定向和个体步态变化之后，加载时写入当前模型的走跑片段副本。共享源动画、腿部轨道和步点保持原样。替换整套 Motion 时不套用默认库的修正。该方式依赖预先校准，不能自动避开运行时新增的物品。

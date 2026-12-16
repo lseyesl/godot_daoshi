@@ -45,3 +45,9 @@ const Motion = preload("motion.gd")
 ## Stable per-model arm swing and shoulder timing. Zero preserves the authored gait.
 @export var gait_seed := 0
 @export var align_arms := true
+
+@export_group("Sleeve clearance")
+## Upper arm abduction and forearm spread in degrees for the default walk.
+@export var walk_clearance := Vector2.ZERO
+## Upper arm abduction and outward forearm yaw in degrees for the default run.
+@export var run_clearance := Vector2.ZERO

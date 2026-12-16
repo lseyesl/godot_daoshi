@@ -124,7 +124,7 @@ func switch_profile(value: Profile, override_motion: Motion = null) -> bool:
 	_feet = null
 	if active.plant_feet and not Engine.is_editor_hint():
 		_feet = Feet.new()
-		_feet.visual = self
+		_feet.setup(self)
 		skeleton.add_child(_feet)
 	set_physics_process(_feet!=null)
 	for key in _attachments.keys():
@@ -250,21 +250,7 @@ func look_at_target(world:Vector3,weight:=1.) -> bool:
 
 func _physics_process(_delta):
 	if not _feet:return
-	_feet.targets.clear()
-	if current=="jump":return
-	for side in ["left","right"]:
-		if motion.contacts.has(current) and motion.stance.has(current) and animation.current_animation_length>0.:
-			var phase := animation.current_animation_position/animation.current_animation_length
-			var contact:float = motion.contacts[current][0 if side=="left" else 1]
-			if fposmod(phase-contact,1.)>=motion.stance[current]:continue
-		var key: String = side+"_foot"
-		if socket_index(key)<0:continue
-		var foot := socket_transform(key).origin
-		var query := PhysicsRayQueryParameters3D.create(foot+Vector3.UP*.32,foot-Vector3.UP*.5,active.floor_mask)
-		if get_parent() is CollisionObject3D:query.exclude = [get_parent().get_rid()]
-		var hit := get_world_3d().direct_space_state.intersect_ray(query)
-		if not hit.is_empty() and foot.y-hit.position.y<settings.ankle_height+.12:
-			_feet.targets[side] = hit.position+Vector3.UP*settings.ankle_height
+	_feet.sample()
 
 func switch_motion(next:Motion) -> bool:
 	return switch_profile(active,next)

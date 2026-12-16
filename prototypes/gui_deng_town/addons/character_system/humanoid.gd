@@ -175,7 +175,8 @@ static func prepare(p, report: Dictionary) -> Dictionary:
 			player.remove_animation_library("")
 			if not player.has_animation_library("native"):player.add_animation_library("native",native)
 		player.add_animation_library("",library)
-	if p.motion or p.gait_seed != 0 or not p.pose_adjustments.is_empty():
+	var fitted:bool = not p.motion and (p.walk_clearance != Vector2.ZERO or p.run_clearance != Vector2.ZERO)
+	if p.motion or fitted or p.gait_seed != 0 or not p.pose_adjustments.is_empty():
 		var libraries := {}
 		var changed := {}
 		var extracted := {}
@@ -183,12 +184,16 @@ static func prepare(p, report: Dictionary) -> Dictionary:
 			var key:String = p.actions[action]
 			if not player.has_animation(key):continue
 			var gait:bool = action in ["walk","run"]
+			var clearance := Vector2.ZERO
+			if fitted and gait:
+				clearance = p.walk_clearance if action == "walk" else p.run_clearance
 			var vary:bool = gait and p.gait_seed != 0
-			if vary:
+			if vary or clearance != Vector2.ZERO:
 				for alias in p.actions:
 					if alias not in ["walk", "run"] and p.actions[alias] == key:
 						vary = false
-			if not vary and not p.motion and p.pose_adjustments.is_empty():continue
+						clearance = Vector2.ZERO
+			if not vary and clearance == Vector2.ZERO and not p.motion and p.pose_adjustments.is_empty():continue
 			var extract:bool = p.motion and p.motion.root_motion and gait
 			var loop:int = player.get_animation(key).loop_mode
 			if p.motion and p.motion.loops.has(action):
@@ -219,6 +224,8 @@ static func prepare(p, report: Dictionary) -> Dictionary:
 				var correction := Quaternion.from_euler(p.pose_adjustments[role]*(PI/180.))
 				for j in clip.track_get_key_count(track):
 					clip.track_set_key_value(track,j,(clip.track_get_key_value(track,j)*correction).normalized())
+			if clearance != Vector2.ZERO:
+				fit_sleeves(clip, rig, map, base.get_path_to(rig), clearance, action == "run")
 			var slot := player.find_animation_library(player.get_animation(key))
 			if not libraries.has(slot):libraries[slot] = player.get_animation_library(slot).duplicate()
 			var local:AnimationLibrary = libraries[slot]
@@ -320,3 +327,29 @@ static func vary_gait(clip: Animation, source: Animation, map: BoneMap, seed_val
 			var other := source.rotation_track_interpolate(track, fposmod(t + 0.5, 1.0) * clip.length)
 			# Half the difference between opposite strides isolates swing from rest orientation.
 			clip.track_set_key_value(track, j, q.slerp(other, -0.5 * gain).normalized())
+
+# Bake once on the private clip, in skeleton space. Keep bone lengths, roll,
+# key times and lower-body tracks intact even with different bind axes.
+static func fit_sleeves(clip:Animation, rig:Skeleton3D, map:BoneMap, path:NodePath, degrees:Vector2, running:bool):
+	var tracks := {}
+	for i in rig.get_bone_count():
+		tracks[i] = clip.find_track(NodePath("%s:%s" % [path,rig.get_bone_name(i)]), Animation.TYPE_ROTATION_3D)
+	for side in ["Left", "Right"]:
+		for joint in ["UpperArm", "LowerArm"]:
+			var bone := rig.find_bone(map.get_skeleton_bone_name(side + joint))
+			if bone < 0 or tracks[bone] < 0:continue
+			var axis := Vector3.UP if running and joint == "LowerArm" else Vector3.BACK
+			var angle := degrees.x if joint == "UpperArm" else degrees.y
+			var spread := Quaternion(axis, deg_to_rad(angle if side == "Left" else -angle))
+			var track:int = tracks[bone]
+			for j in clip.track_get_key_count(track):
+				var time := clip.track_get_key_time(track,j)
+				var parent := rig.get_bone_parent(bone)
+				var basis := Quaternion.IDENTITY
+				while parent >= 0:
+					var idx:int = tracks[parent]
+					var q := clip.rotation_track_interpolate(idx,time) if idx >= 0 else rig.get_bone_rest(parent).basis.get_rotation_quaternion()
+					basis = q * basis
+					parent = rig.get_bone_parent(parent)
+				var local:Quaternion = clip.track_get_key_value(track,j)
+				clip.track_set_key_value(track,j,(basis.inverse()*spread*basis*local).normalized())

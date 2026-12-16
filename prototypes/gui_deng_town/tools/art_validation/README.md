@@ -1,0 +1,82 @@
+# 技术美术复拍索引
+
+从 [工程根目录](../../README.md) 运行，使用图形显示，先导入资源。下表链接指向实现。旧路径如 `tools/art_validation/capture.gd` 仍然可用，编辑器沿用原入口。示例入口见[场景索引](../../examples/README.md)。
+
+## 如何复拍
+
+默认在 `--` 后传一个预先建好的绝对输出目录，通常输出 PNG。表中注明了额外参数和例外。常规检查建议 1280×800、固定 60 FPS。前后对比应使用相同引擎、渲染器、分辨率、时段和机位，分开保存每次的输出。
+
+```bash
+out=$(mktemp -d)
+mkdir -p "$out/base" "$out/after"
+godot --fixed-fps 60 --resolution 1280x800 --script tools/art_validation/capture.gd -- "$out/base" bridge day-night review=
+godot --fixed-fps 60 --resolution 1280x800 --script tools/art_validation/town/capture.gd -- "$out/after" bridge day-night "review=$out/base"
+python3 tools/art_validation/compare.py "$out/base" "$out/after" "$out/diff"
+```
+
+[compare.py](compare.py) 比较两组相同机位并生成差图和 metrics.md。[audit.py](audit.py) 依次接收 Compatibility、Forward+ 和输出目录，检查指定十机位四时段矩阵。两者需要 Pillow。
+
+## 主镇与路线
+
+- [capture](town/capture.gd) — 主镇定点与几何报告。目录后接机位名、day-night 或 four-times，可加 profile。review= 留空生成新基准，等号后传基准目录执行验收
+- [route](town/route.gd) — 固定路线回放与 views.json，仅传输出目录
+
+## 建筑与室内
+
+- [influence](architecture/influence.gd) — 客栈环境影响图
+- [inn_kit](architecture/inn_kit.gd) — 客栈屋顶和室内机位
+- [interiors](architecture/interiors.gd) — 住宅内外与通行
+- [residents](architecture/residents.gd) — 住宅陈设与住户痕迹
+- [roof_catalog](architecture/roof_catalog.gd) — 屋顶类型对照
+- [street_kit](architecture/street_kit.gd) — 客栈街口和石阶
+- [streets](architecture/streets.gd) — 主镇街道，追加版本标签，如 new
+
+## 角色与动作
+
+- [character](characters/character.gd) — 角色外观与姿势
+- [character_matrix](characters/character_matrix.gd) — 角色与动作组合
+- [character_stage](characters/character_stage.gd) — 试装台角色和动作
+
+## 天空、天气与水体
+
+- [day_night](environment/day_night.gd) — 独立昼夜样板，可追加 movie 导出序列
+- [fog_study](environment/fog_study.gd) — 局部雾独立样板
+- [local_fog](environment/local_fog.gd) — 镇内雾气，追加 old 或 new
+- [sky_bench](environment/sky_bench.gd) — 天空性能采样，追加模式 0–3，3 启用 HDRI。输出 PNG 与 JSON
+- [sky_bridge](environment/sky_bridge.gd) — 桥边三种天空配置
+- [sky_study](environment/sky_study.gd) — 天空与河面联动，固定 960×600，含 study.json
+- [sky_town](environment/sky_town.gd) — 主镇多时段，追加 old 或 new，new 包含 HDRI 对照
+- [town_moisture](environment/town_moisture.gd) — 镇内湿润效果
+- [waterfall](environment/waterfall.gd) — 瀑布和撞岩，可追加 movie
+- [weather](environment/weather.gd) — 客栈天气与积水，可追加 movie
+
+## 材质
+
+- [material_controls](materials/material_controls.gd) — 参数响应测试，固定 384×384，不传目录，检查控制台和退出码
+- [material_library](materials/material_library.gd) — 材质图鉴、双院干湿与指标，固定 1600×1000
+- [material_thumbnails](materials/material_thumbnails.gd) — 图鉴及缩略图，使用 1600×1000。会写入工程 addons/material_library/thumbnails，只在需要更新插件资源时运行
+
+## 剧情与界面
+
+- [bell_replay](story/bell_replay.gd) — 夜访与钟声演出
+- [bridge_replay](story/bridge_replay.gd) — 桥头仪式，可追加 movie
+- [court_replay](story/court_replay.gd) — 庭院回声录像，不传目录。使用下方录像命令
+- [encounter](story/encounter.gd) — 掌柜遭遇
+- [interaction_hud](story/interaction_hud.gd) — 交互提示
+- [one_night](story/one_night.gd) — 《住一宿》
+- [resident_catalog](story/resident_catalog.gd) — 住户目录面板
+- [resident_hud](story/resident_hud.gd) — 住户阅读提示
+
+## 植被
+
+- [town_trees](vegetation/town_trees.gd) — 主镇树木，追加版本标签，如 new
+- [tree_growth](vegetation/tree_growth.gd) — 四棵样树约束、调试、风动与贴根
+- [tree_portraits](vegetation/tree_portraits.gd) — 树种轮廓和枝叶细节
+
+## 录像与专题说明
+
+```bash
+godot --resolution 800x500 --fixed-fps 12 --write-movie /tmp/court.avi --script tools/art_validation/story/court_replay.gd
+```
+
+更多细节见[局部雾](local_fog.md)、[材质库](material_library.md)和[天空](sky_v2.md)。现有脚本的原 UID 跟随分类实现，顶层同名脚本只负责兼容旧路径。新增工具直接归类，在本页注明参数、分辨率及写入范围。工具间继承或预加载直接指向分类实现。

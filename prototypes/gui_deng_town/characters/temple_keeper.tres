@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://addons/character_system/profile.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/spirits/temple-keeper.glb" id="2"]
-[ext_resource type="AnimationLibrary" path="res://assets/shen-zhao-locomotion-library.res" id="3"]
+[ext_resource type="AnimationLibrary" path="res://assets/shen-zhao-male-actions.res" id="3"]
 [ext_resource type="PackedScene" path="res://assets/shen-zhao.glb" id="4"]
 
 [resource]
@@ -12,6 +12,7 @@ model_scale = 1.61
 matte_textures = true
 offset = Vector3(0,0.807,0)
 library = ExtResource("3")
+gait_seed = 4151
 source_scene = ExtResource("4")
 actions = Dictionary[String, String]({"idle":"Jump", "walk":"Walk", "run":"Run", "jump":"Jump", "appear": "native/Animation"})
 freeze_idle = true

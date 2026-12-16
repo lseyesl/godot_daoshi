@@ -175,7 +175,7 @@ static func prepare(p, report: Dictionary) -> Dictionary:
 			player.remove_animation_library("")
 			if not player.has_animation_library("native"):player.add_animation_library("native",native)
 		player.add_animation_library("",library)
-	if p.motion or not p.pose_adjustments.is_empty():
+	if p.motion or p.gait_seed != 0 or not p.pose_adjustments.is_empty():
 		var libraries := {}
 		var changed := {}
 		var extracted := {}
@@ -183,6 +183,12 @@ static func prepare(p, report: Dictionary) -> Dictionary:
 			var key:String = p.actions[action]
 			if not player.has_animation(key):continue
 			var gait:bool = action in ["walk","run"]
+			var vary:bool = gait and p.gait_seed != 0
+			if vary:
+				for alias in p.actions:
+					if alias not in ["walk", "run"] and p.actions[alias] == key:
+						vary = false
+			if not vary and not p.motion and p.pose_adjustments.is_empty():continue
 			var extract:bool = p.motion and p.motion.root_motion and gait
 			var loop:int = player.get_animation(key).loop_mode
 			if p.motion and p.motion.loops.has(action):
@@ -193,6 +199,8 @@ static func prepare(p, report: Dictionary) -> Dictionary:
 				continue
 			var clip := player.get_animation(key).duplicate() as Animation
 			clip.loop_mode = loop
+			if vary:
+				vary_gait(clip, player.get_animation(key), map, p.gait_seed)
 			if extract:
 				var curve := p.motion.extract(clip,map.get_skeleton_bone_name("Root"),metrics.skeleton_scale) as PackedVector2Array
 				if curve.is_empty():errors.append("Missing travelling Root track "+key)
@@ -283,3 +291,32 @@ static func fold_rotation(original:Animation,clip:Animation,src:Skeleton3D,i:int
 			times[t] = (clip.rotation_track_interpolate(idx,t)*before*original.rotation_track_interpolate(track,t)*after).normalized()
 		for t in times:clip.track_insert_key(idx,t,times[t])
 		return
+
+# Sample the immutable clip. Use one set of coefficients on both sides and
+# across gaits, so swapping actions does not change the character's bearing.
+static func vary_gait(clip: Animation, source: Animation, map: BoneMap, seed_value: int) -> void:
+	if clip.length <= 0.0 or clip.loop_mode != Animation.LOOP_LINEAR:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var amplitude := rng.randf_range(-0.09, 0.09)
+	var lag := rng.randf_range(-0.025, 0.025)
+	var twist := rng.randf_range(-0.12, 0.12)
+	for track in clip.get_track_count():
+		if clip.track_get_type(track) != Animation.TYPE_ROTATION_3D:
+			continue
+		var path := clip.track_get_path(track)
+		if path.get_subname_count() != 1 or clip.track_get_key_count(track) < 2:
+			continue
+		var role := map.find_profile_bone_name(path.get_subname(0))
+		var torso := role in [&"Spine", &"Chest", &"UpperChest"]
+		if not torso and role not in [&"LeftShoulder", &"RightShoulder", &"LeftUpperArm", &"RightUpperArm", &"LeftLowerArm", &"RightLowerArm"]:
+			continue
+		var shift := lag * (0.45 if torso else 1.0)
+		var gain := twist if torso else amplitude
+		for j in clip.track_get_key_count(track):
+			var t := fposmod(clip.track_get_key_time(track, j) / clip.length + shift, 1.0)
+			var q := source.rotation_track_interpolate(track, t * clip.length)
+			var other := source.rotation_track_interpolate(track, fposmod(t + 0.5, 1.0) * clip.length)
+			# Half the difference between opposite strides isolates swing from rest orientation.
+			clip.track_set_key_value(track, j, q.slerp(other, -0.5 * gain).normalized())

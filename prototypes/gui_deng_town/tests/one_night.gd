@@ -98,6 +98,7 @@ func run():
 			t.player.camera.look_at(t.innkeeper.global_position+Vector3.UP*1.5)
 			distance=t.innkeeper.global_position.distance_to(t.player.global_position)
 		if i==119:
+			check(t.innkeeper.visual.current=="run","keeper runs during pursuit")
 			check(t.encounter.chasing and t.echo_caption.text.contains("沈照"),"name caption while pursuing")
 		if i==131:
 			check(t.innkeeper.visual.socket_transform("left_hand").origin.y>1.18,"raised wrist before grab")

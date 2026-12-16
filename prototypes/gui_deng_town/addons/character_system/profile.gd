@@ -42,4 +42,6 @@ const Motion = preload("motion.gd")
 @export var motion: Motion
 ## Per-target local Euler corrections in degrees, keyed by humanoid bone role.
 @export var pose_adjustments: Dictionary[String,Vector3] = {}
+## Stable per-model arm swing and shoulder timing. Zero preserves the authored gait.
+@export var gait_seed := 0
 @export var align_arms := true

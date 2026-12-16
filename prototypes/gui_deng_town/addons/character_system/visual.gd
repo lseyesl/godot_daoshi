@@ -77,7 +77,7 @@ func switch_profile(value: Profile, override_motion: Motion = null) -> bool:
 	var progress := 0.
 	var speed := 1.
 	var playing := false
-	if animation and not animation.assigned_animation.is_empty():
+	if animation and not current.is_empty() and not animation.assigned_animation.is_empty():
 		speed = _speed
 		playing = animation.is_playing()
 		if animation.current_animation_length>0.:
@@ -149,8 +149,22 @@ func play_action(action:String,blend:=.1,speed:=1.,restart:=false) -> bool:
 	animation.speed_scale = speed*motion.rates.get(chosen,1.)
 	if not restart and current==chosen and (animation.is_playing() or (chosen=="idle" and settings.freeze_idle)):
 		return true
+	var start_phase := 0.0
+	var varied := settings.gait_seed != 0 and chosen in ["walk","run"] and not restart
+	if varied and animation.get_animation(actions[chosen]).loop_mode == Animation.LOOP_LINEAR:
+		if current in ["walk","run"] and animation.is_playing() and animation.current_animation_length > 0.0:
+			# Keep the same support foot when accelerating or slowing down.
+			start_phase = animation.current_animation_position / animation.current_animation_length
+			if motion.contacts.has(current) and motion.contacts.has(chosen):
+				start_phase += motion.contacts[chosen].x - motion.contacts[current].x
+		else:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = settings.gait_seed
+			start_phase = (0.5 if rng.randf() > 0.5 else 0.0) + rng.randf_range(-0.09,0.09)
 	current = chosen
 	animation.play(actions[chosen],motion.blends.get(chosen,blend) if blend>0. else 0.)
+	if start_phase != 0.0:
+		animation.seek(fposmod(start_phase,1.0)*animation.current_animation_length,true)
 	if restart or (chosen=="idle" and settings.freeze_idle):animation.seek(0,true)
 	if chosen=="idle" and settings.freeze_idle:animation.pause()
 	return true

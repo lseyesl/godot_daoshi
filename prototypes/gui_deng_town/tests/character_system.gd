@@ -40,12 +40,13 @@ func run():
 			var p = load("res://characters/"+id+".tres")
 			v.play_action("walk",0.,.8,true)
 			v.animation.seek(.43,true)
+			var expected_phase = .43 / v.animation.current_animation_length
 			var t := Time.get_ticks_usec()
 			check(actor.switch_profile(p),id+" "+str(v.report))
 			print(id," ",Time.get_ticks_usec()-t," us ",v.report)
 			check(actor.camera==camera and actor.position==Vector3(2,0,3) and actor.velocity==Vector3(1,0,-1),"actor state")
 			check(v.profile==p and v.animation==actor.animation and v.get_child_count(true)==1,"stale subtree")
-			check(v.current=="walk" and absf(v.animation.current_animation_position-.43)<.001,"phase")
+			check(v.current=="walk" and absf(v.animation.current_animation_position-expected_phase*v.animation.current_animation_length)<.001,"phase")
 			check(v.animation.get_animation("Walk").get_track_count()==26,"lost tracks")
 			check(item.get_parent() is BoneAttachment3D and item.get_parent().get_parent()==v.skeleton,"socket rebind")
 			for action in ["walk","run","jump"]:

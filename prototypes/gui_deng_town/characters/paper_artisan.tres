@@ -12,6 +12,7 @@ model_scale = 1.62
 matte_textures = true
 offset = Vector3(0,0.812,0)
 library = ExtResource("3")
+gait_seed = 1523
 source_scene = ExtResource("4")
 actions = Dictionary[String, String]({"idle":"Jump", "walk":"Walk", "run":"Run", "jump":"Jump"})
 freeze_idle = true

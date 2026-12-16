@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://addons/character_system/profile.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/spirits/bridge-innkeeper.glb" id="2"]
-[ext_resource type="AnimationLibrary" path="res://assets/shen-zhao-locomotion-library.res" id="3"]
+[ext_resource type="AnimationLibrary" path="res://assets/shen-zhao-male-actions.res" id="3"]
 [ext_resource type="PackedScene" path="res://assets/shen-zhao.glb" id="4"]
 
 [resource]
@@ -12,6 +12,7 @@ model_scale = 1.72
 matte_textures = true
 offset = Vector3(0,0.862,0)
 library = ExtResource("3")
+gait_seed = 7621
 source_scene = ExtResource("4")
 actions = Dictionary[String, String]({"idle":"Jump", "walk":"Walk", "run":"Run", "jump":"Jump"})
 freeze_idle = true

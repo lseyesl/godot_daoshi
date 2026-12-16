@@ -1,5 +1,12 @@
 extends RefCounted
 ## Owns the keeper's position only between the drum and the bridge ritual.
+const WALK_SPEED := 1.18
+const CHASE_SPEED := 2.45
+
+func move_pose(visual, action:String, blend:float, speed:float):
+	var pace:float = visual.pace(action, 0., 0.)
+	visual.play_action(action, blend, speed / pace if pace > 0. else 1.)
+
 var home:Transform3D
 var path:=PackedVector3Array()
 var elapsed:=0.
@@ -61,7 +68,7 @@ func advance(town,delta:float):
 	if town.clock.cue_remaining>0.:return
 	if elapsed==0.:
 		k.apply_visibility(true)
-		k.visual.play_action("walk",.15,.72)
+		move_pose(k.visual,"walk",.15,WALK_SPEED)
 	elapsed+=delta
 	k.set_manifestation(smoothstep(0.,1.15,elapsed))
 	if retreat>=0.:
@@ -80,7 +87,7 @@ func advance(town,delta:float):
 	var target:=path[0]
 	var offset:Vector3=target-k.global_position
 	k.rotation.y=lerp_angle(k.rotation.y,atan2(offset.x,offset.z),minf(1.,delta*6.))
-	k.global_position=k.global_position.move_toward(target,delta*1.18)
+	k.global_position=k.global_position.move_toward(target,delta*WALK_SPEED)
 	if k.global_position.is_equal_approx(target):
 		path.remove_at(0)
 		if path.is_empty():finish(town)
@@ -109,8 +116,8 @@ func approach(town,delta:float):
 	offset.y=0
 	k.rotation.y=lerp_angle(k.rotation.y,atan2(offset.x,offset.z),minf(1.,delta*8.))
 	if offset.length()>1.051:
-		k.visual.play_action("walk",.1,1.32)
-		k.global_position+=offset.normalized()*minf(offset.length()-1.05,delta*2.45)
+		move_pose(k.visual,"run",.1,CHASE_SPEED)
+		k.global_position+=offset.normalized()*minf(offset.length()-1.05,delta*CHASE_SPEED)
 	else:
 		k.visual.play_action("idle",0.)
 

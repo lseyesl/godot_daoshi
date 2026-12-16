@@ -30,7 +30,7 @@
 ## 插件与资产边界
 - 独立材质库见 `addons/material_library/`，只改选中表面或生成器公开槽，仅在 `examples/material_courtyard.tscn` 演示环境联动。保留旧 `environment_materials`、原镇和人工资产。复测 `tests/material_library.gd`、`tests/material_library_integration.gd`，有图形环境时按 `tools/art_validation/material_library.md` 复拍。
 
-- Character System 2.0 位于 `addons/character_system`，五份模型配置和两份独立动作配置在 `characters/`。使用 switch_motion 切换动作，自动测量时从 visual.settings 读取本次有效尺寸。角色控制器和剧情状态保留在游戏层，换模通过 switch_profile，演出读取标准挂点，不直接查找导入骨名。试装见 `examples/character_swap.tscn`，回归用 `tests/character_matrix.gd`、`tests/character_system.gd`、`tests/character_standalone.gd` 与 `tests/bridge_ritual.gd`。
+- Character System 2.0 位于 `addons/character_system`，五份模型配置和两份独立动作配置在 `characters/`。使用 switch_motion 切换动作，自动测量时从 visual.settings 读取本次有效尺寸。角色控制器和剧情状态保留在游戏层，换模通过 switch_profile，演出读取标准挂点，不直接查找导入骨名。试装见 `examples/character_swap.tscn`，沈照、掌柜、船工和守殿人用 `shen-zhao-male-actions.res`，女匠保留 `shen-zhao-locomotion-library.res`。新角色按模型选择 Library 并设置独立 gait_seed。回归用 `tests/character_variation.gd`、`tests/shen_zhao_gait.gd`、`tests/character_matrix.gd`、`tests/character_system.gd`、`tests/character_standalone.gd` 与 `tests/bridge_ritual.gd`。
 
 - Procedural Trees 2.0 在 `addons/procedural_trees`。仅近景单树显式指定 Growth 时使用环境适应。默认单树及批量种植保留 1.0 入口。原镇树木使用同接口的 `detailed_tree.gd`，单树可选 Detailed Style，近景 Growth 优先，远山松最多 150 个三角形。禁止批量替换人工树位。四组独立样板见 `examples/tree_{courtyard,bank,cliff,avenue}.tscn`，回归用 `tests/tree_{generator,detail,planting,growth,standalone}.gd`、`tests/environment_influence.gd` 和 `tests/art_validation.gd`，复拍用 `tools/art_validation/tree_growth.gd`。环境图为可选引用，外部场景变化后手动 Rebuild。
 

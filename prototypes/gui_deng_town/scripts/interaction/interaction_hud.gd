@@ -126,6 +126,8 @@ func guide():
 	for i in range(1,lines.size()):
 		ink(lines[i],438,165+i*35,19,INK)
 	if chapter:
+		var note:String=town.umbrella.note()
+		if note!="":ink(note,438,388,18,VERMILION)
 		ink("遇险",438,420,23,VERMILION)
 		ink("绕到墙后甩开追赶。近身时面向掌柜，",438,457,19,INK)
 		ink("按 "+("X" if pad else "E")+" 贴符。被抓后保留证物。",438,489,19,INK)

@@ -258,6 +258,12 @@ F6 打开 [角色试装台](examples/characters/character_swap.tscn)，左右选
 
 在工程目录执行 `godot --headless --import`，然后执行 `bash tests/story_suite.sh /tmp/gui-deng-checks`。需要 Bash、GNU timeout 和 Godot 4.7.2。脚本逐项检查退出码与错误日志，输出目录可自选。单独运行 `godot --headless --fixed-fps 60 --script tests/story_walk.gd` 可验证默认地图连续两轮实走。改动路网时需更新测试中的路径和预期目标，不能用任务状态写入绕过路线。
 
+## 《借伞》与《住一宿》交错试玩
+
+打开 `scenes/one_night.tscn` 按 F6。在纸扎铺正门旁找一张练字纸，或从客栈檐下两把伞开始。按 E 或手柄 X 调查。借走缺角伞后，可在附近石面试敲，也可随时放回。沿入镇街回到系着布条的老槐下，可以独自等到天黑。留意停步之后的声音和水印。
+
+F1 或 Start 查看行路手记，J 或 Y 翻阅练字纸。敲错可以原地重试。完成或暂停这篇后，收齐客栈证物，去门槛或桥钩唤掌柜。两篇都没有强制的先后顺序。用内绳归门保留已读练字纸和送别结果。R 会重开整个场景。
+
 ## 《住一宿》试玩
 
 打开 `scenes/one_night.tscn` 按 F6。F5 仍进入原序章。两个入口共用地图和角色。

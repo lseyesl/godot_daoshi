@@ -23,3 +23,5 @@
 | `innkeeper` | happy_boozer [提灯摆动 411530](https://freesound.org/s/411530/)，叠加 adharca [木材吱响 275471](https://freesound.org/s/275471/) |
 
 晨钟、暮鼓以及旧寺山径原有的溪水和竹风仍由 `assets/time` 和旧寺场景管理。晨钟暮鼓的来源记录见 [assets/time/README.md](../time/README.md)。
+
+《借伞》的“那便好”使用 [eSpeak NG](https://github.com/espeak-ng/espeak-ng) 1.52 的 cmn+f4 普通话合成输出，经滤波与短混响处理，文件为 `umbrella-farewell.ogg`。工程不分发合成器。湿脚步与敲门复用上述浅水和木板音效。

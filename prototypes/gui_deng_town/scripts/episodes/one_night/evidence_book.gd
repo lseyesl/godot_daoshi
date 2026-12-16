@@ -23,6 +23,7 @@ func open(town,preferred:String):
 	var ids=["invitation"]
 	for key in town.chapter.pages:
 		if town.found.has(key) or (key=="scorch" and town.state.run.get("scorch",false)):ids.append(key)
+	if town.umbrella.read_page():ids.append("umbrella_paper")
 	if town.inner.memory!="":ids.append("memory")
 	for id in ids:
 		var page:Dictionary=town.chapter.pages[id].duplicate()

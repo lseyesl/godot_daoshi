@@ -2,6 +2,7 @@ extends "res://scripts/town.gd"
 ## Story pacing only. The exploration scene keeps its independent clock.
 const Chapter=preload("res://story/one_night.gd")
 @export var chapter:Chapter=preload("res://story/one_night.tres")
+var umbrella:=preload("res://scripts/episodes/borrowed_umbrella/umbrella.gd").new()
 var book:=preload("res://scripts/evidence_book.gd").new()
 var exchange:=preload("res://addons/story_runtime/sequence.gd").new()
 var last_page:="invitation"
@@ -19,6 +20,7 @@ func _ready():
 	item_nodes.old_lantern.get_parent().add_child(yard)
 	yard.global_position=item_nodes.old_lantern.global_position
 	yard.setup(self)
+	umbrella.bind(self)
 	regions.inn.anchor.add_child(tea)
 	tea.position=Vector3(-.25,1.045,-1.68)
 	var layer:=CanvasLayer.new()
@@ -42,7 +44,8 @@ func _input(event:InputEvent):
 		yard.turn(self,event.is_action_pressed("turn_hill"))
 
 func can_wait() -> bool:
-	if clock.is_night() or not quest.ready(found) or exploration.rite.released():return false
+	if not quest.ready(found) or exploration.rite.released():return false
+	if clock.is_night() and (not state.run.get("umbrella_night",false) or pending_exchange or encounter.active or state.run.get("greeted",false)):return false
 	var at_door:Vector3=regions.inn.anchor.to_global(Vector3(2.33,1.,0.))
 	return visible_from_player(at_door) or visible_from_player(anchors.point("bridge.hook")-Vector3.UP*1.1)
 
@@ -54,7 +57,7 @@ func candidate() -> Interaction:
 	elif encounter.chasing:
 		choice.hint="避到墙后，或转身近距离贴符"
 	elif can_wait():
-		choice.offer("dusk",button+"候暮 · 等候鼓声",45)
+		choice.offer("dusk",button+("唤掌柜 · 续查桥灯" if clock.is_night() else "候暮 · 等候鼓声"),45)
 	elif choice.selected=="hook" and not quest.ready(found):
 		choice.hint=button+("再看桥钩" if state.run.get("scorch",false) else "察看钩下的焦痕")
 	elif choice.selected in ["hook","ring"] and encounter.active:
@@ -64,6 +67,7 @@ func candidate() -> Interaction:
 		choice.hint="灯下有人在等你。"
 	elif choice.selected=="" and not arrived:
 		choice.hint=("Y" if using_gamepad else "J")+"  拆开两道折角的信"
+	umbrella.offer(choice,button)
 	if yard.nearby(self):
 		var side:="山墙" if state.run.get("trial_hill",false) else "河岸"
 		choice.hint+="   ← 山墙　→ 河岸　亮面朝"+side
@@ -71,9 +75,14 @@ func candidate() -> Interaction:
 
 func request_interaction(id:String) -> bool:
 	if book.visible or inner.age>=0.:return false
+	if id.begins_with("umbrella/"):return choose_target()==id and umbrella.use(id)
 	if id=="seal":return encounter.seal(self)
 	if id=="dusk":
 		if not can_wait():return false
+		if clock.is_night():
+			state.run.erase("umbrella_night")
+			begin_greeting()
+			return true
 		clock.hour=clock.DUSK-.001
 		clock.advance(.002*clock.cycle_seconds/24.)
 		return true
@@ -115,19 +124,27 @@ func interact(key:String):
 
 func on_phase_changed(night:bool):
 	super.on_phase_changed(night)
-	if night and quest.ready(found) and not exploration.rite.released() and not state.run.get("greeted",false):
-		pending_exchange=true
-		var safe_position=player.global_position
-		if dwellings.hall:
-			# The detached gallery may no longer exist on retry.
-			var shop=dwellings.homes[dwellings.SHOP]
-			safe_position=shop.to_global(Vector3(shop.entry,.2,1.25))-dwellings.OFFSET
-		checkpoint={"position":safe_position,"yaw":player.orbit_yaw,"pitch":player.orbit_pitch,
-			"facing":player.model.rotation.y,"hour":clock.hour,"hill":exploration.rite.hill}
-		encounter.begin(self)
+	if night and umbrella.waiting:
+		state.run.umbrella_night=true
+	else:
+		state.run.erase("umbrella_night")
+		if night and quest.ready(found) and not exploration.rite.released() and not state.run.get("greeted",false):
+			begin_greeting()
 	refresh_journal()
 
+func begin_greeting():
+	pending_exchange=true
+	var safe_position=player.global_position
+	if dwellings.hall:
+		# The detached gallery may no longer exist on retry.
+		var shop=dwellings.homes[dwellings.SHOP]
+		safe_position=shop.to_global(Vector3(shop.entry,.2,1.25))-dwellings.OFFSET
+	checkpoint={"position":safe_position,"yaw":player.orbit_yaw,"pitch":player.orbit_pitch,
+		"facing":player.model.rotation.y,"hour":clock.hour,"hill":exploration.rite.hill}
+	encounter.begin(self)
+
 func advance_time(delta:float):
+	umbrella.advance(delta)
 	if hook_time>0.:
 		hook_time-=delta
 		if hook_time<=0. or choose_target()!="hook":
@@ -144,7 +161,7 @@ func advance_time(delta:float):
 	if inner.age>=0.:return
 	if cycle!=previous_cycle:
 		reset_reading()
-	if exploration.rite.released():
+	if exploration.rite.released() or state.run.get("umbrella_night",false):
 		clock.advance(delta)
 		return
 	if not clock.is_night():
@@ -168,6 +185,7 @@ func reset_reading():
 	hook_time=0.
 	captions.clear("hook_paper")
 	yard.silence(self)
+	umbrella.reset()
 	encounter.finish(self)
 	previous_cycle=cycle
 	last_page="invitation"

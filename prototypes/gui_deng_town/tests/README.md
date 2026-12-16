@@ -98,3 +98,8 @@ godot --headless --fixed-fps 60 --script tests/red_walk.gd -- reverse
 ## 兼容与维护
 
 根目录同名 .gd 仅继承分类脚本，保留既有命令、参数和退出码。维护时改链接指向的实现。复制单个测试到独立插件工程时取分类目录里的实现和对应 UID。旧版生长基准 [tree_v1.json](tree_v1.json) 继续保留原路径。新增测试直接放入对应分类并补充索引，只有既有命令才需要兼容入口。批量运行时不要同时枚举顶层入口和分类实现。
+
+### 《借伞》
+
+- `godot --headless --fixed-fps 60 --script tests/story/umbrella_walk.gd` 从山口实走，不传送。不取客栈证物，验证读纸、借还、试敲、老槐候暮、停步回响、多敲与送别。
+- `godot --headless --fixed-fps 60 --script tests/story/umbrella.gd` 定点验证抢敲、天明、读档、跨轮记忆、掌柜演出互斥、两种完成顺序与渡牌保留。

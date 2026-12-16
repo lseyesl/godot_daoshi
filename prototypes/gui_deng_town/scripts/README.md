@@ -60,6 +60,10 @@
 - [inn_tea.gd](episodes/one_night/inn_tea.gd) — 客栈茶具和蒸汽
 - [yard_lamp.gd](episodes/one_night/yard_lamp.gd) — 庭院灯面预览
 
+## 借伞 · episodes/borrowed_umbrella
+
+- [umbrella.gd](episodes/borrowed_umbrella/umbrella.gd) — 借还、候暮、跟随、敲门和送别。与住一宿共用时钟及入口。场景组件见 [props.gd](../scenes/episodes/borrowed_umbrella/props.gd)。
+
 ## 红线 · episodes/red_thread
 
 - [red_thread.gd](episodes/red_thread/red_thread.gd) — 单元入口、事件顺序和手记

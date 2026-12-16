@@ -5,6 +5,8 @@
 | [住一宿](../one_night.tscn) | [one_night](../../scripts/episodes/one_night/) |
 | [红线](../red_thread.tscn) | [red_thread](../../scripts/episodes/red_thread/) |
 
+[借伞](borrowed_umbrella/)共用住一宿入口，见[互动与敲门时序](../../scripts/episodes/borrowed_umbrella/umbrella.gd)。
+
 两个既有入口只继承主场景并指定剧本脚本。保留路径，供测试和复拍使用。
 
 ## 新增单元

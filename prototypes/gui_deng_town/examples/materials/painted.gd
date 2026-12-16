@@ -1,5 +1,12 @@
 extends Node
+const Paint = preload("res://addons/art_style/painted.gd")
 var town
+var trees
+var palette := {}
+var wet_override := -1.
+var previous_lantern
+var water
+var previous_wet := -1.
 var index := 0
 var busy := true
 var style = preload("res://addons/art_style/style.gd").new()
@@ -45,7 +52,20 @@ func start_sample():
 		setup(i)
 		await shoot(args[0], "base")
 		apply(true)
+		# Offline capture only. Do not advance weather or animation for every bake.
+		while trees.task >= 0:
+			OS.delay_msec(2)
+			trees.update_view(town.player.camera.global_position)
 		await shoot(args[0], "paint")
+		if i == 1:
+			var saved_light:Vector4 = water.lantern
+			water.lantern = Vector4.ZERO
+			await shoot(args[0], "no-glint")
+			water.lantern = saved_light
+			wet_override = 0.
+			update_paving()
+			await shoot(args[0], "dry")
+			wet_override = -1.
 		apply(false)
 	get_tree().quit()
 
@@ -58,6 +78,8 @@ func shoot(folder:String, kind:String):
 
 func setup(i:int):
 	index = i
+	wet_override = -1.
+	town.ambience_driver.water = .08 if i == 0 else .89
 	var p = town.player
 	var cam = p.camera
 	p.visible = i != 0
@@ -95,11 +117,19 @@ func setup(i:int):
 	print(cam.global_position)
 	original_env = cam.environment
 	style.bindings.clear()
+	water = town.get_node("Valley").main_river
+	var slopes = town.get_node_or_null("Valley/Slopes")
+	if slopes:
+		for batch in slopes.get_children():
+			if not batch is MultiMeshInstance3D or batch.material_override: continue
+			var id = slopes.meshes.find_key(batch.multimesh.mesh)
+			if id != null and (id < 16 or id >= slopes.CLIFF_START):
+				style.bind(batch,-1,"rock_tinted")
 	if index == 0:
 		# The approach and town paving meet directly under the entry camera.
 		style.bind_library(town.get_node("Valley/PilgrimRoad"))
 	for m in town.get_node("Town").find_children("*","MeshInstance3D",true,false):
-		if not m.mesh or m.material_override: continue
+		if not m.mesh or m.mesh.has_meta("tree_recipe") or m.material_override: continue
 		if m.global_position.distance_to(cam.global_position)>38.: continue
 		for s in m.mesh.get_surface_count():
 			var a = m.get_active_material(s)
@@ -115,8 +145,8 @@ func setup(i:int):
 		var mm = batch.multimesh
 		if mm.use_colors or mm.mesh.get_rid() == town.walk.roof_mesh.get_rid():
 			style.bind(batch,-1,"wood_tinted" if mm.use_colors else "tile_grey")
-		elif mm.instance_count == 1 and mm.get_instance_transform(0).origin.is_equal_approx(town.walk.TREE_BASE):
-			style.bind(batch,-1,"wood_tinted")
+		elif mm.mesh.get_meta("art_surface","") == "rock_tinted":
+			style.bind(batch,-1,"rock_tinted")
 		elif mm.mesh is BoxMesh and mm.mesh.material.albedo_texture:
 			style.bind(batch,-1,"plaster_lime")
 
@@ -129,7 +159,21 @@ func light(at:Vector3, color:Color, energy:float, radius:float):
 	lamp.omni_range = radius
 	accents.append(lamp)
 
+func update_paving():
+	var wet:float = wet_override if wet_override >= 0. else town.ambience_driver.water
+	if not is_equal_approx(previous_wet,wet):
+		Paint.moisture(palette,wet)
+		previous_wet = wet
+
+func _process(_delta):
+	if active: update_paving()
+
 func apply(enabled:bool):
+	if trees:
+		trees.free()
+		trees = null
+		water.lantern = previous_lantern
+		palette.clear()
 	active = enabled
 	finish.visible = enabled
 	style.restore()
@@ -138,7 +182,22 @@ func apply(enabled:bool):
 	var cam = town.player.camera
 	cam.environment = original_env
 	if not enabled: return
-	style.apply_profile("oriental_painted",preload("res://addons/art_style/painted.gd").palette(index!=0))
+	palette = Paint.palette()
+	previous_wet = -1.
+	update_paving()
+	style.apply_profile("oriental_painted",palette)
+	trees = preload("res://scripts/world/town_trees.gd").install(town)
+	trees.update_view(cam.global_position)
+	previous_lantern = water.lantern
+	if index == 1:
+		# Hang a spare paper lantern on the river-facing beam for this sample.
+		var lantern = preload("res://scenes/parts/props/lantern.tscn").instantiate()
+		add_child(lantern)
+		accents.append(lantern)
+		lantern.global_position = Vector3(9.16,3.55,-21.26)
+		var pos:Vector3 = lantern.global_position-Vector3.UP*.25
+		light(pos,Color("ffad52"),1.68,4.3)
+		water.lantern = Vector4(pos.x,pos.y,pos.z,1.28)
 	var env:Environment = town.town_environment.duplicate()
 	cam.environment = env
 	env.fog_enabled = true
@@ -156,6 +215,9 @@ func apply(enabled:bool):
 
 func _input(event):
 	if busy or not event is InputEventKey or event.echo or not event.pressed: return
+	if event.keycode == KEY_W and active:
+		wet_override = 0. if previous_wet > .5 else 1.
+		update_paving()
 	if event.keycode == KEY_SPACE: apply(not active)
 	if event.keycode in [KEY_1,KEY_2,KEY_3]:
 		busy = true

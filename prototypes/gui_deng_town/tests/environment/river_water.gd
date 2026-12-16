@@ -13,6 +13,10 @@ func test() -> void:
 	b.set_process(false)
 	assert(a._mesh.mesh != null)
 	assert(a._material != b._material)
+	a.lantern = Vector4(4,2,3,.8)
+	assert(a._material.get_shader_parameter("lantern")==a.lantern)
+	assert(b.lantern==Vector4.ZERO)
+	a.lantern = Vector4.ZERO
 	a.curve.set_point_position(1,Vector3(4,0,7))
 	a.width = 8
 	a.width_profile = Curve.new()

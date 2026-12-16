@@ -86,6 +86,7 @@ func gateway():
 		for k in 9:
 			var rock=ROCK.build(1,rng.randi(),Vector3(.72,.66,.77),.78)
 			var v=post+Vector3(signum*rng.randf_range(.36,3.8),-.04,rng.randf_range(.37,.88))
+			rock.set_meta("art_surface","rock_tinted")
 			stamp(rock,Transform3D(Basis(Vector3.UP,k),v))
 	var plaster=StandardMaterial3D.new()
 	plaster.albedo_texture=preload("res://assets/weather/damaged_plaster.jpg")

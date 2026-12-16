@@ -6,6 +6,9 @@ uniform float metres = 2.;
 uniform float strength : hint_range(0.,1.) = .9;
 uniform float roughness : hint_range(0.,1.) = .8;
 uniform bool vertex_tint = false;
+uniform sampler2D flecks : source_color, repeat_enable, filter_linear_mipmap;
+uniform bool mineral = false;
+uniform float wetness : hint_range(0.,1.) = 0.;
 uniform bool paving = false;
 uniform bool timber = false;
 varying vec3 world;
@@ -39,11 +42,28 @@ void fragment(){
 	ALBEDO=color*(.82+.4*wash.g);
 	ROUGHNESS=clamp(roughness+(wash.g-.4)*.42,.15,1.);
 	if(paving){
-		float h=value*.011;
+		// Recesses stay darker and collect the sky reflection first.
+		float basin=1.-smoothstep(.14,.55,value*.71+wash.r*.29);
+		float pool=smoothstep(.25,.86,wetness*(.32+basin));
+		ROUGHNESS=mix(ROUGHNESS,.18,pool*.76);
+		ALBEDO*=1.-wetness*(.09+.19*basin);
+		float h=value*.011*(1.-.72*pool);
 		vec3 dx=dFdx(world),dy=dFdy(world);
 		vec3 a=cross(dy,axis),b=cross(axis,dx);
 		float det=dot(dx,a);
 		vec3 gradient=sign(det)*(dFdx(h)*a+dFdy(h)*b);
 		NORMAL=normalize(mat3(VIEW_MATRIX)*(max(abs(det),.000001)*axis-gradient));
+	}
+
+	if(mineral){
+		vec2 strata=vec2(world.x*.31+world.z*.24,world.y*1.9+world.x*.32+wash.r*.4);
+		vec3 ridge=texture(flecks,abs(2.*fract(strata*.27)-1.)).rgb;
+		float broken=smoothstep(.28,.54,ridge.r*.68+brush.g*.32);
+		float cap=smoothstep(.22,.82,axis.y+.84*(wash.g-.56)+.34*(broken-.5));
+		float gray=dot(paint,vec3(.3,.55,.15));
+		vec3 base=mix(vec3(gray),paint,.42);
+		vec3 slab=mix(vec3(.59,.66,.71),vec3(1.04,1.03,.98),broken);
+		ALBEDO=base*slab*mix(vec3(1.),vec3(.98,1.03,.78),cap*broken);
+		ALBEDO*=.70+.52*brush.r;
 	}
 }

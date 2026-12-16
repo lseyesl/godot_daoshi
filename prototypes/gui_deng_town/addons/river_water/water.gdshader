@@ -5,6 +5,8 @@ uniform sampler2D scene_color : hint_screen_texture, filter_linear, repeat_disab
 uniform sampler2D scene_depth : hint_depth_texture, filter_nearest, repeat_disable;
 uniform vec3 deep : source_color = vec3(.09,.24,.27);
 uniform vec3 shallow : source_color = vec3(.32,.47,.45);
+// Optional local lantern. World XYZ and radiance, zero disables.
+uniform vec4 lantern = vec4(0.);
 uniform float optical_depth = 1.65;
 uniform float reflection = .55;
 uniform float foam_width = .24;
@@ -129,4 +131,20 @@ void fragment() {
 	ROUGHNESS = .42+.052*w*visible+foam*.26;
 	SPECULAR = .29;
 	EMISSION = mirror.rgb*blend*.68 + vec3(.18,.28,.31)*(foam*.32+glint)*mix(.14,.47,daylight);
+
+	if(lantern.w>0.){
+		// Rough reflection stretched along the view, broken by the moving wave field.
+		vec3 source = lantern.xyz-world;
+		vec3 eye = CAMERA_POSITION_WORLD-world;
+		vec2 ray = eye.xz/max(.001,length(eye.xz));
+		float cross_dist = dot(source.xz,vec2(-ray.y,ray.x));
+		float along = -dot(source.xz,ray);
+		float spread = .32+.039*length(eye.xz);
+		float stripe = 1.-smoothstep(.04,spread,abs(cross_dist+spread*.42*w));
+		float slope = abs(source.y/max(.1,along)-eye.y/max(.1,length(eye.xz)));
+		float falloff = smoothstep(.0,1.,along)*(1.-smoothstep(.1,1.65,slope));
+		float dab = smoothstep(.15,.98,streak*.55+w*.64);
+		EMISSION += vec3(1.,.49,.15)*lantern.w*stripe*falloff*(.08+.92*dab)
+			*(1.-smoothstep(9.,24.,length(source)))*fade;
+	}
 }

@@ -1,4 +1,4 @@
-# River Water 1.3 · 程序化河道
+# River Water 1.4 · 程序化河道
 
 在 Godot 4.7.2 的 GL Compatibility 渲染器中验证。将整个 `addons/river_water` 放到项目根目录下，在「项目设置 → 插件」启用 River Water。添加 `RiverWater` 节点，使用 Path3D 工具拖动曲线。也可以直接给 Path3D 挂载 `river.gd`。未指定曲线时默认创建 12 米长的直河道。
 
@@ -41,3 +41,7 @@ Mouth Center 使用世界坐标 X、Z，Mouth Radius 是半径（米）。在干
 1.2 为环境影响插件提供左右岸湿度源，河道两端截面不产生湿度。
 
 1.3 的 set_rain(intensity, seconds) 在现有河面着色器上叠加近景雨纹，独立于角色入水涟漪、流速与泡沫。
+
+### 可选的单灯水面倒影
+
+在运行时设置 `river.lantern = Vector4(p.x,p.y,p.z,1.0)`。p 为水面上方灯光的世界坐标，第四分量为强度，默认 0。设置 `river.lantern = Vector4.ZERO` 可关闭。每条河单独控制。适用于两岸视线开阔的灯笼。按视线方向与波形估算断续的暖色反光，不计算遮挡，无法替代镜面反射。灯光移动或熄灭时由调用方同步更新。

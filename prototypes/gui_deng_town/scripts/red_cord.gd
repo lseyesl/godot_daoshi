@@ -1,5 +1,7 @@
 extends Node3D
 ## The visible strand and the return knots belong only to this episode.
+const STRAND_RADIUS := .008
+var strand_material=ShaderMaterial.new()
 var silk=StandardMaterial3D.new()
 var gold=StandardMaterial3D.new()
 var ends={}
@@ -122,10 +124,10 @@ func knot(parent:Node3D,at:Vector3,scale_factor:float)->Node3D:
 		for j in 17:
 			var a=j*TAU/16.
 			loop.append(Vector3(s*.069*(1.-cos(a)),.055*sin(a)+.032*(1.-cos(a)),.02*sin(a*2)))
-		rope(loop,.013,pivot,silk)
-		rope([Vector3.ZERO,Vector3(s*.036,-.123,.01),Vector3(s*.074,-.22,-.024)],.013,pivot,silk)
-		rope([Vector3(s*.067,-.205,-.02),Vector3(s*.074,-.22,-.024)],.018,pivot,gold)
-	rope([Vector3(-.018,0,0),Vector3(.018,0,0)],.032,pivot,gold)
+		rope(loop,.008,pivot,silk)
+		rope([Vector3.ZERO,Vector3(s*.036,-.123,.01),Vector3(s*.074,-.22,-.024)],.008,pivot,silk)
+		rope([Vector3(s*.067,-.205,-.02),Vector3(s*.074,-.22,-.024)],.012,pivot,gold)
+	rope([Vector3(-.018,0,0),Vector3(.018,0,0)],.021,pivot,gold)
 	return pivot
 
 func path(points:Array,ground:bool):
@@ -140,13 +142,13 @@ func path(points:Array,ground:bool):
 			if ground:
 				var test=PhysicsRayQueryParameters3D.create(pos+Vector3.UP*.58,pos-Vector3.UP*.85,1)
 				var hit=space.intersect_ray(test)
-				if hit:pos.y=hit.position.y+.048
+				if hit:pos.y=hit.position.y+.024
 				pos.x+=.041*sin(pos.z*2.9)
 				pos.z+=.058*sin(pos.x*2.4)
 			line.append(pos)
 	line.append(points[-1])
 	if street.is_empty():
-		street.append(rope(line,.022,self,silk))
+		street.append(rope(line,STRAND_RADIUS,self,strand_material))
 		return
 	var span=Node3D.new()
 	add_child(span)
@@ -155,13 +157,13 @@ func path(points:Array,ground:bool):
 		for pt in line:returning_line.add_point(pt)
 		for i in range(0,line.size()-1,4):
 			var last=mini(i+4,line.size()-1)
-			var strand=rope(line.slice(i,last+1),.022,span,silk)
+			var strand=rope(line.slice(i,last+1),STRAND_RADIUS,span,strand_material)
 			sections.append([strand,returning_line.get_closest_offset(line[last])])
 	else:
 		# Leave a break between the two houses, with matching tied ends.
 		var mid=line.size()>>1
-		rope(line.slice(0,mid-8),.022,span,silk)
-		rope(line.slice(mid+9),.022,span,silk)
+		rope(line.slice(0,mid-8),STRAND_RADIUS,span,strand_material)
+		rope(line.slice(mid+9),STRAND_RADIUS,span,strand_material)
 		for pt in [line[mid-9],line[mid+9]]:
 			var end=knot(span,pt,.92)
 			end.rotation.x=PI*.5
@@ -225,7 +227,8 @@ func clues(id,h,base):
 
 func build(game):
 	houses=game.dwellings.homes
-	pigment(silk,"b20e18",.48)
+	strand_material.shader=preload("res://scripts/red_silk.gdshader")
+	pigment(silk,"a5151d",.22)
 	pigment(gold,"e5ae54",.35)
 	for id in [9,22,10,12]:
 		var h=houses[id]
@@ -233,10 +236,10 @@ func build(game):
 		clues(id,h,base)
 		var tip=base+{9:Vector3(-.252,1.468,-.529),22:Vector3(.19,.94,-.2),10:Vector3(0,1.25,.21),12:Vector3(.19,.94,-.2)}[id]
 		var local=[tip,tip+Vector3(.02,-.09,-.04),Vector3(tip.x+.05,.24,base.z-.65),Vector3(h.entry-.18,.235,h.depth*.43),Vector3(h.entry,.235,-.12)]
-		var thread=rope(local,.018,h,silk)
+		var thread=rope(local,STRAND_RADIUS,h,strand_material)
 		var bow=knot(h,tip,.82)
 		var outer=knot(h,Vector3(h.entry+.6,1.43,-.15),1.34)
-		var stairs=rope([local[-1],Vector3(h.entry,.24-h.rise,-h.approach_length)],.027,h,silk)
+		var stairs=rope([local[-1],Vector3(h.entry,.24-h.rise,-h.approach_length)],STRAND_RADIUS,h,strand_material)
 		ends[id]=[thread,bow,outer,stairs]
 		if id==22:
 			needle=rope([Vector3(-.24,0,0),Vector3(.24,0,0)],.04,h,gold)
@@ -272,7 +275,7 @@ func build(game):
 	wrist=Node3D.new()
 	add_child(wrist)
 	knot(wrist,Vector3(0,.09,0),.86)
-	rope([Vector3.ZERO,Vector3(.04,-.21,.01),Vector3(-.05,-.44,.09),Vector3(.07,-.59,.12)],.015,wrist,silk)
+	rope([Vector3.ZERO,Vector3(.04,-.21,.01),Vector3(-.05,-.44,.09),Vector3(.07,-.59,.12)],.007,wrist,silk)
 
 func display(stage:int,bits:int):
 	for id in ends:
@@ -291,6 +294,7 @@ func display(stage:int,bits:int):
 	wrist.visible=stage==5
 
 func animate(game,age:float,working:bool):
+	strand_material.set_shader_parameter("breath",sin(age*1.15))
 	reel(game)
 	marks.visible=game.saw and not is_instance_valid(game.echo) and not houses[22].vented
 	animate_swatch(game,age)

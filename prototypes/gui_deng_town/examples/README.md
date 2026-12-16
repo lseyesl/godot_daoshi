@@ -25,6 +25,7 @@
 
 ## 材质 · materials
 
+- [东方手绘志怪](materials/painted.tscn) — F6 后按 1 看入口、2 看夜间客栈、3 看老槐树。空格切换原版与手绘样板。使用 one_night 的临时实例，重载机位需要等场景初始化。
 - [材质图鉴](materials/material_gallery.tscn) — F6 并排查看八种预设的色调、纹理和编号。入口直接实例化 material_library 的插件内图鉴。
 - [双院雨区](materials/material_courtyard.tscn) — F6，R 切西院雨势，A 切老化，M 切影响图，N 切昼夜。用东院对照交界处湿润和遮雨。依赖 material_library、weather_system、environment_influence、procedural_buildings、procedural_paths、procedural_roofs 和 procedural_trees。
 

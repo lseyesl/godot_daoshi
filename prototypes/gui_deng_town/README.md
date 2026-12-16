@@ -1,6 +1,6 @@
 # 《归灯镇》序章 · 小镇模块原型
 
-[示例索引](examples/README.md) · 按用途查找 14 个场景、操作和复拍入口。
+[测试索引](tests/README.md) · [示例索引](examples/README.md) · 按用途查找 14 个场景、操作和复拍入口。
 
 用 Godot 4.7.2 导入这个目录的 project.godot，按 F6 运行已打开的场景，或按 F5 运行项目。首次导入需要处理沈照的 GLB 贴图。
 

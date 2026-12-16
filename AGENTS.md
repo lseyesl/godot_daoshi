@@ -53,6 +53,7 @@
 
 ## 验证与维护
 
+- [测试索引](prototypes/gui_deng_town/tests/README.md) 列出分类实现和参数。保留现有测试命令，顶层同名脚本用于兼容。
 - 在工程目录首次执行 `godot --headless --import`，再按变更运行 `godot --headless --fixed-fps 60 --script tests/art_validation.gd` 及相关专项测试。插件需验证单独加载、参数变化、重复生成与场景保存重开。
 - 改任务、路线、交互、声画、存档或轮回后，在工程目录运行 `bash tests/story_suite.sh`，需要 Bash 和 GNU timeout。保留 `tests/story_walk.gd` 从出生点连续实走姓名、口供两轮的覆盖。改路网时同步更新路径，不能通过传送或写入任务状态绕过实走。
 - 视觉变更用 `tools/art_validation/` 同机位、同时段复拍，按先轮廓、再结构、后细节逐项复验。全镇变动复查日夜、路线、交互和回返。区分软件渲染统计与目标硬件帧率。

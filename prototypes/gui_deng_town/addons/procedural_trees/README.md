@@ -100,3 +100,7 @@ Cluster Radius 控制密度网格的最小单元边长，数值越大越容易�
 sprays.png 是 1024 × 768 的数据图。每行四种变化，R 为覆盖率，G 为笔触灰度。保持无损、非 sRGB 采样和 Mipmap。项目工具 tools/art_validation/vegetation/bake_leaf_atlas.gd 可离线重建，插件运行只需要已打包的图集。
 
 P5 在 P4 原表面后添加一个独立的双面裁切表面，每株至多 750 张四边形。按开放程度和种子排序，锚点来自已有树叶。原模型、根系和碰撞不变。整实例 Material Override 会同时盖住裁切材质，如需覆盖主体请仅覆盖表面 0，或先将密度设回 0。远景仍使用原简化网格。
+
+## P6 分层风动
+
+Paint 的 Wind Strength 为 0 时静止，Wind Direction 为世界 XZ 方向。运行时调用 paint.wind(mesh, strength) 只更新两层材质，第三参可传固定秒数复拍，负值恢复 TIME。共享网格共用参数。主干低频弯曲，外枝跟随，柳叶按高度滞后。卡片 CUSTOM0 记录锚点和叶尖力臂，禁止清除该通道。树根及物理碰撞固定，预留摆动包围盒。复拍脚本 painted_trees.gd 在 paint edges 后加 wind 输出三组各 60 帧，按 20 FPS 播放。

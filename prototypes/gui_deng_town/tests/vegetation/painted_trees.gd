@@ -83,6 +83,10 @@ func check_edges():
 		assert(after.get_surface_count()==2)
 		var detail = after.surface_get_arrays(1)
 		assert(detail==profile.finish(raw,kind).surface_get_arrays(1))
+		var pins:PackedFloat32Array = detail[Mesh.ARRAY_CUSTOM0]
+		profile.wind(after,1.2,3.)
+		for part in 2:
+			assert(after.surface_get_material(part).get_shader_parameter("wind_clock")==3.)
 		var positions = detail[Mesh.ARRAY_VERTEX]
 		assert(positions.size()>0 and positions.size()<=3000)
 		assert(detail[Mesh.ARRAY_INDEX].size()*2==positions.size()*3)
@@ -93,6 +97,8 @@ func check_edges():
 				anchors[original[Mesh.ARRAY_VERTEX][i].snapped(Vector3.ONE*.001)] = true
 		for i in range(0,positions.size(),4):
 			var root_point = positions[i].lerp(positions[i+3],.105).lerp(positions[i+1].lerp(positions[i+2],.105),.5)
+			assert(Vector3(pins[4*i],pins[4*i+1],pins[4*i+2]).distance_to(root_point)<.0001)
+			assert(is_equal_approx(pins[4*i+3],-.105))
 			assert(anchors.has(root_point.snapped(Vector3.ONE*.001)))
 			var uv = detail[Mesh.ARRAY_TEX_UV][i]
 			assert(absf(uv.y*3.-kind)<.001)

@@ -3,6 +3,7 @@ const Detail = preload("res://addons/procedural_trees/detailed_tree.gd")
 var paint := preload("res://addons/procedural_trees/paint_profile.gd").new()
 var camera := Camera3D.new()
 var target: String
+var current:Mesh
 
 func _initialize(): call_deferred("run")
 
@@ -10,12 +11,22 @@ func shoot(id:String, center:Vector3, size:float, direction:Vector3):
 	camera.size = size
 	camera.position = center + direction.normalized()*22.
 	camera.look_at(center)
+	if OS.get_cmdline_user_args().has("wind"):
+		if "-" in id: return
+		for frame in 60:
+			paint.wind(current,1.5,frame/20.)
+			await RenderingServer.frame_post_draw
+			if root.get_texture().get_image().save_png(target.path_join("%s-%03d.png"%[id,frame]))!=OK:
+				quit(1)
+				return
+		return
 	for j in 3: await RenderingServer.frame_post_draw
 	if root.get_texture().get_image().save_png(target.path_join(id+".png")) != OK:
 		push_error(id)
 		quit(1)
 
 func audit(id:String, mesh:Mesh):
+	current = mesh
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].to_byte_array())

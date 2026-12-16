@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert;
 #include "leaf_color.gdshaderinc"
+#include "wind.gdshaderinc"
 uniform float bark_strength : hint_range(0.,1.) = 1.;
 uniform float moss_amount : hint_range(0.,1.) = .72;
 varying vec3 local;
@@ -35,6 +36,7 @@ vec3 bark_paint(vec3 p, vec3 base, float sky, float part){
 }
 void vertex(){
 	local=VERTEX;
+	VERTEX+=tree_wind(local,UV2.x,0.,MODEL_MATRIX,TIME);
 	crown_normal=MODELVIEW_NORMAL_MATRIX*vec3(UV.x,.42+UV2.y,UV.y);
 }
 void fragment(){

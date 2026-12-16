@@ -41,13 +41,31 @@ extends Resource
 		edge_scale = clampf(v,.45,1.4)
 		emit_changed()
 
+@export_range(0.,2.,.05) var wind_strength := 0.:
+	set(v):
+		wind_strength = clampf(v,0.,2.)
+		emit_changed()
+@export var wind_direction := Vector2(.89,.46):
+	set(v):
+		wind_direction = v
+		emit_changed()
+
+## Runtime control without rebuilding the mesh. Negative clock uses shader TIME.
+static func wind(mesh:Mesh, strength:float, clock := -1.):
+	for i in mesh.get_surface_count():
+		var mat = mesh.surface_get_material(i)
+		if mat is ShaderMaterial:
+			mat.set_shader_parameter("wind_strength",clampf(strength,0.,2.))
+			mat.set_shader_parameter("wind_clock",clock)
+
 func finish(tagged:ArrayMesh, species:int) -> ArrayMesh:
 	var mesh := preload("canopy_field.gd").bake(tagged,cluster_radius)
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("painted.gdshader")
-	for key in ["bands","shade","middle","light","bark_strength","moss_amount"]:
+	for key in ["bands","shade","middle","light","bark_strength","moss_amount","wind_strength","wind_direction"]:
 		mat.set_shader_parameter(key,get(key))
 	mat.set_shader_parameter("species",species)
 	mesh.surface_set_material(0,mat)
 	preload("leaf_edges.gd").append(mesh,species,edge_density,edge_scale)
+	mesh.custom_aabb = mesh.get_aabb().grow(.7)
 	return mesh

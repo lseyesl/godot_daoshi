@@ -21,6 +21,7 @@ static func append(mesh:ArrayMesh, species:int, density:float, scale:float):
 			cells[key] = i
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_custom_format(0,SurfaceTool.CUSTOM_RGBA_FLOAT)
 	var count := 0
 	# Prioritize the exposed cells across the entire tree before imposing the cap.
 	# Otherwise the last branches in generator order lose all their leaves.
@@ -67,6 +68,7 @@ static func append(mesh:ArrayMesh, species:int, density:float, scale:float):
 		for v in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]:
 			surface.set_uv((tile+v)/Vector2(4,3))
 			surface.set_uv2(Vector2(3.,clampf(tags[i].y+.075*v.y,0.,1.)))
+			surface.set_custom(0,Color(p.x,p.y,p.z,v.y-PIVOT))
 			surface.add_vertex(p+dir*length*(v.y-PIVOT)+axis*width*(v.x-.5))
 		for k in [0,1,2,0,2,3]: surface.add_index(count*4+k)
 		count += 1
@@ -74,7 +76,7 @@ static func append(mesh:ArrayMesh, species:int, density:float, scale:float):
 	if count==0: return
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("sprays.gdshader")
-	for param in ["shade","middle","light","species","bands"]:
+	for param in ["shade","middle","light","species","bands","wind_strength","wind_direction"]:
 		mat.set_shader_parameter(param,mesh.surface_get_material(0).get_shader_parameter(param))
 	mat.set_shader_parameter("atlas",preload("sprays.png"))
 	surface.set_material(mat)

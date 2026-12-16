@@ -1,6 +1,6 @@
 extends Node3D
 const ROCK = preload("res://addons/procedural_rocks/rock.gd")
-const TREE = preload("res://addons/procedural_trees/tree_generator.gd")
+const TREE = preload("res://addons/procedural_trees/detailed_tree.gd")
 const FIELD = preload("landform.gd")
 const CLIFF_START := 24
 var feet := {}

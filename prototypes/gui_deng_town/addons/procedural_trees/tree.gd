@@ -2,6 +2,7 @@
 extends MeshInstance3D
 ## Editable single tree. Rebuild from parameters when opened or instantiated.
 const TREE = preload("res://addons/procedural_trees/tree_generator.gd")
+const DETAIL = preload("detailed_tree.gd")
 
 @export_enum("山松", "枯槐", "垂柳", "银杏") var species := 0:
 	set(value):
@@ -14,6 +15,11 @@ const TREE = preload("res://addons/procedural_trees/tree_generator.gd")
 @export var colour_seed := 212:
 	set(value):
 		colour_seed = value
+		refresh()
+## Static style only. A near Growth profile takes priority.
+@export var detailed_style := false:
+	set(value):
+		detailed_style = value
 		refresh()
 @export var distant := false:
 	set(value):
@@ -89,7 +95,7 @@ func refresh() -> void:
 		result = null
 		stats.clear()
 		if not growth: _last_valid = null
-		mesh = TREE.new().build(species,tree_seed,colour_seed,distant)
+		mesh = (DETAIL if detailed_style else TREE).new().build(species,tree_seed,colour_seed,distant)
 		_debug()
 		update_configuration_warnings()
 	else:

@@ -4,7 +4,7 @@ const FIELD = preload("res://terrain/landform.gd")
 const DRESSING = preload("res://terrain/ridge_dressing.gd")
 @export var use_terrain_3d := true
 var terrain: Node3D
-const TREE = preload("res://addons/procedural_trees/tree_generator.gd")
+const TREE = preload("res://addons/procedural_trees/detailed_tree.gd")
 @export_group("Procedural trees")
 @export var forest_seed := 93712
 @export var colour_seed := 212

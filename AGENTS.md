@@ -29,7 +29,7 @@
 
 - Character System 2.0 位于 `addons/character_system`，五份模型配置和两份独立动作配置在 `characters/`。使用 switch_motion 切换动作，自动测量时从 visual.settings 读取本次有效尺寸。角色控制器和剧情状态保留在游戏层，换模通过 switch_profile，演出读取标准挂点，不直接查找导入骨名。试装见 `examples/character_swap.tscn`，回归用 `tests/character_matrix.gd`、`tests/character_system.gd`、`tests/character_standalone.gd` 与 `tests/bridge_ritual.gd`。
 
-- Procedural Trees 2.0 在 `addons/procedural_trees`。仅近景单树显式指定 Growth 时使用环境适应。空配置、Distant、批量种植及原镇脚本保留 1.0 入口。禁止批量替换人工树位。四组独立样板见 `examples/tree_{courtyard,bank,cliff,avenue}.tscn`，回归用 `tests/tree_{generator,planting,growth,standalone}.gd`、`tests/environment_influence.gd` 和 `tests/art_validation.gd`，复拍用 `tools/art_validation/tree_growth.gd`。环境图为可选引用，外部场景变化后手动 Rebuild。
+- Procedural Trees 2.0 在 `addons/procedural_trees`。仅近景单树显式指定 Growth 时使用环境适应。默认单树及批量种植保留 1.0 入口。原镇树木使用同接口的 `detailed_tree.gd`，单树可选 Detailed Style，近景 Growth 优先，远山松最多 150 个三角形。禁止批量替换人工树位。四组独立样板见 `examples/tree_{courtyard,bank,cliff,avenue}.tscn`，回归用 `tests/tree_{generator,detail,planting,growth,standalone}.gd`、`tests/environment_influence.gd` 和 `tests/art_validation.gd`，复拍用 `tools/art_validation/tree_growth.gd`。环境图为可选引用，外部场景变化后手动 Rebuild。
 
 - 建筑、屋顶、道路、散布已提供独立编辑器节点，组合示例见 `examples/procedural_courtyard.tscn`，回归见 `tests/procedural_kit.gd`。
 - 道路与散布 2.0 的路口、台阶和避让回归见 `tests/street_kit.gd`。建筑及屋顶 2.0 样板见 `examples/abandoned_inn.tscn`，用 `examples/inn_walk.tscn` 实走，回归见 `tests/inn_kit.gd`。原镇保留现有手工场景与布局。

@@ -111,6 +111,8 @@ func scholar_tree():
 	# One twisted trunk, exposed root buttresses and a spreading, asymmetrical crown.
 	var tree_mesh=TREE.new()
 	tree_mesh.shape.seed=831
+	tree_mesh.landmark=true
+	tree_mesh.detail.seed=831
 	tree_mesh.pigment.seed=92
 	tree_mesh.surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tree_mesh.surface.set_smooth_group(-1)
@@ -118,22 +120,42 @@ func scholar_tree():
 	mat.vertex_color_use_as_albedo=true
 	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
 	tree_mesh.surface.set_material(mat)
-	var bark=Color("41382d")
+	var bark=Color("624c37")
 	var fork=Vector3(-.53,2.86,.3)
 	tree_mesh.limb(Vector3.DOWN*.58,Vector3(.19,1.34,.03),1.03,.78,12,bark)
 	tree_mesh.limb(Vector3(.19,1.13,.03),fork,.81,.62,11,bark)
 	for j in 12:
 		var d=Vector3(sin(j*2.4),0,cos(j*2.4))
-		tree_mesh.limb(Vector3.UP*1.33,d*1.63-Vector3.UP*.09,.43,.12,7,bark)
-		var elbow=fork+d*rng.randf_range(1.,1.9)+Vector3.UP*rng.randf_range(.4,2.7)
-		tree_mesh.limb(fork,elbow,.38,.22,8,bark)
+		tree_mesh.buttress(Vector3.UP*1.53,d,1.58,.56,bark,sin(j*1.73))
+		var elbow=fork+d*rng.randf_range(1.4,2.2)+Vector3.UP*rng.randf_range(.26,2.25)
+		elbow.x=minf(elbow.x,.65)
+		var crook=fork.lerp(elbow,.51)+d.rotated(Vector3.UP,1.2)*.34-Vector3.UP*.27
+		tree_mesh.bent_wood([fork,crook,elbow],[.5,.36,.24],bark,8,j%3==1)
 		for k in [-1,1]:
 			var tip=elbow+d.rotated(Vector3.UP,.48*k)*rng.randf_range(1.6,3.25)+Vector3.UP*rng.randf_range(.25,2.15)
-			tree_mesh.limb(elbow,tip,.23,.074,7,bark)
+			# Lift the roof-facing boughs and keep the lower arms open.
+			# Lot 2 lies east of the trunk, lot 13 to the southwest.
+			var east := smoothstep(.1,1.8,tip.x)
+			var west := smoothstep(1.2,3.4,-tip.x)*smoothstep(-1.,1.,tip.z)
+			# Continue around the ends of the eaves instead of flattening the crown.
+			var outside := east>.48 and absf(tip.z)>.86
+			if outside:
+				tip.z=signf(tip.z)*maxf(absf(tip.z),4.55 if tip.z>0 else 3.82)
+			else:
+				tip.x-=maxf(tip.x-.15,0.)*.85
+			tip.x+=west*maxf(-tip.x-1.35,0.)*.8
+			tip.y+=(.12 if outside else .94)*east+.9*west+.46*cos(j*2.4)
+			tip.z+=signf(tip.z)*east*.95
+			var joint=elbow.lerp(tip,.62)+Vector3.UP*(.49*k)
+			if outside:
+				joint.x=.45
+				joint.z=tip.z*.8
+			tree_mesh.bent_wood([elbow,joint,tip],[.26,.17,.074],bark,7)
 			for m in 4:
 				var leaf=tip+Vector3(rng.randf_range(-1.,1.),rng.randf_range(.4,1.33),rng.randf_range(-1.,1.))
+				if not outside: leaf.x=minf(leaf.x,.48)
 				tree_mesh.limb(tip,leaf,.08,.025,5,bark)
-				tree_mesh.crown(leaf,1.2,1.1,.72,Color(["2b4236","384937","53603c","485535"][m]))
+				tree_mesh.crown(leaf,1.2,1.1,.72-.24*east,Color(["3f5429","627335","718239","4b622e"][m]))
 			if k==1 and j%2==0:streamers(TREE_BASE+elbow,TREE_BASE+tip,7,false)
 	tree_mesh.surface.generate_normals()
 	stamp(tree_mesh.surface.commit(),Transform3D(Basis.IDENTITY,TREE_BASE))
@@ -144,11 +166,16 @@ func scholar_tree():
 		for j in (1 if i%4==0 else 2):
 			block(p+Vector3.UP*(.27*j-.07),Vector3(.45,.28,.36),["50534a","5e6051","40493d"][i%3],angle)
 	for row in 3:
-		var last=TREE_BASE+Vector3(.03,1.45+row*.1,.9)
-		for j in range(1,19):
-			var v=j*TAU/18
-			var knot=TREE_BASE+Vector3(.03+.88*sin(v),1.45+row*.1+sin(v+row)*.14,.08+.82*cos(v))
-			timber(last,knot,.093,"892e21")
+		# Follow the lean of the second trunk segment, closing at the same height.
+		var last := Vector3.ZERO
+		for j in 25:
+			var v := j*TAU/24
+			var y := 1.49+row*.11+sin(v+row)*.12
+			var t: float = (y-1.13)/(fork.y-1.13)
+			var center := Vector3(.19,1.13,.03).lerp(fork,t)
+			var radius := lerpf(.81,.62,t)+.092
+			var knot := TREE_BASE+center+Vector3(1.1*sin(v),0,1.02*cos(v))*radius
+			if j>0: timber(last,knot,.093,"892e21")
 			last=knot
 	streamers(TREE_BASE+Vector3(-.87,1.93,.26),TREE_BASE+Vector3(.68,1.92,.59),8,false)
 

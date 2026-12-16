@@ -3,7 +3,7 @@ extends Node3D
 const PLAN = preload("res://terrain/plan.gd")
 const FIELD = preload("res://terrain/terraces.gd")
 const LAMP = preload("res://scenes/parts/lantern.tscn")
-const TREE = preload("res://addons/procedural_trees/tree_generator.gd")
+const TREE = preload("res://addons/procedural_trees/detailed_tree.gd")
 var wind=preload("res://addons/vegetation_wind/wind.gd").new()
 var batches := {}
 var blocks := {}

@@ -6,6 +6,22 @@
 
 单棵山松、枯槐、垂柳或银杏。Tree Seed 决定树形和初始颜色，Colour Seed 只改变叶片和树皮颜色。Distant 使用简化几何，适合远景。脚本中可用 `preload("res://addons/procedural_trees/tree_generator.gd").new().build(0,460,212)` 生成山松网格。
 
+### Detailed Style · 细节树形
+
+勾选单树的 **Detailed Style**，或使用 `preload("res://addons/procedural_trees/detailed_tree.gd").new().build(0,460,212)`。近景使用独立的树形骨架，同一种子保留根坐标，主干、枝条和树冠会改变。山松沿 S 弯主干展开横枝，枯槐低处分叉并带暗色树洞，垂柳带成束长叶，银杏沿中轴逐层收窄。仍使用一个顶点色表面。Distant 山松为 142 个三角形。未勾选时沿用经典样式；近景已配置 Growth 时优先生长模型。批量种植节点保留原样。
+
+归灯镇在山口、河岸、寺院坡地、镇内和远山调用细节版。镇口老槐保留独立骨架，使用相同树皮和冠层绘制方法。树木稠密时优先在远处使用 Distant 山松，近景单株几何成本较高。
+
+[中文造型提示词](tree-prompts.zh.md) 包含通用美术方向、五种树的独立描述与排除项。[Low Poly 参考图](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/trees-reference-v2/reference.png) 的轮廓与配色已人工转写为生成规则。运行时不下载图片。在 `detailed_tree.gd` 中，`grow` 调整主干控制点与分枝，`buttress` 控制弯折的板根，`bent_wood` 沿折线连接枝干截面，`_pad` 区分扇叶、松针与宽叶，`_curtain` 控制柳条。修改提示词文件不会自动改变网格，形态由这些生成规则决定。镇口老槐骨架在 scripts/lantern_walk.gd 的 scholar_tree 中。
+
+在归灯镇项目目录创建输出目录后复拍。第一条 Godot 命令会额外输出 front0 至 front4，依次为山松、枯槐、垂柳、银杏和老槐。第二条命令加载当前主场景，最后一个参数仅指定文件名前缀。对比旧版时需在旧代码下使用同一份复拍脚本。
+
+```bash
+mkdir -p /tmp/trees
+godot --audio-driver Dummy --resolution 800x900 --script tools/art_validation/tree_portraits.gd -- /tmp/trees
+godot --audio-driver Dummy --resolution 960x600 --fixed-fps 30 --script tools/art_validation/town_trees.gd -- /tmp/trees final
+```
+
 ## ProceduralForest
 
 Area Size 控制局部 XZ 矩形，Density 为每 100 平方米的采样次数，最多尝试 10000 次。Min Spacing 按平面距离过滤树位。启用 Snap To Ground 后，插件沿世界竖直方向在上下各 64 米内检测 Ground Mask 指定的碰撞层，跳过没有地面或坡度超过 Max Slope 的位置。建议地形使用独立碰撞层，保持森林节点直立且缩放为 1。修改外部地形后点击 Replant 重算。

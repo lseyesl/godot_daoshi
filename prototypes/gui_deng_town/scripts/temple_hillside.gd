@@ -181,7 +181,7 @@ func grove_mesh(land,index,pool,far):
 func ledge_garden(land,bank:SurfaceTool,upper:bool):
 	var random=RandomNumberGenerator.new()
 	random.seed=816 if upper else 602
-	var fronds=TREE.new()
+	var fronds=preload("res://addons/procedural_trees/tree_generator.gd").new()
 	fronds.surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	fronds.surface.set_smooth_group(-1)
 	var lush=StandardMaterial3D.new()
@@ -446,7 +446,7 @@ var bamboo := {}
 
 func bamboo_cluster(index:int) -> Mesh:
 	if bamboo.has(index):return bamboo[index]
-	var shape=TREE.new()
+	var shape=preload("res://addons/procedural_trees/tree_generator.gd").new()
 	shape.surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	shape.surface.set_smooth_group(-1)
 	var mat=StandardMaterial3D.new()

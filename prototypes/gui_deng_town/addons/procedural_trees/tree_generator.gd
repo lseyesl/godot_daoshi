@@ -84,6 +84,10 @@ func crown(p: Vector3, width: float, depth: float, rise: float, tint: Color) -> 
 		var d := radial(phase+TAU*i/sides)
 		rim.append(p+Vector3(d.x*width,0,d.z*depth)*shape.randf_range(.75,1.19)
 			+ Vector3.UP*rise*shape.randf_range(-.36,.3))
+	_crown_faces(p, high, low, rim, tint)
+
+func _crown_faces(_p: Vector3, high: Vector3, low: Vector3, rim: Array[Vector3], tint: Color) -> void:
+	var sides := rim.size()
 	for i in sides:
 		var a := rim[i]
 		var b := rim[(i+1)%sides]

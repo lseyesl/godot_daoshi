@@ -36,6 +36,7 @@ func refresh_controls():
 func _input(event:InputEvent):
 	if event.is_action_pressed("story_book") and inner.age<0.:
 		set_using_gamepad(event is InputEventJoypadButton)
+		if not get_tree().paused and umbrella.can_open_paper():umbrella.open_paper()
 		book.open(self,last_page)
 		get_viewport().set_input_as_handled()
 		return
@@ -82,6 +83,7 @@ func request_interaction(id:String) -> bool:
 		if clock.is_night():
 			state.run.erase("umbrella_night")
 			begin_greeting()
+			refresh_journal()
 			return true
 		clock.hour=clock.DUSK-.001
 		clock.advance(.002*clock.cycle_seconds/24.)
@@ -111,6 +113,8 @@ func refresh_journal():
 			journal.text+="\n谁付的灯油钱？回柜台翻翻账簿。"
 	if quest.ready(found) and not clock.is_night() and not exploration.rite.released():
 		journal.text="住一宿\n在客栈门槛或桥灯下候暮"
+	elif quest.ready(found) and state.run.get("umbrella_night",false) and not exploration.rite.released():
+		journal.text="住一宿\n去桥头或客栈门槛唤掌柜"
 
 func interact(key:String):
 	var new_page:=ITEMS.has(key) and not found.has(key)

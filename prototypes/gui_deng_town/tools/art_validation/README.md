@@ -81,4 +81,4 @@ godot --resolution 800x500 --fixed-fps 12 --write-movie /tmp/court.avi --script 
 
 更多细节见[局部雾](local_fog.md)、[材质库](material_library.md)和[天空](sky_v2.md)。现有脚本的原 UID 跟随分类实现，顶层同名脚本只负责兼容旧路径。新增工具直接归类，在本页注明参数、分辨率及写入范围。工具间继承或预加载直接指向分类实现。
 
-《借伞》复拍用 `godot --resolution 960x600 --fixed-fps 60 --script tools/art_validation/story/umbrella.gd -- /tmp/umbrella-preview`，需要图形环境。查看檐下双伞、停步湿印、侧门双响、题字与送别。布景特写隐藏角色，脚步镜头保留角色。
+《借伞》复拍用 `godot --resolution 960x600 --fixed-fps 60 --script tools/art_validation/story/umbrella.gd -- /tmp/umbrella-preview`，需要图形环境。查看檐下双伞、停步湿印、听门提示、侧门双响、题字与送别。布景特写隐藏角色，脚步镜头保留角色。

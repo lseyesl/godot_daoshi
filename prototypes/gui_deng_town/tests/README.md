@@ -103,3 +103,4 @@ godot --headless --fixed-fps 60 --script tests/red_walk.gd -- reverse
 
 - `godot --headless --fixed-fps 60 --script tests/story/umbrella_walk.gd` 从山口实走，不传送。不取客栈证物，验证读纸、借还、试敲、老槐候暮、停步回响、多敲与送别。
 - `godot --headless --fixed-fps 60 --script tests/story/umbrella.gd` 定点验证抢敲、天明、读档、跨轮记忆、掌柜演出互斥、两种完成顺序与渡牌保留。
+- `godot --headless --fixed-fps 60 --script tests/story/umbrella_revisit.gd` 验证四次停步的变化、先借伞再读纸、跳过练字纸直接送别及跨轮补读。

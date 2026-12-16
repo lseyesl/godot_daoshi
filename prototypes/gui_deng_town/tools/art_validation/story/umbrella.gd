@@ -8,6 +8,7 @@ func shot(id:String,eye:Vector3,look:Vector3):
 	town.player.camera.look_at(look)
 	town.refresh_clock(6.)
 	town.update_hillside_lighting()
+	town.target=town.choose_target()
 	town.prompt.text=town.candidate().hint
 	for i in 3:await RenderingServer.frame_post_draw
 	if root.get_texture().get_image().save_png(folder.path_join(id+".png"))!=OK:push_error(id)
@@ -34,8 +35,8 @@ func shoot():
 	town.clock.hour=21.
 	town.player.position=Vector3(-5.,.12,3.8)
 	town.player.show()
-	town.player.velocity=Vector3.FORWARD
-	u.advance(.1)
+	town.player.velocity=Vector3.FORWARD*3.
+	for i in 3:u.advance(.1)
 	town.player.velocity=Vector3.ZERO
 	for i in 10:u.advance(.1)
 	await shot("05-steps",Vector3(-6.7,1.8,2.8),Vector3(-5.,.62,4.8))
@@ -43,11 +44,14 @@ func shoot():
 	town.player.position=Vector3(-5.65,.02,1.95)
 	var eye:=Vector3(-5.8,1.6,3.32)
 	var look:=Vector3(-5.67,.78,.78)
-	for i in 17:u.advance(.1)
+	for i in 4:u.advance(.1)
+	await shot("06-listen",eye,look)
+	for i in 13:u.advance(.1)
 	await shot("02-door",eye,look)
 	town.request_interaction("umbrella/tap")
 	for i in 11:u.advance(.1)
 	await shot("03-writing",eye,look)
+	for i in 38:u.advance(.1)
 	town.request_interaction("umbrella/leave")
 	await shot("04-farewell",eye,look)
 	town.queue_free()

@@ -54,13 +54,17 @@ func _process(delta):
 	if not is_visible_in_tree():return
 	pad=town.using_gamepad
 	if opened:return
-	if objective!=town.journal.text:
-		objective=town.journal.text
+	var next:String=town.journal.text
+	if chapter:
+		var local:String=town.umbrella.focus()
+		if local!="":next="归灯镇\n"+local
+	if objective!=next:
+		objective=next
 		remaining=8.
 	remaining=maxf(0.,remaining-delta)
 	intro=maxf(0.,intro-delta)
 	if last_hint!=town.prompt.text:
-		if last_hint.is_empty():fade=0.
+		if last_hint.is_empty():fade=.85 if chapter and town.target.begins_with("umbrella/") else 0.
 		last_hint=town.prompt.text
 	fade=move_toward(fade,1.,delta*7.)
 	queue_redraw()

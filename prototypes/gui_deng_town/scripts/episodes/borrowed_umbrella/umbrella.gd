@@ -18,6 +18,12 @@ var delay:=0.
 var behind:=Vector3.BACK
 var shadow_time:=0.
 var waiting:=false
+var pause_left:=0.
+var focus_time:=0.
+var encounters:=0
+var variation:=0
+var travel:=0.
+var rng:=RandomNumberGenerator.new()
 
 func bind(host):
 	town=host
@@ -38,8 +44,11 @@ func busy()->bool:
 	return town.encounter.active or town.pending_exchange or town.exchange.active or town.inner.age>=0. or town.exploration.rite.active() or town.exploration.active_ghost!=null or town.episodes.active_lot!=0 or town.echo_time>=0. or town.clock.cue_remaining>0.
 
 func note()->String:
-	if done():return "借伞 · 侧门多了一把刻在木头上的小伞。"
-	if revealed():return "借伞 · 纸铺门上露出小字。把伞留在门边。"
+	if done():
+		return "借伞 · 侧门多了一把刻在木头上的小伞。" if read_page() else "借伞 · 人已走了，纸铺侧门还夹着一张纸。"
+	if revealed():
+		if pause_left>0.:return "借伞 · 伞影移开了。"
+		return "借伞 · 纸铺门上露出小字。把伞留在门边。"
 	if not held():
 		if read_page():return "借伞 · 纸上那把缺角的伞，像客栈檐下那把。"
 		return "借伞 · 雨伞放回了客栈。" if town.state.run.get("umbrella_found",false) else ""
@@ -47,6 +56,17 @@ func note()->String:
 	if busy():return "借伞 · 等铺里安静再来。"
 	if read_page():return "借伞 · 婆婆敲两下，我回一下。"
 	return "借伞 · 老槐旁的纸扎铺，侧门夹着一张纸。"
+
+func focus()->String:
+	if town.encounter.active or town.pending_exchange or town.exchange.active:return ""
+	if town.target!="" and not town.target.begins_with("umbrella/"):return ""
+	if town.target.begins_with("umbrella/") or beat!=Beat.IDLE or shadow_time>0. or focus_time>0.:
+		if not held() and not done() and not read_page() and focus_time<=0.:return "借伞 · 檐下有水声" if town.target=="umbrella/take" else "借伞 · 门缝里的纸"
+		if busy():
+			if town.clock.cue_remaining>0. and held() and town.clock.is_night():return "借伞 · 暮鼓响了。"
+			return ""
+		return note()
+	return ""
 
 func say(line:String,duration:=4.):
 	message=duration
@@ -67,6 +87,7 @@ func stop_beats():
 	timer=0.
 	steps=0
 	moving=false
+	travel=0.
 	shadow_time=0.
 	props.shadow.hide()
 	props.veil.hide()
@@ -76,6 +97,12 @@ func stop_beats():
 
 func reset():
 	stop_beats()
+	pause_left=0.
+	focus_time=0.
+	encounters=0
+	travel=0.
+	variation=0
+	props.shadow.rotation.y=0.
 	message=0.
 	town.captions.clear("umbrella")
 	props.animate(0.,held(),done(),revealed())
@@ -83,17 +110,34 @@ func reset():
 func near_door()->bool:
 	return props.door.to_local(town.player.global_position).z>0. and town.visible_from_player(props.door.to_global(Vector3(0,1.,.1)))
 
+func can_open_paper()->bool:
+	return near_door() and not busy() and pause_left<=0. and beat not in [Beat.ANSWER,Beat.RECORD,Beat.ECHO,Beat.RETRY]
+
+func open_paper():
+	if not read_page():
+		town.state.memory.umbrella_paper=true
+		sound(town.AUDIO.LETTER,props.door.global_position+Vector3.UP)
+	town.last_page="umbrella_paper"
+	focus_time=6.
+
 func offer(choice,button:String):
-	if done() or town.encounter.active or town.inner.age>=0.:return
+	if town.encounter.active or town.inner.age>=0.:return
 	var at:Vector3=town.player.global_position
 	if near_door():
+		if busy():
+			if choice.selected=="":choice.hint="等铺里安静再来"
+			return
+		if pause_left>0.:return
 		if not held() or not town.clock.is_night():
 			choice.offer("umbrella/paper",button+"翻看门缝里的练字纸",24)
-		elif not busy():
-			if revealed():choice.offer("umbrella/leave",button+"斜放雨伞",24)
-			elif beat in [Beat.ECHO,Beat.RETRY]:choice.hint="门里传来了回声……"
-			else:choice.offer("umbrella/tap",button+"用伞柄敲门",24)
-		elif choice.selected=="":choice.hint="等铺里安静再来"
+		elif revealed():choice.offer("umbrella/leave",button+"斜放雨伞",24)
+		elif beat in [Beat.ECHO,Beat.RETRY]:choice.hint="门里传来了回声……"
+		else:
+			var hint:=button+"用伞柄回应" if beat==Beat.LISTEN else "听门内动静……"
+			if beat in [Beat.ANSWER,Beat.RECORD]:hint="……"
+			if can_open_paper():hint+=("    Y" if town.using_gamepad else "    J")+" 翻看练字纸"
+			choice.offer("umbrella/tap",hint,24)
+	elif done():return
 	elif town.visible_from_player(props.rack.global_position+Vector3.UP*.87):
 		choice.offer("umbrella/return" if held() else "umbrella/take",button+("放回缺角伞" if held() else "察看滴水的伞"),46 if at.distance_to(props.rack.global_position)<1.18 else 16)
 	elif held() and not busy():
@@ -105,20 +149,20 @@ func offer(choice,button:String):
 func use(id:String)->bool:
 	match id:
 		"umbrella/paper":
-			town.state.memory.umbrella_paper=true
-			town.last_page="umbrella_paper"
-			sound(town.AUDIO.LETTER,props.door.global_position+Vector3.UP)
+			open_paper()
 			say("“婆婆敲两下，我回一下。”　纸背画了老槐和一把缺角伞。",6.)
 		"umbrella/take":
 			town.state.run.umbrella=true
 			town.state.run.umbrella_found=true
-			say("檐下是干的。只有这把伞在滴水……伞柄磨平了，刻着一棵槐树。",6.)
+			focus_time=7.
+			say("伞柄刻着来路那棵老槐。树下刻了个“暮”字。"+("　Start 查手记" if town.using_gamepad else "　F1 查手记"),6.)
 		"umbrella/return":
+			var followed:bool=town.state.run.get("umbrella_follow",false) and town.clock.is_night()
 			reset()
 			town.state.run.erase("umbrella")
 			town.state.run.erase("umbrella_answer")
 			town.state.run.erase("umbrella_follow")
-			say("伞一离手，身后的声音就停了。")
+			say("伞一离手，身后的声音就停了。" if followed else "伞放回了檐下。水又滴了下来。")
 		"umbrella/try":
 			sound(TAP,town.player.global_position)
 			say("石上两道浅窝，恰好容下伞柄。")
@@ -127,6 +171,7 @@ func use(id:String)->bool:
 			town.clock.hour=town.clock.DUSK-.001
 			town.clock.advance(.002*town.clock.cycle_seconds/24.)
 			waiting=false
+			focus_time=10.
 		"umbrella/tap":
 			if beat in [Beat.ECHO,Beat.RETRY]:return false
 			sound(TAP,props.door.global_position+Vector3.UP,1.22)
@@ -147,6 +192,8 @@ func use(id:String)->bool:
 			town.state.run.erase("umbrella_answer")
 			sound(VOICE,props.door.global_position+Vector3.UP)
 			say("门外的婆婆　“那便好。”",5.)
+			pause_left=message
+			focus_time=message
 		_:return false
 	props.animate(0.,held(),done(),revealed())
 	return true
@@ -162,6 +209,8 @@ func doorway(delta:float):
 	town.exploration.cooldown=maxf(town.exploration.cooldown,.3)
 	steps=0
 	moving=false
+	travel=0.
+	props.shadow.rotation.y=0.
 	props.shadow.show()
 	props.shadow.global_position=props.floor_at(props.door.to_global(Vector3(0,0,1.35 if revealed() else .36)))
 	if revealed():return
@@ -181,6 +230,7 @@ func doorway(delta:float):
 			beat=Beat.LISTEN
 		Beat.ANSWER:
 			town.state.run.umbrella_answer=true
+			pause_left=3.5
 			say("伞影移开了。门上有一行小字……“我跟师姐上山了。”",7.)
 		Beat.RECORD:
 			beat=Beat.ECHO
@@ -205,19 +255,30 @@ func follow(delta:float):
 		if moving or steps or shadow_time>0.:stop_beats()
 		return
 	if velocity.length()>.35:
+		if not moving:travel=0.
+		travel+=velocity.length()*delta
 		behind=-velocity.normalized()
 		moving=true
 		steps=0
 		shadow_time=0.
 	elif moving:
 		moving=false
+		if travel<.6:return
+		travel=0.
+		variation=encounters if encounters<4 else rng.randi_range(1,5)
+		if variation>=4:return
 		steps=2
 		delay=.22
 	delay-=delta
 	shadow_time-=delta
 	props.shadow.visible=shadow_time>0.
 	if delay>0. or (not moving and steps==0):return
-	var point:=p+behind*(1.04 if steps==1 else 1.63)+behind.cross(Vector3.UP)*(.16 if steps==1 else -.16)
+	var direction:=behind
+	var distance:=1.04 if steps==1 else 1.63
+	if not moving:
+		if variation==1:distance*=.48
+		if variation==3:direction=-behind
+	var point:=p+direction*distance+direction.cross(Vector3.UP)*(.16 if steps==1 else -.16)
 	sound(WET,point,.85)
 	delay=.57
 	if not moving:
@@ -225,10 +286,14 @@ func follow(delta:float):
 		steps-=1
 		if not steps:
 			shadow_time=5.
-			props.shadow.global_position=props.floor_at(p+behind*1.58)
-			say("我停了。身后又走了两步。",2.4)
+			encounters+=1
+			props.shadow.global_position=props.floor_at(p+direction*(.8 if variation==1 else 1.58))
+			props.shadow.rotation.y=atan2(direction.x,direction.z)+(PI*.5 if variation==2 else 0.)
+			if encounters==1:say("我停了。身后又走了两步。",2.4)
 
 func advance(delta:float):
+	pause_left=maxf(0.,pause_left-delta)
+	focus_time=maxf(0.,focus_time-delta)
 	props.animate(delta,held(),done(),revealed())
 	if message>0.:
 		message-=delta
@@ -242,6 +307,9 @@ func advance(delta:float):
 		if beat!=Beat.IDLE or moving or steps or shadow_time>0.:stop_beats()
 		return
 	if near_door():
+		if beat==Beat.IDLE and shadow_time>0. and message>0.:
+			message=0.
+			town.captions.clear("umbrella")
 		doorway(delta)
 	else:
 		if beat!=Beat.IDLE:stop_beats()

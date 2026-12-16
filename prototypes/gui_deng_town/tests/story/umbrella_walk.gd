@@ -40,7 +40,7 @@ func run():
 		await settle(300)
 		if u.revealed():fail("two taps accepted")
 		await use("tap")
-		await settle(64)
+		await settle(290)
 		await use("leave")
 		if not u.done() or u.held() or not town.found.is_empty() or town.ritual_done:fail("independent ending")
 	if not failed:print("PASS umbrella walk")

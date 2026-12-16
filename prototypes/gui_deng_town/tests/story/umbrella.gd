@@ -23,6 +23,8 @@ func reply():
 	use(SHOP,"tap")
 	tick(10)
 	check(u.revealed(),"revealed")
+	check(not t.request_interaction("umbrella/leave"),"allow time to read")
+	tick(38)
 	use(SHOP,"leave")
 	check(u.done() and not u.held() and not t.request_interaction("umbrella/leave"),"send once")
 
@@ -59,12 +61,14 @@ func run():
 	t.interact("letter")
 	t.interact("old_lantern")
 	check(t.quest.ready(t.found) and not t.pending_exchange,"gather at night")
+	check(t.journal.text.contains("唤掌柜"),"journal matches the night action")
 	reply()
 	t.player.position=HOOK
 	t.player.camera.global_position=Vector3(3.7,1.5,-21.)
 	t.player.camera.look_at(Vector3(3.7,1.5,-24.))
 	check(t.request_interaction("dusk") and t.encounter.active,"resume keeper")
 	tick(330)
+	check(not t.journal.text.contains("唤掌柜"),"retire greeting prompt")
 	check(t.request_interaction("hook"),"hang after farewell")
 	t.exploration.rite.turn(true)
 	check(t.request_interaction("ring"),"ring after farewell")

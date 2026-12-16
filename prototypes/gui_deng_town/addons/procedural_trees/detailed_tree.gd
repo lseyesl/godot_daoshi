@@ -3,12 +3,21 @@ extends "tree_generator.gd"
 ## Species-specific silhouettes for the static detail style. Ornament draws never steer growth.
 var detail := RandomNumberGenerator.new()
 var landmark := false
+## Optional UV2.x provenance, set before the first vertex of each part.
+var tag_parts := false
+enum Part { TRUNK, BRANCH, LEAF }
+
+func mark(part:Part):
+	if tag_parts:
+		surface.set_uv2(Vector2(float(part),0.))
+
 
 func build(kind: int, tree_seed: int, colour_seed := 0, distant := false) -> ArrayMesh:
 	detail.seed = hash([tree_seed, 731])
 	return super.build(kind, tree_seed, colour_seed, distant)
 
 func limb(a: Vector3, b: Vector3, r: float, tip: float, sides: int, tint: Color) -> void:
+	mark(Part.TRUNK if r >= .6 else Part.BRANCH)
 	super.limb(a,b,r,tip,sides,tint)
 	if simple or reduce_detail or omit_tuft:
 		return
@@ -44,6 +53,7 @@ func limb(a: Vector3, b: Vector3, r: float, tip: float, sides: int, tint: Color)
 			triangle(peak,end,lip,shade(tint,.71))
 
 func _crown_faces(p: Vector3, high: Vector3, low: Vector3, rim: Array[Vector3], tint: Color) -> void:
+	mark(Part.LEAF)
 	if landmark:
 		_pad(p,(high.y-p.y)*1.53,tint)
 		return
@@ -70,7 +80,8 @@ func _crown_faces(p: Vector3, high: Vector3, low: Vector3, rim: Array[Vector3], 
 			triangle(base,b,a,dark)
 
 # Transport a common ring across each bend so no open cylinders meet at elbows.
-func bent_wood(path: Array[Vector3], radii: Array[float], tint: Color, sides: int, moss := false) -> void:
+func bent_wood(path: Array[Vector3], radii: Array[float], tint: Color, sides: int, moss := false, root_part := false) -> void:
+	mark(Part.TRUNK if root_part else Part.BRANCH)
 	var previous: Array[Vector3] = []
 	var u := (path[1]-path[0]).normalized().cross(Vector3.UP)
 	if u.length_squared()<.001: u=Vector3.RIGHT
@@ -100,10 +111,10 @@ func buttress(start: Vector3, dir: Vector3, length: float, width: float, tint: C
 	var ridge := start*.54+dir*length*.37+lateral*.16
 	var knee := dir*length*.68-lateral*.15+Vector3.UP*width*.61
 	var toe := dir*length-Vector3.UP*.11
-	bent_wood([start,ridge,knee,toe],[width,width*.68,width*.29,.025],tint,7,true)
+	bent_wood([start,ridge,knee,toe],[width,width*.68,width*.29,.025],tint,7,true,true)
 	if not reduce_detail:
 		var end := toe*.82+lateral*.37
-		bent_wood([ridge,knee*.88+lateral*.21,end],[width*.42,width*.22,.018],tint,4)
+		bent_wood([ridge,knee*.88+lateral*.21,end],[width*.42,width*.22,.018],tint,4,false,true)
 
 # Reference silhouettes in a six-unit design space. Rotate the entire habit
 # per seed, then vary each branch without changing the root or the palette.
@@ -199,6 +210,7 @@ func grow() -> void:
 
 # Interlocking bark rings share positions through the sharp turns of the trunk.
 func _spine(points: Array[Vector3], width: float) -> void:
+	mark(Part.TRUNK)
 	var prev: Array[Vector3] = []
 	var count := 12
 	var axis := radial(facing+PI*.5)
@@ -224,6 +236,7 @@ func _spine(points: Array[Vector3], width: float) -> void:
 		prev=ring
 
 func _hollow(width: float) -> void:
+	mark(Part.TRUNK)
 	var front := radial(facing+PI*.5)
 	var right := radial(facing)
 	var center := front*width*1.32+Vector3.UP*1.19*height_scale-right*.1
@@ -251,6 +264,7 @@ func _fork(start: Vector3, angle: float, size: float, r: float, level: int) -> v
 
 # Folded rosettes, each with a dark underside and staggered upper leaf blades.
 func _pad(p: Vector3, size: float, tone: Color) -> void:
+	mark(Part.LEAF)
 	var phase := detail.randf()*TAU
 	var fan := species==Species.GINKGO and not landmark
 	var pine := species==Species.PINE and not landmark
@@ -296,6 +310,7 @@ func _pad(p: Vector3, size: float, tone: Color) -> void:
 			triangle(mid,needle,other,shade(light,.87))
 
 func _curtain(p: Vector3, size: float, dir: Vector3) -> void:
+	mark(Part.LEAF)
 	for k in (3 if reduce_detail else 5):
 		var out := dir.rotated(Vector3.UP,k*GOLDEN_ANGLE)
 		var span := out*size

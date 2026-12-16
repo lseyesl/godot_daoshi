@@ -108,11 +108,12 @@ func gateway():
 	add_child(plaque)
 	plaque.position=base+Vector3(0,3.95,.377)
 
-func scholar_tree():
+func scholar_tree(tag_parts := false):
 	# One twisted trunk, exposed root buttresses and a spreading, asymmetrical crown.
 	var tree_mesh=TREE.new()
 	tree_mesh.shape.seed=831
 	tree_mesh.landmark=true
+	tree_mesh.tag_parts=tag_parts
 	tree_mesh.detail.seed=831
 	tree_mesh.pigment.seed=92
 	tree_mesh.surface.begin(Mesh.PRIMITIVE_TRIANGLES)

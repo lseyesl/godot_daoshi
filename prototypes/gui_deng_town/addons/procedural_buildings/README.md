@@ -1,4 +1,4 @@
-# ProceduralBuilding 2.2.0
+# ProceduralBuilding 2.3.0
 
 把目录放到 Godot 4.7.2 工程的 addons，在插件页启用 Procedural Building。添加 ProceduralBuilding，原点为首层地坪中心，正面朝 +Z。Style 控制建筑构件。选择类型后按 Apply dimensions 套用推荐尺寸，可继续手调。按钮会覆盖已有尺寸。
 
@@ -18,3 +18,5 @@
 建筑 2.1 支持同级散布节点读取含前廊和入口净空的轮廓，尺寸或位置更新后通知散布节点。
 
 2.2 提供独立于散布净空的墙脚和遮雨轮廓，自动跳过正门。
+
+Mid Poly 默认关闭。开启后在每层正面按开间增加柱箍、叠托、滴水线和窗下压条，首层追加三级柱脚。Stone Base 可指定柱脚材质。饰件不生成碰撞，保留原门洞与自定义窗模块。屋顶需独立勾选 Mid Poly。

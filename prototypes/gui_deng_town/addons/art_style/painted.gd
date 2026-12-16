@@ -45,3 +45,16 @@ static func moisture(colors:Dictionary, amount:float):
 		var mat:ShaderMaterial = colors[key]
 		mat.set_shader_parameter("wetness",wet)
 		mat.set_shader_parameter("roughness",lerpf(.82,.29,wet))
+
+## Reuse this dictionary across a neighbourhood. Base and slab expect vertex colour.
+static func mid_palette() -> Dictionary:
+	var result := {}
+	var names := ["post","beam","tile","lime","base","slab"]
+	for i in names.size():
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("mid_poly.gdshader")
+		mat.set_shader_parameter("kind",i)
+		mat.set_shader_parameter("strokes",PAINT.wood if i<2 else (PAINT.tile if i==2 else PAINT.plaster))
+		mat.set_shader_parameter("patches",PAINT.plaster)
+		result[names[i]] = mat
+	return result

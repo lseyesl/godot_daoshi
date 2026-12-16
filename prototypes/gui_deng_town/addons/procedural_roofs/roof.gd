@@ -66,6 +66,11 @@ func fit_building(w: float,d: float,h: float,wear: float,seed_id: int) -> void:
 	damage = wear*0.48
 	seed_value = seed_id
 
+@export var mid_poly := false:
+	set(value):
+		mid_poly = value
+		_schedule()
+
 var _output: Node3D
 var _pending := false
 
@@ -89,7 +94,7 @@ func rebuild() -> void:
 	add_child(_output, false, Node.INTERNAL_MODE_BACK)
 	_generate()
 
-func _batch(parts: Array, mat: Material, tint: Color, mesh: PrimitiveMesh = null) -> void:
+func _batch(parts: Array, mat: Material, tint: Color, mesh: Mesh = null) -> void:
 	if parts.is_empty():
 		return
 	if not mesh:
@@ -97,7 +102,10 @@ func _batch(parts: Array, mat: Material, tint: Color, mesh: PrimitiveMesh = null
 	if not mat:
 		mat = StandardMaterial3D.new()
 		mat.albedo_color = tint
-	mesh.material = mat
+	if mesh is PrimitiveMesh:
+		mesh.material = mat
+	else:
+		mesh.surface_set_material(0,mat)
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.mesh = mesh
@@ -165,6 +173,9 @@ func _generate() -> void:
 	var ridges := []
 	var brackets := []
 	var caps := []
+	var barrels := []
+	var rafters := []
+	var bosses := []
 	var eaves := []
 	var ends := []
 	if _ridge > 0:
@@ -218,11 +229,20 @@ func _generate() -> void:
 						normal = -normal
 					var basis := Basis(across*width.length()*0.98,normal*0.055,(to-from)*1.04)
 					caps.append(Transform3D(basis,(from+to)/2+normal*0.037))
-					caps.append(_strip(p+normal*0.078,s+normal*0.078,0.056,0.068))
+					if mid_poly:
+						var seam := _strip(p,s,.094,.063)
+						seam.origin += normal*.059
+						barrels.append(seam)
+					else:
+						caps.append(_strip(p+normal*0.078,s+normal*0.078,0.056,0.068))
 					if row == cuts.size()-2:
 						var outward := Vector3(side,0,0) if end else Vector3(0,0,side)
 						var direction := Basis(Quaternion(Vector3.UP,outward))
 						ends.append(Transform3D(direction,s+outward*0.09))
+						if mid_poly:
+							bosses.append(Transform3D(direction.scaled_local(Vector3(.61,.58,.61)),s+outward*.134))
+							rafters.append(_strip(to-outward*minf(overhang,.52)-Vector3.UP*.11,
+								to+outward*.052-Vector3.UP*.11,.092,.096))
 		if close_gables and form <= Form.HIP_GABLE:
 			var limit := _start if form == Form.HIP_GABLE else minf(1.,depth/2/_run)
 			var x: float = side*minf(span/2,_ridge)
@@ -245,7 +265,7 @@ func _generate() -> void:
 			brackets.append(Transform3D(Basis.from_scale(Vector3(0.18,0.17,1.7*overhang)),p+Vector3.UP*0.1))
 	_batch(ridges,tiles,Color("33363b"))
 	_batch(brackets,wood,Color("73412c"))
-	_batch(caps,tiles,Color("42484b"))
+	_batch(caps,tiles,Color("42484b"),_plate() if mid_poly else null)
 	_batch(eaves,wood,Color("482e23"))
 	var disc := CylinderMesh.new()
 	disc.top_radius = 0.083
@@ -254,6 +274,12 @@ func _generate() -> void:
 	disc.radial_segments = 10
 	disc.rings = 0
 	_batch(ends,tiles,Color("515459"),disc)
+	if mid_poly:
+		_batch(barrels,tiles,Color("515459"),_barrel())
+		var boss := disc.duplicate() as CylinderMesh
+		boss.radial_segments = 6
+		_batch(bosses,tiles,Color("67665a"),boss)
+		_batch(rafters,wood,Color("66402e"))
 	var mat := StandardMaterial3D.new()
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.albedo_color = Color("392b26")
@@ -262,3 +288,27 @@ func _generate() -> void:
 	var shell := MeshInstance3D.new()
 	shell.mesh = boards.commit()
 	_output.add_child(shell)
+
+
+## Four strips on a unit arch. Local -Z follows the existing seam.
+func _barrel() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 4:
+		for uv in [Vector2(0,0),Vector2(0,1),Vector2(1,1),Vector2(0,0),Vector2(1,1),Vector2(1,0)]:
+			var angle:float = PI*(i+uv.x)/4.
+			st.set_normal(Vector3(-cos(angle),sin(angle)*.5,0).normalized())
+			st.set_uv(Vector2(angle/PI,uv.y))
+			st.add_vertex(Vector3(-.5*cos(angle),sin(angle),.5-uv.y))
+	return st.commit()
+
+## The continuous roof deck closes the underside. Only the top and downhill lip show.
+func _plate() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for front in [false,true]:
+		for uv in [Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,0),Vector2(1,1),Vector2(0,1)]:
+			st.set_normal(Vector3.BACK if front else Vector3.UP)
+			st.set_uv(uv)
+			st.add_vertex(Vector3(uv.x-.5,.5-uv.y,.5) if front else Vector3(uv.x-.5,.5,uv.y-.5))
+	return st.commit()

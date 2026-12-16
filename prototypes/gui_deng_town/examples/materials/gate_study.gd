@@ -23,14 +23,7 @@ func start_sample():
 	structure.build(self)
 	garden.build(self,true)
 	garden.nodes.leaf.material_override=metal
-	var ids = ["post","beam","tile","lime","base","slab"]
-	for i in ids.size():
-		var mat := ShaderMaterial.new()
-		mat.shader=preload("gate_finish.gdshader")
-		mat.set_shader_parameter("kind",i)
-		mat.set_shader_parameter("strokes",[Paint.PAINT.wood,Paint.PAINT.wood,Paint.PAINT.tile,Paint.PAINT.plaster,Paint.PAINT.plaster,Paint.PAINT.plaster][i])
-		mat.set_shader_parameter("patches",Paint.PAINT.plaster)
-		coatings[ids[i]]=mat
+	coatings = Paint.mid_palette()
 	show_variant(0)
 	busy=false
 	var folder := OS.get_environment("GATE_OUT")

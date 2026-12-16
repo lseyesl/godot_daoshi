@@ -90,6 +90,16 @@ func _get_configuration_warnings() -> PackedStringArray:
 		_schedule()
 
 var _boxes := []
+@export var mid_poly := false:
+	set(value):
+		mid_poly = value
+		_schedule()
+
+@export var stone_base: Material:
+	set(value):
+		stone_base = value
+		_schedule()
+
 var _output: Node3D
 var _pending := false
 
@@ -162,6 +172,10 @@ func _generate() -> void:
 	if not wall:
 		wall = StandardMaterial3D.new()
 		wall.albedo_color = Color("b8a78d")
+	var plinth := stone_base
+	if mid_poly and not plinth:
+		plinth = StandardMaterial3D.new()
+		plinth.albedo_color = Color("615f54")
 	var w := bays * bay_width
 	var z := depth / 2.0
 	for level in floors:
@@ -183,12 +197,27 @@ func _generate() -> void:
 		for i in bays+1:
 			var x := i*bay_width-w/2
 			_box("Post", Vector3(x,y+storey/2,z), Vector3(0.22,storey,0.24), frame, true)
+			if mid_poly:
+				var pillar := Vector3(x,y,z)
+				if level == 0:
+					for j in 3:
+						var width := .39-.054*j
+						_box("StoneFoot",pillar+Vector3.UP*(.06+.12*j),Vector3(width,.119,width),plinth)
+				for h in [.38,storey-.48]:
+					_box("Collar",pillar+Vector3.UP*h,Vector3(.272,.085,.286),frame)
+				for j in 2:
+					_box("Corbel",pillar+Vector3(0,storey-.37+j*.118,.096+j*.067),
+						Vector3(.34+j*.21,.116,.26+j*.12),frame)
 			if i == bays:
 				continue
 			x += bay_width/2
 			var entrance := level == 0 and i == floori(bays/2.0) and open_door and not exterior_only
 			var lintel := 2.25 if entrance else 2.1
 			_box("Lintel", Vector3(x,y+(storey+lintel)/2,z), Vector3(bay_width,storey-lintel,0.14), wall, true)
+			if mid_poly:
+				_box("DripRail",Vector3(x,y+lintel+.072,z+.107),Vector3(bay_width-.22,.115,.147),frame)
+				if not entrance and not window_module:
+					_box("Apron",Vector3(x,y+.79,z+.11),Vector3(bay_width-.22,.095,.12),frame)
 			if entrance:
 				continue
 			_box("Sill", Vector3(x,y+0.45,z), Vector3(bay_width,0.9,0.14), wall, true)

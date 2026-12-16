@@ -5,3 +5,5 @@
 调用 apply_profile("custom", {"wood_aged": material}) 切换，未映射项保持原样。用 restore() 或 apply_profile("low_poly") 撤销，释放管理器前先撤销。覆盖期间不要更换网格。共享资源不写入，不接管场景保存和时钟。动态灯、透明件、角色、特效由调用方排除。
 
 用 preload("res://addons/art_style/painted.gd").palette(true) 创建湿润样板，false 为干燥。paint 下四张 PNG 为本项目使用 OpenAI 图像生成工具制作的手绘样本。按世界主轴投影，镜像平铺，适合静态建筑。斜面转角可能换向，移动物件会产生滑动。wood_tinted 与 paving_tinted 要求有原色数据。样板只取静态干湿快照，不替代实时天气管理。
+
+gouache.gdshader 是可选 CanvasItem 笔触处理。将材质放在全屏 ColorRect 上，用 strokes 指定明度有变化的浅色笔触贴图，amount 控制混合。独立层放在 HUD 之前，普通游戏场景不自动启用。适合静态样板，实际移动时需另外评估屏幕纹理的稳定性。

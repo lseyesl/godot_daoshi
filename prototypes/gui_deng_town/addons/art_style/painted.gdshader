@@ -30,7 +30,8 @@ void fragment(){
 	if(timber){
 		color=mix(brush,vec3(value),.46)*tint.rgb;
 		if(vertex_tint){
-			color=paint*mix(1.,clamp(value*3.65,.47,1.8),strength);
+			float grain=mix(.25,1.,smoothstep(.015,.065,paint.r-paint.b));
+			color=paint*mix(1.,clamp(value*3.65,.47,1.8),strength*grain);
 			color*=mix(vec3(1.),vec3(1.32,1.04,.91),smoothstep(.06,.16,paint.r-paint.g));
 		}
 	}

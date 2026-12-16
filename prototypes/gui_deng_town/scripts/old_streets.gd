@@ -1,5 +1,6 @@
 extends "res://scripts/landscape_builder.gd"
 const STREET=preload("res://addons/procedural_paths/street.gd")
+var homes := {}
 var weather
 var templates := {}
 var variants={}
@@ -44,7 +45,13 @@ func _ready():
 		var front=fronts[i]
 		front.reserve(plots,i,projections)
 		front.architecture()
-		front.footing(get_node("../../Valley"),paving,SIGNS.has(front.id),self)
+		var house_node=homes[front.id]
+		var rise=.18-front.floor_at(front.entrance,-.62,get_node("../../Valley"),paving).x
+		var run=clampf(rise*1.6+.25,.6,2.)
+		if front.id==46:run=2.57 # Long stair on the steep return lane.
+		var ground=front.floor_at(front.entrance,-run,get_node("../../Valley"),paving).x
+		house_node.approach(run,ground)
+		front.footing(get_node("../../Valley"),paving,run,house_node.rise,self)
 		front.remnants()
 		collect_part(front.kit.finish(),front.frame,false)
 		front.kit=null
@@ -87,8 +94,9 @@ func house(b):
 	for a in b.outline:corners.append(Vector2(a[0],a[1]))
 	var c=(corners[0]+corners[2])*.5
 	# Set the widened roof footprints back from the quay and adjoining eaves.
-	var offsets={3:Vector2(-.96,0),17:Vector2(-.44,0),20:Vector2(.63,0),
-		24:Vector2(.64,0),32:Vector2(-.3,-.12),35:Vector2(0,-.31),39:Vector2(1.35,0)}
+	var offsets={3:Vector2(-.96,0),17:Vector2(-.44,0),20:Vector2(.63,.91),
+		24:Vector2(.64,0),32:Vector2(-.3,-.12),35:Vector2(0,-.31),36:Vector2(0,2.08),39:Vector2(1.35,0),
+		43:Vector2(0,1.72)} # Clear the hand-built inn return wall.
 	c+=offsets.get(b.id,Vector2.ZERO)
 	var axis=corners[1]-corners[0]
 	var w=axis.length()
@@ -119,6 +127,14 @@ func house(b):
 		corners.append(c+(v*Vector2(w,l)*.5).rotated(-yaw))
 	plots.append(PackedVector2Array(corners))
 	var h=maxf(FIELD.street(c.x,c.y),FIELD.street(c.x+toward.x*l*.46,c.y+toward.y*l*.46))
+	# Sample the finished terrain under the walkable floor, including the
+	# uphill wall. Never edit terrain data to fit a generated dwelling.
+	var land=get_node("../../Valley")
+	for i in 5:
+		for j in 5:
+			var point=c+(Vector2(i-2,j-2)*Vector2(w-1.04,l-1.04)*.25).rotated(-yaw)
+			var y=PROFILE.ground(point,land)
+			if is_finite(y):h=maxf(h,y-.13)
 	var base=Vector3(c.x,h,c.y)
 	var slot=((b.id-(3 if b.id>30 else 2))*17)%45
 	var grade=0 if slot<9 else (1 if slot<27 else (2 if slot<41 else 3))
@@ -140,7 +156,7 @@ func house(b):
 	collect_part(roof,tr.translated_local(Vector3.UP*tall),true)
 	stamp(foundation,tr.translated_local(Vector3.DOWN*1.45).scaled_local(Vector3(width+.19,3.14,depth+.19)))
 	block(base+Vector3.UP*.085,Vector3(width+.24,.085,depth+.24),"666153",yaw)
-	collider(base+Vector3.UP*(tall-3)*.5,Vector3(.87*w,tall+3,.87*l),yaw)
+
 	for x in [-1,1]:
 		for z in [-1,1]:
 			var post=tr*Vector3(x*(width*.5-.06),0,z*(depth*.5-.06))
@@ -160,6 +176,7 @@ func house(b):
 					openings=[[-span*.32,window],[0.,door],[span*.32,window]]
 				else:
 					openings=[[-span*.226,window],[span*.211,door]]
+					if b.id==20:openings=[[-span*.211,door],[span*.226,window]]
 			elif span>=4.1 and face%2==0:
 				openings=[[-span*.23,window],[span*.23,window]]
 			else:
@@ -174,7 +191,20 @@ func house(b):
 			if grade>=2 and (b.id+face+level)%2==0:sash=window.Style.TORN
 			if grade==3 or kind==2 and face!=0:sash=window.Style.SHUTTER
 			if not SIGNS.has(b.id) and (grade==3 or b.id==3):entry=door.Style.SEALED
-			wall(frame,span,openings,kind==1 or grade>=2,entry,sash)
+			wall(frame,span,openings,kind==1 or grade>=2,entry,sash,homes[b.id] if face==1 and level==0 and b.id!=3 else null,level==0 and b.id!=3)
+			if face==0 and level==0:
+				var home=preload("res://addons/building_interiors/house.gd").new()
+				add_child(home)
+				home.transform=frame
+				var leaves=[]
+				for signum in [-1,1]:
+					var leaf_key=Vector2i(2+entry,signum)
+					if not variants.has(leaf_key):
+						door.style=entry
+						variants[leaf_key]=door.piece(signum)
+					leaves.append(variants[leaf_key])
+				home.build(b.id,width,depth,front.entrance,leaves)
+				homes[b.id]=home
 			# The first house is approached from the back. Only intact windows
 			# overlooking the route receive borrowed light.
 			if b.id in [2,9,17,25,33] and face==2 and level==floors-1 and sash in [window.Style.DIAMOND,window.Style.PAPER]:
@@ -270,7 +300,7 @@ func part_mesh(component,style):
 		variants[key]=component.mesh
 	return variants[key]
 
-func wall(frame,span,openings,exposed,entry,sash):
+func wall(frame,span,openings,exposed,entry,sash,room,interior):
 	if not templates.has(exposed):
 		var panel=BoxMesh.new()
 		panel.material=plaster(exposed)
@@ -290,7 +320,26 @@ func wall(frame,span,openings,exposed,entry,sash):
 		fill.call(x-w*.5,x+w*.5,y+component.H,3.)
 		if component==door:door_styles[entry]+=1
 		else:window_styles[sash]+=1
-		collect_part(part_mesh(component,entry if component==door else sash),frame.translated_local(Vector3(x,y,0)),false)
+		var tr=frame.translated_local(Vector3(x,y,0))
+		if room:
+			var slot=Vector2i(9,sash)
+			if not variants.has(slot):
+				window.style=sash
+				variants[slot]=window.piece(1)
+				variants["casing"]=window.piece(2)
+			collect_part(variants["casing"],tr,false)
+			room.add_window(room.transform.affine_inverse()*tr,variants[slot])
+		elif component==door:
+			if not variants.has("jamb"):variants["jamb"]=door.piece(2)
+			collect_part(variants["jamb"],tr,false)
+		else:
+			if interior:
+				var key=Vector2i(10,sash)
+				if not variants.has(key):
+					window.style=sash
+					variants[key]=window.piece(3)
+				collect_part(variants[key],tr,false)
+			else:collect_part(part_mesh(component,sash),tr,false)
 		edge=x+w*.5
 	fill.call(edge,span*.5,0.,3.)
 	var yaw=frame.basis.get_euler().y
@@ -324,21 +373,23 @@ func dress_front(id,base,basis,w,l):
 			var h=1.77+.17*sin(k+side)
 			var loc=post-basis.x*side*k*.118-basis.z*(.13+.033*(k%2))
 			block(loc+Vector3.UP*(2.32-h*.5),Vector3(.13,h,.049),fabric,yaw)
+	# Keep the stage, tablets and boards beside the opening.
+	front-=basis.x*(w*.5-.56)
 	if id==15:
-		block(front+Vector3.UP*1.25,Vector3(w*.62,2.2,.068),"271e1e",yaw)
-		block(front+Vector3.UP*.25,Vector3(w*.79,.5,.81),"60422e",yaw)
+		block(front+Vector3.UP*1.25,Vector3(.81,2.2,.068),"271e1e",yaw)
+		block(front+Vector3.UP*.25,Vector3(.85,.5,.55),"60422e",yaw)
 		for j in 4:
-			var seat=front+basis.x*(j-1.5)*.63-basis.z*.18
+			var seat=front+basis.x*(j%2-.5)*.39-basis.z*(.18+.44*(j/2))
 			block(seat+Vector3.UP*.74,Vector3(.46,.48,.33),dark,yaw)
 			block(seat+Vector3.UP*1.07+basis.z*.12,Vector3(.44,.49,.07),"583226",yaw)
 	elif id==7:
 		for j in 7:
-			var p=front+basis.x*(j-3)*.24-basis.z*.15
-			block(p+Vector3.UP*1.1,Vector3(.18,.49,.12),dark,yaw)
+			var p=front+basis.x*(j-3)*.106-basis.z*.15
+			block(p+Vector3.UP*1.1,Vector3(.093,.49,.12),dark,yaw)
 			block(p+Vector3.UP*1.1-basis.z*.067,Vector3(.046,.28,.017),"b99151",yaw)
-		block(front+Vector3.UP*.82,Vector3(2.,.13,.51),dark,yaw)
+		block(front+Vector3.UP*.82,Vector3(.84,.13,.51),dark,yaw)
 	elif id==31:
-		for y in [.88,1.4,1.92]:block(front+Vector3.UP*y,Vector3(2.2,.21,.18),dark,yaw)
+		for y in [.88,1.4,1.92]:block(front+Vector3.UP*y,Vector3(.83,.21,.18),dark,yaw)
 
 const PROFILE=preload("res://scripts/street_profile.gd")
 
@@ -471,6 +522,18 @@ func clear_space(p,margin):
 	return true
 
 const PROPS=[preload("res://scenes/parts/prop_ceramic_jar.tscn"),preload("res://scenes/parts/prop_woven_basket.tscn"),preload("res://scenes/parts/barrel.tscn"),preload("res://scenes/parts/crate.tscn"),preload("res://scenes/parts/prop_grain_sack.tscn")]
+# Test the full courtyard wall segment against each door landing.
+func blocks_approach(p:Vector2,dir:Vector2)->bool:
+	for h in homes.values():
+		var start=h.to_global(Vector3(h.entry,0,-.24))
+		var end=h.to_global(Vector3(h.entry,0,-h.approach_length-.55))
+		if dir==Vector2.ZERO:
+			if p.distance_to(Geometry2D.get_closest_point_to_segment(p,Vector2(start.x,start.z),Vector2(end.x,end.z)))<1.04:return true
+			continue
+		var points=Geometry2D.get_closest_points_between_segments(p-dir*1.6,p+dir*1.6,Vector2(start.x,start.z),Vector2(end.x,end.z))
+		if points[0].distance_to(points[1])<.82:return true
+	return false
+
 var plots=[]
 func detail():
 	var land=get_node("../../Valley")
@@ -496,26 +559,31 @@ func detail():
 						if p.distance_to(Vector2(-7.25,2.))<3.:continue
 						if p.distance_to(Vector2(-25.8,-24.3))<3.4:continue
 						var h=1.7 if id%2 else 2.16
-						block(base+Vector3.UP*(h*.5-.42),Vector3(3.2,h+.84,.32),"a18b71",yaw,true)
-						block(base+Vector3.UP*h,Vector3(3.42,.17,.54),"343a3a",yaw)
+						var dye:bool=p.distance_to(Vector2(16.03,-19.75))<.2
+						if not dye and blocks_approach(p,dir):continue
+						if dye:base.z+=.94
+						block(base+Vector3.UP*(h*.5-.42),Vector3(1.46 if dye else 3.2,h+.84,.32),"a18b71",yaw,true)
+						block(base+Vector3.UP*h,Vector3(1.65 if dye else 3.42,.17,.54),"343a3a",yaw)
 						# Indigo bolts hang over the generated dyeworks courtyard wall.
-						if p.distance_to(Vector2(16.03,-19.75))<.2:
+						if dye:
 							var cloth=preload("res://scenes/parts/joinery/timber.gd").new()
 							var fabric=preload("res://scenes/parts/joinery/frontage.gd")
 							for k in 3:
-								var x=(k-1)*.68
+								var x=(k-1)*.45
 								cloth.box(Vector3(x,h+.107,0),Vector3(.54,.03,.618),"475365")
 								fabric.rag(cloth,Vector3(x,h+.118,-.308),.54,1.33-.28*k,k!=1)
 							collect_part(cloth.finish(),Transform3D(Basis(Vector3.UP,PI*.5),base),false)
 							dye_wall=true
 						for s in [-1,1]:
-							var post=base+Vector3(dir.x,0,dir.y)*s*1.5
+							var post=base+Vector3(dir.x,0,dir.y)*s*(.65 if dye else 1.5)
 							block(post+Vector3.UP*(h*.5-.4),Vector3(.23,h+1.,.39),"50483f",yaw)
 					else:
-						var prop=PROPS[rng.randi_range(0,PROPS.size()-1)].instantiate()
-						add_child(prop)
-						prop.position=base-Vector3.UP*.05
-						prop.rotation.y=yaw
+						var asset=PROPS[rng.randi_range(0,PROPS.size()-1)]
+						if not blocks_approach(p,Vector2.ZERO):
+							var prop=asset.instantiate()
+							add_child(prop)
+							prop.position=base-Vector3.UP*.05
+							prop.rotation.y=yaw
 				for k in range(ceili(start.distance_to(end))):
 					var pt=start+dir*k+face*side*(road[1]*.5+rng.randf_range(.13,.62))
 					if not clear_space(pt,.07):continue
@@ -533,7 +601,21 @@ func detail():
 			rng.randf()
 			rng.randi()
 			continue
-		tree(Vector3(pt.x,FIELD.street(pt.x,pt.y)-.1,pt.y),[0,1,1,2,3][i%5],rng.randf_range(.82,1.37))
+		# Reserve the canopy as well as the trunk. Consume both random draws
+		# even for rejected trees so unaffected neighbours keep their seeds.
+		var scale_factor=rng.randf_range(.82,1.37)
+		var clearance=4.
+		for poly in plots:
+			for edge in 4:
+				clearance=minf(clearance,pt.distance_to(Geometry2D.get_closest_point_to_segment(pt,poly[edge],poly[(edge+1)%4])))
+		if clearance<.95:
+			rng.randi()
+			continue
+		var sapling=tree(Vector3(pt.x,FIELD.street(pt.x,pt.y)-.1,pt.y),[0,1,1,2,3][i%5],scale_factor)
+		var bounds=sapling.mesh.get_aabb()
+		var radius=maxf(Vector2(bounds.size.x,bounds.size.z).length()*.5,.1)
+		var breadth=minf(scale_factor,(clearance+.16)/radius)
+		sapling.scale=Vector3(breadth,scale_factor,breadth)
 	# Give the old lantern a hook and shelter the clue crate.
 	block(Vector3(-8.26,1.,-11.84),Vector3(.13,2.5,.13),"49342a")
 	block(Vector3(-8.26,2.15,-11.53),Vector3(.13,.12,.75),"49342a")

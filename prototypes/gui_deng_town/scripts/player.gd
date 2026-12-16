@@ -45,6 +45,7 @@ const MOUSE_LOOK_SENSITIVITY := 0.0032
 const STICK_LOOK_SPEED := Vector2(2.8, 2.1)
 
 var room
+var in_dwelling:=false
 var camera := Camera3D.new()
 var orbit_yaw := 0.0
 var orbit_pitch := -0.16
@@ -130,10 +131,11 @@ var reach:=3.
 
 func update_camera() -> void:
 	var interior=room.contains(global_position) if room else AUDIO.INN_ROOM.has_point(global_position)
+	interior=interior or in_dwelling
 	var lane=global_position.z<15 and global_position.z>-22 and absf(global_position.x)<9
 	var hill=global_position.x>28
-	var length=1.8 if interior else (2.2 if lane else (3.2 if hill else 3.))
-	var angle=55. if interior else (58. if lane else (65. if hill else 62.))
+	var length=1.34 if in_dwelling else 1.8 if interior else (2.2 if lane else (3.2 if hill else 3.))
+	var angle=65. if in_dwelling else 55. if interior else (58. if lane else (65. if hill else 62.))
 	if unease:
 		angle=51.
 		length=1.68
@@ -149,7 +151,7 @@ func update_camera() -> void:
 	query.shape=camera_radius
 	query.transform=Transform3D(Basis.IDENTITY,pivot)
 	query.motion=boom
-	query.collision_mask=1
+	query.collision_mask=1 | (1<<19)
 	var limits:=get_world_3d().direct_space_state.cast_motion(query)
 	var fraction:=1.0 if limits.is_empty() else maxf(.065,limits[0]-.019)
 	camera.global_position=pivot+boom*fraction
@@ -257,6 +259,7 @@ func _physics_process(delta: float) -> void:
 
 
 func surface_at_feet() -> StringName:
+	if in_dwelling:return &"wood"
 	var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * .22, global_position - Vector3.UP * .30, 1)
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 	var part: Node = hit.get("collider")

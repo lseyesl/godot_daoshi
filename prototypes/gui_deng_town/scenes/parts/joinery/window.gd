@@ -12,9 +12,15 @@ func _init():
 	rebuild()
 
 func rebuild():
+	mesh=piece(0)
+
+# 0 original, 1 operable panel, 2 casing, 3 complete two-sided indoor window.
+func piece(part:int):
 	var m=preload("timber.gd").new()
-	m.box(Vector3(0,.63,.135),Vector3(W,H,.08),"241f1d")
+	if part==0:m.box(Vector3(0,.63,.135),Vector3(W,H,.08),"241f1d")
 	for s in [-1,1]:
+		if part!=1:m.box(Vector3(.615*s,.63,-.012),Vector3(.109,1.26,.212),"4a3022")
+		if part==2:continue
 		if style==Style.SHUTTER:
 			for i in 4:
 				m.box(Vector3((.079+i*.133)*s,.63,.041),Vector3(.129,1.12,.09),["59402d","493328","644734","543929"][i])
@@ -39,7 +45,6 @@ func rebuild():
 					m.quad(d,c,c+Vector3(0,-.015,-.013),d+Vector3(0,-.015,-.013),"b19b78")
 		else:
 			m.box(Vector3(.278*s,.63,.083),Vector3(.54,1.12,.04),"b8a583" if style==Style.PAPER else "a6997a")
-		m.box(Vector3(.615*s,.63,-.012),Vector3(.109,1.26,.212),"4a3022")
 		m.box(Vector3(.541*s,.63,.007),Vector3(.048,1.14,.107),"765038")
 		if style==Style.SHUTTER:continue
 		if style==Style.DIAMOND:
@@ -54,8 +59,14 @@ func rebuild():
 			m.box(Vector3(.266*s,y,.001),Vector3(.52,.036,.068),"583427")
 		for y in [.155,1.105]:
 			m.box(Vector3(.266*s,y,.012),Vector3(.036,.18,.063),"583427")
+	if part!=2:m.box(Vector3(0,.63,-.023),Vector3(.074,1.16,.09),"4f3021")
+	if part in [1,3]:
+		for x in [-.54,0.,.54]:
+			m.box(Vector3(x,.63,.123),Vector3(.053,1.2,.058),"563424")
+		for y in [.08,.31,.98,1.18]:
+			m.box(Vector3(0,y,.133),Vector3(1.15,.053,.062),"684531")
+	if part==1:return m.finish()
 	for y in [0.,H]:
 		m.box(Vector3(0,y,-.027),Vector3(1.42,.128,.248),"513526")
-	m.box(Vector3(0,.63,-.023),Vector3(.074,1.16,.09),"4f3021")
 	m.box(Vector3(0,-.085,-.087),Vector3(1.52,.082,.321),"78513a")
-	mesh=m.finish()
+	return m.finish()

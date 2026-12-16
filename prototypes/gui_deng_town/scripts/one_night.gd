@@ -105,7 +105,12 @@ func on_phase_changed(night:bool):
 	super.on_phase_changed(night)
 	if night and quest.ready(found) and not exploration.rite.released() and not state.run.get("greeted",false):
 		pending_exchange=true
-		checkpoint={"position":player.global_position,"yaw":player.orbit_yaw,"pitch":player.orbit_pitch,
+		var safe_position=player.global_position
+		if dwellings.hall:
+			# The detached gallery may no longer exist on retry.
+			var shop=dwellings.homes[dwellings.SHOP]
+			safe_position=shop.to_global(Vector3(shop.entry,.2,1.25))-dwellings.OFFSET
+		checkpoint={"position":safe_position,"yaw":player.orbit_yaw,"pitch":player.orbit_pitch,
 			"facing":player.model.rotation.y,"hour":clock.hour,"hill":exploration.rite.hill}
 		encounter.begin(self)
 	refresh_journal()
@@ -160,6 +165,7 @@ func load_game(path:String) -> bool:
 
 func retry_dusk():
 	encounter.finish(self)
+	dwellings.leave(self)
 	player.reset_at(checkpoint.position)
 	player.orbit_yaw=checkpoint.yaw
 	player.orbit_pitch=checkpoint.pitch

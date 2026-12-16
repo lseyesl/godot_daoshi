@@ -25,6 +25,7 @@ var item_nodes: Dictionary = {}
 const Region=preload("res://addons/story_runtime/region.gd")
 var regions:={}
 var anchors := preload("res://addons/story_runtime/anchors.gd").new()
+@onready var dwellings=preload("res://scripts/dwellings.gd").new()
 var state := preload("res://addons/story_runtime/state.gd").new()
 var found:Dictionary:
 	get:
@@ -151,6 +152,7 @@ func _ready() -> void:
 	soundscape = AUDIO.new()
 	soundscape.name = "Soundscape"
 	add_child(soundscape)
+	dwellings.bind(self,quarter.homes)
 	if get_tree().has_meta("town_reset_cue"):
 		get_tree().remove_meta("town_reset_cue")
 		soundscape.play_feedback(AUDIO.RESET)
@@ -428,10 +430,12 @@ func candidate() -> Interaction:
 			if not clock.is_night():hint="等暮鼓声落，再摇铃"
 			elif not rite.available(self):hint="等声音散去…"
 			choice.offer("ring",hint,20)
+	dwellings.offer(self,choice,button)
 	return choice
 
 func request_interaction(id:String) -> bool:
 	if id=="" or id!=choose_target() or inner.age>=0.:return false
+	if id.begins_with("home/"):return dwellings.use(self,id)
 	var before:=facts()
 	interact(id)
 	if id=="ring":return exploration.rite.active()
@@ -489,7 +493,8 @@ func _physics_process(delta: float) -> void:
 	inner.advance(self,delta)
 	for region in regions.values():region.refresh()
 	$Valley.phase="released" if exploration.rite.released() else ("town" if arrived else "approach")
-	$Valley.check_bounds(player)
+	dwellings.advance(self)
+	if dwellings.inside==0:$Valley.check_bounds(player)
 	if not arrived and regions.entry.contains(player.global_position):
 		arrived = true
 		refresh_journal()
@@ -497,7 +502,7 @@ func _physics_process(delta: float) -> void:
 	exploration.advance(self,delta)
 	refresh_clock(delta)
 	update_hillside_lighting()
-	soundscape.mixer.advance(player.global_position + Vector3.UP * 1.4, float(not clock.is_night()), delta)
+	soundscape.mixer.advance(player.global_position + Vector3.UP * 1.4, float(not clock.is_night()), delta, float(dwellings.inside!=0))
 	var choice:=candidate()
 	target=choice.selected
 	prompt.text=choice.hint

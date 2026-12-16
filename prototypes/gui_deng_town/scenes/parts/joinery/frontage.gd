@@ -105,7 +105,7 @@ func floor_at(x,z,land,paving):
 	var lane=paving.sample(flat)
 	return Vector2(maxf(y,lane.w)-frame.origin.y,float(is_finite(lane.w)))
 
-func footing(land,paving,special,street):
+func footing(land,paving,run,rise,street):
 	var rng=RandomNumberGenerator.new()
 	rng.seed=7301+id
 	# Shallow dressed stone blocks only occupy the inset of the facade.
@@ -139,24 +139,20 @@ func footing(land,paving,special,street):
 				kit.beam(pt-axis*.066,pt+axis*.066,.087,.041,"3c4142")
 				kit.beam(pt-axis*.06+Vector3.UP*.02,pt+axis*.06+Vector3.UP*.02,.031,.027,"535956")
 				shards+=1
-	if special:return
-	# A threshold stone closes the gap at raised doors. Do not extend over paving.
-	var floor0=floor_at(entrance,-.33,land,paving)
-	if floor0.y or floor0.x>.055 or floor0.x<-.88:return
-	var drop=.12-floor0.x
-	var count=clampi(ceili(drop/.17),1,3)
+	# The visible nosings follow the same slope as the continuous capsule ramp.
+	if rise<.09:return
+	var count=clampi(ceili(rise/.18),2,15)
+	var tread=run/count
 	for j in count:
-		var z=-.23-j*.193
-		var l=floor_at(entrance-.73,z-.09,land,paving)
-		var r=floor_at(entrance+.73,z-.09,land,paving)
-		if l.y or r.y:break
-		var top=.116-drop*j/count
-		var bottom=minf(l.x,r.x)-.09
-		if bottom>=top:break
-		kit.box(Vector3(entrance,(top+bottom)*.5,z),Vector3(1.54,top-bottom,.215),"625f55")
-		kit.box(Vector3(entrance,top,z-.014),Vector3(1.563,.032,.211),"817967")
+		var z=-(j+.5)*tread
+		var l=floor_at(entrance-.7,z,land,paving)
+		var r=floor_at(entrance+.7,z,land,paving)
+		var top=.165-rise*(j+.5)/count
+		var bottom=minf(l.x,r.x)-.08
+		if bottom>=top:continue
+		kit.box(Vector3(entrance,(top+bottom)*.5,z),Vector3(1.47,top-bottom,tread+.004),"625f55")
+		kit.box(Vector3(entrance,top,z-.009),Vector3(1.49,.032,tread+.02),"817967")
 		steps+=1
-		street.collider(frame*Vector3(entrance,(top+bottom)*.5,z),Vector3(1.54,top-bottom+.032,.215),frame.basis.get_euler().y)
 
 var traces=[]
 func remnants():
@@ -164,7 +160,7 @@ func remnants():
 		# Paste a pair of faded notices directly on the outer plank faces.
 		for s in [-1,1]:
 			var a=.16*s
-			var p=Vector3(entrance,(.57 if s==1 else 1.76)+.12,-.248)
+			var p=Vector3(entrance+s*.42,2.47,-.103)
 			var rot=Basis(Vector3.BACK,a)
 			kit.box(p,Vector3(.756,.096,.006),"c5ad7c",a)
 			kit.box(p+rot*Vector3(.22*s,0,-.005),Vector3(.058,.064,.008),"943b26",a)

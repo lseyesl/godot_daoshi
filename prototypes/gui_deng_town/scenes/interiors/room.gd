@@ -1,0 +1,113 @@
+extends Node3D
+const Timber=preload("res://scenes/parts/joinery/timber.gd")
+const Front=preload("res://scenes/parts/joinery/frontage.gd")
+var lamp:=OmniLight3D.new()
+var flame:MeshInstance3D
+var desk:Vector3
+var panel:Node3D
+var slip:MeshInstance3D
+var slide:=0.
+
+func part(m,parent=self):
+	var mesh:=MeshInstance3D.new()
+	mesh.mesh=m.finish()
+	parent.add_child(mesh)
+	return mesh
+
+func furnish(h):
+	var w:float=h.width
+	var d:float=h.depth
+	var m=Timber.new()
+	var boards:=ceili(w/.24)
+	var span:=w/boards
+	for i in boards:
+		m.box(Vector3((i+.5)*span-w*.5,.155,d*.5),Vector3(span-.003,.056,d),["694630","71513a","624430"][(i+h.lot)%3])
+	m.box(Vector3(0,2.9,d*.5),Vector3(w,.12,d),"38271e")
+	for i in 4:
+		m.box(Vector3(0,2.76,d*(i+.5)/4),Vector3(w,.17,.16),"513427")
+	for s in [-1,1]:
+		m.box(Vector3(s*(w*.5-.19),.37,d*.5),Vector3(.055,.37,d),"432b21")
+		for z in [.22,d-.22]:
+			m.box(Vector3(s*(w*.5-.22),1.49,z),Vector3(.17,2.71,.17),"573726")
+	# Low writing table, stitched register, oil cup and a faded hanging scroll.
+	desk=Vector3(-w*.5+.65,.93,d-.71)
+	m.box(desk,Vector3(.77,.095,.91),"865433")
+	for x in [-.28,.28]:
+		for z in [-.34,.34]:
+			m.box(desk+Vector3(x,-.39,z),Vector3(.083,.78,.083),"543121")
+	m.box(desk+Vector3(.075,.076,-.15),Vector3(.33,.045,.37),"ba9962")
+	m.box(desk+Vector3(.075,.104,-.15),Vector3(.35,.017,.39),"324349")
+	m.box(desk+Vector3(.17,.115,-.15),Vector3(.076,.008,.22),"dfc890")
+	for y in [1.19,2.53]:
+		m.box(Vector3(desk.x,y,d-.25),Vector3(.65,.048,.06),"916336")
+	m.box(Vector3(desk.x,1.86,d-.23),Vector3(.52,1.34,.045),"635644")
+	m.box(Vector3(desk.x,1.86,d-.26),Vector3(.39,1.09,.024),"baa575")
+	Front.rag(m,Vector3(w*.5-.64,2.46,d-.24),.68,1.49,h.lot%2==0)
+	var cup:=desk+Vector3(-.07,.095,.17)
+	m.box(cup,Vector3(.22,.11,.22),"594438")
+	m.box(cup+Vector3.UP*.12,Vector3(.075,.19,.075),"d19963")
+	var fire=Timber.new()
+	fire.box(cup+Vector3.UP*.255,Vector3(.04,.1,.04),"ffce83")
+	flame=part(fire)
+	var mat=flame.mesh.surface_get_material(0)
+	mat.emission_enabled=true
+	mat.emission=Color("ffb963")
+	mat.emission_energy_multiplier=3.
+	add_child(lamp)
+	lamp.position=cup+Vector3(.18,.42,-.16)
+	lamp.omni_range=3.25
+	lamp.light_color=Color("ffbf80")
+	lamp.light_energy=1.35
+	var props=Front.new(Transform3D.IDENTITY,w,h.lot,0,false,false)
+	props.kit=m
+	for i in 3:
+		var p:=Vector3(w*.5-.51,.19,d-.52-i*.31)
+		if h.lot%3==0:props.jar(p,1.42-i*.26,"70503a")
+		else:
+			m.box(p+Vector3.UP*.22,Vector3(.54,.44,.29),"69412b")
+			m.box(p+Vector3.UP*.46,Vector3(.57,.052,.32),"916339")
+	if h.lot==3:
+		var paper=Timber.new()
+		var pos:=Vector3(w*.5-.71,1.56,d-.32)
+		paper.box(pos,Vector3(.3,.45,.027),"e1bc79")
+		for i in 9:
+			paper.box(pos+Vector3((i%3-1)*.071,(floori(i/3.)-1)*.1,-.018),Vector3(.034,.076,.01),"9a3423")
+		slip=part(paper)
+		for s in [-1,1]:
+			var infill:float=w*.5-s*h.entry-.6
+			m.box(Vector3(h.entry+s*(.6+infill*.5),1.5,.19),Vector3(infill,2.7,.045),"886b50")
+			m.box(Vector3(h.entry+s*.62,1.4,.2),Vector3(.12,2.58,.13),"503323")
+		m.box(Vector3(h.entry,2.55,.18),Vector3(1.41,.65,.17),"533127")
+		m.box(Vector3(h.entry,.23,.09),Vector3(1.34,.1,.25),"523626")
+		# Fully lined vestibule travels with the player. No outside sightline.
+		for s in [-1,1]:
+			m.box(Vector3(s*(w*.5-.19),1.5,d*.5),Vector3(.04,2.68,d),"886b50")
+			m.box(Vector3(s*.89,1.48,d-.22),Vector3(.12,2.62,.15),"6b3924")
+			m.box(Vector3(s*(w*.5+.82)*.5,1.5,d-.17),Vector3(w*.5-.82,2.7,.09),"80684e")
+		m.box(Vector3(0,2.61,d-.23),Vector3(1.84,.28,.14),"553528")
+		panel=Node3D.new()
+		add_child(panel)
+		var screen=Timber.new()
+		for i in 10:
+			screen.box(Vector3((i-4.5)*.168,1.33,d-.182),Vector3(.167,2.35,.072),"693c2b" if i%2 else "784934")
+		for y in [.46,2.23]:screen.box(Vector3(0,y,d-.235),Vector3(1.7,.09,.06),"422b22")
+		screen.box(Vector3(0,1.52,d-.226),Vector3(.21,.71,.03),"b4803b")
+		part(screen,panel)
+	part(m)
+	set_process(false)
+
+func illuminate(lit:bool):
+	lamp.visible=lit
+	flame.visible=lit
+
+func reveal(value:bool):
+	if value:set_process(true)
+	else:
+		slide=0.
+		panel.position.y=0.
+		set_process(false)
+
+func _process(delta):
+	slide=move_toward(slide,1.,delta*1.3)
+	panel.position.y=smoothstep(0.,1.,slide)*2.42
+	if slide==1.:set_process(false)

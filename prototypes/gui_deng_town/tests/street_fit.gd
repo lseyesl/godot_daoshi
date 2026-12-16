@@ -48,7 +48,7 @@ func run():
 		check(item.mesh.get_aabb().size.z>.3,part+" needs relief")
 		check(item.mesh.get_aabb().size.y>=item.H,part+" height")
 		item.free()
-	check(streets.aged.size()==45,"One roof per closed house")
+	check(streets.aged.size()==45,"One roof per street house")
 	for key in streets.aged:
 		var bounds=streets.aged[key]
 		check(bounds.size.x<=key.x+.001 and bounds.size.z<=key.y+.001,"Eaves outside plot "+str(key))

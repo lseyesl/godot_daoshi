@@ -151,6 +151,7 @@ func return_to_gate(town):
 	mallet.hide()
 	town.state.memory.imprint=memory
 	town.state.reset_cycle()
+	town.dwellings.restore(town)
 	town.exploration.reset(town)
 	town.arrived=false
 	town.ritual_done=false

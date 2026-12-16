@@ -48,9 +48,9 @@ func stop_all() -> void:
 			for voice in zone.voices:
 				voice.stop()
 
-func advance(at: Vector3, day: float, delta: float) -> void:
+func advance(at: Vector3, day: float, delta: float, room_weight:=0.) -> void:
 	daylight = clampf(day,0.,1.)
-	shelter = 0.
+	shelter = clampf(room_weight,0.,1.)
 	for zone in zones:
 		if is_instance_valid(zone) and zone.is_inside_tree() and zone.kind==Zone.Kind.ROOM:
 			shelter = maxf(shelter,zone.weight(at))

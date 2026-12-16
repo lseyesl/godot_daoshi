@@ -17,6 +17,7 @@ func tree(p,kind,s):
 	add_child(m)
 	m.position=p
 	m.scale=Vector3.ONE*s
+	return m
 
 func stamp(mesh:Mesh,tr:Transform3D,cell_size:=24.0):
 	var k=Vector3i(floori(tr.origin.x/cell_size),mesh.get_instance_id(),floori(tr.origin.z/cell_size))

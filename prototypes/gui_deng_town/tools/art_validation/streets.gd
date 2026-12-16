@@ -7,6 +7,7 @@ func run():
 	var version=args[1]
 	root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
 	var scene=load("res://scenes/main.tscn").instantiate()
+	scene.capture_mouse=false
 	root.add_child(scene)
 	for i in 6:await physics_frame
 	scene.set_physics_process(false)
@@ -46,6 +47,7 @@ func run():
 			views["sill%d"%k]=[Vector3(low.x,y+.93,low.y),Vector3(f.x,y+.53,f.y)]
 	for key in views:
 		p.position=views[key][0]-Vector3.UP*1.6
+		if "dwellings" in scene:scene.dwellings.advance(scene)
 		for i in 110:p.update_camera()
 		p.camera.global_position=views[key][0]
 		p.camera.look_at(views[key][1])

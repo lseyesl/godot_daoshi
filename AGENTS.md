@@ -9,7 +9,7 @@
 ## 工程与当前玩法
 
 - 工作工程为 `prototypes/gui_deng_town/project.godot`，用 Godot 4.7.2 和 GDScript，默认 Compatibility。F5 从 `scenes/main.tscn` 启动。项目内路径均相对该工程。技术美术目标与历轮实测见仓库 `docs/art/guide/technical-art.md`。
-- 现有地图包括山口、街巷、客栈与后院、纸扎铺、桥头与渡口、竹林瀑布、山阶和旧寺。保留山谷封闭边界、可通行路径与第三人称镜头净空。外观民居和可进入建筑分开处理。
+- 现有地图包括山口、街巷、客栈与后院、纸扎铺、桥头与渡口、竹林瀑布、山阶和旧寺。保留山谷封闭边界、可通行路径与第三人称镜头净空。保留可步入的街屋首层以及客栈、纸扎铺等独立场景。
 - 客栈取账簿，后院找字条和旧灯笼，桥头挂灯。入夜转向山路摇铃，送走掌柜，拾取渡牌。渡口目前仅有到访提示，取得渡牌即可夜间完成内院回声，在西鼓亭还槌，东钟亭选姓名或口供，再主动牵内绳回山口。普通晨钟不重置任务。牵绳回门清理本轮状态并保留拓印记忆。默认入口保留序章，完整四章尚未接入。
 - 《住一宿》用 F6 运行继承场景 `scenes/one_night.tscn`。证物和对话见 `story/one_night.tres`，候暮与演出见 `scripts/one_night.gd`，翻阅见 `scripts/evidence_book.gd`。J 或手柄 Y 翻阅，取齐后在门槛或桥钩按 E 或手柄 X 候暮。茶碗和试灯见 `scripts/inn_tea.gd`、`scripts/yard_lamp.gd`，追近、贴符、遮挡与重试见 `scripts/keeper_encounter.gd` 和 `scripts/one_night.gd`。改街巷时复验掌柜路线，搬灯时复验两侧投影。保持默认场景的独立时钟，回归同时覆盖两个入口。
 - 两个入口共用 `scripts/interaction_hud.gd`。F1 或手柄 Start 打开行路手记。保持与信物页互斥，提示和目标使用当前交互判定，复拍用 `tools/art_validation/interaction_hud.gd`。
@@ -33,7 +33,9 @@
 
 - 建筑、屋顶、道路、散布已提供独立编辑器节点，组合示例见 `examples/procedural_courtyard.tscn`，回归见 `tests/procedural_kit.gd`。
 - 道路与散布 2.0 的路口、台阶和避让回归见 `tests/street_kit.gd`。建筑及屋顶 2.0 样板见 `examples/abandoned_inn.tscn`，用 `examples/inn_walk.tscn` 实走，回归见 `tests/inn_kit.gd`。原镇保留现有手工场景与布局。
-- 原镇封闭民居按地块生成，门窗与瓦顶见 `scenes/parts/joinery/`，地面材质见 `terrain/soil/`。调整街屋、路肩或地形后复测 `tests/street_fit.gd`、`tests/terraces.gd` 和剧情实走，用 `tools/art_validation/streets.gd` 复拍。
+- 街屋按原地块编号生成，门窗与瓦顶见 `scenes/parts/joinery/`，地面材质见 `terrain/soil/`。调整街屋、路肩或地形后复测 `tests/street_fit.gd`、`tests/terraces.gd` 和剧情实走，用 `tools/art_validation/streets.gd` 复拍。
+- 室内方案见仓库 `docs/design/building-interiors.md`。门框局部 +Z 进入室内。`addons/building_interiors/house.gd` 负责壳体、门窗及通行，`scripts/dwellings.gd` 负责交互、近距加载和存档，独立内景在 `scenes/interiors/`。1、30 号沿用手工客栈和纸扎铺，3 号为封门铺。移动门窗和室内实例不得静态合批，门前通道要避让院墙与杂物。
+- 改街屋后运行 `godot --headless --fixed-fps 60 --script tests/interiors.gd`，再用 `tools/art_validation/interiors.gd` 检查室内、实际肩后镜头和异常空间。回归要包含两个游戏入口、读档与归门，不能只检查门前触发器。
 - 环境影响插件见 `addons/environment_influence`，客栈样板的材质和苔藓共用影响图，复测用 `tests/environment_influence.gd`。天气插件见 `addons/weather_system`，在 `examples/inn_walk.tscn` 验证雨声、雾、积水和雨后干燥，回归用 `tests/weather_system.gd`。
 - 程序化瀑布见 `addons/procedural_waterfall`，主镇两段瀑布用实际岸石网格查找撞击点，天气联动样板见 `examples/waterfall.tscn`，回归用 `tests/waterfall.gd`。
 - 局部流雾插件 `addons/local_fog/` 只管理有限雾区。主镇 `scripts/town_atmosphere.gd` 协调雾区、潮湿与环境灯，剧情灯和寺院回声仍归各自脚本。复测 `tests/local_fog.gd`、`tests/town_atmosphere.gd`、`tests/story_suite.sh`，同机位工具见 `tools/art_validation/local_fog.md`。

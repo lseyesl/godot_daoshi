@@ -12,6 +12,7 @@ static func write(town,path:String) -> Error:
 	return save.save_game(path)
 
 static func valid(town,save:State) -> bool:
+	if not town.dwellings.valid(save.run.get("houses",{})):return false
 	var data=save.run.get("progress")
 	if not data is Dictionary or not data.has_all(["hour","stage","visited","hill","armed","rub"]):return false
 	if typeof(data.hour)!=TYPE_FLOAT or not is_finite(data.hour) or data.hour<0. or data.hour>=24.:return false
@@ -41,6 +42,7 @@ static func read(town,path:String) -> bool:
 	if rite.active() or inner.age>=0. or inner.lowering>0.:return false
 	inner.return_to_gate(town)
 	town.state.restore(save.snapshot())
+	town.dwellings.restore(town)
 	var data=town.state.run.progress
 	town.state.run.erase("progress")
 	inner.memory=town.state.memory.get("imprint","")

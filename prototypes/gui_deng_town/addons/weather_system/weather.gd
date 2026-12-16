@@ -23,6 +23,7 @@ const COUNT := 5800
 var intensity := 0.0
 var surface_water := 0.0
 var exposure := 1.0
+var covered:=false
 var elapsed := 0.0
 var _drift := Vector2.ZERO
 var _field: Node3D
@@ -115,8 +116,9 @@ func advance(delta: float) -> void:
 		outside = _field.exposure_world(pos)
 	else:
 		_material.set_shader_parameter("extent",0.)
+	if covered:outside=0.
 	exposure = lerpf(exposure,outside,1.-exp(-delta*4.))
-	_rain.visible = intensity > 0.001 and camera != null
+	_rain.visible = not covered and intensity > 0.001 and camera != null
 	_rain.multimesh.visible_instance_count = roundi(COUNT*intensity)
 	_material.set_shader_parameter("strength",sqrt(intensity))
 	_material.set_shader_parameter("clock_s",elapsed)

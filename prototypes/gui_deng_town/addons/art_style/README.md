@@ -3,3 +3,5 @@
 复制整个目录即可，不用注册编辑器插件。Godot 4.7.2 Compatibility。由调用方持有 style.gd 的实例，先用 bind_library(mesh_instance) 登记 Material Library 的 ml_id，或用 bind(node, surface, id) 显式登记。整实例覆盖或单材质的 MultiMesh 用 -1。每个表面登记一次。
 
 调用 apply_profile("custom", {"wood_aged": material}) 切换，未映射项保持原样。用 restore() 或 apply_profile("low_poly") 撤销，释放管理器前先撤销。覆盖期间不要更换网格。共享资源不写入，不接管场景保存和时钟。动态灯、透明件、角色、特效由调用方排除。
+
+用 preload("res://addons/art_style/painted.gd").palette(true) 创建湿润样板，false 为干燥。paint 下四张 PNG 为本项目使用 OpenAI 图像生成工具制作的手绘样本。按世界主轴投影，镜像平铺，适合静态建筑。斜面转角可能换向，移动物件会产生滑动。wood_tinted 与 paving_tinted 要求有原色数据。样板只取静态干湿快照，不替代实时天气管理。

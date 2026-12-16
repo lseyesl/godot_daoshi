@@ -22,5 +22,11 @@ func _initialize():
 	style.apply_profile("low_poly")
 	assert(b.material_override == b.mesh.material)
 	b.free()
+	var paint = preload("res://addons/art_style/painted.gd")
+	var dry = paint.palette()
+	var wet = paint.palette(true)
+	for key in dry:
+		assert(dry[key].get_shader_parameter("pigment").get_width()>0)
+	assert(dry.stone_paving.get_shader_parameter("roughness") > wet.stone_paving.get_shader_parameter("roughness"))
 	print("art style OK")
 	quit()

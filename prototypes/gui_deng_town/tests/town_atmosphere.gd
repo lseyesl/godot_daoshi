@@ -16,6 +16,29 @@ func run():
 	check(not driver.fixtures.has(town.desk_light) and not driver.fixtures.back().shadow_enabled,"story isolation")
 	town.clock.hour=0.
 	town.update_hillside_lighting()
+	var houses=town.get_node("Town/Terraces")
+	check(houses.lamp_groups.min()>0 and driver.papers.size()==3,"three lantern groups")
+	var glass=houses.paper_light
+	check(glass.visible and glass.multimesh.instance_count>=1 and glass.multimesh.instance_count<=5,"sparse windows")
+	print("Window lights ",glass.multimesh.instance_count)
+	var night=[]
+	for role in 3:night.append(driver.papers[role].emission_energy_multiplier)
+	check(night[0]>night[1] and night[1]>night[2],"paper light hierarchy")
+	var powers={}
+	for light in driver.fixtures:
+		if light.has_meta("lane_pool"):
+			powers[light]=light.light_energy
+	check(powers.size()==houses.lamp_groups.reduce(func(a,b):return a+b),"all lamps bound")
+	town.clock.hour=12.
+	town.update_hillside_lighting()
+	check(not glass.visible,"no midday glow")
+	for role in 3:check(driver.papers[role].emission_energy_multiplier<night[role],"day paper")
+	for light in powers:check(light.light_energy<powers[light]*.2,"day light")
+	town.clock.hour=0.
+	town.update_hillside_lighting()
+	check(glass.visible,"dusk restored")
+	for light in powers:check(is_equal_approx(light.light_energy,powers[light]),"restored night lamp")
+	print("Lantern groups ",houses.lamp_groups," nocturnal paper ",night)
 	var dry=driver.mineral[1].get_shader_parameter("wet")
 	var lamp=town.walk.embers[0]
 	var base=lamp.light_energy
@@ -40,4 +63,5 @@ func run():
 	print("Town atmosphere failures ",failures," lights ",driver.fixtures.size())
 	town.queue_free()
 	await process_frame
+	OS.delay_msec(350)
 	quit(int(failures>0))

@@ -76,6 +76,10 @@ void fragment(){
 		// Reduce relief where broken plaster replaces the base layer.
 		normal_detail*=.63*(1.-cracks*.78);
 		if(street_wall){
+			// Broken capillary tide line above the street plinth.
+			float tide=1.-smoothstep(.18,.56+noise*.44,height+grain*.12);
+			wet=max(wet,tide*.55);
+			moss=max(moss,tide*smoothstep(.39,.78,noise*.62+grain*.38)*.84);
 			normal_detail*=.29;
 			base=mix(base,tex*.85,.5);
 		}

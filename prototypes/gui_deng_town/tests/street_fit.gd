@@ -18,6 +18,24 @@ func run():
 	for i in 6:await physics_frame
 	var land=town.get_node("Valley")
 	var streets=town.get_node("Town/Terraces")
+	check(streets.roof_forms.min()>0,"Missing roof profile")
+	var bits=Vector3i.ZERO
+	var details={"shelf":0,"seal":0,"valance":0}
+	var categories=[0,0,0,0,0]
+	for i in streets.fronts.size():
+		var f=streets.fronts[i]
+		categories[f.kind]+=1
+		bits+=Vector3i(f.drain_runs,f.shards,f.steps)
+		for detail in f.traces:details[detail]+=1
+		if f.kind==f.Type.HOME:continue
+		for j in streets.plots.size():
+			if i!=j:check(Geometry2D.intersect_polygons(f.footprint(f.reach),streets.plots[j]).is_empty(),"Projection crosses neighbouring house")
+	for i in streets.projections.size():
+		for j in i:check(Geometry2D.intersect_polygons(streets.projections[i],streets.projections[j]).is_empty(),"Overlapping extensions")
+	check(categories.min()>0 and bits.x>0 and bits.y>0 and bits.z>0,"Missing architectural treatment")
+	check(details.values().min()>0 and streets.dye_wall,"Missing story traces")
+	print("Roof profiles ",streets.roof_forms," facades ",categories," projections ",streets.projections.size())
+	print("Channel segments / shards / steps ",bits," traces ",details)
 	var maps=preload("res://terrain/soil/maps.gd").MAPS
 	for key in maps:
 		check(maps[key].get_width()==1024,"Missing soil "+key)

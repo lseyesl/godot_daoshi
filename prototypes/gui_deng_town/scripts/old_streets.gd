@@ -7,6 +7,10 @@ var foundation=BoxMesh.new()
 var door_styles=[0,0,0]
 var window_styles=[0,0,0,0]
 var aged={}
+var dye_wall=false
+var fronts=[]
+var projections=[]
+var roof_forms=[0,0,0,0]
 var grades=[0,0,0,0]
 var landmarks={}
 const SIGNS={15:"旧戏台",7:"沈氏祠",31:"义庄",5:"水磨坊"}
@@ -34,13 +38,23 @@ func _ready():
 	door.free()
 	window.free()
 	variants.clear()
-	finish_parts()
 	streets()
+	var paving=preload("res://scripts/paving_contacts.gd").new($Paving.mesh)
+	for i in fronts.size():
+		var front=fronts[i]
+		front.reserve(plots,i,projections)
+		front.architecture()
+		front.footing(get_node("../../Valley"),paving,SIGNS.has(front.id),self)
+		front.remnants()
+		collect_part(front.kit.finish(),front.frame,false)
+		front.kit=null
 	# Freeze the original scatter stream independently of paving tessellation.
 	rng.state=785591846898219903
 	detail()
 	if blocks.has("a18b71"):blocks["a18b71"].material=plaster(true)
 	mill()
+	finish_parts()
+	build_paper_light()
 	finish()
 
 # These two walk-in sets use fixed, plain timber boxes. Retain collision and all props.
@@ -116,7 +130,11 @@ func house(b):
 	var floors=2 if kind==1 else 1
 	var tall=floors*3.
 	var key=Vector3(w,l,b.id)
-	var roof=ROOF.build(w,l,grade,b.id)
+	var form=ROOF.form_for(b.id,floors==2)
+	roof_forms[form]+=1
+	var roof=ROOF.build(w,l,grade,b.id,form)
+	var front=preload("res://scenes/parts/joinery/frontage.gd").new(tr.translated_local(Vector3.FORWARD*depth*.5),width,b.id,grade,floors==2,SIGNS.has(b.id))
+	fronts.append(front)
 	aged[key]=roof.get_aabb()
 	roof_triangles+=roof.surface_get_array_index_len(0)/3
 	collect_part(roof,tr.translated_local(Vector3.UP*tall),true)
@@ -146,6 +164,10 @@ func house(b):
 				openings=[[-span*.23,window],[span*.23,window]]
 			else:
 				openings=[[0.,window]]
+			if face==0 and level==0:
+				for opening in openings:
+					if opening[1]==door:front.entrance=opening[0]
+					elif opening[0]<0:front.bay=opening[0]
 			# Choose by facade, never by scatter order. Keep story signboards clear.
 			var entry=door.Style.PANEL if kind==1 or b.id%3==2 else door.Style.PLAIN
 			var sash=window.Style.DIAMOND if (b.id+face+level)%3==0 or kind==1 else window.Style.PAPER
@@ -153,12 +175,71 @@ func house(b):
 			if grade==3 or kind==2 and face!=0:sash=window.Style.SHUTTER
 			if not SIGNS.has(b.id) and (grade==3 or b.id==3):entry=door.Style.SEALED
 			wall(frame,span,openings,kind==1 or grade>=2,entry,sash)
+			# The first house is approached from the back. Only intact windows
+			# overlooking the route receive borrowed light.
+			if b.id in [2,9,17,25,33] and face==2 and level==floors-1 and sash in [window.Style.DIAMOND,window.Style.PAPER]:
+				pane_frames.append(frame.translated_local(Vector3(openings[0][0],1.55,.057)))
 	if SIGNS.has(b.id):dress_front(b.id,base,basis,width,depth)
 	if b.id%3==0 or b.id<7:
-		var hook=tr*Vector3(-width*.36,2.73,-depth*.5)
+		var hook=tr*Vector3(-width*.36,2.76 if front.kind in [front.Type.HOME,front.Type.GALLERY] else 2.47,-depth*.5)
 		block(hook-basis.z*.29,Vector3(.074,.088,.68),"482e21",yaw)
-		lantern(hook-basis.z*.53-Vector3.UP*.16)
-		get_child(-1).set_meta("ambient_flame",true)
+		facade_lamp(hook-basis.z*.53-Vector3.UP*.16,b.id,grade)
+
+# Separate from the held lantern, the inn blackout and the bridge ritual.
+enum Pool { GUIDE, OCCUPIED, EMBER }
+var paper_light=MultiMeshInstance3D.new()
+var pane_frames=[]
+var lamp_meshes={}
+var paper_glows={}
+var lamp_groups=[0,0,0]
+
+func build_paper_light():
+	var pane=QuadMesh.new()
+	pane.size=Vector2(1.071,1.104)
+	var paper=ShaderMaterial.new()
+	paper.shader=preload("res://scenes/parts/joinery/window_glow.gdshader")
+	pane.material=paper
+	var batch=MultiMesh.new()
+	batch.mesh=pane
+	batch.transform_format=MultiMesh.TRANSFORM_3D
+	batch.instance_count=pane_frames.size()
+	for i in pane_frames.size():batch.set_instance_transform(i,pane_frames[i])
+	paper_light.multimesh=batch
+	paper_light.name="PaperLight"
+	paper_light.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	paper_light.visible=false
+	add_child(paper_light)
+
+func facade_lamp(at,lot,grade):
+	var role=Pool.OCCUPIED
+	if lot in [2,6,15,24]:role=Pool.GUIDE
+	elif grade>=2 or lot in [3,12,27]:role=Pool.EMBER
+	lantern(at)
+	var point=get_child(-1)
+	var fixture=get_child(-2)
+	var visual=fixture.get_node("Visual")
+	lamp_groups[role]+=1
+	if not lamp_meshes.has(role):
+		var mesh=visual.mesh.duplicate()
+		for i in mesh.get_surface_count():
+			var surface=mesh.surface_get_material(i)
+			if not surface.emission_enabled:continue
+			var paper=surface.duplicate()
+			paper.albedo_color=Color(["e7ab56","ce854e","996143"][role])
+			paper.emission=Color(["ffb961","ff944c","f4693b"][role])
+			mesh.surface_set_material(i,paper)
+			paper_glows[role]=paper
+		lamp_meshes[role]=mesh
+	visual.mesh=lamp_meshes[role]
+	fixture.set_meta("module_id","lane_lamp_%d"%role)
+	point.set_meta("ambient_flame",true)
+	point.set_meta("lane_pool",role)
+	point.light_color=Color(["ffb36c","ff9c58","ef6c3b"][role])
+	point.light_energy=[1.39,.74,.29][role]
+	point.omni_range=[4.65,3.42,2.23][role]
+	point.distance_fade_enabled=true
+	point.distance_fade_begin=26. if role==Pool.GUIDE else 17.
+	point.distance_fade_length=6.
 
 # Each roof has a different span and broken-tile pattern. Bake rigid transforms
 # into nearby meshes only. Keep timber one-sided and roof undersides visible.
@@ -417,6 +498,16 @@ func detail():
 						var h=1.7 if id%2 else 2.16
 						block(base+Vector3.UP*(h*.5-.42),Vector3(3.2,h+.84,.32),"a18b71",yaw,true)
 						block(base+Vector3.UP*h,Vector3(3.42,.17,.54),"343a3a",yaw)
+						# Indigo bolts hang over the generated dyeworks courtyard wall.
+						if p.distance_to(Vector2(16.03,-19.75))<.2:
+							var cloth=preload("res://scenes/parts/joinery/timber.gd").new()
+							var fabric=preload("res://scenes/parts/joinery/frontage.gd")
+							for k in 3:
+								var x=(k-1)*.68
+								cloth.box(Vector3(x,h+.107,0),Vector3(.54,.03,.618),"475365")
+								fabric.rag(cloth,Vector3(x,h+.118,-.308),.54,1.33-.28*k,k!=1)
+							collect_part(cloth.finish(),Transform3D(Basis(Vector3.UP,PI*.5),base),false)
+							dye_wall=true
 						for s in [-1,1]:
 							var post=base+Vector3(dir.x,0,dir.y)*s*1.5
 							block(post+Vector3.UP*(h*.5-.4),Vector3(.23,h+1.,.39),"50483f",yaw)

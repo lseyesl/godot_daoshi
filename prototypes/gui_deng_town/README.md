@@ -280,3 +280,10 @@ F6 打开 [角色试装台](examples/character_swap.tscn)，左右选择沈照�
 - `scenes/parts/joinery/street_roof.gd` 接收含檐口的地块宽深，单边退墙 0.36 米。屋顶和山墙共用坡面函数，破损只影响瓦片。别对整栋建筑做非均匀缩放。
 - 镇内石板与南路在 Z=24 米接合。路面通过 `scripts/street_profile.gd` 获取地形插值。装饰用的路缘和落叶按 `scripts/paving_contacts.gd` 读取最终路面三角形。先生成 Terraces/Paving 再生成 LanternWalk，不要把路缘单独抬高。临河路段保留设计标高，路基侧面接入岸坡。土壤贴图、来源和着色器见 `terrain/soil/`。
 - 在工程目录运行 `godot --headless --fixed-fps 60 --script tests/street_fit.gd`。去掉 `--headless` 可同时检查三张贴图绑定。复拍用 `godot --resolution 960x600 --fixed-fps 30 --script tools/art_validation/streets.gd -- /tmp town`。
+
+### 街屋立面与灯火
+
+- `scenes/parts/joinery/street_roof.gd` 的 `form_for` 按地块选双坡、马头墙、阁楼高窗或高脊起翘。生成器默认形制仍是双坡。运行 `godot --resolution 960x600 --fixed-fps 30 --script tools/art_validation/roof_catalog.gd -- /tmp` 可单独导出四张同尺寸瓦顶图。
+- `frontage.gd` 以正立面墙脚为局部原点。房屋先收集地块，再选择挑出距离。增加木廊或雨棚时先检查邻屋与已占区域。装饰静态合批，门前石阶单独带碰撞。排水沟为表现用模型，无水流模拟。
+- 生活痕迹按用途布置。封门铺有封条，染坊有褪色布，沿街木架上留有陶器和捆扎旧册。物件不带任务交互。改布局时同时复查染坊的院墙挂布和取景点。
+- 17 盏街灯使用独立于任务道具的灯纸材质。`scripts/town_atmosphere.gd` 根据时钟调节灯纸、局部光源和少量窗后透光。保留客栈熄灯及桥头仪式逻辑。复测 `tests/town_atmosphere.gd`、`tests/street_fit.gd` 与 `bash tests/story_suite.sh`。

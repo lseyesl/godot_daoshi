@@ -41,12 +41,15 @@ func run():
 		var eye=f+n*4.45+n.orthogonal()*1.6
 		var y=FIELD.street(c.x,c.y)
 		views["lot%d"%k]=[Vector3(eye.x,y+1.76,eye.y),Vector3(f.x,y+2.35,f.y)]
+		if k in [0,1,2,12]:
+			var low=f+n*2.46-n.orthogonal()*.7
+			views["sill%d"%k]=[Vector3(low.x,y+.93,low.y),Vector3(f.x,y+.53,f.y)]
 	for key in views:
 		p.position=views[key][0]-Vector3.UP*1.6
 		for i in 110:p.update_camera()
 		p.camera.global_position=views[key][0]
 		p.camera.look_at(views[key][1])
-		for h in ([14.,0.] if key=="lot0" else [14.]):
+		for h in ([14.,0.] if key in ["lot0","lot1","lot2","gate","bend","bridge"] else [14.]):
 			scene.clock.hour=h
 			scene.set_apparitions_night(scene.clock.is_night())
 			scene.update_hillside_lighting()

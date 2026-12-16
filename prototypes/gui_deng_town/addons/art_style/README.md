@@ -9,3 +9,5 @@
 gouache.gdshader 是可选 CanvasItem 笔触处理。将材质放在全屏 ColorRect 上，用 strokes 指定明度有变化的浅色笔触贴图，amount 控制混合。独立层放在 HUD 之前，普通游戏场景不自动启用。适合静态样板，实际移动时需另外评估屏幕纹理的稳定性。
 
 用 painted.gd 的 mid_palette() 获取 post、beam、tile、lime、base、slab 六种共享材质。对应立柱、横木、屋瓦、灰墙、原色石面与石板。后两者需要网格顶点色。调用方持有并按角色分配，生成器本身不依赖此目录。
+
+中模材质参数 pigment_scale 为 RGB 各通道乘数，默认 Vector3.ONE。ground_y 是世界空间的地面标高，默认 0。坡地建筑可复制材质后按基座高度分别设置，避免共用材质时互相影响。纹理采用世界轴投影，适用于静态建筑。

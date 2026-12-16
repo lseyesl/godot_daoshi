@@ -4,6 +4,7 @@
 在 [Godot 工程根目录](../README.md) 运行。新检出先安装 [Terrain3D](../terrain/README.md)，再执行 `godot --headless --import`。用 Godot 4.7.2 按固定 60 FPS 运行，检查退出码及日志中的脚本错误。
 
 ## 常用入口
+- 中模生成器与手绘院落用 `godot --headless --script tests/architecture/mid_poly.gd` 和 `godot --headless --script tests/architecture/mid_court.gd`。单包验证可在独立工程复制前一个测试脚本，在 -- 后指定 buildings、roofs、paths、rocks、scatter 或 paint。
 
 ```bash
 # 剧情回归，包含两条实走分支。可在命令尾追加日志目录

@@ -3,6 +3,8 @@ render_mode cull_disabled;
 uniform sampler2D strokes:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D patches:source_color,repeat_enable,filter_linear_mipmap_anisotropic;
 uniform int kind;
+uniform vec3 pigment_scale = vec3(1.);
+uniform float ground_y = 0.;
 varying vec3 world;
 varying vec3 face;
 void vertex(){
@@ -20,7 +22,7 @@ void fragment(){
 	float marks=.6*patch.g+.4*k;
 	float wear=smoothstep(.826,.956,marks);
 	float grain=brush.r;
-	float foot=1.-smoothstep(.05,1.15,world.y+.8*(marks-.58));
+	float foot=1.-smoothstep(.05,1.15,world.y-ground_y+.8*(marks-.58));
 	vec3 col;
 	if(kind<=1){
 		vec3 vermilion=kind==0?vec3(.50,.205,.137):vec3(.385,.176,.115);
@@ -38,8 +40,8 @@ void fragment(){
 		col=COLOR.rgb*vec3(1.09,.99,.86)*(.37+.86*grain+.62*(k-.78));
 		col=mix(col,vec3(.28,.31,.15),wear*.43);
 	}
-	if(kind==0) foot=1.-smoothstep(.78,1.54,world.y+1.2*(marks-.78));
+	if(kind==0) foot=1.-smoothstep(.78,1.54,world.y-ground_y+1.2*(marks-.78));
 	float moss=foot*smoothstep(.69,.92,marks)*((kind==5)?.085:.84);
-	ALBEDO=mix(col,vec3(.24,.25,.118)*(.55+k),moss);
+	ALBEDO=pigment_scale*mix(col,vec3(.24,.25,.118)*(.55+k),moss);
 	ROUGHNESS=clamp(.69+.25*(k-.5)+moss*.2,.35,.96);
 }

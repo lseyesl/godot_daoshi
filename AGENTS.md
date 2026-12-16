@@ -34,6 +34,7 @@
 
 - 工程示例按用途归类，新增或移动时同步维护 [示例索引](prototypes/gui_deng_town/examples/README.md)、脚本、测试和复拍命令。插件自带示例留在插件内，正式游戏不得依赖 `res://examples/`。
 - 独立材质库见 `addons/material_library/`，只改选中表面或生成器公开槽，仅在 `examples/materials/material_courtyard.tscn` 演示环境联动。保留旧 `environment_materials`、原镇和人工资产。复测 `tests/material_library.gd`、`tests/material_library_integration.gd`，有图形环境时按 `tools/art_validation/material_library.md` 复拍。
+- [中模与手绘方案](docs/art/stylized-mid-poly.md) 通过五个生成器的 mid_poly 显式启用。材质由 art_style/painted.gd 的 mid_palette() 独立提供。不要批量重写现有地图与手工组件。验证 tests/architecture/{mid_poly,mid_court}.gd，预览 examples/architecture/mid_court.tscn。
 - 风格层 addons/art_style 是可选运行时模块，只通过实例覆盖换肤。保留原镇默认材质，验证 tests/materials/art_style.gd。
 
 - Character System 2.0 位于 `addons/character_system`，五份模型配置和两份独立动作配置在 `characters/`。使用 switch_motion 切换动作，自动测量时从 visual.settings 读取本次有效尺寸。角色控制器和剧情状态保留在游戏层，换模通过 switch_profile，演出读取标准挂点，不直接查找导入骨名。试装见 `examples/characters/character_swap.tscn`，沈照、掌柜、船工和守殿人用 `shen-zhao-male-actions.res`，女匠保留 `shen-zhao-locomotion-library.res`。新角色按模型选择 Library 并设置独立 gait_seed。回归用 `tests/character_variation.gd`、`tests/shen_zhao_gait.gd`、`tests/character_matrix.gd`、`tests/character_system.gd`、`tests/character_standalone.gd` 与 `tests/bridge_ritual.gd`。

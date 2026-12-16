@@ -8,6 +8,7 @@
 
 | 场景 | 操作 | 观察重点 | 主要插件 |
 |---|---|---|---|
+| [中模手绘院落](architecture/mid_court.tscn) | F6 后按 1 原版、2 中模、3 中模手绘，Tab 切换全景、檐口、铺地 | 相同光照下比较筒瓦、叠托、石板与落叶 | procedural_buildings、procedural_roofs、procedural_paths、procedural_rocks、procedural_scatter、procedural_trees、art_style |
 | [组合庭院](architecture/procedural_courtyard.tscn) | 编辑器选 House、Roof、Lane 或 Scatter 修改参数，F6 预览 | 重建后屋顶和屋身对齐，道路碰撞与散布避让 | procedural_buildings、procedural_roofs、procedural_paths、procedural_scatter |
 | [双层客栈](architecture/abandoned_inn.tscn) | 编辑器调整 Inn、Street、Lane、Canal 和 Influence，切换 View | 街口衔接、台阶、水渠、遮雨和潮湿范围 | 上述四项及 environment_influence、environment_materials、river_water |
 | [客栈漫游](architecture/inn_walk.tscn) | F6，WASD 移动，鼠标观察，Q 换肩，R 回街口，1/2/3 停雨、小雨、大雨，Esc 放开鼠标 | 实例化同一客栈，沿右墙上下楼，对比檐内外雨声和水渠雨纹 | 双层客栈依赖及 weather_system、character_system |

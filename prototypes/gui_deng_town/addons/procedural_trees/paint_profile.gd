@@ -22,11 +22,20 @@ extends Resource
 		light = v
 		emit_changed()
 
+@export_range(0.,1.,.01) var bark_strength := 1.:
+	set(v):
+		bark_strength = v
+		emit_changed()
+@export_range(0.,1.,.01) var moss_amount := .72:
+	set(v):
+		moss_amount = v
+		emit_changed()
+
 func finish(tagged:ArrayMesh, species:int) -> ArrayMesh:
 	var mesh := preload("canopy_field.gd").bake(tagged,cluster_radius)
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("painted.gdshader")
-	for key in ["bands","shade","middle","light"]:
+	for key in ["bands","shade","middle","light","bark_strength","moss_amount"]:
 		mat.set_shader_parameter(key,get(key))
 	mat.set_shader_parameter("species",species)
 	mesh.surface_set_material(0,mat)

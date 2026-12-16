@@ -1,4 +1,4 @@
-# Procedural Trees 2.0.0
+# Procedural Trees 3.0.0-alpha.1
 
 在 Godot 4.7.2 验证。把整个 `addons/procedural_trees` 复制到项目根目录下，在「项目设置 → 插件」启用 Procedural Trees。在添加节点窗口搜索以下名称，修改检查器参数即可预览。无需水体插件或归灯镇资源。
 
@@ -76,3 +76,19 @@ do
 done
 godot --resolution 1152x816 --audio-driver Dummy --fixed-fps 10 --script tools/art_validation/tree_growth.gd -- /tmp/tree-shots
 ```
+
+## 3.0 手绘预览 · P0 至 P4
+
+在 ProceduralTree 勾选 Detailed Style，关闭 Distant，留空 Growth。给 Paint 新建 paint_profile.gd 资源，清空即可退回原版。多个节点可共用色板。已有 Material Override 会优先显示，插件不会强行覆盖它。程序调用示例如下。
+
+```gdscript
+var builder = preload("res://addons/procedural_trees/detailed_tree.gd").new()
+builder.tag_parts = true
+var profile = preload("res://addons/procedural_trees/paint_profile.gd").new()
+profile.bands = 5
+mesh = profile.finish(builder.build(0,460,212),0)
+```
+
+Cluster Radius 控制密度网格的最小单元边长，数值越大越容易连成大块。最大为 32³ 个单元。天空可见度是从上方累积的静态近似，不会随太阳转动。方向光仍参与着色。Shade、Middle、Light 控制暗、中、亮，Bands 控制 3 至 8 阶。Bark Strength 控制树皮混合，Moss Amount 控制根部苔色。调整资源会重新生成近景树，请勿逐帧修改。
+
+只对带标记的单表面、非索引 Detailed Tree 使用 finish。UV 保存横向密度梯度，UV2.x 的 0、1、2 分别代表干根、枝、叶，UV2.y 保存天空可见度。保留原顶点色。不要将风动覆盖材质直接叠在手绘材质上。保持红绳、碰撞与树围独立。单独的剧情老槐骨架由项目提供。后续叶片卡片、分级风动、曲线和自动 LOD 尚未实现。

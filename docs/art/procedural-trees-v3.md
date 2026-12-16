@@ -18,3 +18,19 @@
 
 交付三个同机位原版与新版实拍对照、原图、参数、测试和限制，上传 HF 后回读核验。目标为风格方向验证，不代表全镇性能。执行树木、环境影响和技术美术回归，另验独立工程。
 后续 P5 叶片图集与轮廓补片、P6 分层风动、P7 曲线造型、P8 LOD 和全镇集成不在本轮。新增几何前先评审本轮轮廓。
+
+## 首轮复拍与限制
+
+在 prototypes/gui_deng_town 导入后运行以下命令。基准和候选分别输出全貌与近景。同一相机、无风、无后期，景物只含树、老槐附属物和中性地面。用原镇生成顺序取出老槐，未替换地图。
+
+```bash
+mkdir -p /tmp/trees-v3/{base,paint}
+for mode in base paint; do
+  godot --audio-driver Dummy --resolution 1120x1120 --fixed-fps 30 --script tools/art_validation/vegetation/painted_trees.gd -- /tmp/trees-v3/$mode $mode
+done
+godot --headless --script tests/vegetation/painted_trees.gd
+```
+
+样板为 3.0.0-alpha.1。树冠的模型空间密度采用 32³ 单元上限，按三角形面积加权，利用横向密度梯度调节法线。只从上方估算静态遮蔽，不代表多方向光线追踪。程序树皮在物体空间内生成。斜枝上的纹路不会完全顺枝生长。山松仍有平直叶盘，柳叶末端仍呈三角形，老槐仍保留原有粗分叉。当前阶段不承诺移动风效、全镇覆盖或目标硬件帧率。
+
+复拍结果和测试日志见 HF 的 godot_daoshi/procedural-trees-v3-p0-p4 目录。overview.jpg 左原版右手绘，pine、willow、locust 为分树对比，带 -detail 为近景。

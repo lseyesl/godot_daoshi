@@ -42,6 +42,8 @@ func check_switch():
 	var vertices = tree.mesh.get_faces()
 	tree.paint = preload("res://addons/procedural_trees/paint_profile.gd").new()
 	tree.paint.bands = 4
+	tree.paint.moss_amount = .25
+	assert(tree.mesh.surface_get_material(0).get_shader_parameter("moss_amount")==.25)
 	assert(tree.mesh.surface_get_material(0).get_shader_parameter("bands")==4)
 	assert(tree.mesh.get_faces()==vertices)
 	var scene := PackedScene.new()

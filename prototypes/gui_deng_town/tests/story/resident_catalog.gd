@@ -11,6 +11,10 @@ func run():
 	var path="user://catalog-%s.tres"%OS.get_process_id()
 	check(ResourceSaver.save(Catalog.Records.new(),path)==OK,"create test file")
 	var a=Catalog.new(path)
+	for key in Catalog.Modules.FOLDERS:
+		check(a.index.get("parts/"+key,{}).get("source")==Catalog.Modules.path(key),"module ID "+key)
+	for key in ["door","window"]:
+		check(a.index.has("parts/joinery/"+key),"joinery ID "+key)
 	var b=Catalog.new(path)
 	var changed=["silk","旧梭","线断了。","线又接上了。"]
 	check(a.save(9,changed)=="","write")
@@ -30,8 +34,8 @@ func run():
 	check(a.find(1,"").size()==12 and a.find(2,"").size()==9,"groups")
 	check(a.find(0,"安神散").size()==1 and a.find(3,"木桶").size()==1,"search")
 	check(22 in a.related(a.houses[9]),"connection")
-	check(a.refs.has("res://scenes/parts/ledger.tscn"),"references")
-	check(Catalog.depends("res://scenes/inn_quarter.tscn","res://scenes/parts/ledger.tscn",{}),"nested reference")
+	check(a.refs.has("res://scenes/parts/props/ledger.tscn"),"references")
+	check(Catalog.depends("res://scenes/inn_quarter.tscn","res://scenes/parts/props/ledger.tscn",{}),"nested reference")
 	for key in Catalog.Records.TYPES:
 		var item=Catalog.visual(key)
 		check(item.mesh.get_surface_count()>0,key)

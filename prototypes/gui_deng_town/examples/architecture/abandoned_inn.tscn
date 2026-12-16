@@ -4,13 +4,13 @@
 [ext_resource type="Script" path="res://addons/procedural_roofs/roof.gd" id="2"]
 [ext_resource type="Texture2D" path="res://addons/environment_materials/textures/rough_wood.jpg" id="3"]
 [ext_resource type="Texture2D" path="res://assets/weather/damaged_plaster.jpg" id="4"]
-[ext_resource type="PackedScene" path="res://scenes/parts/lantern.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/parts/props/lantern.tscn" id="5"]
 [ext_resource type="Texture2D" path="res://addons/environment_materials/textures/mossy_stone_wall.jpg" id="6"]
 [ext_resource type="Script" path="res://addons/procedural_paths/path.gd" id="7"]
 [ext_resource type="Script" path="res://addons/procedural_scatter/scatter.gd" id="8"]
-[ext_resource type="PackedScene" path="res://scenes/parts/barrel.tscn" id="9"]
-[ext_resource type="PackedScene" path="res://scenes/parts/table.tscn" id="10"]
-[ext_resource type="PackedScene" path="res://scenes/parts/stool.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/parts/props/barrel.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/parts/props/table.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/parts/props/stool.tscn" id="11"]
 
 [ext_resource type="Script" path="res://addons/river_water/river.gd" id="12"]
 

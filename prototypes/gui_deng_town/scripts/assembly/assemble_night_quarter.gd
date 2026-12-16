@@ -2,7 +2,6 @@ extends "res://scripts/assemble.gd"
 ## Assemble editable riverside buildings from the existing low-poly roof and prop kits.
 
 const BUILDINGS := "res://scenes/buildings/"
-const ORIGINAL := "res://scenes/parts/"
 const TEMPLE := "res://scenes/temple_parts/"
 const MIST := preload("res://assets/temple-ground-mist.gdshader")
 const CANVAS := {
@@ -58,7 +57,7 @@ func plaque(root: Node3D, words: String, at: Vector3, yaw: float, width: float) 
 	adopt(root, label, root)
 
 func lantern(root: Node3D, at: Vector3, energy: float, reach: float) -> void:
-	place(root, ORIGINAL + "lantern.tscn", at, 0.0, Vector3(.78, .78, .78))
+	place(root, Modules.path("lantern"), at, 0.0, Vector3(.78, .78, .78))
 	var light := OmniLight3D.new()
 	light.light_color = Color("#ffd4a0")
 	light.light_energy = energy
@@ -130,14 +129,14 @@ func paper_workshop() -> Node3D:
 	for x: float in [-.49,.88]:
 		for z: float in [.62,1.21]:
 			box(root,Vector3(x,.39,z),Vector3(.11,.76,.11),"timber",true)
-	place(root,ORIGINAL+"shelf.tscn",Vector3(-1.25,0,.91))
-	place(root,ORIGINAL+"crate.tscn",Vector3(1.66,0,-1.14))
+	place(root,Modules.path("shelf"),Vector3(-1.25,0,.91))
+	place(root,Modules.path("crate"),Vector3(1.66,0,-1.14))
 	for i in range(4):
 		var x := -.38 + i * .33
 		box(root,Vector3(x,.84,.89),Vector3(.21,.019,.36),"paper", false, .14*i)
 	for x: float in [-1.60,-.90,.70,1.40]:
 		box(root,Vector3(x,2.10,-1.10),Vector3(.028,.45,.025),"timber")
-		place(root,ORIGINAL+"lantern.tscn",Vector3(x,1.87,-1.10),0.0,Vector3(.49,.56,.49))
+		place(root,Modules.path("lantern"),Vector3(x,1.87,-1.10),0.0,Vector3(.49,.56,.49))
 	plaque(root,"纸扎铺",Vector3(0,2.30,-2.18),PI,1.47)
 	lantern(root,Vector3(.64,1.93,-.09),.76,4.45)
 	return root
@@ -161,9 +160,9 @@ func ferry_shelter() -> Node3D:
 		box(root,Vector3(1.59,.49,z),Vector3(.13,.98,.15),"wood")
 	box(root,Vector3(1.59,.90,0),Vector3(.16,.17,3.76),"red",true)
 	place(root,TEMPLE+"temple_gate_roof.tscn",Vector3(0,-.03,0),PI*.5,Vector3(.67,.98,.84))
-	place(root,ORIGINAL+"prop_mooring_post.tscn",Vector3(1.72,-.07,2.10))
-	place(root,ORIGINAL+"prop_woven_basket.tscn",Vector3(.48,.15,1.11))
-	place(root,ORIGINAL+"prop_bamboo_fish_trap.tscn",Vector3(.52,.16,-1.07))
+	place(root,Modules.path("prop_mooring_post"),Vector3(1.72,-.07,2.10))
+	place(root,Modules.path("prop_woven_basket"),Vector3(.48,.15,1.11))
+	place(root,Modules.path("prop_bamboo_fish_trap"),Vector3(.52,.16,-1.07))
 	plaque(root,"渡口",Vector3(-1.52,2.04,.14),-PI/2,1.10)
 	lantern(root,Vector3(-1.43,2.0,-.80),.68,4.8)
 	return root
@@ -231,21 +230,21 @@ func assemble() -> void:
 	layout.name = "NightQuarter"
 	place(layout, BUILDINGS+"night_watch_gate.tscn",Vector3(2.25,0,2.70))
 	place(layout, BUILDINGS+"paper_workshop.tscn",Vector3(-9.15,0,.86))
-	place(layout, ORIGINAL+"court_wall.tscn",Vector3(-12,0,-1.75),0.0,Vector3(.59,1,1))
-	place(layout, ORIGINAL+"court_wall.tscn",Vector3(-8.12,0,-1.75),0.0,Vector3(.71,1,1))
+	place(layout, Modules.path("court_wall"),Vector3(-12,0,-1.75),0.0,Vector3(.59,1,1))
+	place(layout, Modules.path("court_wall"),Vector3(-8.12,0,-1.75),0.0,Vector3(.71,1,1))
 	place(layout, BUILDINGS+"ferry_waiting_shelter.tscn",Vector3(4.96,0,-28.47))
 	place(layout, BUILDINGS+"shuttered_tall_house.tscn",Vector3(19.38,0,8.34),PI*.5)
 	place(layout, BUILDINGS+"shuttered_single_house.tscn",Vector3(22.14,0,12.57),PI*.5+.08)
-	place(layout, ORIGINAL+"court_paving.tscn",Vector3(16.25,0,7.12))
-	place(layout, ORIGINAL+"court_paving.tscn",Vector3(16.25,0,10.12))
+	place(layout, Modules.path("court_paving"),Vector3(16.25,0,7.12))
+	place(layout, Modules.path("court_paving"),Vector3(16.25,0,10.12))
 	for x: float in [19.0,22.0,25.0]:
 		for z: float in [12.0,15.0]:
-			place(layout,ORIGINAL+"earth.tscn",Vector3(x,-.008,z))
-	place(layout,ORIGINAL+"court_paving.tscn",Vector3(16.5,-.006,13.10))
-	place(layout,ORIGINAL+"court_paving.tscn",Vector3(19.5,.003,13.10))
-	place(layout, ORIGINAL+"prop_grain_sack.tscn",Vector3(16.93,0,8.94),.31)
-	place(layout, ORIGINAL+"barrel.tscn",Vector3(17.04,0,6.88),.20)
-	place(layout, ORIGINAL+"crate.tscn",Vector3(21.13,0,11.34),-.29)
+			place(layout,Modules.path("earth"),Vector3(x,-.008,z))
+	place(layout,Modules.path("court_paving"),Vector3(16.5,-.006,13.10))
+	place(layout,Modules.path("court_paving"),Vector3(19.5,.003,13.10))
+	place(layout, Modules.path("prop_grain_sack"),Vector3(16.93,0,8.94),.31)
+	place(layout, Modules.path("barrel"),Vector3(17.04,0,6.88),.20)
+	place(layout, Modules.path("crate"),Vector3(21.13,0,11.34),-.29)
 	add_canal_mist(layout)
 	var status := pack(layout, "res://scenes/town_night_quarter.tscn")
 	layout.free()

@@ -426,7 +426,7 @@ func ascent():
 				if key=="D":block(p+Vector3(dx,1.7,dz),Vector3(.23,3.4,.23),"673829",0,true)
 		if key=="D":
 			lantern(p+Vector3(-1.65,2.65,-1.67))
-			var roof=preload("res://scenes/parts/pavilion_roof_3m.tscn").instantiate()
+			var roof=preload("res://scenes/parts/roofing/pavilion_roof_3m.tscn").instantiate()
 			add_child(roof)
 			roof.scale=Vector3(1.54,1.25,1.54)
 			roof.position=p+Vector3.UP*3.26-roof.scale*roof.get_node("Visual").get_aabb().get_center()*Vector3(1,0,1)

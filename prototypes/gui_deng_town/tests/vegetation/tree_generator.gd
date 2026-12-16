@@ -27,7 +27,7 @@ func _initialize() -> void:
 		fail("Distant pine exceeds triangle budget")
 		return
 	print("Ridge pine triangles ",pine[Mesh.ARRAY_VERTEX].size()/3)
-	var preview := preload("res://scenes/procedural_tree.tscn").instantiate()
+	var preview := preload("res://scenes/previews/procedural_tree.tscn").instantiate()
 	root.add_child(preview)
 	await process_frame
 	var original = preview.mesh

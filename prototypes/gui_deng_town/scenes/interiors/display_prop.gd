@@ -3,7 +3,7 @@ extends RefCounted
 
 # Copy only the visual. Never add a collectible, its collision or its scripts.
 static func build(room,wood,origin:Vector3,key:String)->float:
-	var packed=load("res://scenes/parts/"+key+".tscn")
+	var packed=load(preload("res://scenes/parts/modules.gd").path(key))
 	var source=packed.instantiate()
 	var node=source.find_children("*","MeshInstance3D",true,false)[0]
 	var visual=MeshInstance3D.new()

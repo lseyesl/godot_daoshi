@@ -1,6 +1,6 @@
 # 归灯镇 · 山谷地形
 
-用 Godot 4.7.2 打开工程的 project.godot，渲染器为 GL Compatibility。独立研究场景是 scenes/terrain_study.tscn。按住鼠标右键看向四周，WASD 飞行，Q/E 下降或上升，Shift 加速。这里展示地形、水体、山松和岩石，不加载镇屋。主游戏仍使用第三人称镜头。
+用 Godot 4.7.2 打开工程的 project.godot，渲染器为 GL Compatibility。独立研究场景是 scenes/previews/terrain_study.tscn。按住鼠标右键看向四周，WASD 飞行，Q/E 下降或上升，Shift 加速。这里展示地形、水体、山松和岩石，不加载镇屋。主游戏仍使用第三人称镜头。
 
 ## 编辑方法
 

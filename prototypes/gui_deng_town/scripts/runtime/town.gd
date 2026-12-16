@@ -2,7 +2,7 @@ extends Node3D
 
 const AUDIO := preload("res://scripts/town_audio.gd")
 const PLAYER := preload("res://scripts/player.gd")
-const LANTERN := preload("res://scenes/parts/lantern.tscn")
+const LANTERN := preload("res://scenes/parts/props/lantern.tscn")
 @onready var sky = preload("res://addons/day_night/sky.gd").new()
 const Quest = preload("res://addons/story_runtime/quest.gd")
 @export var quest:Quest = preload("res://story/prologue.tres")

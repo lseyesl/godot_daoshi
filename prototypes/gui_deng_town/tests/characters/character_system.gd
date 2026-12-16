@@ -92,7 +92,7 @@ func run():
 	check(v.detach_item("left_hand")==item and item.get_parent()==v,"detach")
 	actor.free()
 	ground.free()
-	var spirits = preload("res://scenes/town_apparitions.tscn").instantiate()
+	var spirits = preload("res://scenes/systems/town_apparitions.tscn").instantiate()
 	root.add_child(spirits)
 	var ghost = spirits.get_node("FerryWorker")
 	ghost.set_night_active(true)

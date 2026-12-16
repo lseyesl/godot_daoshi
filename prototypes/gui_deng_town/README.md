@@ -59,7 +59,7 @@ godot --headless --path . --script scripts/assemble_east_bank.gd
 
 只有黑夜才会出现亡魂。除未超度的桥头掌柜在夜间一直等灯，其余鬼影每夜可遇见一次，玩家需靠近并且让它们进入第三人称视野，墙体会遮挡视线。白天可以继续调查和挂灯。
 
-角色的游戏版 GLB 在 `assets/spirits/`。亡魂材质使用模型的原贴图，再叠加各自的雾色与显形效果。出场点在 `scenes/town_apparitions.tscn`，桥头掌柜在 `scenes/main.tscn`。
+角色的游戏版 GLB 在 `assets/spirits/`。亡魂材质使用模型的原贴图，再叠加各自的雾色与显形效果。出场点在 `scenes/systems/town_apparitions.tscn`，桥头掌柜在 `scenes/main.tscn`。
 
 ## 序章音效
 
@@ -78,7 +78,7 @@ godot --headless --path . --script scripts/assemble_east_bank.gd
 
 ## 程序化树木
 
-在编辑器打开 `scenes/procedural_tree.tscn`，选中根节点，在检查器切换山松、枯槐、垂柳、银杏。修改 Tree Seed 重新长出枝干和树冠，修改 Colour Seed 仅改变树皮和叶色。Distant 为远景简模，树根延伸到地面以下以适应坡面。单树预览不含碰撞，放置时可按需要另配。
+在编辑器打开 `scenes/previews/procedural_tree.tscn`，选中根节点，在检查器切换山松、枯槐、垂柳、银杏。修改 Tree Seed 重新长出枝干和树冠，修改 Colour Seed 仅改变树皮和叶色。Distant 为远景简模，树根延伸到地面以下以适应坡面。单树预览不含碰撞，放置时可按需要另配。
 
 在 `scenes/main.tscn` 选中 Valley，展开 Procedural Trees。这里修改的参数在重新运行场景时生效。
 

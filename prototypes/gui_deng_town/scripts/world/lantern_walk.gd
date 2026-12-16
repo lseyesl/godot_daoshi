@@ -1,5 +1,6 @@
 extends "res://scripts/landscape_builder.gd"
 ## Permanent landmarks on the gate–inn–bridge walk, independent of scattering seeds.
+const Modules = preload("res://scenes/parts/modules.gd")
 const ROOF = preload("res://scenes/temple_parts/temple_gate_roof.tscn")
 const ROCK = preload("res://addons/procedural_rocks/rock.gd")
 const TREE_BASE = Vector3(-3.75, .84, 7.45)
@@ -310,7 +311,7 @@ func market():
 		var length=rng.randf_range(.09,.35)
 		block(v+Vector3(0,-.29-length*.5,.92),Vector3(.21,length,.035),tint)
 	for j in 4:
-		var prop=load("res://scenes/parts/"+["prop_ceramic_jar","prop_woven_basket","prop_ceramic_jar","crate"][j]+".tscn").instantiate()
+		var prop=load(Modules.path(["prop_ceramic_jar","prop_woven_basket","prop_ceramic_jar","crate"][j])).instantiate()
 		add_child(prop)
 		prop.position=center+Vector3(-1.16+.7*j,.84 if j<3 else .01,.0 if j<3 else 1.)
 		prop.rotation.y=j*.84

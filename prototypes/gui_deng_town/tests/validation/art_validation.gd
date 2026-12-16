@@ -30,7 +30,7 @@ func run():
 	check(mat.get_shader_parameter("condition")==WEATHER.PRESETS[2],"Late material preset")
 	check(mat.get_shader_parameter("detail_tex").resource_path.ends_with("rough_plaster_brick_04_nor_gl.jpg"),"Incorrect plaster normal")
 	check(weather.material(3).get_shader_parameter("detail_tex")==null,"Tiles must not inherit stone detail")
-	var grass=preload("res://scenes/parts/grass.tscn").instantiate()
+	var grass=preload("res://scenes/parts/vegetation/grass.tscn").instantiate()
 	var original=grass.get_node("Visual").mesh
 	var compact=WEATHER.compact_kit(original)
 	check(original.get_surface_count()>1 and compact.get_surface_count()==1,"Grass surface reduction")

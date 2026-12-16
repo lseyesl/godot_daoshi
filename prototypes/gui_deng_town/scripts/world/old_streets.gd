@@ -496,7 +496,7 @@ func clear_space(p,margin):
 		if Geometry2D.is_point_in_polygon(p,poly):return false
 	return true
 
-const PROPS=[preload("res://scenes/parts/prop_ceramic_jar.tscn"),preload("res://scenes/parts/prop_woven_basket.tscn"),preload("res://scenes/parts/barrel.tscn"),preload("res://scenes/parts/crate.tscn"),preload("res://scenes/parts/prop_grain_sack.tscn")]
+const PROPS=[preload("res://scenes/parts/props/prop_ceramic_jar.tscn"),preload("res://scenes/parts/props/prop_woven_basket.tscn"),preload("res://scenes/parts/props/barrel.tscn"),preload("res://scenes/parts/props/crate.tscn"),preload("res://scenes/parts/props/prop_grain_sack.tscn")]
 # Test the full courtyard wall segment against each door landing.
 func blocks_approach(p:Vector2,dir:Vector2)->bool:
 	for h in homes.values():
@@ -512,7 +512,7 @@ func blocks_approach(p:Vector2,dir:Vector2)->bool:
 var plots=[]
 func detail():
 	var land=get_node("../../Valley")
-	var grass=preload("res://scenes/parts/grass.tscn").instantiate()
+	var grass=preload("res://scenes/parts/vegetation/grass.tscn").instantiate()
 	var tuft=preload("res://addons/environment_materials/weather.gd").compact_kit(grass.get_node("Visual").mesh)
 	grass.free()
 	tuft.surface_set_material(0,wind.material("grass"))

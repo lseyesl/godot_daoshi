@@ -3,6 +3,7 @@ extends SceneTree
 
 const ASSETS := "res://assets/"
 const SCENES := "res://scenes/"
+const Modules := preload("res://scenes/parts/modules.gd")
 
 func _initialize() -> void:
 	call_deferred("assemble")
@@ -45,6 +46,9 @@ func slope_shapes(parent: StaticBody3D, owner_node: Node, points: Array) -> void
 
 func pack(node: Node, path: String) -> Error:
 	var packed := PackedScene.new()
+	var directory_error := DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
+	if directory_error != OK:
+		return directory_error
 	var result := packed.pack(node)
 	if result == OK:
 		result = ResourceSaver.save(packed, path)
@@ -63,7 +67,6 @@ func assemble() -> void:
 	for mesh_instance: MeshInstance3D in loaded.find_children("*","MeshInstance3D",true,false):
 		mesh_lookup[mesh_instance.name] = mesh_instance.mesh
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ASSETS+"town-recipe.json"))
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SCENES+"parts"))
 	var part_scenes := {}
 	for key: String in data.modules:
 		var definition: Dictionary = data.modules[key]
@@ -91,7 +94,7 @@ func assemble() -> void:
 				slope_shapes(collider,part,definition.slope)
 			for rail: Dictionary in definition.get("rail",[]):
 				box_shape(collider,part,rail)
-		var path := SCENES+"parts/"+key+".tscn"
+		var path := Modules.path(key)
 		if pack(part,path) != OK:
 			push_error("Cannot pack module "+key)
 			part.free()

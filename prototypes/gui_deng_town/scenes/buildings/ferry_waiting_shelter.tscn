@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/temple_parts/temple_gate_roof.tscn" id="1_bjp5e"]
-[ext_resource type="PackedScene" path="res://scenes/parts/prop_mooring_post.tscn" id="2_dcb3o"]
-[ext_resource type="PackedScene" path="res://scenes/parts/prop_woven_basket.tscn" id="3_2vifk"]
-[ext_resource type="PackedScene" path="res://scenes/parts/prop_bamboo_fish_trap.tscn" id="4_lxwes"]
-[ext_resource type="PackedScene" path="res://scenes/parts/lantern.tscn" id="5_bhumr"]
+[ext_resource type="PackedScene" path="res://scenes/parts/props/prop_mooring_post.tscn" id="2_dcb3o"]
+[ext_resource type="PackedScene" path="res://scenes/parts/props/prop_woven_basket.tscn" id="3_2vifk"]
+[ext_resource type="PackedScene" path="res://scenes/parts/props/prop_bamboo_fish_trap.tscn" id="4_lxwes"]
+[ext_resource type="PackedScene" path="res://scenes/parts/props/lantern.tscn" id="5_bhumr"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gmuxm"]
 albedo_color = Color(0.44313726, 0.3764706, 0.3019608, 1)

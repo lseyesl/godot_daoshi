@@ -1,14 +1,14 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/parts/floor_3m.tscn" id="1_lnfai"]
-[ext_resource type="PackedScene" path="res://scenes/parts/pavilion_roof_3m.tscn" id="2_arqag"]
-[ext_resource type="PackedScene" path="res://scenes/parts/post_corner.tscn" id="3_4jtto"]
-[ext_resource type="PackedScene" path="res://scenes/parts/header_3m.tscn" id="4_dpty2"]
-[ext_resource type="PackedScene" path="res://scenes/parts/pavilion_rail.tscn" id="5_750uo"]
-[ext_resource type="PackedScene" path="res://scenes/parts/lantern.tscn" id="6_qf0do"]
-[ext_resource type="PackedScene" path="res://scenes/parts/table.tscn" id="7_oyykm"]
-[ext_resource type="PackedScene" path="res://scenes/parts/prop_oil_lamp.tscn" id="8_rk3vs"]
-[ext_resource type="PackedScene" path="res://scenes/parts/prop_incense_burner.tscn" id="9_x5qdt"]
+[ext_resource type="PackedScene" path="res://scenes/parts/structure/floor_3m.tscn" id="1_lnfai"]
+[ext_resource type="PackedScene" path="res://scenes/parts/roofing/pavilion_roof_3m.tscn" id="2_arqag"]
+[ext_resource type="PackedScene" path="res://scenes/parts/structure/post_corner.tscn" id="3_4jtto"]
+[ext_resource type="PackedScene" path="res://scenes/parts/structure/header_3m.tscn" id="4_dpty2"]
+[ext_resource type="PackedScene" path="res://scenes/parts/structure/pavilion_rail.tscn" id="5_750uo"]
+[ext_resource type="PackedScene" path="res://scenes/parts/props/lantern.tscn" id="6_qf0do"]
+[ext_resource type="PackedScene" path="res://scenes/parts/props/table.tscn" id="7_oyykm"]
+[ext_resource type="PackedScene" path="res://scenes/parts/props/prop_oil_lamp.tscn" id="8_rk3vs"]
+[ext_resource type="PackedScene" path="res://scenes/parts/props/prop_incense_burner.tscn" id="9_x5qdt"]
 
 [node name="watch_pavilion" type="Node3D" unique_id=500821866]
 

@@ -5,8 +5,8 @@
 ## 运行与编辑
 
 - F5 运行 [main.tscn](main.tscn)。[住一宿](one_night.tscn)和[红线](red_thread.tscn)继承主场景，分别用 F6 运行。三个入口保持稳定。
-- 主场景挂载 [客栈街区](inn_quarter.tscn)、[旧寺山路](temple_hillside.tscn)和[亡魂](town_apparitions.tscn)。山路挂载[旧寺](ruined_temple.tscn)和[时钟](town_clock.tscn)。运行时街屋另见 [old_streets.gd](../scripts/world/old_streets.gd)。
-- 单独查看[旧寺预览](ruined_temple_preview.tscn)、[地形研究](terrain_study.tscn)和[程序化单树](procedural_tree.tscn)。旧寺预览与主镇共享庭院资源，编辑共享资源会影响游戏。
+- 主场景挂载 [客栈街区](inn_quarter.tscn)、[旧寺山路](temple_hillside.tscn)和[亡魂](systems/town_apparitions.tscn)。山路挂载[旧寺](ruined_temple.tscn)和[时钟](systems/town_clock.tscn)。运行时街屋另见 [old_streets.gd](../scripts/world/old_streets.gd)。
+- 单独查看[旧寺预览](previews/ruined_temple_preview.tscn)、[地形研究](previews/terrain_study.tscn)和[程序化单树](previews/procedural_tree.tscn)。旧寺预览与主镇共享庭院资源，编辑共享资源会影响游戏。
 - [完整建筑](buildings/)可独立实例化。[室内](interiors/)含房间与住户配置。[通用组件](parts/)和[寺院组件](temple_parts/)按模块复用。
 
 ## 重建边界
@@ -22,3 +22,9 @@
 | `python3 tools/sync_terraces.py` | 从原始模块地图筛选[客栈街区](inn_quarter.tscn)，同时重写 terrain/plan.gd，需保留仓库 docs/level 输入 |
 
 长期改动优先修改配方或组装逻辑，手摆实例可放在上层场景。改模块时保持 module_id 和住户资产 ID 稳定。入口、山路、时钟、亡魂和预览由编辑器维护。
+
+## 组件分类与兼容
+
+[梁柱墙体](parts/structure/) · [屋瓦山墙](parts/roofing/) · [门窗](parts/joinery/) · [地面道路](parts/roads/) · [桥梁河岸](parts/bridges/) · [道具陈设](parts/props/) · [植被](parts/vegetation/)
+
+静态引用直接使用分类后的场景路径。配方、运行时按名称加载和住户目录共用 [modules.gd](parts/modules.gd)。新增配方组件时用唯一文件名登记分类，运行 `godot --headless --script tests/resident_catalog.gd` 核对物件索引。旧资产 ID 仍为 `parts/ledger` 等，原门窗保留 `parts/joinery/door` 和 `parts/joinery/window`。外部工具若拼接旧文件路径，改用 `preload("res://scenes/parts/modules.gd").path(key)`。

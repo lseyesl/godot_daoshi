@@ -2,13 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/temple_hillside.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ruined_temple.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://scenes/parts/lantern.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/parts/props/lantern.tscn" id="5"]
 
 [ext_resource type="Shader" path="res://assets/temple-ground-mist.gdshader" id="6"]
 [ext_resource type="AudioStream" path="res://assets/ambience/creek-current.wav" id="7"]
 [ext_resource type="AudioStream" path="res://assets/ambience/bamboo-wind.wav" id="8"]
 
-[ext_resource type="PackedScene" path="res://scenes/town_clock.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/systems/town_clock.tscn" id="9"]
 
 [sub_resource type="ShaderMaterial" id="SoftMist"]
 shader = ExtResource("6")

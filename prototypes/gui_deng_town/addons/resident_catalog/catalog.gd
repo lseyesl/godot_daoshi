@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const Modules=preload("res://scenes/parts/modules.gd")
 const DATA="res://scenes/interiors/residents.tres"
 const Records=preload("res://scenes/interiors/residents.gd")
 const PLAN=preload("res://terrain/plan.gd")
@@ -100,7 +101,11 @@ func add(group:int,label:String,source:String,lot:=0,key:=""):
 		0:e.uid=Records.home_id(lot)
 		1:e.uid=Records.asset_id(key)
 		2:e.uid="room/"+key
-		_:e.uid=source.trim_prefix("res://scenes/").get_basename()
+		_:
+			e.uid=source.trim_prefix("res://scenes/").get_basename()
+			# Preserve existing metadata and episode references after moving modules.
+			if group==3 and Modules.FOLDERS.has(key) and source==Modules.path(key):
+				e.uid="parts/"+key
 	e.info=data.info(e.uid) if data.metadata_by_id.has(e.uid) else initial(e)
 	e.search+=" "+e.uid+" "+e.info.tags+" "+e.info.story+" "+behavior(e)
 	index[e.uid]=e

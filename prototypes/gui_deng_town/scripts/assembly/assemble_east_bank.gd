@@ -1,7 +1,6 @@
 extends "res://scripts/assemble.gd"
 ## Build east-bank scenes using the original town kit and the new shared parts.
 
-const PARTS := SCENES + "parts/"
 const BUILDINGS := SCENES + "buildings/"
 
 func save_scene(node: Node, path: String) -> void:
@@ -52,7 +51,7 @@ func assemble() -> void:
 			adopt(part, collision, part)
 			for box: Dictionary in definition.boxes:
 				box_shape(collision, part, box)
-		save_scene(part, PARTS + id + ".tscn")
+		save_scene(part, Modules.path(id))
 		part.free()
 	source.free()
 
@@ -61,7 +60,7 @@ func assemble() -> void:
 		var building := Node3D.new()
 		building.name = id
 		for entry: Dictionary in data.assemblies[id]:
-			add_instance(building, PARTS + entry.part + ".tscn", entry)
+			add_instance(building, Modules.path(entry.part), entry)
 		save_scene(building, BUILDINGS + id + ".tscn")
 		building.free()
 
@@ -70,7 +69,7 @@ func assemble() -> void:
 	for entry: Dictionary in data.buildings:
 		add_instance(expansion, BUILDINGS + entry.assembly + ".tscn", entry)
 	for entry: Dictionary in data.placements:
-		add_instance(expansion, PARTS + entry.part + ".tscn", entry)
+		add_instance(expansion, Modules.path(entry.part), entry)
 	save_scene(expansion, SCENES + "east_bank.tscn")
 	expansion.free()
 	print("East bank built with %d parts and %d buildings" % [data.modules.size(), data.assemblies.size()])

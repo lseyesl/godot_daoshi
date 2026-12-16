@@ -1,11 +1,11 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/parts/floor_3m.tscn" id="1_c2ybv"]
-[ext_resource type="PackedScene" path="res://scenes/parts/pavilion_roof_3m.tscn" id="2_euulb"]
-[ext_resource type="PackedScene" path="res://scenes/parts/post_corner.tscn" id="3_lhg0b"]
-[ext_resource type="PackedScene" path="res://scenes/parts/header_3m.tscn" id="4_b04pw"]
-[ext_resource type="PackedScene" path="res://scenes/parts/gate_wing.tscn" id="5_e8g8k"]
-[ext_resource type="PackedScene" path="res://scenes/parts/gate_sign.tscn" id="6_0cjw0"]
+[ext_resource type="PackedScene" path="res://scenes/parts/structure/floor_3m.tscn" id="1_c2ybv"]
+[ext_resource type="PackedScene" path="res://scenes/parts/roofing/pavilion_roof_3m.tscn" id="2_euulb"]
+[ext_resource type="PackedScene" path="res://scenes/parts/structure/post_corner.tscn" id="3_lhg0b"]
+[ext_resource type="PackedScene" path="res://scenes/parts/structure/header_3m.tscn" id="4_b04pw"]
+[ext_resource type="PackedScene" path="res://scenes/parts/structure/gate_wing.tscn" id="5_e8g8k"]
+[ext_resource type="PackedScene" path="res://scenes/parts/props/gate_sign.tscn" id="6_0cjw0"]
 
 [node name="market_gate" type="Node3D" unique_id=1879133401]
 

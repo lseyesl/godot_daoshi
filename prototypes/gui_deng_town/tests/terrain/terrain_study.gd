@@ -4,7 +4,7 @@ func _initialize() -> void:
 	call_deferred("check_study")
 
 func check_study() -> void:
-	var scene := preload("res://scenes/terrain_study.tscn").instantiate()
+	var scene := preload("res://scenes/previews/terrain_study.tscn").instantiate()
 	root.add_child(scene)
 	for i in 4:
 		await physics_frame

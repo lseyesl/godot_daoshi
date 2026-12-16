@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/temple_hillside.tscn" id="5"]
 
 
-[ext_resource type="PackedScene" path="res://scenes/town_apparitions.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/systems/town_apparitions.tscn" id="7"]
 
 [ext_resource type="Script" path="res://scripts/apparition.gd" id="8"]
 

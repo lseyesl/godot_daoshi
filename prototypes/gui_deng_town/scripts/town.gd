@@ -25,6 +25,7 @@ var item_nodes: Dictionary = {}
 const Region=preload("res://addons/story_runtime/region.gd")
 var regions:={}
 var anchors := preload("res://addons/story_runtime/anchors.gd").new()
+var episodes=preload("res://scripts/episodes.gd").new()
 @onready var dwellings=preload("res://scripts/dwellings.gd").new()
 var state := preload("res://addons/story_runtime/state.gd").new()
 var found:Dictionary:
@@ -153,6 +154,7 @@ func _ready() -> void:
 	soundscape.name = "Soundscape"
 	add_child(soundscape)
 	dwellings.bind(self,quarter.homes)
+	episodes.bind(self)
 	if get_tree().has_meta("town_reset_cue"):
 		get_tree().remove_meta("town_reset_cue")
 		soundscape.play_feedback(AUDIO.RESET)
@@ -499,6 +501,7 @@ func _physics_process(delta: float) -> void:
 		arrived = true
 		refresh_journal()
 	advance_time(delta)
+	episodes.advance(delta)
 	exploration.advance(self,delta)
 	refresh_clock(delta)
 	update_hillside_lighting()

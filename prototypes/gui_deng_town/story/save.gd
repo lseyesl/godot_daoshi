@@ -12,6 +12,7 @@ static func write(town,path:String) -> Error:
 	return save.save_game(path)
 
 static func valid(town,save:State) -> bool:
+	if not town.episodes.valid(save.run.get("episodes",{})):return false
 	if not town.dwellings.valid(save.run.get("houses",{})):return false
 	var data=save.run.get("progress")
 	if not data is Dictionary or not data.has_all(["hour","stage","visited","hill","armed","rub"]):return false

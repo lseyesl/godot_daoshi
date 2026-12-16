@@ -1,0 +1,22 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://story/episodes.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+stories = [{
+"id": "silk.thread",
+"title": "一线还家",
+"enabled": false,
+"ending": "她剪断了线。沈照袖口里，又长出一截红来。",
+"steps": [{
+"lot": 9, "asset": "trace/herbs", "phase": 1, "effect": 1, "ghost": "",
+"text": "药方背面写着：入夜，循红线去西巷第二十二户。"
+}, {
+"lot": 22, "asset": "trace/silk", "phase": 2, "effect": 2, "ghost": "PaperArtisan",
+"text": "线头缠在她指上。她低声说，替我把那张药方送回去。"
+}, {
+"lot": 9, "asset": "trace/herbs", "phase": 2, "effect": 3, "ghost": "",
+"text": "药屉里放着一把剪子，刃口还沾着水。"
+}]
+}]

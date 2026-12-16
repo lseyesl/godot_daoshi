@@ -12,6 +12,7 @@
 - 现有地图包括山口、街巷、客栈与后院、纸扎铺、桥头与渡口、竹林瀑布、山阶和旧寺。保留山谷封闭边界、可通行路径与第三人称镜头净空。保留可步入的街屋首层以及客栈、纸扎铺等独立场景。
 - 客栈取账簿，后院找字条和旧灯笼，桥头挂灯。入夜转向山路摇铃，送走掌柜，拾取渡牌。渡口目前仅有到访提示，取得渡牌即可夜间完成内院回声，在西鼓亭还槌，东钟亭选姓名或口供，再主动牵内绳回山口。普通晨钟不重置任务。牵绳回门清理本轮状态并保留拓印记忆。默认入口保留序章，完整四章尚未接入。
 - 《住一宿》用 F6 运行继承场景 `scenes/one_night.tscn`。证物和对话见 `story/one_night.tres`，候暮与演出见 `scripts/one_night.gd`，翻阅见 `scripts/evidence_book.gd`。J 或手柄 Y 翻阅，取齐后在门槛或桥钩按 E 或手柄 X 候暮。茶碗和试灯见 `scripts/inn_tea.gd`、`scripts/yard_lamp.gd`，追近、贴符、遮挡与重试见 `scripts/keeper_encounter.gd` 和 `scripts/one_night.gd`。改街巷时复验掌柜路线，搬灯时复验两侧投影。保持默认场景的独立时钟，回归同时覆盖两个入口。
+- 《红线》用 F6 运行 `scenes/red_thread.tscn`。需求见 `docs/design/red-thread.md`。事件、线索和声源分别在 `scripts/red_thread.gd`、`scripts/red_cord.gd`、`scripts/red_sounds.gd`。改药铺 9、织户 22、摇篮 10 或线轴 12 的房屋和巷道时，实走 `godot --headless --fixed-fps 60 --script tests/red_walk.gd`，再分别追加 `-- reverse`、`-- early`。保留自由回望和错过窗影后仍可通关的路径。
 - 两个入口共用 `scripts/interaction_hud.gd`。F1 或手柄 Start 打开行路手记。保持与信物页互斥，提示和目标使用当前交互判定，复拍用 `tools/art_validation/interaction_hud.gd`。
 - `scripts/town.gd` 协调场景，`scripts/old_streets.gd` 与 `terrain/` 负责街区及地形，`scripts/temple_hillside.gd` 负责山路场景。修改前查调用点，保留人工编辑内容，避免用旧导出流程覆盖现有布局。
 
@@ -23,6 +24,8 @@
 - **场景与恢复** 主镇实例为 `scenes/inn_quarter.tscn`。交互地点使用唯一的 `anchor_id`，跨父节点放置时转换坐标。搬客栈同步移动 `inn.room`，改桥检查桥面采样和 `bridge.hook`。剧情封路时更新 `Valley.checkpoints.exclusions` 或恢复阶段，复测落水和回门。
 - **演出与声音** 台词、音源、事件和节拍在 `story/presentation.tres`。钟鼓交互窗口由 `phase_lock` 和 `dawn_lock` 控制。调整演出后检查离场、天亮和重试，确保字幕、灯光和道具恢复，奖励只发一次。
 - **轮回与存档** 区分临时、本轮、跨轮记忆和永久状态。主场景通过 `save_game(path)`、`load_game(path)` 显式存读，见 `story/save.gd`。读档恢复已提交的进度，从入口继续，不还原精确站位或演出瞬间。尚无存档菜单和自动存档。变更格式时检查版本和迁移策略，拒绝不兼容数据时保留当前进度。
+
+- **单元故事** 在编辑器顶部「单元故事」编排住宅调查，见 `addons/episode_editor/README.md`。篇目和启用开关在 `story/episodes.tres`，校验见 `story/episodes.gd`，游戏接入见 `scripts/episodes.gd`。默认关闭《一线还家》。首次事件与普通复查互斥，按本轮进度去重。改住户资产时同步复核关联步骤，运行 `godot --headless --fixed-fps 60 --script tests/episodes.gd`。
 
 ## 插件与资产边界
 - 独立材质库见 `addons/material_library/`，只改选中表面或生成器公开槽，仅在 `examples/material_courtyard.tscn` 演示环境联动。保留旧 `environment_materials`、原镇和人工资产。复测 `tests/material_library.gd`、`tests/material_library_integration.gd`，有图形环境时按 `tools/art_validation/material_library.md` 复拍。

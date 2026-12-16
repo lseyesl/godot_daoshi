@@ -1,6 +1,7 @@
 extends RefCounted
 ## Town-specific routing. No reference from the reusable shell back to story state.
 const RECORDS=preload("res://scenes/interiors/residents.tres")
+signal trace_checked(lot:int,asset_id:String,night:bool)
 signal story_entered(story_id:String,lot:int,asset_id:String,night:bool)
 const ROOM="res://scenes/interiors/room.tscn"
 const HALL="res://scenes/interiors/deep_house.tscn"
@@ -151,7 +152,9 @@ func use(town,id:String)->bool:
 	if h.lot==SHOP and not h.content.slip.visible:town.state.run.houses[h.lot].paper=true
 	if seen:town.state.run.houses[h.lot].seen=seen
 	if action=="trace":
-		if not story_id.is_empty():
+		if story_id.is_empty():
+			trace_checked.emit(h.lot,RECORDS.asset_id(h.content.resident[0]),town.clock.is_night())
+		else:
 			story_entered.emit(story_id,h.lot,RECORDS.asset_id(h.content.resident[0]),town.clock.is_night())
 		return true
 	voice.global_position=town.player.global_position+Vector3.UP
@@ -187,6 +190,7 @@ func valid(data)->bool:
 	return true
 
 func restore(town):
+	town.episodes.clear()
 	reading=0
 	town.captions.clear("resident")
 	leave(town)

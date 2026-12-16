@@ -13,6 +13,7 @@ var remaining:=0.
 var intro:=8.
 var pad:=false
 var chapter:=false
+var show_lantern_controls:=true
 var fade:=0.
 var last_hint:=""
 
@@ -114,6 +115,7 @@ func guide():
 	if chapter:
 		rows[6][2]="转灯与翻页"
 		rows.insert(7,["J","Y","翻阅与收起信物"])
+	elif not show_lantern_controls:rows.remove_at(6)
 	for i in rows.size():
 		key(rows[i][int(pad)],48,128+43*i,100,true)
 		ink(rows[i][2],171,151+43*i,20,INK)

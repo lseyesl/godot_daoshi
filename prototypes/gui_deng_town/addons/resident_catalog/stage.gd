@@ -124,6 +124,7 @@ func setup(e,row:Array,dark:bool,wide:bool):
 			if e.key in ["jar","paper"]:angle=-.65
 		elif lot!=3 and not wide:
 			focus=room.trace+Vector3.UP*(.72 if room.resident[0] in ["mill","meal","cradle"] else 1.12)
+			if room.prop_height>0:focus.y=room.trace.y+room.prop_height*.67
 			angle=-.52
 			pitch=.23
 			distance=minf(2.28,depth-.96)

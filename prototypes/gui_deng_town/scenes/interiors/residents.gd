@@ -56,9 +56,46 @@ static func valid(value)->bool:
 	if not value is Array or value.size()!=4:return false
 	for field in value:
 		if not field is String or field.strip_edges().is_empty() or "\n" in field or "\r" in field:return false
-	return TYPES.has(value[0]) and value[1].length()<=16 and value[2].length()<=40 and value[3].length()<=40
+	return (TYPES.has(value[0]) or value[0] in PROPS) and value[1].length()<=16 and value[2].length()<=40 and value[3].length()<=40
 
 func row(id:int)->Array:
 	if not LOTS.has(id):return []
 	var result=edits.get(id)
 	return (result if valid(result) else LOTS[id]).duplicate()
+
+# Only single-mesh props audited for the existing rear-right interaction slot.
+const PROPS=["barrel","crate","ledger","letter","vase","lantern","stool",
+	"prop_bamboo_fish_trap","prop_ceramic_jar","prop_grain_sack","prop_incense_burner",
+	"prop_oil_lamp","prop_wash_basin","prop_woven_basket"]
+const MODES=["仅察看","首次察看","白天首次","夜间首次"]
+@export var metadata_by_id:Dictionary={}
+
+static func home_id(lot:int)->String:
+	return "home/%02d"%lot
+
+static func asset_id(key:String)->String:
+	return ("trace/" if TYPES.has(key) else "parts/")+key
+
+func info(uid:String)->Dictionary:
+	var value=metadata_by_id.get(uid)
+	if value is Dictionary and valid_info(value):return value.duplicate()
+	return {"tags":"","story":"","mode":0}
+
+static func valid_info(value:Dictionary)->bool:
+	if value.size()!=3 or not value.get("tags") is String or not value.get("story") is String:return false
+	if not value.get("mode") is int or value.mode<0 or value.mode>=MODES.size():return false
+	if value.tags.length()>96 or "\n" in value.tags or "\r" in value.tags:return false
+	if value.story.is_empty():return value.mode==0
+	if value.story.length()>48:return false
+	for c in value.story:
+		if not "abcdefghijklmnopqrstuvwxyz0123456789_-.".contains(c):return false
+	return true
+
+func entry(lot:int,seen:int,night:bool)->String:
+	var cfg=info(home_id(lot))
+	if not valid_info(cfg):return ""
+	match cfg.mode:
+		1:if seen==0:return cfg.story
+		2:if not night and not (seen & 1):return cfg.story
+		3:if night and not (seen & 2):return cfg.story
+	return ""

@@ -88,6 +88,7 @@ func run():
 		if id!=3:
 			check(h.content.bounce.visible,"indoor bounce %d"%id)
 			var row=h.content.resident
+			check(row==system.RECORDS.row(id),"configured trace %d"%id)
 			kinds[row[0]]=true
 			var key="home/%d/trace"%id
 			check(not town.request_interaction(key),"distant trace %d"%id)
@@ -121,7 +122,10 @@ func run():
 		check(not town.captions.entries.has("resident"),"caption cleanup")
 		check(town.request_interaction(label),"Close %d"%id)
 		print("LOT ",id," ",h.global_position,"  ",h.width," x ",h.depth,"   IN ",inside," OUT ",outside)
-	check(lines.size()==88 and kinds.size()==12,"plot and prop coverage")
+	var expected={}
+	for lot in system.RECORDS.LOTS:expected[system.RECORDS.row(lot)[0]]=true
+	check(lines.size()==88 and kinds==expected,"plot and prop coverage")
+	if system.RECORDS.edits.is_empty():check(kinds.size()==12,"default prop coverage")
 	print("Observation texts ",lines.size()," prop sets ",kinds.size())
 	print("Peak resident rooms sampled at 45 entrances ",peak)
 	check(peak<45,"unload distant rooms")

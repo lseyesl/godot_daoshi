@@ -1,6 +1,7 @@
 extends RefCounted
 ## Town-specific routing. No reference from the reusable shell back to story state.
 const RECORDS=preload("res://scenes/interiors/residents.tres")
+signal story_entered(story_id:String,lot:int,asset_id:String,night:bool)
 const ROOM="res://scenes/interiors/room.tscn"
 const HALL="res://scenes/interiors/deep_house.tscn"
 const SHOP=3
@@ -118,9 +119,11 @@ func use(town,id:String)->bool:
 	var p:Vector3=h.to_local(town.player.global_position)
 	var seen:int=town.state.run.get("houses",{}).get(h.lot,{}).get("seen",0)
 	var action=id.get_slice("/",2)
+	var story_id:=""
 	match action:
 		"trace":
 			var night=town.clock.is_night()
+			story_id=RECORDS.entry(h.lot,seen,night)
 			seen|=2 if night else 1
 			reading=h.lot
 			read_time=6.
@@ -147,7 +150,10 @@ func use(town,id:String)->bool:
 	town.state.run.houses[h.lot]={"opened":h.opened,"vented":h.vented,"dark":not h.content.flame.visible}
 	if h.lot==SHOP and not h.content.slip.visible:town.state.run.houses[h.lot].paper=true
 	if seen:town.state.run.houses[h.lot].seen=seen
-	if action=="trace":return true
+	if action=="trace":
+		if not story_id.is_empty():
+			story_entered.emit(story_id,h.lot,RECORDS.asset_id(h.content.resident[0]),town.clock.is_night())
+		return true
 	voice.global_position=town.player.global_position+Vector3.UP
 	voice.play()
 	return true

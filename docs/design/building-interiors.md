@@ -67,6 +67,8 @@
 
 在编辑器顶部打开[住户与物件](../../prototypes/gui_deng_town/addons/resident_catalog/README.md)，可预览昼夜、查关联住宅、切换物件、改调查文案和定位试玩。保存写入 `scenes/interiors/residents.tres` 的 edits，未覆盖的地块使用 `residents.gd` 的 LOTS 默认值。`keepsakes.gd` 将器物合并进室内网格，桌案位置与碰撞保留入户通道。靠近后显示调查标记。第 17 渲染层的局部补光只影响室内合批网格，在玩家身处该屋且油灯点亮时启用，熄灯或离开后关闭。存档沿用 `run.houses`，可选字段 `seen` 的位值 1 为日间，2 为夜间，3 为两者，缺省为未读。开关门窗不清空记录，归门清除。
 
+住宅调查位还可以使用 14 件经检查的小件网格。编辑器中搜索「住宅可用」，选择地块后放入草稿。剧情 ID 和触发方式按户保存在 metadata_by_id。通过 `town.dwellings.story_entered(story_id, lot, asset_id, night)` 接收首次查阅事件，默认仅察看，保留已有主线与归门逻辑。剧情处理由各单元自己接入。
+
 ### 复验
 
 在 `prototypes/gui_deng_town` 目录运行下列命令。截图目录需预先创建，最后四条需有图形显示环境。

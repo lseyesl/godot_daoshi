@@ -6,6 +6,7 @@ var lamp:=OmniLight3D.new()
 var flame:MeshInstance3D
 var desk:Vector3
 var trace:Vector3
+var prop_height:=0.
 var resident:Array=[]
 var bounce:OmniLight3D
 var panel:Node3D
@@ -66,9 +67,13 @@ func furnish(h,preview_row:Array=[]):
 	props.kit=m
 	if h.lot!=3:
 		resident=preview_row if not preview_row.is_empty() else preload("res://scenes/interiors/residents.tres").row(h.lot)
-		var furnishing=preload("res://scenes/interiors/keepsakes.gd").new()
-		furnishing.furnish(m,h,props,resident[0])
-		trace=furnishing.origin
+		if resident[0] in preload("res://scenes/interiors/residents.gd").PROPS:
+			trace=Vector3(w*.5-.76,.18,d-.81)
+			prop_height=preload("display_prop.gd").build(self,m,trace,resident[0])
+		else:
+			var furnishing=preload("res://scenes/interiors/keepsakes.gd").new()
+			furnishing.furnish(m,h,props,resident[0])
+			trace=furnishing.origin
 		# A short, shadowless return from the oil lamp. Only the occupied room
 		# uses it, including when the street door and shutter are both closed.
 		bounce=OmniLight3D.new()

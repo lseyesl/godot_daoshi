@@ -41,7 +41,7 @@ func run():
 	var csv=args[0] if args.size() else path+".csv"
 	check(live.export_csv(csv,live.items)==OK,"export")
 	var reader=FileAccess.open(csv,FileAccess.READ)
-	for i in live.items.size()+1:check(reader.get_csv_line().size()==8,"csv format")
+	for i in live.items.size()+1:check(reader.get_csv_line().size()==14,"csv format")
 	reader.close()
 	if not args.size():DirAccess.remove_absolute(csv)
 	panel.group.select(6)
@@ -61,6 +61,48 @@ func run():
 	panel.defaults()
 	panel.save_row()
 	check(Catalog.new(path).data.edits.is_empty(),"initial")
+	check(a.index.size()==a.items.size(),"unique IDs")
+	check("res://scenes/inn_quarter.tscn#Props/ledger" in a.locations(a.index["parts/ledger"]),"node path")
+	check(a.find(6,"住宅可用").size()==26,"assignable")
+	for key in Catalog.Records.PROPS:
+		panel.kind.select(a.models.keys().find(key))
+		panel.change_type(panel.kind.selected)
+		var prop=panel.stage.subject.find_child("DisplayProp",true,false)
+		check(prop!=null and prop.mesh!=null and prop.layers & (1<<16),"prop "+key)
+		check(panel.stage.subject.find_children("*","CollisionObject3D",true,false).is_empty(),"no duplicate collision")
+	panel.discard()
+	panel.group.select(3)
+	panel.search.text="木桶"
+	panel.filter_list()
+	panel.story.text="ferry.return"
+	panel.tags.text="渡口、遗物"
+	panel.changed()
+	panel.save_row()
+	check(a.find(3,"渡口、遗物").size()==1,"saved tags")
+	panel.target.select(panel.target.get_item_index(9))
+	panel.assign_to_lot()
+	check(panel.current.uid=="home/09" and panel.title.text=="木桶" and panel.story.text=="ferry.return","assignment")
+	check(a.data.row(9)[0]!="barrel","only draft")
+	panel.trigger.select(3)
+	panel.story.text=""
+	panel.changed()
+	panel.save_row()
+	check(panel.drafts.has("home/09"),"empty trigger blocked")
+	panel.story.text="ferry.return"
+	panel.changed()
+	panel.save_row()
+	var again=Catalog.new(path)
+	check(again.data.row(9)[0]=="barrel" and again.find(6,"ferry.return").size()==2,"reopen assignment")
+	check(9 in again.uses(again.index["parts/barrel"]),"use graph")
+	for mode in 4:
+		again.data.metadata_by_id["home/09"].mode=mode
+		for seen in 4:
+			for dark in [false,true]:
+				var expected=[false,seen==0,not dark and seen in [0,2],dark and seen in [0,1]][mode]
+				check((again.data.entry(9,seen,dark)=="ferry.return")==expected,"phase")
+	panel.defaults()
+	panel.save_row()
+	check(not a.data.metadata_by_id.has("home/09") and a.data.edits.is_empty(),"restore entry")
 	panel.search.text="no_such_asset_999"
 	panel.filter_list()
 	check(panel.current.is_empty(),"empty results")

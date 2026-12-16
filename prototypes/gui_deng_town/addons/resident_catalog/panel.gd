@@ -21,6 +21,13 @@ var note:=Label.new()
 var summary:=Label.new()
 var location:=Label.new()
 var links:=ItemList.new()
+var tags:=LineEdit.new()
+var story:=LineEdit.new()
+var trigger:=OptionButton.new()
+var target:=OptionButton.new()
+var assign_bar:=HBoxContainer.new()
+var attributes:=VBoxContainer.new()
+var identity:=LineEdit.new()
 var details:=VBoxContainer.new()
 var field_title:=Label.new()
 var save_button:Button
@@ -91,7 +98,7 @@ func _ready():
 		group.add_item("%s   ·   %d"%[Catalog.GROUPS[i],db.find(i,"").size()])
 	group.item_selected.connect(func(_i):filter_list())
 	attach(left,search)
-	search.placeholder_text="编号、物件、线索或路径"
+	search.placeholder_text="ID、标签、剧情、名称或路径"
 	search.clear_button_enabled=true
 	search.text_changed.connect(func(_t):filter_list())
 	attach(left,list,true)
@@ -119,11 +126,34 @@ func _ready():
 	button(actions,"打开源文件",open)
 	location.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	location.modulate=PALE
+	attach(right,attributes)
+	identity.editable=false
+	var id_line=attach(attributes,HBoxContainer.new())
+	caption(id_line,"资产 ID")
+	attach(id_line,identity,true)
+	attach(attributes,assign_bar)
+	attach(assign_bar,target,true)
+	for id in Catalog.Records.LOTS:
+		target.add_item("%02d 号住宅"%id,id)
+	button(assign_bar,"放入住宅草稿",assign_to_lot)
+	tags.placeholder_text="标签，如 药铺、遗物"
+	tags.max_length=96
+	story.placeholder_text="所属剧情 ID，如 silk.thread"
+	story.max_length=48
+	for edit in [tags,story]:
+		var line=attach(attributes,HBoxContainer.new())
+		caption(line,"标签" if edit==tags else "剧情")
+		attach(line,edit,true)
+		edit.text_changed.connect(func(_s):changed())
+	for entry in Catalog.Records.MODES:trigger.add_item(entry)
+	trigger.tooltip_text="仅察看保留原行为，其余选项按户发送剧情入口事件"
+	trigger.item_selected.connect(func(_i):changed())
+	attach(attributes,trigger)
 	attach(right,location)
 	attach(right,details)
 	caption(details,"调查物造型")
 	attach(details,kind)
-	for key in Catalog.Records.TYPES:kind.add_item(Catalog.Records.TYPES[key])
+	for key in db.models:kind.add_item(db.models[key])
 	kind.item_selected.connect(change_type)
 	caption(details,"调查名称")
 	attach(details,title)
@@ -134,7 +164,7 @@ func _ready():
 		edit.custom_minimum_size.y=74
 		attach(details,edit)
 		edit.text_changed.connect(changed)
-	var edits=attach(details,HBoxContainer.new())
+	var edits=attach(attributes,HBoxContainer.new())
 	save_button=button(edits,"保存本户",save_row)
 	button(edits,"放弃",discard)
 	button(edits,"恢复初始",defaults)
@@ -173,7 +203,7 @@ func refresh():
 		group.set_item_text(i,"%s   ·   %d"%[Catalog.GROUPS[i],db.find(i,"").size()])
 	filter_list()
 
-func filter_list(prefer:=0):
+func filter_list(prefer=null):
 	filtered=db.find(group.selected,search.text)
 	list.clear()
 	var index=0
@@ -181,12 +211,12 @@ func filter_list(prefer:=0):
 		var e=filtered[i]
 		list.add_item(e.label)
 		list.set_item_tooltip(i,e.source)
-		if prefer and e.lot==prefer:index=i
+		if (prefer is String and e.uid==prefer) or (prefer is int and prefer>0 and e.lot==prefer):index=i
 	counter.text="%d / %d 项    "%[filtered.size(),db.items.size()]
 	if filtered.is_empty():
 		current={}
 		heading.text="未找到匹配内容"
-		for node in [details,links,stage,play_button,add_button]:node.hide()
+		for node in [attributes,details,links,stage,play_button,add_button]:node.hide()
 		location.text=""
 		field_title.text=""
 		summary.text=""
@@ -208,13 +238,26 @@ func select(i):
 	shot.disabled=not editable
 	location.text=current.source
 	heading.text=current.label
-	if editable:fill(drafts.get(id,db.data.row(id)))
+	attributes.show()
+	identity.text=current.uid
+	identity.tooltip_text=current.uid+"  ·  "+db.behavior(current)
+	assign_bar.visible=db.assignable(current)
+	save_button.text="保存本户" if editable else "保存资产"
+	trigger.visible=editable
+	fill_entry(drafts.get(current.uid,saved(current)))
 	loading=false
 	stage.show()
 	links.show()
 	links.clear()
 	if current.group>=3:
 		field_title.text="直接引用   ·   双击打开"
+		for lot in db.uses(current):
+			links.add_item("住宅  "+db.houses[lot].label)
+			links.set_item_metadata(links.item_count-1,lot)
+		for path in db.placements.get(current.source,[]):
+			links.add_item(path.get_slice("#",0).get_file().get_basename()+"  ·  "+path.get_slice("#",1))
+			links.set_item_tooltip(links.item_count-1,path)
+			links.set_item_metadata(links.item_count-1,path.get_slice("#",0))
 		for file in db.refs.get(current.source,[]):
 			links.add_item(file.get_file())
 			links.set_item_metadata(links.item_count-1,file)
@@ -231,12 +274,20 @@ func select(i):
 	render()
 	status()
 
-func status():
-	save_button.disabled=not drafts.has(current.lot)
-	note.text="草稿 %d 户    ·    仅保存本户才会写入项目，关闭前请保存"%drafts.size() if drafts else "浏览模式    ·    原镇试玩独立运行，不读写正式存档"
+func saved(e):
+	return {"row":db.data.row(e.lot),"info":e.info}
 
-func fill(row):
-	kind.select(Catalog.Records.TYPES.keys().find(row[0]))
+func status():
+	save_button.disabled=not drafts.has(current.uid)
+	note.text="草稿 %d 项    ·    保存只写入当前项，关闭前请保存"%drafts.size() if drafts else "浏览模式    ·    原镇试玩独立运行，不读写正式存档"
+
+func fill_entry(entry):
+	tags.text=entry.info.tags
+	story.text=entry.info.story
+	trigger.select(entry.info.mode)
+	var row=entry.row
+	if row.is_empty():return
+	kind.select(db.models.keys().find(row[0]))
 	title.text=row[1]
 	day.text=row[2]
 	night.text=row[3]
@@ -248,39 +299,67 @@ func change_type(i):
 	render()
 
 func changed():
-	if loading or not details.visible or current.is_empty():return
-	var row=[Catalog.Records.TYPES.keys()[kind.selected],title.text,day.text,night.text]
-	if row==db.data.row(current.lot):drafts.erase(current.lot)
-	else:drafts[current.lot]=row
+	if loading or current.is_empty():return
+	var row=[]
+	if details.visible:row=[db.models.keys()[kind.selected],title.text,day.text,night.text]
+	var info={"tags":tags.text.strip_edges(),"story":story.text.strip_edges(),"mode":trigger.selected}
+	var draft={"row":row,"info":info}
+	if draft==saved(current):drafts.erase(current.uid)
+	else:drafts[current.uid]=draft
+	if row:heading.text=current.label.get_slice("  ·  ",0)+"  ·  "+row[1]+("（草稿）" if drafts.has(current.uid) else "")
 	status()
 
+func assign_to_lot():
+	if current.is_empty() or not db.assignable(current):return
+	var id=target.get_selected_id()
+	if drafts.has(current.uid):
+		note.text="请先保存或放弃当前资产草稿，再放入住宅"
+		return
+	var house=db.houses[id]
+	if drafts.has(house.uid):
+		note.text="目标住宅有草稿，请先保存或放弃该户草稿"
+		return
+	var entry=saved(house).duplicate(true)
+	entry.row[0]=current.key
+	entry.row[1]=current.label
+	if entry.info.story.is_empty():entry.info.story=current.info.story
+	if entry!=saved(house):drafts[house.uid]=entry
+	group.select(0)
+	search.clear()
+	filter_list(id)
+	note.text="已预览 %02d 号住宅，原昼夜文案保留。核对文案和触发方式后保存。"%id
+
 func discard():
-	drafts.erase(current.lot)
+	drafts.erase(current.uid)
 	select(list.get_selected_items()[0])
 
 func defaults():
 	loading=true
-	fill(Catalog.Records.LOTS[current.lot])
+	fill_entry({"row":Catalog.Records.LOTS.get(current.lot,[]),"info":db.initial(current)})
 	loading=false
 	changed()
 	render()
 
 func save_row():
-	var id=current.lot
-	if not drafts.has(id):return
-	var error=db.save(id,drafts[id])
+	var uid=current.uid
+	if not drafts.has(uid):return
+	var draft=drafts[uid]
+	var error=db.store_entry(current,draft.row,draft.info)
 	if error!="":
 		note.text=error
 		return
-	drafts.erase(id)
+	drafts.erase(uid)
 	search.clear()
-	filter_list(id)
-	note.text="已保存 %02d 号住宅   ·   剩余 %d 户草稿"%[id,drafts.size()]
+	filter_list(uid)
+	note.text="已保存 %s   ·   剩余 %d 项草稿"%[uid,drafts.size()]
 
 func render():
 	if current.is_empty():return
 	var id=current.lot
-	var row=drafts.get(id,db.data.row(id))
+	var row=drafts.get(current.uid,saved(current)).row
+	heading.text=current.label
+	if row and drafts.has(current.uid):
+		heading.text=current.label.get_slice("  ·  ",0)+"  ·  "+row[1]+"（草稿）"
 	stage.setup(current,row,mode.selected==1,shot.selected==1)
 	var size=stage.measured
 	summary.text="%.2f × %.2f × %.2f 米    ·    "%[size.x,size.y,size.z]
@@ -307,7 +386,7 @@ func insert():
 
 func launch():
 	if current.is_empty() or not current.lot:return
-	if drafts.has(current.lot):
+	if drafts.has(current.uid):
 		note.text="试玩使用已保存数据，请先保存或放弃本户草稿"
 		return
 	play_lot.emit(current.lot,mode.selected==1)

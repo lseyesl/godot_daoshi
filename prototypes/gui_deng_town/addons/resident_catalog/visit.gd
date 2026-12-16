@@ -13,6 +13,7 @@ func _ready():
 	town=preload("res://scenes/main.tscn").instantiate()
 	town.capture_mouse=DisplayServer.get_name()!="headless"
 	add_child(town)
+	town.dwellings.story_entered.connect(show_entry)
 	var layer=CanvasLayer.new()
 	add_child(layer)
 	layer.layer=12
@@ -65,3 +66,6 @@ func _input(event):
 			KEY_F4:reset_reading()
 			_:return
 		get_viewport().set_input_as_handled()
+
+func show_entry(story_id:String,id:int,asset:String,dark:bool):
+	status.text="剧情入口  %s    ·    %02d 号    %s    %s    F4 重试"%[story_id,id,asset,"夜" if dark else "昼"]

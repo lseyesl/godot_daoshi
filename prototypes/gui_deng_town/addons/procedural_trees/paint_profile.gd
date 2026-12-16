@@ -31,6 +31,16 @@ extends Resource
 		moss_amount = v
 		emit_changed()
 
+## Optional near-only secondary surface. Zero keeps the original P4 mesh.
+@export_range(0.,1.,.05) var edge_density := 0.:
+	set(v):
+		edge_density = clampf(v,0.,1.)
+		emit_changed()
+@export_range(.45,1.4,.05) var edge_scale := 1.:
+	set(v):
+		edge_scale = clampf(v,.45,1.4)
+		emit_changed()
+
 func finish(tagged:ArrayMesh, species:int) -> ArrayMesh:
 	var mesh := preload("canopy_field.gd").bake(tagged,cluster_radius)
 	var mat := ShaderMaterial.new()
@@ -39,4 +49,5 @@ func finish(tagged:ArrayMesh, species:int) -> ArrayMesh:
 		mat.set_shader_parameter(key,get(key))
 	mat.set_shader_parameter("species",species)
 	mesh.surface_set_material(0,mat)
+	preload("leaf_edges.gd").append(mesh,species,edge_density,edge_scale)
 	return mesh

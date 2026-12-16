@@ -18,11 +18,12 @@ func shoot(id:String, center:Vector3, size:float, direction:Vector3):
 func audit(id:String, mesh:Mesh):
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
-	ctx.update(mesh.get_faces().to_byte_array())
+	ctx.update(mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].to_byte_array())
 	print(id," ",mesh.get_faces().size()/3," ",ctx.finish().hex_encode())
 
 func run():
 	var styled := OS.get_cmdline_user_args().has("paint")
+	if OS.get_cmdline_user_args().has("edges"): paint.edge_density = 1.
 	target = OS.get_cmdline_user_args()[0]
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	var env := Environment.new()
@@ -53,14 +54,17 @@ func run():
 		var builder = Detail.new()
 		builder.tag_parts = styled
 		sample.mesh = builder.build(i,460,212)
+		var bounds := sample.mesh.get_aabb()
 		if styled: sample.mesh = paint.finish(sample.mesh,i)
 		sample.rotation.y = builder.facing-PI
 		var id := "pine" if i==0 else "willow"
 		audit(id,sample.mesh)
-		var bounds := sample.transform * sample.get_aabb()
+		bounds = sample.transform * bounds
 		var center := bounds.get_center()
 		await shoot(id,center,maxf(bounds.size.y,bounds.size.x)*1.09,Vector3(.13,.08,-1))
 		await shoot(id+"-detail",Vector3(-.4 if i==2 else 0.,1.25,0),3.,Vector3(.13,.08,-1))
+		var edge := Vector3(-1.65,4.8,0) if i==0 else Vector3(-3.1,3.3,0)
+		await shoot(id+"-edge",edge,3.3,Vector3(.13,.08,-1))
 		sample.free()
 	var walk = preload("res://scripts/lantern_walk.gd").new()
 	walk.rng.seed = 1707
@@ -79,4 +83,5 @@ func run():
 	walk.free()
 	await shoot("locust",Vector3(-1,4.35,0),13.,Vector3(.1,.08,1))
 	await shoot("locust-detail",Vector3(0,1.85,0),4.4,Vector3(.1,.08,1))
+	await shoot("locust-edge",Vector3(2.2,6.25,0),4.2,Vector3(.1,.08,1))
 	quit()

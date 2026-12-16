@@ -1,6 +1,6 @@
 # 《归灯镇》序章 · 小镇模块原型
 
-[示例索引](examples/README.md) · [测试索引](tests/README.md) · [美术复拍索引](tools/art_validation/README.md)
+[游戏脚本索引](scripts/README.md) · [示例索引](examples/README.md) · [测试索引](tests/README.md) · [美术复拍索引](tools/art_validation/README.md)
 
 用 Godot 4.7.2 导入这个目录的 project.godot，按 F6 运行已打开的场景，或按 F5 运行项目。首次导入需要处理沈照的 GLB 贴图。
 
@@ -10,7 +10,7 @@
 - [材质库 1.0](addons/material_library/README.md) 在编辑器底部。F6 运行 `examples/materials/material_gallery.tscn` 查看图鉴，`examples/materials/material_courtyard.tscn` 查看双区院落。院落内 R 切雨、A 切老化、M 看影响图、N 切昼夜。见[验收记录](tools/art_validation/material_library.md)。
 - 从主街进入客栈取账簿，沿客栈南侧窄巷进后院，在杂物棚找到字条和旧灯笼，再到桥头挂灯。也可从客栈后门进后院、越过石桥探路。
 - 四个新增插件可在项目设置的插件页管理。打开 `examples/architecture/procedural_courtyard.tscn` 按 F6 查看独立组合示例，选中 House、Roof、Lane、Scatter 修改参数。各插件目录内的 README 说明尺寸、碰撞及限制。执行 `godot --headless --script tests/procedural_kit.gd` 复测。
-- 原始模块存放在 scenes/town.tscn。正式布局由 scenes/inn_quarter.tscn 和 scripts/old_streets.gd 组成，在 scenes/parts 中按文件名选择独立模块并放入场景。对路、墙和梁柱等主体优先使用 0.25 m 网格吸附。建筑标准为 3 m 开间、1.5 m 半开间、3 m 楼层。每块墙的 +X 沿跨度由左到右，+Y 向上，+Z 朝外。临街民居、铺面和客栈都引用该模块库。
+- 原始模块存放在 scenes/town.tscn。正式布局由 scenes/inn_quarter.tscn 和 scripts/world/old_streets.gd 组成，在 scenes/parts 中按文件名选择独立模块并放入场景。对路、墙和梁柱等主体优先使用 0.25 m 网格吸附。建筑标准为 3 m 开间、1.5 m 半开间、3 m 楼层。每块墙的 +X 沿跨度由左到右，+Y 向上，+Z 朝外。临街民居、铺面和客栈都引用该模块库。
 - 仅在替换整套 Blender 导出时，使用随包提供的 town-kit.glb、town-recipe.json 和 scripts/assemble.gd 执行下方命令重建 parts 和 town 场景。通过 Godot 编辑器改过的生成场景应另存。
 
 东岸新增茶铺、粮仓、望河亭和集市门。建筑可从 scenes/buildings 独立拖入场景，组成它们的梁柱、墙件和屋顶仍可在 scenes/parts 内单独使用。新增的河柳、黑松、银杏、枯槐和街巷道具也放在 parts 中。scenes/east_bank.tscn 保留旧岸线布局供查阅。
@@ -67,7 +67,7 @@ godot --headless --path . --script scripts/assemble_east_bank.gd
 
 ## 暮鼓 · 山谷灰盒
 
-从主场景运行。外圈山体、河谷、南侧支流和入镇古道由 `scripts/valley.gd` 在运行时生成，编辑器中的原始街区与地形 GLB 保持原样。镇碑朝南，过第一座桥到镇门，再沿主街到原来的挂灯桥。第一次进入镇南街区前，游戏时间最晚停在 17:30，之后恢复完整昼夜循环。深水及越界回到最近的稳定地面，保留调查进度。
+从主场景运行。外圈山体、河谷、南侧支流和入镇古道由 `scripts/world/valley.gd` 在运行时生成，编辑器中的原始街区与地形 GLB 保持原样。镇碑朝南，过第一座桥到镇门，再沿主街到原来的挂灯桥。第一次进入镇南街区前，游戏时间最晚停在 17:30，之后恢复完整昼夜循环。深水及越界回到最近的稳定地面，保留调查进度。
 
 - 扩建时先修改 `margin()` 中各区边界。新区域与老区取最小值，山体、林带及越界检查共用同一个边界。默认 Godot +X 向东，-Z 向北。
 - 南路中心由 `lane()` 定义，路面高度由 `grade()` 定义。支流在 Z=32 至 39 米之间，桥宽 2.5 米。镇内旧河道保持原宽，上下游从 Z=-51 和 15 米处接出。
@@ -107,7 +107,7 @@ godot --headless --path . --script scripts/assemble_east_bank.gd
 
 按 Q 或手柄 RB 切换镜头所在肩侧。镜头在客栈、入镇巷道、山间和奔跑时平滑调整。晨雾和暮色根据原时钟连续变化，钟鼓和鬼魂仍以 06:00、18:00 为分界。场景使用 GL Compatibility。街屋墙面材质及来源见 [assets/weather](assets/weather/README.md)。
 
-地标与路缘在 scripts/lantern_walk.gd 中生成。tests/terraces.gd 检查入店、换肩、账簿触发次数、灯光复原、原有交互和观瀑视线。仓库内设计文档位于 docs/art/guide/README.md。
+地标与路缘在 scripts/world/lantern_walk.gd 中生成。tests/terraces.gd 检查入店、换肩、账簿触发次数、灯光复原、原有交互和观瀑视线。仓库内设计文档位于 docs/art/guide/README.md。
 
 ## 夜访旧寺与回返
 
@@ -171,7 +171,7 @@ godot --fixed-fps 8 --resolution 896x560 --script tools/art_validation/waterfall
 
 ## 局部流雾与主镇环境
 
-[Local Fog System 1.0](addons/local_fog/README.md) 可独立使用。按 F6 运行 `addons/local_fog/demo/local_fog.tscn`，空格开关雾，F 冻结，R 重放，Q 切档。主镇的雾区、灯火与石材响应由 `scripts/town_atmosphere.gd` 协调。近处客栈投影通过场景根节点 Porch Shadows 在启动前选择，默认关闭。见[复测记录](tools/art_validation/local_fog.md)。
+[Local Fog System 1.0](addons/local_fog/README.md) 可独立使用。按 F6 运行 `addons/local_fog/demo/local_fog.tscn`，空格开关雾，F 冻结，R 重放，Q 切档。主镇的雾区、灯火与石材响应由 `scripts/runtime/town_atmosphere.gd` 协调。近处客栈投影通过场景根节点 Porch Shadows 在启动前选择，默认关闭。见[复测记录](tools/art_validation/local_fog.md)。
 
 ## 昼夜与天象 2.0
 
@@ -215,14 +215,14 @@ godot --resolution 1280x800 --script tools/art_validation/capture.gd -- /tmp/art
 
 ## 序章事件导演
 
-`scripts/exploration_director.gd` 在游戏层协调账簿回声、桥灯、水边与纸扎铺亡魂、内院回声和轮回。时钟与调查目标仍沿用原来的控制器。事件期间可以转身、离开或继续任务。
+`scripts/episodes/prologue/exploration_director.gd` 在游戏层协调账簿回声、桥灯、水边与纸扎铺亡魂、内院回声和轮回。时钟与调查目标仍沿用原来的控制器。事件期间可以转身、离开或继续任务。
 
 - 白天可调查账簿、后院字条和旧灯笼并挂灯。入夜后等暮鼓与回声结束，贴近灯钩。方向键或手柄十字键左选山路，右选桥面。按 E 或手柄 X 摇铃。挂灯和靠近都不会自动触发。
 - 默认朝桥。铃声被闷住，掌柜扯绳，灯光渐暗，七个湿鞋印停在桥缝前。演出结束后可原地转灯重试。演出期间走远超过 8 米或天亮也保留挂灯和朝向。
 - 朝山路摇铃，听清亮铃尾，脚步转向桥外的石路。掌柜收手、消散，客栈留下退房印。灯下渡牌需另按调查键拾取，可留到白天或次夜。此轮掌柜不再出现。拾取后日志指向东岸渡口，接近船工位置后提示旧寺。渡口章节暂未接入，取牌即开放还槌。
 - 其他亡魂先检查距离、视野和遮挡，同一时刻只安排一个短暂显形。两者同时可见时，拿到字条会让女匠优先于纸人，挂灯后船工优先于水面灯影。显形结束间隔四秒。剧情期间暂停环境随机异响，风、水和虫鸣保留。
 - 紧张度随夜间调查、回声和显形升高，结束后逐渐回落，由现有区域调色控制器应用。晨钟不重置调查进度。旧寺牵绳回返后，选姓名的桥柱留下四张浅色名签，选口供则留下一张朱红纸签。只保留本次运行中最近一次拓印。
-- 手铃由 `scripts/bridge_ritual.gd` 合成两种衰减包络。脚步、木响和盖印复用现有音源。
+- 手铃由 `scripts/episodes/prologue/bridge_ritual.gd` 合成两种衰减包络。脚步、木响和盖印复用现有音源。
 
 ```sh
 godot --headless --fixed-fps 60 --script tests/bridge_ritual.gd
@@ -254,7 +254,7 @@ F6 打开 [角色试装台](examples/characters/character_swap.tscn)，左右选
 
 主场景提供 `save_game("user://slot1.bin")` 和 `load_game("user://slot1.bin")`。前者返回 Error，后者返回 bool。脚本主动调用，默认无新菜单或自动写盘。存档保存已提交的任务、线索、时钟、灯与渡牌状态、鼓槌和拓印、轮回及记忆，读档从入口继续。演出瞬间、角色外观和精确站位不入档。拉铃、降绳和回门过渡期间拒绝操作。不兼容版本或无效进度保留当前场景。
 
-初始化检查见 `story/validate.gd`。增加新的事实类型或事件处理器时同步维护该文件和 `scripts/town.gd`。序章支持配置已有目标和前置规则，新增交互行为仍需接入对应脚本。
+初始化检查见 `story/validate.gd`。增加新的事实类型或事件处理器时同步维护该文件和 `scripts/runtime/town.gd`。序章支持配置已有目标和前置规则，新增交互行为仍需接入对应脚本。
 
 在工程目录执行 `godot --headless --import`，然后执行 `bash tests/story_suite.sh /tmp/gui-deng-checks`。需要 Bash、GNU timeout 和 Godot 4.7.2。脚本逐项检查退出码与错误日志，输出目录可自选。单独运行 `godot --headless --fixed-fps 60 --script tests/story_walk.gd` 可验证默认地图连续两轮实走。改动路网时需更新测试中的路径和预期目标，不能用任务状态写入绕过路线。
 
@@ -277,10 +277,10 @@ F6 打开 [角色试装台](examples/characters/character_swap.tscn)，左右选
 
 ## 原镇街屋和路基
 
-- 运行主场景查看。45 栋封闭建筑由 `scripts/old_streets.gd` 按地块组装。手工客栈、纸扎铺和渡口候船棚沿用原场景。封闭房屋仍用整体碰撞，不可推门进入。
+- 运行主场景查看。45 栋封闭建筑由 `scripts/world/old_streets.gd` 按地块组装。手工客栈、纸扎铺和渡口候船棚沿用原场景。封闭房屋仍用整体碰撞，不可推门进入。
 - 可分别打开 `scenes/parts/joinery/door.tscn` 与 `window.tscn`。局部 −Z 朝街，原点对准门槛或窗洞下沿。洞口分别为 1.36 × 2.24 米和 1.22 × 1.26 米。在检查器的 Style 选择素门、镶板门、封门，或纸窗、菱格窗、破纸窗、木板窗。运行时按地块用途、楼层和破损等级选择样式，复用构件再按 22 米分区合并静态网格。只把相同材质、相同剔除方式的构件合在一起。
 - `scenes/parts/joinery/street_roof.gd` 接收含檐口的地块宽深，单边退墙 0.36 米。屋顶和山墙共用坡面函数，破损只影响瓦片。别对整栋建筑做非均匀缩放。
-- 镇内石板与南路在 Z=24 米接合。路面通过 `scripts/street_profile.gd` 获取地形插值。装饰用的路缘和落叶按 `scripts/paving_contacts.gd` 读取最终路面三角形。先生成 Terraces/Paving 再生成 LanternWalk，不要把路缘单独抬高。临河路段保留设计标高，路基侧面接入岸坡。土壤贴图、来源和着色器见 `terrain/soil/`。
+- 镇内石板与南路在 Z=24 米接合。路面通过 `scripts/world/street_profile.gd` 获取地形插值。装饰用的路缘和落叶按 `scripts/world/paving_contacts.gd` 读取最终路面三角形。先生成 Terraces/Paving 再生成 LanternWalk，不要把路缘单独抬高。临河路段保留设计标高，路基侧面接入岸坡。土壤贴图、来源和着色器见 `terrain/soil/`。
 - 在工程目录运行 `godot --headless --fixed-fps 60 --script tests/street_fit.gd`。去掉 `--headless` 可同时检查三张贴图绑定。复拍用 `godot --resolution 960x600 --fixed-fps 30 --script tools/art_validation/streets.gd -- /tmp town`。
 
 ### 街屋立面与灯火
@@ -288,4 +288,4 @@ F6 打开 [角色试装台](examples/characters/character_swap.tscn)，左右选
 - `scenes/parts/joinery/street_roof.gd` 的 `form_for` 按地块选双坡、马头墙、阁楼高窗或高脊起翘。生成器默认形制仍是双坡。运行 `godot --resolution 960x600 --fixed-fps 30 --script tools/art_validation/roof_catalog.gd -- /tmp` 可单独导出四张同尺寸瓦顶图。
 - `frontage.gd` 以正立面墙脚为局部原点。房屋先收集地块，再选择挑出距离。增加木廊或雨棚时先检查邻屋与已占区域。装饰静态合批，门前石阶单独带碰撞。排水沟为表现用模型，无水流模拟。
 - 生活痕迹按用途布置。封门铺有封条，染坊有褪色布，沿街木架上留有陶器和捆扎旧册。物件不带任务交互。改布局时同时复查染坊的院墙挂布和取景点。
-- 17 盏街灯使用独立于任务道具的灯纸材质。`scripts/town_atmosphere.gd` 根据时钟调节灯纸、局部光源和少量窗后透光。保留客栈熄灯及桥头仪式逻辑。复测 `tests/town_atmosphere.gd`、`tests/street_fit.gd` 与 `bash tests/story_suite.sh`。
+- 17 盏街灯使用独立于任务道具的灯纸材质。`scripts/runtime/town_atmosphere.gd` 根据时钟调节灯纸、局部光源和少量窗后透光。保留客栈熄灯及桥头仪式逻辑。复测 `tests/town_atmosphere.gd`、`tests/street_fit.gd` 与 `bash tests/story_suite.sh`。

@@ -8,24 +8,25 @@
 
 ## 工程与当前玩法
 
+- 先查[游戏脚本索引](prototypes/gui_deng_town/scripts/README.md)。业务逻辑在分类目录，原脚本路径用作场景和类型兼容入口，保留其 UID。新增单元按篇名放在 `scripts/episodes/`。
 - 工作工程为 `prototypes/gui_deng_town/project.godot`，用 Godot 4.7.2 和 GDScript，默认 Compatibility。F5 从 `scenes/main.tscn` 启动。项目内路径均相对该工程。技术美术目标与历轮实测见仓库 `docs/art/guide/technical-art.md`。
 - 现有地图包括山口、街巷、客栈与后院、纸扎铺、桥头与渡口、竹林瀑布、山阶和旧寺。保留山谷封闭边界、可通行路径与第三人称镜头净空。保留可步入的街屋首层以及客栈、纸扎铺等独立场景。
 - 客栈取账簿，后院找字条和旧灯笼，桥头挂灯。入夜转向山路摇铃，送走掌柜，拾取渡牌。渡口目前仅有到访提示，取得渡牌即可夜间完成内院回声，在西鼓亭还槌，东钟亭选姓名或口供，再主动牵内绳回山口。普通晨钟不重置任务。牵绳回门清理本轮状态并保留拓印记忆。默认入口保留序章，完整四章尚未接入。
-- 《住一宿》用 F6 运行继承场景 `scenes/one_night.tscn`。证物和对话见 `story/one_night.tres`，候暮与演出见 `scripts/one_night.gd`，翻阅见 `scripts/evidence_book.gd`。J 或手柄 Y 翻阅，取齐后在门槛或桥钩按 E 或手柄 X 候暮。茶碗和试灯见 `scripts/inn_tea.gd`、`scripts/yard_lamp.gd`，追近、贴符、遮挡与重试见 `scripts/keeper_encounter.gd` 和 `scripts/one_night.gd`。改街巷时复验掌柜路线，搬灯时复验两侧投影。保持默认场景的独立时钟，回归同时覆盖两个入口。
-- 《红线》用 F6 运行 `scenes/red_thread.tscn`。需求见 `docs/design/red-thread.md`。事件、线索和声源分别在 `scripts/red_thread.gd`、`scripts/red_cord.gd`、`scripts/red_sounds.gd`。改药铺 9、织户 22、摇篮 10 或线轴 12 的房屋和巷道时，实走 `godot --headless --fixed-fps 60 --script tests/red_walk.gd`，再分别追加 `-- reverse`、`-- early`。保留自由回望和错过窗影后仍可通关的路径。
-- 两个入口共用 `scripts/interaction_hud.gd`。F1 或手柄 Start 打开行路手记。保持与信物页互斥，提示和目标使用当前交互判定，复拍用 `tools/art_validation/interaction_hud.gd`。
-- `scripts/town.gd` 协调场景，`scripts/old_streets.gd` 与 `terrain/` 负责街区及地形，`scripts/temple_hillside.gd` 负责山路场景。修改前查调用点，保留人工编辑内容，避免用旧导出流程覆盖现有布局。
+- 《住一宿》用 F6 运行继承场景 `scenes/one_night.tscn`。证物和对话见 `story/one_night.tres`，候暮与演出见 `scripts/episodes/one_night/one_night.gd`，翻阅见 `scripts/episodes/one_night/evidence_book.gd`。J 或手柄 Y 翻阅，取齐后在门槛或桥钩按 E 或手柄 X 候暮。茶碗和试灯见 `scripts/episodes/one_night/inn_tea.gd`、`scripts/episodes/one_night/yard_lamp.gd`，追近、贴符、遮挡与重试见 `scripts/episodes/one_night/keeper_encounter.gd` 和 `scripts/episodes/one_night/one_night.gd`。改街巷时复验掌柜路线，搬灯时复验两侧投影。保持默认场景的独立时钟，回归同时覆盖两个入口。
+- 《红线》用 F6 运行 `scenes/red_thread.tscn`。需求见 `docs/design/red-thread.md`。事件、线索和声源分别在 `scripts/episodes/red_thread/red_thread.gd`、`scripts/episodes/red_thread/red_cord.gd`、`scripts/episodes/red_thread/red_sounds.gd`。改药铺 9、织户 22、摇篮 10 或线轴 12 的房屋和巷道时，实走 `godot --headless --fixed-fps 60 --script tests/red_walk.gd`，再分别追加 `-- reverse`、`-- early`。保留自由回望和错过窗影后仍可通关的路径。
+- 两个入口共用 `scripts/interaction/interaction_hud.gd`。F1 或手柄 Start 打开行路手记。保持与信物页互斥，提示和目标使用当前交互判定，复拍用 `tools/art_validation/interaction_hud.gd`。
+- `scripts/runtime/town.gd` 协调场景，`scripts/world/old_streets.gd` 与 `terrain/` 负责街区及地形，`scripts/temple/temple_hillside.gd` 负责山路场景。修改前查调用点，保留人工编辑内容，避免用旧导出流程覆盖现有布局。
 
 ## 剧情运行时与改动入口
 
 - 六阶段方案和维护索引见仓库 `docs/architecture/story-runtime.md`。Story Runtime 的通用能力集中在 `addons/story_runtime/`，使用说明见 `addons/story_runtime/README.md`。具体人物、谜题、剧情顺序和轮回规则留在游戏层。
-- **任务与线索** 修改 `story/prologue.tres`。用必需物品 ID 判断是否收齐，日志和交互共用任务前置条件。默认 `ferry` 是可选的到访记录。到达渡口、目击船工、完成委托是不同事实。新增事实或行为时同步检查 `scripts/town.gd`、对应事件脚本和 `story/validate.gd`。
+- **任务与线索** 修改 `story/prologue.tres`。用必需物品 ID 判断是否收齐，日志和交互共用任务前置条件。默认 `ferry` 是可选的到访记录。到达渡口、目击船工、完成委托是不同事实。新增事实或行为时同步检查 `scripts/runtime/town.gd`、对应事件脚本和 `story/validate.gd`。
 - **交互与角色** 玩家输入走 `request_interaction`，执行前重新确认目标。亡魂身份用 `actor_id`，角色骨骼挂点走 Character System，道具连接点用 `socket_id`。动态机关根节点标记 `story_dynamic=true`，避免被静态合批。
 - **场景与恢复** 主镇实例为 `scenes/inn_quarter.tscn`。交互地点使用唯一的 `anchor_id`，跨父节点放置时转换坐标。搬客栈同步移动 `inn.room`，改桥检查桥面采样和 `bridge.hook`。剧情封路时更新 `Valley.checkpoints.exclusions` 或恢复阶段，复测落水和回门。
 - **演出与声音** 台词、音源、事件和节拍在 `story/presentation.tres`。钟鼓交互窗口由 `phase_lock` 和 `dawn_lock` 控制。调整演出后检查离场、天亮和重试，确保字幕、灯光和道具恢复，奖励只发一次。
 - **轮回与存档** 区分临时、本轮、跨轮记忆和永久状态。主场景通过 `save_game(path)`、`load_game(path)` 显式存读，见 `story/save.gd`。读档恢复已提交的进度，从入口继续，不还原精确站位或演出瞬间。尚无存档菜单和自动存档。变更格式时检查版本和迁移策略，拒绝不兼容数据时保留当前进度。
 
-- **单元故事** 在编辑器顶部「单元故事」编排住宅调查，见 `addons/episode_editor/README.md`。篇目和启用开关在 `story/episodes.tres`，校验见 `story/episodes.gd`，游戏接入见 `scripts/episodes.gd`。默认关闭《一线还家》。首次事件与普通复查互斥，按本轮进度去重。改住户资产时同步复核关联步骤，运行 `godot --headless --fixed-fps 60 --script tests/episodes.gd`。
+- **单元故事** 在编辑器顶部「单元故事」编排住宅调查，见 `addons/episode_editor/README.md`。篇目和启用开关在 `story/episodes.tres`，校验见 `story/episodes.gd`，游戏接入见 `scripts/interaction/episodes.gd`。默认关闭《一线还家》。首次事件与普通复查互斥，按本轮进度去重。改住户资产时同步复核关联步骤，运行 `godot --headless --fixed-fps 60 --script tests/episodes.gd`。
 
 ## 插件与资产边界
 
@@ -39,14 +40,14 @@
 - 建筑、屋顶、道路、散布已提供独立编辑器节点，组合示例见 `examples/architecture/procedural_courtyard.tscn`，回归见 `tests/procedural_kit.gd`。
 - 道路与散布 2.0 的路口、台阶和避让回归见 `tests/street_kit.gd`。建筑及屋顶 2.0 样板见 `examples/architecture/abandoned_inn.tscn`，用 `examples/architecture/inn_walk.tscn` 实走，回归见 `tests/inn_kit.gd`。原镇保留现有手工场景与布局。
 - 街屋按原地块编号生成，门窗与瓦顶见 `scenes/parts/joinery/`，地面材质见 `terrain/soil/`。调整街屋、路肩或地形后复测 `tests/street_fit.gd`、`tests/terraces.gd` 和剧情实走，用 `tools/art_validation/streets.gd` 复拍。
-- 室内方案见仓库 `docs/design/building-interiors.md`。门框局部 +Z 进入室内。`addons/building_interiors/house.gd` 负责壳体、门窗及通行，`scripts/dwellings.gd` 负责交互、近距加载和存档，独立内景在 `scenes/interiors/`。1、30 号沿用手工客栈和纸扎铺，3 号为封门铺。44 户默认调查内容在 `scenes/interiors/residents.gd`，优先读取 `residents.tres` 的 edits。使用编辑器「住户与物件」按资产 ID 检索、分户配置调查物和剧情入口，标签与触发规则在同一资源的 metadata_by_id。新单元故事监听 town.dwellings.story_entered，保留 seen 读档去重，勿把剧情逻辑写入目录插件，详见 `addons/resident_catalog/README.md`。改目录后运行 `tests/resident_catalog.gd` 和 `tests/resident_visit.gd`。物件造型见 `keepsakes.gd`。复拍使用 `tools/art_validation/residents.gd` 和 `resident_hud.gd`。保留日夜查阅状态和剧情字幕优先级。移动门窗和室内实例不得静态合批，门前通道要避让院墙与杂物。
+- 室内方案见仓库 `docs/design/building-interiors.md`。门框局部 +Z 进入室内。`addons/building_interiors/house.gd` 负责壳体、门窗及通行，`scripts/interaction/dwellings.gd` 负责交互、近距加载和存档，独立内景在 `scenes/interiors/`。1、30 号沿用手工客栈和纸扎铺，3 号为封门铺。44 户默认调查内容在 `scenes/interiors/residents.gd`，优先读取 `residents.tres` 的 edits。使用编辑器「住户与物件」按资产 ID 检索、分户配置调查物和剧情入口，标签与触发规则在同一资源的 metadata_by_id。新单元故事监听 town.dwellings.story_entered，保留 seen 读档去重，勿把剧情逻辑写入目录插件，详见 `addons/resident_catalog/README.md`。改目录后运行 `tests/resident_catalog.gd` 和 `tests/resident_visit.gd`。物件造型见 `keepsakes.gd`。复拍使用 `tools/art_validation/residents.gd` 和 `resident_hud.gd`。保留日夜查阅状态和剧情字幕优先级。移动门窗和室内实例不得静态合批，门前通道要避让院墙与杂物。
 - 改街屋后运行 `godot --headless --fixed-fps 60 --script tests/interiors.gd`，再用 `tools/art_validation/interiors.gd` 检查室内、实际肩后镜头和异常空间。回归要包含两个游戏入口、读档与归门，不能只检查门前触发器。
 - 环境影响插件见 `addons/environment_influence`，客栈样板的材质和苔藓共用影响图，复测用 `tests/environment_influence.gd`。天气插件见 `addons/weather_system`，在 `examples/architecture/inn_walk.tscn` 验证雨声、雾、积水和雨后干燥，回归用 `tests/weather_system.gd`。
 - 程序化瀑布见 `addons/procedural_waterfall`，主镇两段瀑布用实际岸石网格查找撞击点，天气联动样板见 `examples/environment/waterfall/waterfall.tscn`，回归用 `tests/waterfall.gd`。
-- 局部流雾插件 `addons/local_fog/` 只管理有限雾区。主镇 `scripts/town_atmosphere.gd` 协调雾区、潮湿与环境灯，剧情灯和寺院回声仍归各自脚本。复测 `tests/local_fog.gd`、`tests/town_atmosphere.gd`、`tests/story_suite.sh`，同机位工具见 `tools/art_validation/local_fog.md`。
+- 局部流雾插件 `addons/local_fog/` 只管理有限雾区。主镇 `scripts/runtime/town_atmosphere.gd` 协调雾区、潮湿与环境灯，剧情灯和寺院回声仍归各自脚本。复测 `tests/local_fog.gd`、`tests/town_atmosphere.gd`、`tests/story_suite.sh`，同机位工具见 `tools/art_validation/local_fog.md`。
 - 昼夜天象 2.0 见 `addons/day_night`，独立样板为 `addons/day_night/demo/sky.tscn`。仅联动样板 `examples/environment/day_night/day_night.tscn` 加载 `examples/environment/day_night/sky_maps` 的可选全景图。主镇标准程序天空不默认开启 HDRI 或闪电。先调用 apply_at，再由 lighting_director 做区域调色。复测 `tests/day_night.gd`、`tests/day_night_v2.gd` 与 `tests/valley_route.gd -- night`，复拍见 `tools/art_validation/sky_v2.md`。主镇只使用 TownClock 计时，光照由 DayNightSky 计算，钟鼓、亡魂和轮回分别用 `tests/terraces.gd` 与 `tests/inner_bell.gd` 复测。
 - 区域音效见 `addons/ambient_audio`，试听 `examples/audio/ambient_audio.tscn`，回归用 `tests/ambient_audio.gd`。
-- 序章事件导演见 `scripts/exploration_director.gd`，夜间桥灯脚印与轮回纸签见 `scripts/bridge_echo.gd`，转灯摇铃与渡牌见 `scripts/bridge_ritual.gd`，回归用 `tests/exploration_director.gd` 与 `tests/bridge_ritual.gd`。主镇音源与房间由 `scripts/town_audio.gd` 配置，钟鼓、脚步与任务声保留在游戏层。
+- 序章事件导演见 `scripts/episodes/prologue/exploration_director.gd`，夜间桥灯脚印与轮回纸签见 `scripts/episodes/prologue/bridge_echo.gd`，转灯摇铃与渡牌见 `scripts/episodes/prologue/bridge_ritual.gd`，回归用 `tests/exploration_director.gd` 与 `tests/bridge_ritual.gd`。主镇音源与房间由 `scripts/runtime/town_audio.gd` 配置，钟鼓、脚步与任务声保留在游戏层。
 - 编辑器底部“技术美术验收”面板见 `addons/art_validation`，主镇拍摄和几何采样由 `tools/art_validation/capture.gd` 提供，回归用 `tests/art_review.gd`。保存修改前的基准，修改后运行验收，切勿用候选结果覆盖对照依据。剧情、亡魂、任务、轮回和归灯镇专用坐标留在游戏层。
 - 编辑器插件放在 `addons/<名称>/`，包含版本、注册与注销入口、使用说明和可调预览。用 `project.godot` 的 editor_plugins 核实启用状态。仅由脚本调用的模块应单独说明。保留 Terrain3D 第三方代码和许可。
 - 生成器使用局部坐标、可复现种子和可替换资源。重建仅清理自身生成物。建筑默认 3 m 开间、3 m 层高，+Y 向上、+Z 朝外。优先复用现有组件，检查门洞、台阶、碰撞、贴地和绘制开销。

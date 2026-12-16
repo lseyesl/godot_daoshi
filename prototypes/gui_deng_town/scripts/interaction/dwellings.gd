@@ -1,0 +1,205 @@
+extends RefCounted
+## Town-specific routing. No reference from the reusable shell back to story state.
+const RECORDS=preload("res://scenes/interiors/residents.tres")
+signal trace_checked(lot:int,asset_id:String,night:bool)
+signal story_entered(story_id:String,lot:int,asset_id:String,night:bool)
+const ROOM="res://scenes/interiors/room.tscn"
+const HALL="res://scenes/interiors/deep_house.tscn"
+const SHOP=3
+const OFFSET=Vector3.UP*68.
+var homes:Dictionary
+var inside:=0
+var hall:Node3D
+var near_homes:=[]
+var voice:=AudioStreamPlayer3D.new()
+var rain:=preload("res://addons/weather_system/weather.gd").new()
+var resources:={}
+var waiting:={}
+var reading:=0
+var read_time:=0.
+
+
+func bind(town,buildings):
+	homes=buildings
+	town.add_child(voice)
+	voice.stream=preload("res://assets/foley/creak.ogg")
+	voice.volume_db=-13.
+	rain.name="StreetRain"
+	rain.listener_path=NodePath("../Player")
+	town.add_child(rain)
+	rain.set_process(false)
+	advance(town)
+
+func request(path:String):
+	if resources.has(path) or waiting.has(path):return
+	if ResourceLoader.load_threaded_request(path,"PackedScene")==OK:
+		waiting[path]=true
+
+func recorded(town)->bool:
+	return town.state.run.get("houses",{}).get(SHOP,{}).get("paper",false)
+
+func advance(town):
+	for path in waiting.keys():
+		var status:=ResourceLoader.load_threaded_get_status(path)
+		if status==ResourceLoader.THREAD_LOAD_IN_PROGRESS:continue
+		var scene=ResourceLoader.load_threaded_get(path)
+		if scene is PackedScene:resources[path]=scene
+		waiting.erase(path)
+	inside=0
+	near_homes.clear()
+	var at:Vector3=town.player.global_position
+	for h in homes.values():
+		var gap:=at.distance_squared_to(h.global_position)
+		var current:bool=hall!=null and h.lot==SHOP
+		if not current and gap>16.*16.:
+			if h.content:
+				h.content.queue_free()
+				h.content=null
+			continue
+		if gap>12.*12. and not current:continue
+		near_homes.append(h)
+		request(ROOM)
+		if h.lot==SHOP:request(HALL)
+		if not h.content and resources.has(ROOM):
+			h.content=resources[ROOM].instantiate()
+			h.add_child(h.content)
+			h.content.furnish(h,RECORDS.row(h.lot))
+			if h.content.slip:h.content.slip.visible=not recorded(town)
+			h.content.illuminate(not town.state.run.get("houses",{}).get(h.lot,{}).get("dark",false))
+		var p:Vector3=h.to_local(at)
+		if current or h.contains(p):inside=h.lot
+		if current:
+			h.rear.disabled=h.content.slide==1.
+		if h.content and h.content.bounce:h.content.bounce.visible=h.content.flame.visible and inside==h.lot
+		if h.content:h.content.lamp.visible=h.content.flame.visible and (inside==h.lot or (h.opened or h.vented) and gap<49.)
+	if reading:
+		read_time-=town.get_physics_process_delta_time()
+		if read_time<=0 or inside!=reading:
+			town.captions.clear("resident")
+			reading=0
+	town.player.in_dwelling=inside!=0
+	rain.target_rain=town.sky.effective_rain
+	rain.covered=inside!=0 or town.regions.inn.contains(at) or town.regions.shop.contains(at) or town.regions.hall.contains(at)
+	if rain.target_rain>0 or rain.intensity>0:rain.advance(town.get_physics_process_delta_time())
+
+func offer(town,choice,button):
+	for h in near_homes:
+		if hall and h.lot!=SHOP:continue
+		var p:Vector3=h.to_local(town.player.global_position)
+		var prefix:="home/%d/"%h.lot
+		if h.at_door(p) and not h.is_physics_processing():
+			var clear:bool=not h.obstructed(p,town.player.capsule.radius)
+			var text: String="关门" if h.opened else "推门"
+			if hall:text="开门回街"
+			if not clear:text="退开门扇再操作"
+			if not h.content:text="屋内尚未就绪"
+			choice.offer(prefix+"door",button+text,2,Vector2(p.x-h.entry,p.z).length())
+		if not h.content or not h.contains(p):continue
+		if h.sash and p.x < -h.width*.5+1.37 and absf(p.z-h.depth*.5)<.67:
+			choice.offer(prefix+"window",button+("合窗" if h.vented else "支起窗扇"),3)
+		var lamp_dist:=Vector2(p.x-h.content.desk.x,p.z-h.content.desk.z).length()
+		if lamp_dist<1.15 and p.z>h.depth-1.74:
+			choice.offer(prefix+"lamp",button+("熄灯" if h.content.flame.visible else "点灯"),4,lamp_dist)
+		if not h.content.resident.is_empty() and p.z>h.depth-1.68:
+			var distance:=Vector2(p.x-h.content.trace.x,p.z-h.content.trace.z).length()
+			if distance<1.16:
+				var seen=int(town.state.run.get("houses",{}).get(h.lot,{}).get("seen",0))
+				var action="再看" if seen & (2 if town.clock.is_night() else 1) else "察看"
+				choice.offer(prefix+"trace",button+action+h.content.resident[1],5,distance)
+		if h.lot==SHOP and not hall and p.z>h.depth-1.4 and p.x>=.7 and h.content.slip.visible:
+			choice.offer(prefix+"paper",button+"取下九灯纸 · 日间可叩后壁",5)
+		if h.lot==SHOP and not hall and p.z>h.depth-1.4 and absf(p.x)<.7:
+			var label:="查看后壁 · 暮鼓后再来"
+			if town.clock.is_night() or town.cycle>0 or recorded(town):
+				label="叩响后壁" if not h.opened else "先合上临街的门"
+			choice.offer(prefix+"screen",button+label,5)
+
+func use(town,id:String)->bool:
+	var h=homes[int(id.get_slice("/",1))]
+	if not h.content:return false
+	var p:Vector3=h.to_local(town.player.global_position)
+	var seen:int=town.state.run.get("houses",{}).get(h.lot,{}).get("seen",0)
+	var action=id.get_slice("/",2)
+	var story_id:=""
+	match action:
+		"trace":
+			var night=town.clock.is_night()
+			story_id=RECORDS.entry(h.lot,seen,night)
+			seen|=2 if night else 1
+			reading=h.lot
+			read_time=6.
+			town.captions.show("resident",h.content.resident[3 if night else 2],12)
+		"door":
+			if h.obstructed(p,town.player.capsule.radius):return false
+			if hall:leave(town)
+			h.set_open(not h.opened)
+		"window":h.set_window(not h.vented)
+		"lamp":
+			h.content.illuminate(not h.content.flame.visible)
+		"paper":h.content.slip.hide()
+		"screen":
+			if hall or h.opened or not resources.has(HALL):return false
+			if not town.clock.is_night() and town.cycle==0 and not recorded(town):return false
+			hall=resources[HALL].instantiate()
+			h.add_child(hall)
+			hall.position.z=h.depth
+			hall.build(not town.clock.is_night())
+			shift(town,OFFSET)
+			h.content.reveal(true)
+		_:return false
+	if not town.state.run.has("houses"):town.state.run.houses={}
+	town.state.run.houses[h.lot]={"opened":h.opened,"vented":h.vented,"dark":not h.content.flame.visible}
+	if h.lot==SHOP and not h.content.slip.visible:town.state.run.houses[h.lot].paper=true
+	if seen:town.state.run.houses[h.lot].seen=seen
+	if action=="trace":
+		if story_id.is_empty():
+			trace_checked.emit(h.lot,RECORDS.asset_id(h.content.resident[0]),town.clock.is_night())
+		else:
+			story_entered.emit(story_id,h.lot,RECORDS.asset_id(h.content.resident[0]),town.clock.is_night())
+		return true
+	voice.global_position=town.player.global_position+Vector3.UP
+	voice.play()
+	return true
+
+# Move the same enclosed anteroom, player and top-level camera as one frame.
+# Translation is vertical, so heading, movement and animation remain unchanged.
+func shift(town,offset:Vector3):
+	homes[SHOP].global_position+=offset
+	town.player.global_position+=offset
+	town.player.camera.global_position+=offset
+	town.player.reset_physics_interpolation()
+	town.player.camera.reset_physics_interpolation()
+
+func leave(town):
+	if not hall:return
+	var h=homes[SHOP]
+	h.content.reveal(false)
+	h.rear.disabled=false
+	hall.queue_free()
+	hall=null
+	shift(town,-OFFSET)
+
+func valid(data)->bool:
+	if not data is Dictionary:return false
+	for id in data:
+		if not id is int or not homes.has(id):return false
+		var row=data[id]
+		if not row is Dictionary or row.size()!=3+int(row.has("paper"))+int(row.has("seen")) or not row.get("vented") is bool or (id==SHOP and row.vented) or not row.get("opened") is bool or not row.get("dark") is bool:return false
+		if row.has("seen") and (id==SHOP or not row.seen is int or row.seen<1 or row.seen>3):return false
+		if row.has("paper") and (id!=SHOP or not row.paper is bool):return false
+	return true
+
+func restore(town):
+	town.episodes.clear()
+	reading=0
+	town.captions.clear("resident")
+	leave(town)
+	inside=0
+	town.player.in_dwelling=false
+	var data=town.state.run.get("houses",{})
+	for h in homes.values():
+		var row=data.get(h.lot,{})
+		h.set_open(row.get("opened",false),true)
+		h.set_window(row.get("vented",false),true)
+		if h.content:h.content.illuminate(not row.get("dark",false))
+		if h.content and h.content.slip:h.content.slip.visible=not recorded(town)

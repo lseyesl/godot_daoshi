@@ -5,7 +5,7 @@
 ## 维护约定
 
 - 顶层同名 GDScript 是现有场景、预加载、继承和命令行使用的稳定入口。它们只继承下方的实现，保留原路径与 UID。编辑逻辑请打开分类目录。旧脚本的类型判断和派生关系依赖这些入口，引用既有类型时沿用原入口。
-- 新增独立单元放在 `episodes/<篇名>/`，场景放在 `scenes/`。沿用主镇的章节继承 `res://scripts/town.gd`。共用的房屋交互与手记放在 interaction，通用插件不反向依赖游戏脚本。新脚本直接在所属目录创建，不需要额外的顶层入口。
+- 新增独立单元放在 `episodes/<篇名>/`，场景按[单元场景规范](../scenes/episodes/README.md)放在 `scenes/episodes/<篇名>/`。沿用主镇的章节继承 `res://scripts/town.gd`。共用的房屋交互与手记放在 interaction，通用插件不反向依赖游戏脚本。新脚本直接在所属目录创建，不需要额外的顶层入口。
 - 离线组装会写入场景与部件，可能覆盖人工编辑。只在需要重建且有备份的副本中使用。运行时调地图可先看 world 和 temple。
 - 复测见[测试索引](../tests/README.md)与[复拍索引](../tools/art_validation/README.md)。从工程目录运行 `bash tests/story_suite.sh`。改《红线》另跑 `godot --headless --fixed-fps 60 --script tests/red_walk.gd`，再分别追加 `-- reverse` 和 `-- early`。
 

@@ -9,6 +9,7 @@
 ## 工程与当前玩法
 
 - 先查[游戏脚本索引](prototypes/gui_deng_town/scripts/README.md)。业务逻辑在分类目录，原脚本路径用作场景和类型兼容入口，保留其 UID。新增单元按篇名放在 `scripts/episodes/`。
+- [场景索引](prototypes/gui_deng_town/scenes/README.md)列出可编辑区和离线重建边界。三个既有游戏入口保留原路径，新增单元场景放在 `scenes/episodes/<篇名>/`。通用配方组件按分类登记到 `scenes/parts/modules.gd`，保留住户资产 ID。改场景路径后执行 `godot --headless --script tests/validation/scene_layout.gd`。
 - 工作工程为 `prototypes/gui_deng_town/project.godot`，用 Godot 4.7.2 和 GDScript，默认 Compatibility。F5 从 `scenes/main.tscn` 启动。项目内路径均相对该工程。技术美术目标与历轮实测见仓库 `docs/art/guide/technical-art.md`。
 - 现有地图包括山口、街巷、客栈与后院、纸扎铺、桥头与渡口、竹林瀑布、山阶和旧寺。保留山谷封闭边界、可通行路径与第三人称镜头净空。保留可步入的街屋首层以及客栈、纸扎铺等独立场景。
 - 客栈取账簿，后院找字条和旧灯笼，桥头挂灯。入夜转向山路摇铃，送走掌柜，拾取渡牌。渡口目前仅有到访提示，取得渡牌即可夜间完成内院回声，在西鼓亭还槌，东钟亭选姓名或口供，再主动牵内绳回山口。普通晨钟不重置任务。牵绳回门清理本轮状态并保留拓印记忆。默认入口保留序章，完整四章尚未接入。
@@ -22,7 +23,7 @@
 - 六阶段方案和维护索引见仓库 `docs/architecture/story-runtime.md`。Story Runtime 的通用能力集中在 `addons/story_runtime/`，使用说明见 `addons/story_runtime/README.md`。具体人物、谜题、剧情顺序和轮回规则留在游戏层。
 - **任务与线索** 修改 `story/prologue.tres`。用必需物品 ID 判断是否收齐，日志和交互共用任务前置条件。默认 `ferry` 是可选的到访记录。到达渡口、目击船工、完成委托是不同事实。新增事实或行为时同步检查 `scripts/runtime/town.gd`、对应事件脚本和 `story/validate.gd`。
 - **交互与角色** 玩家输入走 `request_interaction`，执行前重新确认目标。亡魂身份用 `actor_id`，角色骨骼挂点走 Character System，道具连接点用 `socket_id`。动态机关根节点标记 `story_dynamic=true`，避免被静态合批。
-- **场景与恢复** 主镇实例为 `scenes/inn_quarter.tscn`。交互地点使用唯一的 `anchor_id`，跨父节点放置时转换坐标。搬客栈同步移动 `inn.room`，改桥检查桥面采样和 `bridge.hook`。剧情封路时更新 `Valley.checkpoints.exclusions` 或恢复阶段，复测落水和回门。
+- **场景与恢复** 主镇实例为 `scenes/world/town/inn_quarter.tscn`。交互地点使用唯一的 `anchor_id`，跨父节点放置时转换坐标。搬客栈同步移动 `inn.room`，改桥检查桥面采样和 `bridge.hook`。剧情封路时更新 `Valley.checkpoints.exclusions` 或恢复阶段，复测落水和回门。
 - **演出与声音** 台词、音源、事件和节拍在 `story/presentation.tres`。钟鼓交互窗口由 `phase_lock` 和 `dawn_lock` 控制。调整演出后检查离场、天亮和重试，确保字幕、灯光和道具恢复，奖励只发一次。
 - **轮回与存档** 区分临时、本轮、跨轮记忆和永久状态。主场景通过 `save_game(path)`、`load_game(path)` 显式存读，见 `story/save.gd`。读档恢复已提交的进度，从入口继续，不还原精确站位或演出瞬间。尚无存档菜单和自动存档。变更格式时检查版本和迁移策略，拒绝不兼容数据时保留当前进度。
 

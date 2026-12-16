@@ -137,7 +137,7 @@ func assemble() -> void:
 		marker.name=key
 		marker.position=vector(data.anchors[key])
 		adopt(groups["Markers"],marker,town)
-	if pack(town,SCENES+"town.tscn") != OK:
+	if pack(town,SCENES+"world/town/town.tscn") != OK:
 		push_error("Cannot save the town scene")
 		town.free()
 		quit(4)

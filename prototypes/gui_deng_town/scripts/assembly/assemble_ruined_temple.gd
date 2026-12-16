@@ -84,7 +84,7 @@ func assemble() -> void:
 		marker.name = id
 		marker.position = vector(recipe.anchors[id])
 		adopt(markers, marker, courtyard)
-	var status := pack(courtyard, SCENES + "ruined_temple.tscn")
+	var status := pack(courtyard, SCENES + "world/temple/ruined_temple.tscn")
 	courtyard.free()
 	if status != OK:
 		push_error("Cannot save ruined temple assembly")

@@ -14,7 +14,7 @@ with (root/'terrain/plan.gd').open('w')as f:
 
 # Keep the playable inn, bridge, clues and markers from the modular source.
 import re
-pieces=(root/'scenes/town.tscn').read_text().split('[node ')
+pieces=(root/'scenes/world/town/town.tscn').read_text().split('[node ')
 parts=[]
 inside=False
 for section in pieces[1:]:
@@ -36,4 +36,4 @@ text=''.join(parts)
 header='[gd_scene format=3]\n\n'
 for line in pieces[0].splitlines():
     if line.startswith('[ext_resource') and 'ExtResource("'+line.split('id="')[-1].split('"')[0]+'")' in text:header+=line+'\n'
-(root/'scenes/inn_quarter.tscn').write_text(header+'\n'+text)
+(root/'scenes/world/town/inn_quarter.tscn').write_text(header+'\n'+text)

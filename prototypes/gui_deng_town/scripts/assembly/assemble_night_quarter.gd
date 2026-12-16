@@ -246,7 +246,7 @@ func assemble() -> void:
 	place(layout, Modules.path("barrel"),Vector3(17.04,0,6.88),.20)
 	place(layout, Modules.path("crate"),Vector3(21.13,0,11.34),-.29)
 	add_canal_mist(layout)
-	var status := pack(layout, "res://scenes/town_night_quarter.tscn")
+	var status := pack(layout, "res://scenes/world/town/town_night_quarter.tscn")
 	layout.free()
 	if status != OK:
 		push_error("Cannot save town night quarter")

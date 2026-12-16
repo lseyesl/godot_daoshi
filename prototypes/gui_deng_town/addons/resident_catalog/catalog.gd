@@ -79,7 +79,7 @@ func refresh():
 		var row=data.row(id)
 		var title=SPECIAL.get(id,"民居")
 		var source=ROOM
-		if id==1:source="res://scenes/inn_quarter.tscn"
+		if id==1:source="res://scenes/world/town/inn_quarter.tscn"
 		elif id==30:source="res://scenes/buildings/paper_workshop.tscn"
 		elif id!=3:source=DATA
 		var label="%02d   %s"%[id,title]

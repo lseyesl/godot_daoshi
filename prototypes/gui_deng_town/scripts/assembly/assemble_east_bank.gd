@@ -70,7 +70,7 @@ func assemble() -> void:
 		add_instance(expansion, BUILDINGS + entry.assembly + ".tscn", entry)
 	for entry: Dictionary in data.placements:
 		add_instance(expansion, Modules.path(entry.part), entry)
-	save_scene(expansion, SCENES + "east_bank.tscn")
+	save_scene(expansion, SCENES + "world/town/east_bank.tscn")
 	expansion.free()
 	print("East bank built with %d parts and %d buildings" % [data.modules.size(), data.assemblies.size()])
 	quit()

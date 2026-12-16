@@ -5,7 +5,8 @@
 ## 运行与编辑
 
 - F5 运行 [main.tscn](main.tscn)。[住一宿](one_night.tscn)和[红线](red_thread.tscn)继承主场景，分别用 F6 运行。三个入口保持稳定。
-- 主场景挂载 [客栈街区](inn_quarter.tscn)、[旧寺山路](temple_hillside.tscn)和[亡魂](systems/town_apparitions.tscn)。山路挂载[旧寺](ruined_temple.tscn)和[时钟](systems/town_clock.tscn)。运行时街屋另见 [old_streets.gd](../scripts/world/old_streets.gd)。
+- 新篇章按[单元场景规范](episodes/README.md)放入 `episodes/<篇名>/`。镇区地图在 [world/town](world/town/)，寺院在 [world/temple](world/temple/)。
+- 主场景挂载 [客栈街区](world/town/inn_quarter.tscn)、[旧寺山路](world/temple/temple_hillside.tscn)和[亡魂](systems/town_apparitions.tscn)。山路挂载[旧寺](world/temple/ruined_temple.tscn)和[时钟](systems/town_clock.tscn)。运行时街屋另见 [old_streets.gd](../scripts/world/old_streets.gd)。
 - 单独查看[旧寺预览](previews/ruined_temple_preview.tscn)、[地形研究](previews/terrain_study.tscn)和[程序化单树](previews/procedural_tree.tscn)。旧寺预览与主镇共享庭院资源，编辑共享资源会影响游戏。
 - [完整建筑](buildings/)可独立实例化。[室内](interiors/)含房间与住户配置。[通用组件](parts/)和[寺院组件](temple_parts/)按模块复用。
 
@@ -15,11 +16,11 @@
 
 | 离线命令 | 写入范围 |
 |---|---|
-| `godot --headless --script scripts/assemble.gd` | [原始模块地图](town.tscn)和镇区配方对应的通用组件 |
-| `godot --headless --script scripts/assemble_east_bank.gd` | [东岸](east_bank.tscn)、东岸组件与建筑 |
-| `godot --headless --script scripts/assemble_ruined_temple.gd` | [旧寺庭院](ruined_temple.tscn)和寺院组件 |
-| `godot --headless --script scripts/assemble_night_quarter.gd` | [夜街](town_night_quarter.tscn)与对应建筑，依赖已有镇区和寺院组件 |
-| `python3 tools/sync_terraces.py` | 从原始模块地图筛选[客栈街区](inn_quarter.tscn)，同时重写 terrain/plan.gd，需保留仓库 docs/level 输入 |
+| `godot --headless --script scripts/assemble.gd` | [原始模块地图](world/town/town.tscn)和镇区配方对应的通用组件 |
+| `godot --headless --script scripts/assemble_east_bank.gd` | [东岸](world/town/east_bank.tscn)、东岸组件与建筑 |
+| `godot --headless --script scripts/assemble_ruined_temple.gd` | [旧寺庭院](world/temple/ruined_temple.tscn)和寺院组件 |
+| `godot --headless --script scripts/assemble_night_quarter.gd` | [夜街](world/town/town_night_quarter.tscn)与对应建筑，依赖已有镇区和寺院组件 |
+| `python3 tools/sync_terraces.py` | 从原始模块地图筛选[客栈街区](world/town/inn_quarter.tscn)，同时重写 terrain/plan.gd，需保留仓库 docs/level 输入 |
 
 长期改动优先修改配方或组装逻辑，手摆实例可放在上层场景。改模块时保持 module_id 和住户资产 ID 稳定。入口、山路、时钟、亡魂和预览由编辑器维护。
 

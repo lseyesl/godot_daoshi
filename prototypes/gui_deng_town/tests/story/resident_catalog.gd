@@ -35,7 +35,7 @@ func run():
 	check(a.find(0,"安神散").size()==1 and a.find(3,"木桶").size()==1,"search")
 	check(22 in a.related(a.houses[9]),"connection")
 	check(a.refs.has("res://scenes/parts/props/ledger.tscn"),"references")
-	check(Catalog.depends("res://scenes/inn_quarter.tscn","res://scenes/parts/props/ledger.tscn",{}),"nested reference")
+	check(Catalog.depends("res://scenes/world/town/inn_quarter.tscn","res://scenes/parts/props/ledger.tscn",{}),"nested reference")
 	for key in Catalog.Records.TYPES:
 		var item=Catalog.visual(key)
 		check(item.mesh.get_surface_count()>0,key)
@@ -66,7 +66,7 @@ func run():
 	panel.save_row()
 	check(Catalog.new(path).data.edits.is_empty(),"initial")
 	check(a.index.size()==a.items.size(),"unique IDs")
-	check("res://scenes/inn_quarter.tscn#Props/ledger" in a.locations(a.index["parts/ledger"]),"node path")
+	check("res://scenes/world/town/inn_quarter.tscn#Props/ledger" in a.locations(a.index["parts/ledger"]),"node path")
 	check(a.find(6,"住宅可用").size()==26,"assignable")
 	for key in Catalog.Records.PROPS:
 		panel.kind.select(a.models.keys().find(key))

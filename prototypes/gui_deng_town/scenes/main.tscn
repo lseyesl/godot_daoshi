@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" path="res://addons/character_system/visual.gd" id="visual"]
 [ext_resource type="Script" path="res://scripts/town.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/inn_quarter.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/world/town/inn_quarter.tscn" id="2"]
 
 [ext_resource type="Resource" path="res://characters/innkeeper.tres" id="4"]
 
-[ext_resource type="PackedScene" path="res://scenes/temple_hillside.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/world/temple/temple_hillside.tscn" id="5"]
 
 
 [ext_resource type="PackedScene" path="res://scenes/systems/town_apparitions.tscn" id="7"]

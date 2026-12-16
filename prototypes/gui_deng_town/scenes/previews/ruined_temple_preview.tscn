@@ -1,6 +1,6 @@
 [gd_scene load_steps=7 format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/ruined_temple.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/world/temple/ruined_temple.tscn" id="1"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/ruined_temple_preview.gd" id="3"]
 

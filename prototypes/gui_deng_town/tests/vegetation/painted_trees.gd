@@ -2,6 +2,10 @@ extends SceneTree
 const Detail = preload("res://addons/procedural_trees/detailed_tree.gd")
 
 func _initialize():
+	call_deferred("run")
+
+func run():
+	check_switch()
 	for kind in 4:
 		var builder := Detail.new()
 		var original := builder.build(kind,460,212)
@@ -30,3 +34,26 @@ func _initialize():
 		print(kind," parts ",counts)
 	print("PASS painted trees")
 	quit()
+
+func check_switch():
+	var tree = preload("res://addons/procedural_trees/tree.gd").new()
+	tree.detailed_style = true
+	root.add_child(tree)
+	var vertices = tree.mesh.get_faces()
+	tree.paint = preload("res://addons/procedural_trees/paint_profile.gd").new()
+	tree.paint.bands = 4
+	assert(tree.mesh.surface_get_material(0).get_shader_parameter("bands")==4)
+	assert(tree.mesh.get_faces()==vertices)
+	var scene := PackedScene.new()
+	assert(scene.pack(tree)==OK)
+	assert(ResourceSaver.save(scene,"user://painted_tree.tscn")==OK)
+	var restored = load("user://painted_tree.tscn").instantiate()
+	root.add_child(restored)
+	assert(restored.paint.bands==4 and restored.mesh.get_faces()==vertices)
+	restored.free()
+	tree.distant = true
+	assert(tree.mesh.surface_get_material(0) is StandardMaterial3D)
+	tree.distant = false
+	tree.paint = null
+	assert(tree.mesh.get_faces()==vertices and tree.mesh.surface_get_material(0) is StandardMaterial3D)
+	tree.free()

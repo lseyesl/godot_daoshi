@@ -1,5 +1,6 @@
 extends SceneTree
 const Detail = preload("res://addons/procedural_trees/detailed_tree.gd")
+var paint := preload("res://addons/procedural_trees/paint_profile.gd").new()
 var camera := Camera3D.new()
 var target: String
 
@@ -21,6 +22,7 @@ func audit(id:String, mesh:Mesh):
 	print(id," ",mesh.get_faces().size()/3," ",ctx.finish().hex_encode())
 
 func run():
+	var styled := OS.get_cmdline_user_args().has("paint")
 	target = OS.get_cmdline_user_args()[0]
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	var env := Environment.new()
@@ -49,7 +51,9 @@ func run():
 		var sample := MeshInstance3D.new()
 		root.add_child(sample)
 		var builder = Detail.new()
+		builder.tag_parts = styled
 		sample.mesh = builder.build(i,460,212)
+		if styled: sample.mesh = paint.finish(sample.mesh,i)
 		sample.rotation.y = builder.facing-PI
 		var id := "pine" if i==0 else "willow"
 		audit(id,sample.mesh)
@@ -62,14 +66,16 @@ func run():
 	walk.rng.seed = 1707
 	walk.gateway()
 	walk.batches.clear()
-	walk.scholar_tree()
+	walk.scholar_tree(styled)
 	walk.finish()
 	for node in walk.get_children():
 		if node is MultiMeshInstance3D:
 			walk.remove_child(node)
 			node.position -= walk.TREE_BASE
 			root.add_child(node)
-			if node.multimesh.mesh is ArrayMesh: audit("locust",node.multimesh.mesh)
+			if node.multimesh.mesh is ArrayMesh:
+				if styled: node.multimesh.mesh = paint.finish(node.multimesh.mesh,1)
+				audit("locust",node.multimesh.mesh)
 	walk.free()
 	await shoot("locust",Vector3(-1,4.35,0),13.,Vector3(.1,.08,1))
 	await shoot("locust-detail",Vector3(0,1.85,0),4.4,Vector3(.1,.08,1))

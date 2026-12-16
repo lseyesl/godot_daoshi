@@ -1,0 +1,33 @@
+@tool
+extends Resource
+## Keep this resource shared when several trees should use the same palette.
+@export_range(.18,1.4,.02) var cluster_radius := .42:
+	set(v):
+		cluster_radius = v
+		emit_changed()
+@export_range(3,8) var bands := 5:
+	set(v):
+		bands = v
+		emit_changed()
+@export var shade := Color("213630"):
+	set(v):
+		shade = v
+		emit_changed()
+@export var middle := Color("57724b"):
+	set(v):
+		middle = v
+		emit_changed()
+@export var light := Color("adba71"):
+	set(v):
+		light = v
+		emit_changed()
+
+func finish(tagged:ArrayMesh, species:int) -> ArrayMesh:
+	var mesh := preload("canopy_field.gd").bake(tagged,cluster_radius)
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("painted.gdshader")
+	for key in ["bands","shade","middle","light"]:
+		mat.set_shader_parameter(key,get(key))
+	mat.set_shader_parameter("species",species)
+	mesh.surface_set_material(0,mat)
+	return mesh

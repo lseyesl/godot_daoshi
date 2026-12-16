@@ -2,6 +2,7 @@
 extends MeshInstance3D
 ## Editable single tree. Rebuild from parameters when opened or instantiated.
 const TREE = preload("res://addons/procedural_trees/tree_generator.gd")
+const PaintProfile = preload("paint_profile.gd")
 const DETAIL = preload("detailed_tree.gd")
 
 @export_enum("山松", "枯槐", "垂柳", "银杏") var species := 0:
@@ -20,6 +21,14 @@ const DETAIL = preload("detailed_tree.gd")
 @export var detailed_style := false:
 	set(value):
 		detailed_style = value
+		refresh()
+## Optional, for near Detailed Style without Growth.
+@export var paint: PaintProfile:
+	set(value):
+		if paint and paint.changed.is_connected(refresh):
+			paint.changed.disconnect(refresh)
+		paint = value
+		if paint: paint.changed.connect(refresh)
 		refresh()
 @export var distant := false:
 	set(value):
@@ -95,7 +104,11 @@ func refresh() -> void:
 		result = null
 		stats.clear()
 		if not growth: _last_valid = null
-		mesh = (DETAIL if detailed_style else TREE).new().build(species,tree_seed,colour_seed,distant)
+		var builder = (DETAIL if detailed_style else TREE).new()
+		var use_paint = detailed_style and paint != null and not distant
+		if use_paint: builder.tag_parts = true
+		var raw = builder.build(species,tree_seed,colour_seed,distant)
+		mesh = paint.finish(raw,species) if use_paint else raw
 		_debug()
 		update_configuration_warnings()
 	else:

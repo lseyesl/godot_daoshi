@@ -3,6 +3,16 @@ extends "tree_generator.gd"
 ## Species-specific silhouettes for the static detail style. Ornament draws never steer growth.
 var detail := RandomNumberGenerator.new()
 var landmark := false
+var trunk_guide:Curve3D
+var branch_guide:Curve3D
+var branch_index := 0
+var guide_mix := 1.
+
+func guided(curve:Curve3D, root:Vector3, original:Vector3, t:float) -> Vector3:
+	if not curve or curve.point_count<2 or curve.get_baked_length()<.01: return original
+	var delta := curve.sample_baked(curve.get_baked_length()*t,true)-curve.get_point_position(0)
+	return original.lerp(root+delta,clampf(guide_mix,0.,1.))
+
 ## Optional UV2.x provenance, set before the first vertex of each part.
 var tag_parts := false
 enum Part { TRUNK, BRANCH, LEAF }
@@ -147,6 +157,13 @@ func grow() -> void:
 	for point in path:
 		var offset := side*point.x*reach+radial(facing+1.57)*sin(point.y*1.6)*.23
 		trunk.append(offset+Vector3.UP*point.y*height_scale)
+	# Keep the first collar fixed so the buttresses and hollow stay seated.
+	if trunk_guide and guide_mix>0.:
+		for i in range(2,trunk.size()):
+			var t := (path[i].y-path[1].y)/(path[-1].y-path[1].y)
+			var candidate := guided(trunk_guide,trunk[1],trunk[i],t)
+			candidate.y = trunk[i].y
+			trunk[i] = candidate
 	var foot := trunk[1]*.68
 	for i in 7:
 		var direction := radial(facing+i*TAU/7-PI/14)
@@ -163,6 +180,10 @@ func grow() -> void:
 			var bend := start+dir*reach*.92+Vector3.UP*(1.13 if i==0 else .6)
 			var elbow := bend+dir*reach*.86+Vector3.UP*(.19 if i==0 else .08)
 			var wrist := elbow+dir*.24+Vector3.UP*.79
+			if i==branch_index and branch_guide and guide_mix>0. and branch_guide.get_baked_length()>.01:
+				bend = guided(branch_guide,start,bend,.33)
+				elbow = guided(branch_guide,start,elbow,.67)
+				wrist = guided(branch_guide,start,wrist,1.)
 			bent_wood([start,bend,elbow,wrist],[width*.83,width*.53,width*.4,width*.26],bark,8)
 			_fork(wrist,angle+PI*.7,1.21*reach,width*.34,4)
 			_fork(wrist,angle-.17,1.13*reach,width*.29,3)
@@ -172,6 +193,7 @@ func grow() -> void:
 			_fork(low+dir*.45+Vector3.UP*.33,angle-.34,.79*reach,.076,2)
 			_fork(low,angle+.64,.65*reach,.072,2)
 		return
+	var branch := 0
 	for i in range(2,trunk.size()):
 		var top := i==trunk.size()-1
 		var t := float(i)/(trunk.size()-1)
@@ -195,6 +217,14 @@ func grow() -> void:
 			end.y += shape.randf_range(.34,.72) if willow else shape.randf_range(-.12,.21)
 			var r := width*(.51-.35*t) if not top else .055
 			var knuckle := joint.lerp(bend,.51)+Vector3.DOWN*r*.86
+			if branch==branch_index and branch_guide and guide_mix>0. and branch_guide.get_baked_length()>.01:
+				knuckle = guided(branch_guide,joint,knuckle,.24)
+				bend = guided(branch_guide,joint,bend,.52)
+				end = guided(branch_guide,joint,end,1.)
+				if bend.distance_to(joint)>.01:
+					dir = (bend-joint).normalized()
+					angle = atan2(dir.z,dir.x)
+			branch += 1
 			bent_wood([joint,knuckle,bend,end],[r,r*.82,r*.62,.028],bark,5)
 			var size := (1.04 if pine else .73)*shape.randf_range(.82,1.19)
 			if species==Species.GINKGO: size *= 1.26-.48*t

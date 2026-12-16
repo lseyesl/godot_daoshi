@@ -63,6 +63,15 @@ func run():
 		var sample := MeshInstance3D.new()
 		root.add_child(sample)
 		var builder = Detail.new()
+		if OS.get_cmdline_user_args().has("guide"):
+			if i==2: break
+			builder.trunk_guide = Curve3D.new()
+			builder.branch_guide = Curve3D.new()
+			for v in [Vector3.ZERO,Vector3(1.,2.,0),Vector3(2.,3.,0),Vector3(1.7,5.,0)]:
+				builder.trunk_guide.add_point(v)
+			for v in [Vector3.ZERO,Vector3(-1,.6,0),Vector3(-3.,.7,.3)]:
+				builder.branch_guide.add_point(v)
+			builder.guide_mix = .85
 		builder.tag_parts = styled
 		sample.mesh = builder.build(i,460,212)
 		var bounds := sample.mesh.get_aabb()
@@ -77,6 +86,9 @@ func run():
 		var edge := Vector3(-1.65,4.8,0) if i==0 else Vector3(-3.1,3.3,0)
 		await shoot(id+"-edge",edge,3.3,Vector3(.13,.08,-1))
 		sample.free()
+	if OS.get_cmdline_user_args().has("guide"):
+		quit()
+		return
 	var walk = preload("res://scripts/lantern_walk.gd").new()
 	walk.rng.seed = 1707
 	walk.gateway()

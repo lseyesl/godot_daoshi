@@ -104,3 +104,7 @@ P5 在 P4 原表面后添加一个独立的双面裁切表面，每株至多 750
 ## P6 分层风动
 
 Paint 的 Wind Strength 为 0 时静止，Wind Direction 为世界 XZ 方向。运行时调用 paint.wind(mesh, strength) 只更新两层材质，第三参可传固定秒数复拍，负值恢复 TIME。共享网格共用参数。主干低频弯曲，外枝跟随，柳叶按高度滞后。卡片 CUSTOM0 记录锚点和叶尖力臂，禁止清除该通道。树根及物理碰撞固定，预留摆动包围盒。复拍脚本 painted_trees.gd 在 paint edges 后加 wind 输出三组各 60 帧，按 20 FPS 播放。
+
+## P7 曲线造型
+
+Detailed Style 近景单树可设置 Trunk Guide 和 Branch Guide 两个 Curve3D 资源。曲线首点作为相对原点，控制点单位米。主干从第一段以上按弧长采样 XZ，保留原高度、根部与树洞。主枝按局部 XYZ 从枝根采样，Branch Index 从 0 起按生成顺序选择一根。Guide Mix 调节混合，0 恢复原树。建议先画舒展的上升曲线，避免自交。未覆盖独立剧情老槐、Growth 和 Distant。使用复拍参数 paint edges guide 查看示例山松。

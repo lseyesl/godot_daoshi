@@ -35,6 +35,34 @@ const DETAIL = preload("detailed_tree.gd")
 		distant = value
 		refresh()
 
+@export_group("Detailed shape")
+## XZ offsets from the first collar, in local metres.
+@export var trunk_guide:Curve3D:
+	set(value):
+		if trunk_guide and trunk_guide.changed.is_connected(refresh):
+			trunk_guide.changed.disconnect(refresh)
+		trunk_guide = value
+		if value: value.changed.connect(refresh)
+		refresh()
+@export var branch_guide:Curve3D:
+	set(value):
+		if branch_guide and branch_guide.changed.is_connected(_branch_changed):
+			branch_guide.changed.disconnect(_branch_changed)
+		branch_guide = value
+		if value: value.changed.connect(_branch_changed)
+		refresh()
+@export_range(0,32) var branch_index := 0:
+	set(value):
+		branch_index = value
+		refresh()
+@export_range(0.,1.,.05) var guide_mix := 1.:
+	set(value):
+		guide_mix = value
+		refresh()
+
+func _branch_changed():
+	refresh()
+
 const Profile = preload("growth_profile.gd")
 const Growth = preload("growth.gd")
 @export_group("Near growth • 2.0")
@@ -106,7 +134,12 @@ func refresh() -> void:
 		if not growth: _last_valid = null
 		var builder = (DETAIL if detailed_style else TREE).new()
 		var use_paint = detailed_style and paint != null and not distant
-		if use_paint: builder.tag_parts = true
+		if detailed_style and not distant:
+			builder.tag_parts = use_paint
+			builder.trunk_guide = trunk_guide
+			builder.branch_guide = branch_guide
+			builder.branch_index = branch_index
+			builder.guide_mix = guide_mix
 		var raw = builder.build(species,tree_seed,colour_seed,distant)
 		mesh = paint.finish(raw,species) if use_paint else raw
 		_debug()

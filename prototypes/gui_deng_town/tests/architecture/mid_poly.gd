@@ -26,14 +26,16 @@ func stats(n):
 	return [total,shapes,hash(geometry)]
 
 func run():
-	for name in OS.get_cmdline_user_args():
+	var packages := OS.get_cmdline_user_args()
+	if packages.is_empty(): packages=PackedStringArray(["buildings","roofs","paths","rocks","scatter","paint"])
+	for name in packages:
 		if name=="paint":
 			var colors=load("res://addons/art_style/painted.gd").mid_palette()
 			assert(colors.size()==6)
 			for mat in colors.values(): assert(mat.get_shader_parameter("strokes").get_width()>0)
 			print("PASS shared palette")
 			continue
-		var node=load("res://addons/procedural_%s/%s.gd"%[name,name.trim_suffix("s")]).new()
+		var node=load("res://addons/procedural_%s/%s.gd"%[name,"scatter" if name=="scatter" else name.trim_suffix("s")]).new()
 		root.add_child(node)
 		await process_frame
 		await process_frame
@@ -61,6 +63,39 @@ func run():
 		node.mid_poly=true
 		await process_frame
 		assert(stats(node)==high)
+		if name=="scatter":
+			for kind in 4:
+				node.cover=kind
+				await process_frame
+				var before=stats(node)
+				node.rebuild()
+				assert(stats(node)==before)
+			var custom=BoxMesh.new()
+			node.meshes.assign([custom])
+			node.rebuild()
+			assert(node._output.get_child(0).multimesh.mesh==custom)
+		if name=="rocks":
+			for kind in 4:
+				node.form=kind
+				var detail=stats(node)
+				node.refresh()
+				assert(stats(node)==detail)
+		if name=="paths":
+			node.curve.set_point_position(1,Vector3(1,1,8))
+			node.stairs=true
+			var other=node.get_script().new()
+			other.priority=5
+			other.position=Vector3(-3,.45,4)
+			other.rotation.y=PI/2.
+			root.add_child(other)
+			await process_frame
+			node.rebuild()
+			assert(not node._cuts.is_empty())
+			var collision=node._faces.duplicate()
+			node.mid_poly=false
+			node.rebuild()
+			assert(not collision.is_empty() and node._faces==collision)
+			other.free()
 		if name=="roofs":
 			for form in 5:
 				node.form=form

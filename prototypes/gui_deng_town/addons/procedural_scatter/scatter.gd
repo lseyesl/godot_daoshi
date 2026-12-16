@@ -72,6 +72,11 @@ enum Cover { PEBBLE, MOSS, LEAVES, TILE }
 		minimum_growth = value
 		_schedule()
 var _field: Node
+@export var mid_poly := false:
+	set(value):
+		mid_poly = value
+		_schedule()
+
 var _output: Node3D
 var _pending := false
 
@@ -143,7 +148,7 @@ func placements() -> Dictionary:
 		if mesh:
 			batches[mesh] = []
 	if batches.is_empty():
-		batches[Placement.cover_mesh(cover)] = []
+		batches[Placement.cover_mesh(cover,mid_poly)] = []
 	var obstacles := _obstacles()
 	var radii := {}
 	for mesh in batches:

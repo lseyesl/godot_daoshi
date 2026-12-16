@@ -1,4 +1,4 @@
-# ProceduralPath 2.1.0
+# ProceduralPath 2.2.0
 
 Godot 4.7.2 中复制本目录到 addons，启用 Procedural Path，添加 ProceduralPath。沿 Path3D 编辑 Curve3D，width 是净宽，slab_length 控制纵向分段。drains 控制两侧边沟与路缘，gutter_width 和 curb_height 以米计。stone 可替换材质，推荐双面、顶点色及世界三平面贴图。
 
@@ -13,3 +13,5 @@ Godot 4.7.2 中复制本目录到 addons，启用 Procedural Path，添加 Proce
 同级 ProceduralScatter 可通过 scatter_outline 获取含沟槽的占地。street.gd 仍供原镇生成器单独调用。
 
 2.1 在铺面重建后向环境影响插件提供两侧排水沟的中心线。关闭 drains 后移除湿痕源。
+
+Mid Poly 默认关闭。开启后按每排截面错缝，Flag Width 为目标板宽，单位米。石板比连续路面高 14 毫米，碰撞仍使用原整面，独立裁切交口。台阶延用原踏高。优先用于近景短路径。急弯请加大转弯半径，避免内侧截面交叉。

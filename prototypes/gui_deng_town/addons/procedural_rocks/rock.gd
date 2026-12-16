@@ -18,12 +18,17 @@ extends MeshInstance3D
 		moss = value
 		refresh()
 
+@export var mid_poly := false:
+	set(value):
+		mid_poly = value
+		refresh()
+
 func _ready() -> void:
 	refresh()
 
 func refresh() -> void:
 	if is_inside_tree():
-		mesh = build(form,rock_seed,dimensions,moss)
+		mesh = build(form,rock_seed,dimensions,moss,mid_poly)
 
 static func face(st: SurfaceTool, a: Vector3,b: Vector3,c: Vector3,col: Color) -> void:
 	st.set_color(col)
@@ -31,7 +36,7 @@ static func face(st: SurfaceTool, a: Vector3,b: Vector3,c: Vector3,col: Color) -
 	st.add_vertex(b)
 	st.add_vertex(c)
 
-static func build(kind: int, key: int, size: Vector3, cover: float) -> ArrayMesh:
+static func build(kind: int, key: int, size: Vector3, cover: float, detailed := false) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = key
 	var st := SurfaceTool.new()
@@ -71,6 +76,21 @@ static func build(kind: int, key: int, size: Vector3, cover: float) -> ArrayMesh
 			var centre := foot if cliff and layer == 0 else shear*h+Vector3.UP*h
 			ring.append((dir*(float(widths[layer])+rng.randf_range(-.053,.053))+centre+Vector3.UP*tilt)*size)
 		if layer:
+			# One continuous ledge with a recessed seam. No extra RNG draws.
+			if detailed and layer==heights.size()-2:
+				var below := prev
+				for t in [.42,.49,.54]:
+					var inset:Array[Vector3]=[]
+					for j in sides:
+						var dir:Vector3 = outline[j]
+						var delta := -.046 if t==.49 else .012
+						inset.append(below[j].lerp(ring[j],t)+dir*size*delta)
+					for j in sides:
+						var k := (j+1)%sides
+						var vein := stone.darkened(.34 if t==.49 else .08)
+						face(st,prev[j],prev[k],inset[k],vein)
+						face(st,prev[j],inset[k],inset[j],vein.darkened(.05))
+					prev=inset
 			for j in sides:
 				var k := (j+1)%sides
 				var tint := stone.darkened(rng.randf_range(.01,.18))

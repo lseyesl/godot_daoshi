@@ -64,6 +64,16 @@ signal footprint_changed
 var _cuts := []
 var _openings := []
 var _faces := PackedVector3Array()
+@export_range(.35,1.5,.05) var flag_width := .76:
+	set(value):
+		flag_width = clampf(value,.35,1.5)
+		_schedule()
+
+@export var mid_poly := false:
+	set(value):
+		mid_poly = value
+		_schedule()
+
 var _output: Node3D
 var _pending := false
 
@@ -186,7 +196,7 @@ func _section(distance: float, conform := true) -> Array:
 			b.y = a.y
 	return [a,b,right]
 
-func _paving(st: SurfaceTool, corners: Array, tint: Color, collider: Array) -> void:
+func _paving(st: SurfaceTool, corners: Array, tint: Color, collider: Array, relief := false) -> void:
 	var quad := PackedVector2Array()
 	for p in corners:
 		quad.append(Vector2(p.x,p.z))
@@ -198,6 +208,7 @@ func _paving(st: SurfaceTool, corners: Array, tint: Color, collider: Array) -> v
 		pieces = remainder
 	for piece in pieces:
 		var indices := Geometry2D.triangulate_polygon(piece)
+		var rim := {}
 		st.set_color(tint)
 		for idx in indices:
 			var uv: Vector2 = piece[idx]
@@ -205,9 +216,38 @@ func _paving(st: SurfaceTool, corners: Array, tint: Color, collider: Array) -> v
 			var opposite := Geometry2D.get_closest_point_to_segment(uv,quad[3],quad[2])
 			var u := clampf((base-quad[0]).length()/maxf(0.0001,quad[0].distance_to(quad[1])),0,1)
 			var v := clampf(uv.distance_to(base)/maxf(0.0001,base.distance_to(opposite)),0,1)
+			var pos := Vector3(uv.x,_height(corners,u,v),uv.y)
 			st.set_uv(uv)
-			st.add_vertex(Vector3(uv.x,_height(corners,u,v),uv.y))
-			_faces.append(Vector3(uv.x,_height(collider,u,v),uv.y))
+			st.add_vertex(pos)
+			if relief:
+				rim[idx] = pos
+			else:
+				_faces.append(Vector3(uv.x,_height(collider,u,v),uv.y))
+		if relief and rim.size()==piece.size():
+			for i in piece.size():
+				var a:Vector3 = rim[i]
+				var b:Vector3 = rim[(i+1)%piece.size()]
+				_quad(st,a,b,b-Vector3.UP*.021,a-Vector3.UP*.021,tint.darkened(.32))
+
+## Use the unbroken, clipped bed for collisions. Clip the raised flags independently.
+func _flags(st:SurfaceTool, corners:Array, row:int):
+	var cells := maxi(1,roundi(width/flag_width))
+	var across := .009/width
+	var along := minf(.15,.009/maxf(.01,corners[0].distance_to(corners[3])))
+	var left := 0.
+	for i in cells:
+		var right := (i+1.)/cells
+		if i<cells-1:
+			right += (.22 if row%2 else -.22)/cells
+		var tile := []
+		for uv in [Vector2(left+across,along),Vector2(right-across,along),
+				Vector2(right-across,1.-along),Vector2(left+across,1.-along)]:
+			var a:Vector3 = corners[0].lerp(corners[1],uv.x)
+			var b:Vector3 = corners[3].lerp(corners[2],uv.x)
+			tile.append(a.lerp(b,uv.y)+Vector3.UP*.014)
+		var tint := Color("88847b").darkened(.035*posmod(hash(Vector2i(row,i)),6))
+		_paving(st,tile,tint,[],true)
+		left = right
 
 func _height(section: Array, u: float, v: float) -> float:
 	return lerpf(lerpf(section[0].y,section[1].y,u),lerpf(section[3].y,section[2].y,u),v)
@@ -252,7 +292,9 @@ func _generate() -> void:
 					c.y = a.y
 					d.y = a.y
 					_quad(st,d,c,next[1],next[0],dark)
-			_paving(st,[a,b,c,d],Color("88847b") if slab%2 else Color("797873"),[last[0],last[1],next[1],next[0]])
+			var tint := Color("88847b") if slab%2 else Color("797873")
+			_paving(st,[a,b,c,d],dark if mid_poly else tint,[last[0],last[1],next[1],next[0]])
+			if mid_poly: _flags(st,[a,b,c,d],slab)
 			for edge in [[a,d,-1],[b,c,1]]:
 				var p: Vector3 = edge[0]
 				var q: Vector3 = edge[1]

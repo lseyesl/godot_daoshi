@@ -11,7 +11,7 @@ var inn_lamp: OmniLight3D
 func _ready():
 	rng.seed=1707
 	gateway()
-	scholar_tree()
+	scholar_tree(true)
 	inn()
 	bridge()
 	market()
@@ -160,7 +160,9 @@ func scholar_tree(tag_parts := false):
 				tree_mesh.crown(leaf,1.2,1.1,.72-.24*east,Color(["3f5429","627335","718239","4b622e"][m]))
 			if k==1 and j%2==0:streamers(TREE_BASE+elbow,TREE_BASE+tip,7,false)
 	tree_mesh.surface.generate_normals()
-	stamp(tree_mesh.surface.commit(),Transform3D(Basis.IDENTITY,TREE_BASE))
+	var landmark = tree_mesh.surface.commit()
+	if tag_parts: landmark.set_meta("landmark_tree",true)
+	stamp(landmark,Transform3D(Basis.IDENTITY,TREE_BASE))
 	collider(TREE_BASE+Vector3.UP*1.35,Vector3(1.6,3.,1.65),0)
 	for i in 20:
 		var angle=i*TAU/20

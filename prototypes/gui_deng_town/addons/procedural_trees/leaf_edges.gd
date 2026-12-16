@@ -5,9 +5,8 @@ const STEPS := [Vector3i.RIGHT,Vector3i.LEFT,Vector3i.UP,Vector3i.DOWN,Vector3i.
 const LIMIT := 750
 const PIVOT := .105
 
-static func append(mesh:ArrayMesh, species:int, density:float, scale:float):
-	if species not in [0,1,2] or density<=0.: return
-	var data := mesh.surface_get_arrays(0)
+static func compute(data:Array, species:int, density:float, scale:float) -> Array:
+	if species not in [0,1,2] or density<=0.: return []
 	var pos:PackedVector3Array = data[Mesh.ARRAY_VERTEX]
 	var uv:PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
 	var tags:PackedVector2Array = data[Mesh.ARRAY_TEX_UV2]
@@ -73,11 +72,14 @@ static func append(mesh:ArrayMesh, species:int, density:float, scale:float):
 		for k in [0,1,2,0,2,3]: surface.add_index(count*4+k)
 		count += 1
 		if count>=ceili(LIMIT*density): break
-	if count==0: return
+	return surface.commit_to_arrays() if count>0 else []
+
+static func append(mesh:ArrayMesh, arrays:Array):
+	if arrays.is_empty(): return
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("sprays.gdshader")
 	for param in ["shade","middle","light","species","bands","wind_strength","wind_direction"]:
 		mat.set_shader_parameter(param,mesh.surface_get_material(0).get_shader_parameter(param))
 	mat.set_shader_parameter("atlas",preload("sprays.png"))
-	surface.set_material(mat)
-	surface.commit(mesh)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,[],{},Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	mesh.surface_set_material(1,mat)

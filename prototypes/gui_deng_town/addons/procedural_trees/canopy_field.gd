@@ -5,11 +5,16 @@ const N := 32
 const LAYER := N*N
 
 static func bake(source:ArrayMesh, radius := .42) -> ArrayMesh:
-	var a := source.surface_get_arrays(0)
+	var a := compute(source.surface_get_arrays(0),source.get_aabb(),radius)
+	var result := ArrayMesh.new()
+	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
+	result.surface_set_material(0,source.surface_get_material(0))
+	return result
+
+static func compute(a:Array,bounds:AABB,radius:float) -> Array:
 	var points:PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var tags:PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
 	assert(tags.size()==points.size() and a[Mesh.ARRAY_INDEX]==null)
-	var bounds := source.get_aabb()
 	var step := maxf(radius,bounds.size[bounds.size.max_axis_index()]/(N-7))
 	var origin := bounds.position - Vector3.ONE*3.*step
 	var density := PackedFloat32Array()
@@ -59,7 +64,4 @@ static func bake(source:ArrayMesh, radius := .42) -> ArrayMesh:
 		tags[i].y = value.y
 	a[Mesh.ARRAY_TEX_UV] = uv
 	a[Mesh.ARRAY_TEX_UV2] = tags
-	var result := ArrayMesh.new()
-	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
-	result.surface_set_material(0,source.surface_get_material(0))
-	return result
+	return a

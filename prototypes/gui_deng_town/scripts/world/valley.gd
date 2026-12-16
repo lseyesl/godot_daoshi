@@ -322,7 +322,7 @@ func plant() -> void:
 			collider.position.y = 1.05
 			trunk.add_child(collider)
 			var model := MeshInstance3D.new()
-			model.mesh = TREE.new().build(kind,hash([forest_seed,station,side]),colour_seed)
+			model.mesh = preload("res://scripts/world/town_trees.gd").build(kind,hash([forest_seed,station,side]),colour_seed)
 			trunk.add_child(model)
 	replace_town_trees()
 
@@ -338,7 +338,7 @@ func replace_town_trees() -> void:
 		if not kinds.has(key):
 			continue
 		var tree_seed := hash([forest_seed,key,part.global_position])
-		model.mesh = TREE.new().build(kinds[key],tree_seed,colour_seed)
+		model.mesh = preload("res://scripts/world/town_trees.gd").build(kinds[key],tree_seed,colour_seed)
 		model.scale = Vector3(.82,.93,.82)
 		part.set_meta("module_id","town_tree_%d" % tree_seed)
 

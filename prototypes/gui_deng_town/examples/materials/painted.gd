@@ -24,6 +24,7 @@ func _ready():
 
 func start_sample():
 	town = preload("res://scenes/one_night.tscn").instantiate()
+	town.painted_trees = false
 	add_child(town)
 	town.set_physics_process(false)
 	town.set_process_input(false)

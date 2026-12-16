@@ -12,7 +12,7 @@ var field := FIELD.new()
 
 func tree(p,kind,s):
 	var m=MeshInstance3D.new()
-	m.mesh=TREE.new().build(kind,rng.randi(),103)
+	m.mesh=preload("res://scripts/world/town_trees.gd").build(kind,rng.randi(),103)
 	m.material_override=wind.material("willow" if kind==TREE.Species.WILLOW else "pine")
 	add_child(m)
 	m.position=p

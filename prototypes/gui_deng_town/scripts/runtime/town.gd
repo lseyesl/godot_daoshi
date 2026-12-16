@@ -19,6 +19,8 @@ const Interaction = preload("res://addons/story_runtime/interaction.gd")
 const Prop = preload("res://addons/story_runtime/prop.gd")
 var lantern_prop := Prop.new()
 var actors := preload("res://addons/story_runtime/actors.gd").new()
+@export var painted_trees := true
+var tree_lod
 var innkeeper
 var player: CharacterBody3D
 var item_nodes: Dictionary = {}
@@ -125,6 +127,9 @@ func _ready() -> void:
 	weather.build_inn($Town/Architecture)
 	weather.preset(1)
 	batch_static_visuals()
+	if painted_trees:
+		tree_lod = preload("res://scripts/world/town_trees.gd").install(self)
+		director.wind_sources.append(tree_lod)
 	light_town()
 	for key in quest.items:
 		ITEMS[key]=quest.items[key].name
@@ -198,6 +203,7 @@ func batch_static_visuals() -> void:
 		if model.material_override or has_override(model):
 			continue
 		var original=model.mesh
+		if painted_trees and original.has_meta("tree_recipe"): continue
 		if not compact.has(original):
 			compact[original]=preload("res://addons/environment_materials/weather.gd").compact_kit(original)
 		model.mesh=compact[original]

@@ -1,4 +1,4 @@
-# Procedural Trees 3.0.0-alpha.2
+# Procedural Trees 3.0.0
 
 在 Godot 4.7.2 验证。把整个 `addons/procedural_trees` 复制到项目根目录下，在「项目设置 → 插件」启用 Procedural Trees。在添加节点窗口搜索以下名称，修改检查器参数即可预览。无需水体插件或归灯镇资源。
 
@@ -91,7 +91,7 @@ mesh = profile.finish(builder.build(0,460,212),0)
 
 Cluster Radius 控制密度网格的最小单元边长，数值越大越容易连成大块。最大为 32³ 个单元。天空可见度是从上方累积的静态近似，不会随太阳转动。方向光仍参与着色。Shade、Middle、Light 控制暗、中、亮，Bands 控制 3 至 8 阶。Bark Strength 控制树皮混合，Moss Amount 控制根部苔色。调整资源会重新生成近景树，请勿逐帧修改。
 
-只对带标记的单表面、非索引 Detailed Tree 使用 finish。UV 保存横向密度梯度，UV2.x 的 0、1、2 分别代表干根、枝、叶，UV2.y 保存天空可见度。保留原顶点色。不要将风动覆盖材质直接叠在手绘材质上。保持红绳、碰撞与树围独立。单独的剧情老槐骨架由项目提供。后续分级风动、曲线和自动 LOD 尚未实现。
+只对带标记的单表面、非索引 Detailed Tree 使用 finish。UV 保存横向密度梯度，UV2.x 的 0、1、2 分别代表干根、枝、叶，UV2.y 保存天空可见度。保留原顶点色。不要将风动覆盖材质直接叠在手绘材质上。保持红绳、碰撞与树围独立。单独的剧情老槐骨架由项目提供。分级风动、曲线和自动 LOD 的使用方法见下文。
 
 ## P5 · 叶缘图集
 
@@ -108,3 +108,23 @@ Paint 的 Wind Strength 为 0 时静止，Wind Direction 为世界 XZ 方向。�
 ## P7 曲线造型
 
 Detailed Style 近景单树可设置 Trunk Guide 和 Branch Guide 两个 Curve3D 资源。曲线首点作为相对原点，控制点单位米。主干从第一段以上按弧长采样 XZ，保留原高度、根部与树洞。主枝按局部 XYZ 从枝根采样，Branch Index 从 0 起按生成顺序选择一根。Guide Mix 调节混合，0 恢复原树。建议先画舒展的上升曲线，避免自交。未覆盖独立剧情老槐、Growth 和 Distant。使用复拍参数 paint edges guide 查看示例山松。
+
+## P8 静态树的距离分级
+
+在场景的 _ready 中为已经定位的树注册一次。manager 按当前相机到树根的距离自动切换。调用 strength(0.) 可停风。下例的 tree 为已入场的 MeshInstance3D。
+
+```gdscript
+var manager = preload("res://addons/procedural_trees/tree_lod.gd").new()
+manager.profile.edge_density = .68
+add_child(manager)
+var builder = preload("res://addons/procedural_trees/detailed_tree.gd").new()
+var far_mesh = builder.build(0,460,212,true)
+builder.tag_parts = true
+tree.mesh = builder.build(0,460,212)
+manager.register(tree,0,far_mesh)
+```
+
+- 默认进入 15 米用手绘主体与叶缘，15 至 36 米仅保留手绘主体，更远用传入的远景网格。未传远景时退回原网格。离开近、中景时分别延迟 2 米切换，可调 close_range、middle_range、margin。切换没有淡变。
+- 只注册未上色的单表面非索引标记网格。也支持单实例、独享资源的 MultiMeshInstance3D。远景恢复实例的初始材质覆盖，近中景由管理器接管。勿与其他换材质脚本共同控制。移动树位、改配方或色板时先释放管理器再重新注册。
+- 优先为最近的树后台计算密度及卡片，每次只处理一株。等待时显示原树。主线程创建渲染资源，缓存到管理器退出。超大场景建议分区管理，随分区释放缓存。
+- 归灯镇在场景初始化前设 painted_trees = false 可回退。仅处理程序标记树和镇口老槐。寺院批量树群和远山继续使用原有合批与距离策略。无需将游戏侧脚本复制到独立项目。

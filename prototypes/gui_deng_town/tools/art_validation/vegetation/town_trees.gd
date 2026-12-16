@@ -6,6 +6,7 @@ func run():
 	var version=args[1]
 	root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
 	var scene=load("res://scenes/main.tscn").instantiate()
+	scene.painted_trees = version != "before"
 	root.add_child(scene)
 	for i in 6:await physics_frame
 	scene.set_physics_process(false)
@@ -35,6 +36,11 @@ func run():
 		for i in 110:p.update_camera()
 		p.camera.global_position=views[key][0]
 		p.camera.look_at(views[key][1])
+		if scene.tree_lod:
+			scene.tree_lod.update_view(p.camera.global_position)
+			while scene.tree_lod.task>=0:
+				await process_frame
+			print(key," trees ",scene.tree_lod.entries.size()," baked ",scene.tree_lod.builds)
 		for h in ([14.,0.] if key in ["locust","pass"] else [14.]):
 			scene.clock.hour=h
 			scene.set_apparitions_night(scene.clock.is_night())

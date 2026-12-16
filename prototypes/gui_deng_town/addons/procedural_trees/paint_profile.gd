@@ -59,13 +59,18 @@ static func wind(mesh:Mesh, strength:float, clock := -1.):
 			mat.set_shader_parameter("wind_clock",clock)
 
 func finish(tagged:ArrayMesh, species:int) -> ArrayMesh:
-	var mesh := preload("canopy_field.gd").bake(tagged,cluster_radius)
+	var body := preload("canopy_field.gd").compute(tagged.surface_get_arrays(0),tagged.get_aabb(),cluster_radius)
+	return assemble(body,preload("leaf_edges.gd").compute(body,species,edge_density,edge_scale),species)
+
+func assemble(body:Array,edges:Array,species:int) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,body)
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("painted.gdshader")
 	for key in ["bands","shade","middle","light","bark_strength","moss_amount","wind_strength","wind_direction"]:
 		mat.set_shader_parameter(key,get(key))
 	mat.set_shader_parameter("species",species)
 	mesh.surface_set_material(0,mat)
-	preload("leaf_edges.gd").append(mesh,species,edge_density,edge_scale)
+	preload("leaf_edges.gd").append(mesh,edges)
 	mesh.custom_aabb = mesh.get_aabb().grow(.7)
 	return mesh

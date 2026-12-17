@@ -135,3 +135,7 @@ godot --headless --fixed-fps 60 --script tests/environment/town_wildlife.gd
 ```
 
 导演系统的姿态叠加、声音边界、显隐和存取用 `godot --headless --fixed-fps 60 --script tests/story/director_studio.gd`。复拍后可追加 `-- /tmp/town-shots/slot-001.take /tmp/town-shots/slot-002.take` 比对两机位的动作轨。独立工程用 `godot --headless --script addons/director_system/check.gd`。
+
+### 恐怖事件 · 多一步
+
+空工程复制插件后运行 `godot --headless --script addons/horror_event_system/check.gd`。主镇执行 `godot --headless --fixed-fps 60 --script tests/story/one_more_step.gd`，核对夜间两次停步、回望换位、白天、逆行、跑过、读档、回门和打断。复拍参数见[复拍说明](../tools/art_validation/README.md)。

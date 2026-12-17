@@ -115,3 +115,14 @@ ffmpeg -framerate 18 -i /tmp/lamp-frames/%03d.png -frames:v 72 -c:v libx264 -crf
 godot --audio-driver Dummy --resolution 768x480 --script tools/art_validation/town/wildlife.gd -- /tmp/town-fauna
 godot --audio-driver Dummy --resolution 640x400 --script addons/ambient_wildlife/render.gd -- /tmp/demo-fauna movie
 ```
+
+### 环境生物 1.3 正式镇动作复拍
+
+载入 main.tscn，固定时段和相机，隐藏 HUD 和主角，按相同观察者轨迹驱动。前两段保留桥头和客栈原栖点，后两段仅在内存中布置双栖点会车和门内食点。退出即清理。相机不改变地图。无需图像时切换到 --headless，仅导出轨迹。
+
+```bash
+godot --fixed-fps 60 --resolution 544x340 --audio-driver Dummy --script tools/art_validation/town/wildlife_motion.gd -- /tmp/wildlife-main
+godot --fixed-fps 60 --resolution 544x340 --audio-driver Dummy --script tools/art_validation/town/wildlife_motion.gd -- /tmp/wildlife-door corner
+```
+
+第一条输出 150 帧，依次为桥头 45 帧、客栈 45 帧、交会 60 帧，按 15 fps 播放。第二条输出 168 帧，按 12 fps 播放。各目录的 tracks.csv 保存相对镜头锚点的坐标，帧序号在每个镜头从零重新开始。

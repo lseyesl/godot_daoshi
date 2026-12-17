@@ -11,6 +11,11 @@ const SPECIES=["crow","sparrow","rat","moth","firefly","frog","fish","dragonfly"
 @export_range(0.,10.) var alert_radius:=3.
 @export_range(0.,1.) var ink_strength:=.9
 var paint:ShaderMaterial
+@export var terrain_navigation:=true
+@export_range(.02,.32) var step_height:=.125
+@export_range(5.,65.) var slope_degrees:=39.
+@export var cross_habitat:=true
+@export var limb_contacts:=true
 @export var foraging:=true
 @export var food_points:PackedVector3Array=[]
 @export_range(0.,2.) var separation:=1.
@@ -46,6 +51,7 @@ var contact:MultiMeshInstance3D
 var signature:=""
 
 func _ready():
+	if not Engine.is_editor_hint():add_to_group(&"wildlife_neighbors")
 	rebuild()
 
 func config():

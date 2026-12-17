@@ -4,6 +4,10 @@ extends RefCounted
 # All simulation quantities are habitat-local metres. Food slots have one owner.
 const RADIUS={"crow":.149,"sparrow":.06,"rat":.104,"cat":.19,"fish":.103,"frog":.106,"snake":.041,"bat":.146,"dragonfly":.052,"moth":.035,"firefly":.021}
 const WALK={"rat":.36,"crow":.29,"sparrow":.24,"cat":.43,"fish":.48}
+const Terrain=preload("terrain.gd")
+var adjacent:Array[Vector4]=[]
+var cross_yields:=0
+var contacts:=0
 var agents:Array=[]
 var centers:=PackedVector3Array()
 var patches:Array=[]
@@ -22,7 +26,7 @@ func setup(h):
 	query.collision_mask=h.obstacle_mask
 	centers=h.homes.duplicate()
 	for i in h.homes.size():
-		agents.append({"pos":h.homes[i],"yaw":0.,"init":false,"phase":h.phases[i],"side":0,"bypass":Vector3.ZERO,"hold":0.,
+		agents.append({"terrain":Terrain.new(),"pos":h.homes[i],"yaw":0.,"init":false,"phase":h.phases[i],"side":0,"bypass":Vector3.ZERO,"hold":0.,
 			"travel":0.,"speed":0.,"goal":-1,"eat":0.,"delay":.48+1.83*absf(sin(h.phases[i])),"time":0.})
 	if not WALK.has(h.species):return
 	for p in h.food_points:add_food(p)
@@ -36,9 +40,24 @@ func setup(h):
 func add_food(point:Vector3):
 	patches.append({"pos":point,"owner":-1,"cool":0.})
 
+func gather(h):
+	adjacent.clear()
+	if not h.cross_habitat or h.separation<=0. or not h.is_inside_tree() or Engine.is_editor_hint():return
+	var own_scale:float=h.global_basis.x.length()
+	for other in h.get_tree().get_nodes_in_group(&"wildlife_neighbors"):
+		if other==h or not other.cross_habitat or not other.motion or other.showcase or other.separation<=0.:continue
+		if other.get_world_3d()!=h.get_world_3d() or other.detail!=0 or not other.root.is_visible_in_tree():continue
+		var reach:float=(h.radius+h.route.length()+3.)*own_scale+(other.radius+other.route.length()+3.)*other.global_basis.x.length()
+		if h.global_position.distance_squared_to(other.global_position)>reach*reach:continue
+		var to_here=h.global_transform.affine_inverse()*other.global_transform
+		for center in other.motion.centers:
+			var pt=to_here*center
+			adjacent.append(Vector4(pt.x,pt.y,pt.z,other.motion.radius*to_here.basis.x.length()))
+
 func begin(h):
 	space=null
 	if h.showcase or h.reaction=="freeze":return
+	gather(h)
 	if h.obstacle_mask and not Engine.is_editor_hint() and h.is_inside_tree() and Engine.is_in_physics_frame():
 		space=h.get_world_3d().direct_space_state
 		var scale_by=h.global_basis.get_scale().abs()
@@ -77,7 +96,7 @@ func forage(h,i,a):
 			slot.cool=7.+2.*sin(a.phase)
 			release_slot(a,1.+absf(cos(a.phase)))
 		return a.pos
-	if a.time>8.:
+	if a.time>14.:
 		release_slot(a,1.2)
 		return a.pos
 	return slot.pos
@@ -126,6 +145,8 @@ func steer(h,i:int,desired:Vector3,heading:float,can_feed:bool,max_speed:float)-
 		desired=forage(h,i,a)
 		max_speed=WALK[h.species]*h.size_factor
 	elif a.goal>=0:release_slot(a,.75)
+	var ground:bool=h.terrain_navigation and space!=null and (h.species in ["cat","rat"] or (h.species in ["crow","sparrow"] and can_feed))
+	if ground:desired=a.terrain.waypoint(h,a.pos,desired)
 	var delta:Vector3=desired-a.pos
 	var push=Vector3.ZERO
 	var close=[]
@@ -138,17 +159,29 @@ func steer(h,i:int,desired:Vector3,heading:float,can_feed:bool,max_speed:float)-
 			if i==j or pos.distance_squared_to(centers[j])>=range_squared:continue
 			var diff:Vector3=pos-centers[j]
 			var gap:=diff.length()
-			close.append(diff)
+			close.append([diff,2.*radius*h.separation])
 			if gap>=space_by:continue
 			if gap<.0001:diff=Vector3(cos(a.phase),0,sin(a.phase))
 			var away=diff.normalized()
 			push+=away*(space_by-gap)
 			if away.dot(delta.normalized())<-.6:
 				push+=away.cross(Vector3.UP)*radius*.97
+		for neighbor in adjacent:
+			var diff:Vector3=pos-Vector3(neighbor.x,neighbor.y,neighbor.z)
+			var gap:=diff.length()
+			var minimum:float=(radius+neighbor.w)*h.separation
+			if gap>minimum*1.72+max_speed*dt:continue
+			close.append([diff,minimum])
+			if gap>minimum*1.72:continue
+			cross_yields+=1
+			var away:=diff.normalized() if gap>.0001 else Vector3(cos(a.phase),0,sin(a.phase))
+			var urgency:=clampf((minimum*1.72-gap)/(minimum*.72),0.,1.)
+			push+=away*radius*urgency*.71
+			if away.dot(delta.normalized())<-.2:push+=away.cross(Vector3.UP)*radius*(.34+urgency)
 		if push.length_squared()>.000001:yields+=1
 	var step:=minf(max_speed*dt,delta.length()+push.length())
 	var course:Vector3=(delta.limit_length(radius)+push*2.).normalized()
-	if step>.00001:course=avoid(h,i,a,course,step)
+	if step>.00001 and not (ground and a.terrain.supported):course=avoid(h,i,a,course,step)
 	var walking:bool=h.species in ["cat","rat","crow","sparrow"] and (seeking or h.species in ["cat","rat"])
 	if course.length_squared()>.00001 and step>.0001:
 		var target:=atan2(course.x,course.z)
@@ -158,11 +191,14 @@ func steer(h,i:int,desired:Vector3,heading:float,can_feed:bool,max_speed:float)-
 	a.yaw=rotate_toward(a.yaw,heading,dt*(6. if walking else 11.))
 	var movement:Vector3=course*step
 	# Clamp the accepted displacement, not just its preferred direction.
-	for diff in close:
+	for pair in close:
+		var diff:Vector3=pair[0]
 		var gap:float=diff.length()
 		var inward:float=-movement.dot(diff.normalized())
 		if inward>0.:
-			movement*=clampf((gap-2.*radius*h.separation)/inward,0.,1.)
+			movement*=clampf((gap-pair[1])/inward,0.,1.)
+	if ground and movement.length_squared()>.00000001:
+		movement=a.terrain.settle(h,a.pos,a.pos+movement)-a.pos
 	a.pos+=movement
 	centers[i]=a.pos
 	a.travel+=movement.length()
@@ -170,9 +206,54 @@ func steer(h,i:int,desired:Vector3,heading:float,can_feed:bool,max_speed:float)-
 	return a.pos
 
 func reset(h):
+	adjacent.clear()
+	contacts=0
+	cross_yields=0
 	agents.clear()
 	patches.clear()
 	meals=0
 	yields=0
 	detours=0
 	setup(h)
+
+# Surface contact in the actor's own frame. Negative offsets reach down onto a step.
+func foot(h,tr:Transform3D,local:Vector3)->float:
+	if not h.limb_contacts or not space or h.showcase:return 0.
+	var base=tr*local
+	var hit=Terrain.floor_at(h,base,h.step_height+.03,h.step_height+.04)
+	if hit==null:return 0.
+	var dy:float=(hit.y-base.y)/tr.basis.y.length()
+	if absf(dy)>.002:contacts+=1
+	return clampf(dy,-.072,.105)
+
+var limb_query=PhysicsShapeQueryParameters3D.new()
+var limb_shape=SphereShape3D.new()
+
+# Sweep a rounded segment from a joint. Also check projected animal bodies.
+func reach(h,i:int,start:Vector3,end:Vector3,width:float)->float:
+	if not h.limb_contacts or h.showcase:return 1.
+	var ratio:=1.
+	if space and start.distance_squared_to(end)>.000001:
+		limb_shape.radius=maxf(.003,width*h.global_basis.x.length())
+		limb_query.shape=limb_shape
+		limb_query.collision_mask=h.obstacle_mask
+		limb_query.transform=Transform3D(Basis.IDENTITY,h.to_global(start))
+		limb_query.motion=h.global_basis*(end-start)
+		ratio=space.cast_motion(limb_query)[0]
+	for j in centers.size():
+		if i!=j:ratio=minf(ratio,limit_segment(start,end,centers[j],radius,width))
+	for b in adjacent:
+		ratio=minf(ratio,limit_segment(start,end,Vector3(b.x,b.y,b.z),b.w,width))
+	if ratio<.999:contacts+=1
+	return ratio
+
+func limit_segment(start:Vector3,end:Vector3,center:Vector3,r:float,width:float)->float:
+	var d=end-start
+	var offset=center+Vector3.UP*r-start
+	var length=d.length()
+	if length<.001 or offset.length()>length+r+width:return 1.
+	var along=offset.dot(d/length)
+	if along<=0.:return 1.
+	var discriminant=(r+width)*(r+width)-offset.length_squared()+along*along
+	if discriminant<=0.:return 1.
+	return clampf((along-sqrt(discriminant))/length,0.,1.)

@@ -64,7 +64,8 @@ func animate(h,i,t,f):
 	var hop:float=minf(1.,agent.speed/.19)*(1.-spread)*absf(sin(PI*pace))
 	var tr=h.frame(p+Vector3.UP*.027*hop*scale_b,yaw,scale_b)
 	h.ground_shadow(i,p,yaw,1.-smoothstep(0.,.12,lift))
-	h.put("feet",i,tr,Vector3.UP*.111*spread)
+	var sole=0. if spread>.01 else h.motion.foot(h,tr,Vector3.ZERO)
+	h.put("feet",i,tr,Vector3.UP*(.111*spread+clampf(sole,-.026,.043)))
 	var body:Transform3D=tr.translated_local(Vector3.UP*(.179-crouch+.003*sin(4*t+f)))
 	h.put("body",i,body)
 	var peck:=pow(maxf(0.,sin(t*(3.1+.69*sin(f))+f)),10.)*(1.-spread)*smoothstep(-.61,.02,cos(.94*t+f))
@@ -77,6 +78,11 @@ func animate(h,i,t,f):
 		peck=0.
 	h.put("head",i,body,Vector3(0,.103-.151*peck,.118+.055*peck),Basis(Vector3.UP,turn)*Basis(Vector3.RIGHT,peck*1.16))
 	for s in [-1,1]:
-		var b=Basis(Vector3.UP,s*1.36*(1.-spread))*Basis(Vector3.BACK,s*spread*sin(t*((29. if small else 19.)+1.3*cos(f))+f)*(.91-.59*smoothstep(.3,.76,sin(u*2.8+f))*lift))
-		b=b.scaled_local(Vector3(.51+.49*spread,1,.19+.81*spread))
+		var extension=spread
+		if spread>.01:
+			var hinge=body*Vector3(.074*s,.01,.045)
+			var tip=body*Vector3(.55*s,.01,.045)
+			extension*=h.motion.reach(h,i,hinge,tip,.029*scale_b)
+		var b=Basis(Vector3.UP,s*1.36*(1.-extension))*Basis(Vector3.BACK,s*extension*sin(t*((29. if small else 19.)+1.3*cos(f))+f)*(.91-.59*smoothstep(.3,.76,sin(u*2.8+f))*lift))
+		b=b.scaled_local(Vector3(.51+.49*extension,1,.19+.81*extension))
 		h.put(str(s),i,body,Vector3(.074*s,.01,.045),b)

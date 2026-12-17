@@ -129,6 +129,7 @@ godot --headless --fixed-fps 60 --script tests/red_walk.gd -- reverse
 godot --audio-driver Dummy --script addons/ambient_wildlife/check.gd
 godot --headless --fixed-fps 60 --script addons/ambient_wildlife/forage_check.gd
 godot --headless --fixed-fps 60 --script addons/ambient_wildlife/field_trial.gd
+godot --headless --fixed-fps 60 --script addons/ambient_wildlife/navigation_check.gd
 godot --headless --fixed-fps 60 --script tests/environment/wildlife_events.gd
 godot --headless --fixed-fps 60 --script tests/environment/town_wildlife.gd
 ```

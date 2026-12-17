@@ -126,9 +126,11 @@ func animate(h,i,t,f):
 			var torso=h.frame(p,yaw,scale_by)*Transform3D(Basis(Vector3.RIGHT,pitch),Vector3.ZERO)
 			var reach=height*(1.-smoothstep(.68,.99,maxf(jump if jump<1. else 0.,back)))
 			for s in [-1,1]:
-				var hip=Vector3(.045*s,.033,-.033-.032*reach)
+				var hinge=torso*Vector3(.045*s,.033,-.033)
+				var room=h.motion.reach(h,i,hinge,torso*Vector3(.12*s,.028,-.095-.1*reach),.017)
+				var hip=Vector3(.045*s,.033,-.033-.032*reach*room)
 				h.put(str(s),i,torso,hip,Basis(Vector3.RIGHT,-.45*reach))
-				var knee=hip+Vector3(.03*s,.005*reach,.03-.069*reach)
+				var knee=hip+Vector3(.03*s*room,.005*reach,.03-.069*reach*room)
 				h.put("foot"+str(s),i,torso,knee,Basis(Vector3.RIGHT,-.27*reach))
 		"fish":
 			var w:float=t*(.89+.075*sin(f))+f*.38+.12*sin(t+f)+i*.17
@@ -153,7 +155,11 @@ func animate(h,i,t,f):
 			pitch=-.16*cos(2*w)
 			var flap:float=sin(((31 if bat else 61)+2.*sin(f))*t+f)
 			if bat:flap*=.26+.74*smoothstep(-.9,-.4,sin(t*2.4+f))
-			for s in [-1,1]:h.put(str(s),i,h.frame(p,yaw,scale_by),Vector3.ZERO,Basis(Vector3.RIGHT,pitch)*Basis(Vector3.BACK,roll+s*.84*flap))
+			for s in [-1,1]:
+				var trunk=h.frame(p,yaw,scale_by)
+				var span=.26 if bat else .107
+				var free=h.motion.reach(h,i,p,trunk*Vector3(span*s,0,0),.012)
+				h.put(str(s),i,trunk,Vector3.ZERO,Basis(Vector3.RIGHT,pitch)*Basis(Vector3.BACK,roll+s*lerpf(1.38,.84*flap,free)))
 		"spider":
 			var length=.19+.45*smoothstep(-.86,.74,sin(.84*t+f))
 			p.y-=length

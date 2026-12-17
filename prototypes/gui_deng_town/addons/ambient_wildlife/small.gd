@@ -81,8 +81,13 @@ func animate(h,i,t,f):
 		h.put("head",i,body,Vector3(0,.074,.094),Basis(Vector3.UP,.44*sin(t*2.+f)*sniff)*Basis(Vector3.RIGHT,.32*sniff+.045*sin(t*22.+f)))
 		for j in 4:
 			var phase=pace+([0.,PI,PI,0.][j])
-			h.put(str(j),i,tr,Vector3(.044 if j%2 else -.044,.046+.025*maxf(0.,sin(phase))*move,(.064 if j<2 else -.07)+.033*cos(phase)*move))
-		h.put("tail",i,tr,Vector3(0,.034,-.106),Basis(Vector3.UP,(.09+.26*move)*sin(t*5.+f)))
+			var paw=Vector3(.044 if j%2 else -.044,0,(.064 if j<2 else -.07)+.033*cos(phase)*move)
+			paw.y=.046+.025*maxf(0.,sin(phase))*move+clampf(h.motion.foot(h,tr,paw),-.023,.031)
+			h.put(str(j),i,tr,paw)
+		var base_tail=Vector3(0,.034,-.106)
+		var swing=Basis(Vector3.UP,(.09+.26*move)*sin(t*5.+f))
+		var free=h.motion.reach(h,i,tr*base_tail,tr*(base_tail+swing*Vector3.FORWARD*.29),.009)
+		h.put("tail",i,tr,base_tail,swing*Basis(Vector3.RIGHT,acos(clampf(free,0.,1.))))
 	else:
 		var glow=h.species=="firefly"
 		var a=t*(2.55+.4*sin(f))+f+.42*sin(t*2.+f)

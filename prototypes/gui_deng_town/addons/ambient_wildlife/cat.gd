@@ -158,12 +158,16 @@ func animate(h,_i,t,_f):
 		var cycle=fposmod(stride/TAU+[0.,.5,.65,.15][j],1.)
 		var rise=sin(PI*maxf(0.,cycle-.54)/.46)*speed*.058
 		var z=((.5-cycle/.54) if cycle<.54 else smoothstep(.54,1.,cycle)-.5)*.205*speed
-		var y=height-.023-rise
+		var hip=rig.get_bone_rest(joints["leg"+str(j)]).origin
+		var contact=h.motion.foot(h,rig.transform,hip+Vector3.BACK*z)
+		var y=height-.023-rise-contact
 		var bend=acos(clampf(Vector2(y,z).length()/.25,0.,1.))*(1. if j<2 else -1.)
 		var aim=-atan2(z,y)
 		turn("leg"+str(j),aim+bend)
 		turn("shin"+str(j),-2*bend)
 		turn("paw"+str(j),bend-aim)
 	rig.set_bone_pose_position(joints.tail0,Vector3(0,height+.043,-.207))
+	var base=rig.transform*Vector3(0,height+.043,-.207)
+	var free=h.motion.reach(h,0,base,rig.transform*Vector3(0,height+.25,-.68),.028)
 	for j in 8:
-		turn("tail"+str(j),(.09 if rest else .69) if j==0 else .14-.035*j,(.12+.11*speed)*sin(t*2.-j*.29)+.07*sin(t*3.7-j*.4)+(.31 if rest else 0.))
+		turn("tail"+str(j),(.09 if rest else .69)+(1.-free)*.92 if j==0 else .14-.035*j,(.12+.11*speed)*sin(t*2.-j*.29)+.07*sin(t*3.7-j*.4)+(.31 if rest else 0.))

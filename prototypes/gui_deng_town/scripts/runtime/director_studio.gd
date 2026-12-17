@@ -26,6 +26,7 @@ func stage_ready():
 	for ghost in stage.apparitions.get_children():
 		if ghost.has_method("apply_visibility"):register_actor(str(ghost.name),ghost)
 	for group in stage.wildlife.habitats:register_actor(str(group.name),group)
+	place_beat()
 
 var rain
 var base_light:=0.
@@ -86,3 +87,70 @@ func perform(actor,action):
 	elif actor.has_method("respond"):
 		actor.behavior=action if action in ["rest","guide"] else ""
 		actor.respond(action if action in ["watch","scatter","freeze"] else "")
+
+const LOCATIONS=["res://scenes/main.tscn","res://scenes/one_night.tscn","res://scenes/red_thread.tscn"]
+const BEATS=["归灯镇 · 山口","住一宿 · 进店","住一宿 · 暮鼓迎客","借伞 · 伞架","借伞 · 树下候暮","借伞 · 门前应声","红线 · 药屉","红线 · 织架窗影","红线 · 续上断线"]
+var beat_index:=0
+var beat_picker=OptionButton.new()
+
+func build_tools():
+	super.build_tools()
+	var box=sections.get_child(0)
+	for title in BEATS:beat_picker.add_item(title)
+	box.add_child(beat_picker)
+	button(box,"装载选定阶段",func():select_beat(beat_picker.selected))
+	button(box,"触发现场事件",cue_beat)
+	number(box,"重置种子",1,999999,1,session_seed,func(x):session_seed=int(x))
+
+func select_beat(index):
+	beat_index=index
+	beat_picker.select(index)
+	location=load(LOCATIONS[0 if index==0 else (2 if index>=6 else 1)])
+	reset_stage()
+
+func place_beat():
+	var point=subject.global_position
+	match beat_index:
+		1,2,3:
+			point=Vector3(1.55,.04,-6.8)
+			if beat_index==2:
+				for item in ["ledger","letter","old_lantern"]:stage.interact(item)
+				set_control("hour",18.1)
+		4,5:
+			stage.umbrella.use("umbrella/take")
+			point=Vector3(-6.,.45,6.) if beat_index==4 else Vector3(-5.65,-.07,1.95)
+			if beat_index==5:
+				stage.state.run.umbrella_night=true
+				set_control("hour",20.)
+		7,8:
+			var home=stage.dwellings.homes[22]
+			point=home.to_global(Vector3(home.entry,.25,1.72))
+			stage.stage=2 if beat_index==7 else 3
+			if beat_index==8:
+				stage.bits=3
+				stage.touched=3
+			set_control("hour",20.)
+			stage.refresh_journal()
+	if beat_index!=0:
+		stage.arrived=true
+		subject.reset_at(point)
+		subject.update_camera()
+		update_lens()
+
+func cue_beat():
+	match beat_index:
+		0:stage.sky.strike()
+		1:stage.interact("ledger")
+		2:
+			if not stage.encounter.active:stage.begin_greeting()
+		3:stage.umbrella.use("umbrella/take")
+		4:
+			stage.umbrella.use("umbrella/dusk")
+			set_control("hour",18.05)
+		5:stage.umbrella.knock(0)
+		6:stage.say("药铺里，有一格抽屉合不上。")
+		7:stage.show_woman()
+		8:
+			stage.loom.play()
+			stage.after_reveal(22,3.25,"这半枚朱印……是我进门时踩过的药方。")
+	status.text="已触发   ·   "+BEATS[beat_index]

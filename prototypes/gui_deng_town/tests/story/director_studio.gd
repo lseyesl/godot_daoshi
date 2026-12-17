@@ -1,0 +1,40 @@
+extends SceneTree
+var failures=0
+func check(ok,why):
+	if not ok:
+		push_error(why)
+		failures+=1
+func _initialize():run.call_deferred()
+func run():
+	var s=load("res://scenes/systems/director.tscn").instantiate()
+	root.add_child(s)
+	for j in 5:await physics_frame
+	var t=s.stage
+	check(t.save_game("user://forbidden-director-check.dat")==ERR_UNAUTHORIZED and not t.load_game("user://forbidden-director-check.dat"),"save isolation")
+	for mode in 4:
+		s.camera_mode(mode)
+		await physics_frame
+		check(s.lens.current and s.lens.global_transform.is_finite(),"camera")
+	s.set_control("hour",21.)
+	s.set_control("rain",.61)
+	s.set_control("fog",.032)
+	s.set_control("light",.8)
+	s.set_control("sound",-9.)
+	s.direct("掌柜",Vector3(1.,0.,24.),15.,true,"idle")
+	for j in 4:await physics_frame
+	check(t.innkeeper.figure.visible and t.innkeeper.global_position.distance_to(Vector3(1.,0.,24.))<.01,"ghost")
+	check(absf(t.sky.effective_rain-.61)<.01 and absf(t.clock.hour-21.)<.01,"environment")
+	s.release_actor("掌柜")
+	for idx in [2,5,7,0]:
+		s.select_beat(idx)
+		for j in 3:await physics_frame
+		s.cue_beat()
+		if idx==2:check(s.stage.encounter.active,"inn")
+		if idx==5:check(s.stage.umbrella.held(),"umbrella")
+		if idx==7:check(is_instance_valid(s.stage.echo),"red")
+		if idx==0:check(s.stage.cycle==0 and s.stage.found.is_empty(),"reset")
+	s.queue_free()
+	await process_frame
+	OS.delay_msec(400)
+	print("Director failures ",failures)
+	quit(int(failures>0))

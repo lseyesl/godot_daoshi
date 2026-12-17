@@ -54,6 +54,7 @@ func button(parent,title,callback):
 	return b
 
 func reset_stage():
+	playing=false
 	if stage:
 		remove_child(stage)
 		stage.free()
@@ -81,6 +82,7 @@ func build_tools():
 	camera_tools()
 	climate_tools()
 	cast_tools()
+	timeline_tools()
 func prepare_stage():pass
 func stage_ready():
 	bind_camera()
@@ -128,7 +130,7 @@ func camera_tools():
 	for label in ["自由运镜","第一人称","第三人称","固定机位"]:mode_picker.add_item(label)
 	box.add_child(mode_picker)
 	mode_picker.item_selected.connect(camera_mode)
-	number(box,"视角 FOV",20,110,1,fov,func(x):fov=x)
+	zoom=number(box,"视角 FOV",20,110,1,fov,func(x):fov=x)
 	button(box,"切换游戏界面   H",func():show_hud(not hud))
 	var help=Label.new()
 	help.text="F9 收起面板    1–4 切换机位\n自由镜头   右键拖动   WASD   Q/E 升降"
@@ -184,6 +186,10 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 
 func _process(dt):
+	if playing:
+		seek(minf(cursor+dt,duration()))
+		if cursor>=duration():playing=false
+		return
 	if not stage:return
 	if mode==0 and not get_viewport().gui_get_focus_owner() is LineEdit:
 		var axis=Vector3(float(Input.is_key_pressed(KEY_D))-float(Input.is_key_pressed(KEY_A)),float(Input.is_key_pressed(KEY_E))-float(Input.is_key_pressed(KEY_Q)),float(Input.is_key_pressed(KEY_S))-float(Input.is_key_pressed(KEY_W)))
@@ -290,3 +296,80 @@ func release_actor(id):
 
 func _physics_process(_dt):
 	for id in directions:apply_mark(id)
+
+var keys:Array=[]
+var cursor:=0.
+var playing:=false
+var time_field
+var ruler=HSlider.new()
+var path_enabled=CheckBox.new()
+var edit
+var zoom
+
+func timeline_tools():
+	edit=tab("剪辑")
+	time_field=number(edit,"秒",0.,3600.,.01,0.,scrub)
+	ruler.step=.01
+	ruler.max_value=1.
+	ruler.value_changed.connect(scrub)
+	edit.add_child(ruler)
+	path_enabled.text="按关键帧运镜"
+	path_enabled.button_pressed=true
+	edit.add_child(path_enabled)
+	var row=line(edit)
+	button(row,"插入/更新",func():add_key(cursor,lens.global_transform,fov))
+	button(row,"删除",func():
+		for i in keys.size():
+			if absf(keys[i].t-cursor)<.005:
+				keys.remove_at(i)
+				break
+		refresh_keys())
+	button(row,"清空镜头",func():keys.clear();refresh_keys())
+	row=line(edit)
+	button(row,"回到起点",func():scrub(0.))
+	button(row,"播放 / 暂停",toggle_play)
+
+func add_key(t,pose,angle):
+	keys=keys.filter(func(k):return absf(k.t-t)>=.005)
+	keys.append({"t":t,"pose":pose.orthonormalized(),"angle":angle})
+	keys.sort_custom(func(a,b):return a.t<b.t)
+	refresh_keys()
+
+func refresh_keys():
+	ruler.max_value=maxf(1.,duration())
+	status.text="镜头 %d 帧   ·   %.2f 秒"%[keys.size(),duration()]
+
+func duration():
+	return keys.back().t if keys else 0.
+
+func interval(track,t):
+	var lo=0
+	var hi=track.size()-1
+	while hi-lo>1:
+		var mid=(hi+lo)>>1
+		if track[mid].t<=t:lo=mid
+		else:hi=mid
+	var a=track[lo]
+	var b=track[hi]
+	return [a,b,clampf((t-a.t)/maxf(.000001,b.t-a.t),0.,1.)]
+
+func scrub(t):
+	playing=false
+	seek(t)
+
+func seek(t):
+	cursor=t
+	time_field.set_value_no_signal(t)
+	ruler.set_value_no_signal(t)
+	if path_enabled.button_pressed and keys:
+		if mode!=3:camera_mode(3)
+		var pair=interval(keys,t)
+		var u=smoothstep(0.,1.,pair[2])
+		lens.global_transform=pair[0].pose.interpolate_with(pair[1].pose,u)
+		fov=lerpf(pair[0].angle,pair[1].angle,u)
+		zoom.set_value_no_signal(fov)
+	update_lens()
+
+func toggle_play():
+	if cursor>=duration():seek(0.)
+	playing=not playing and duration()>0.

@@ -82,3 +82,11 @@ godot --resolution 800x500 --fixed-fps 12 --write-movie /tmp/court.avi --script 
 更多细节见[局部雾](local_fog.md)、[材质库](material_library.md)和[天空](sky_v2.md)。现有脚本的原 UID 跟随分类实现，顶层同名脚本只负责兼容旧路径。新增工具直接归类，在本页注明参数、分辨率及写入范围。工具间继承或预加载直接指向分类实现。
 
 《借伞》复拍用 `godot --resolution 960x600 --fixed-fps 60 --script tools/art_validation/story/umbrella.gd -- /tmp/umbrella-preview`，需要图形环境。查看檐下双伞、停步湿印、听门提示、侧门双响、题字与送别。布景特写隐藏角色，脚步镜头保留角色。
+
+## 灯影巷昼夜
+
+运行独立的 [灯影巷场景](../../examples/architecture/lantern_lane.tscn)。设置 LANE_OUT 后冻结行走，在同一场景依次渲染 5 个固定机位的昼夜 PNG。views.json 各项依次为相机全局变换、垂直视角、全帧绘制调用次数。最后一项会随平台和阴影设置变化。
+
+```bash
+LANE_OUT=/tmp/lantern-lane godot --resolution 1440x900 --fixed-fps 60 --audio-driver Dummy examples/architecture/lantern_lane.tscn
+```

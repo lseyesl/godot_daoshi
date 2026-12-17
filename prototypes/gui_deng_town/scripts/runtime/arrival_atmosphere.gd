@@ -4,6 +4,8 @@ var birds
 var leaves
 var bird_day:float
 var leaf_day:float
+var blind:=Node3D.new()
+var lining:=StandardMaterial3D.new()
 
 func bind(town):
 	var mixer=town.soundscape.mixer
@@ -11,6 +13,7 @@ func bind(town):
 	leaves=mixer.get_node("Leaves")
 	bird_day=birds.day_db
 	leaf_day=leaves.day_db
+	dress_stall(town.walk)
 
 func pace(town)->float:
 	# A short, finite twilight on the approach. Browsing cannot stall night.
@@ -26,3 +29,47 @@ func advance(town):
 	var hush=road*smoothstep(1.,23.,pos.z)*(1.-smoothstep(37.,86.,pos.z))
 	birds.day_db=bird_day-16.*hush
 	leaves.day_db=leaf_day-6.*hush
+	var wind:float=town.ambience_driver.elapsed
+	var gust=pow(maxf(0.,sin(wind*1.36+.7)),4.)
+	blind.rotation.x=-.05-.025*sin(wind*2.)-.12*gust
+
+func part(parent:Node3D,at:Vector3,size:Vector3,tint:String)->MeshInstance3D:
+	var piece=MeshInstance3D.new()
+	var box=BoxMesh.new()
+	box.size=size
+	var mat=StandardMaterial3D.new()
+	mat.albedo_color=Color(tint)
+	box.material=mat
+	piece.mesh=box
+	parent.add_child(piece)
+	piece.position=at
+	return piece
+
+func dress_stall(walk):
+	# Follow the market crossbeam. The whole drop stays over the counter.
+	blind.name="SplitBlind"
+	walk.add_child(blind)
+	blind.position=Vector3(.5,3.29,12.22)
+	for i in 6:
+		var x=(i-2.5)*.51
+		var h=[1.17,1.08,.64,.72,1.12,1.28][i]
+		var panel=part(blind,Vector3(x,-h*.5,0),Vector3(.5,h,.038),"354341" if i%2 else "424f4a")
+		panel.rotation.y=.08 if i%2 else -.08
+		for y in [.06,.105]:
+			part(panel,Vector3(0,y-h*.5,.021),Vector3(.5,.019,.009),"ab926f")
+		part(panel,Vector3(0,-h*.5,0),Vector3(.51,.032,.05),"654834")
+	# A recessed slit between the bamboo uprights.
+	lining.albedo_color=Color("a68352")
+	lining.emission_enabled=true
+	lining.emission_energy_multiplier=.36
+	lining.emission=Color("ed9955")
+	var paper=part(walk,Vector3(.5,2.28,11.03),Vector3(2.69,1.,.05),"806849")
+	paper.material_override=lining
+	for i in 15:
+		part(walk,Vector3(.5+(i-7)*.18,2.28,11.08),Vector3(.087,1.,.05),"412a1c")
+
+func listen(town,audio):
+	if town.clock.is_night() or audio.listener.z<14.:return
+	if audio.offer(town,"market_blind","bamboo",blind.global_position,8.5,"",0.,-12.):
+		# Brief accent leaves space for the tree and ledger on a running approach.
+		audio.wait=1.8

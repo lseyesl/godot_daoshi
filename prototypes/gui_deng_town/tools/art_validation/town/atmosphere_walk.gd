@@ -34,6 +34,8 @@ func run():
 	var road=PLAN.ROADS[0][2]
 	await walk(road.slice(0,2))
 	await see("04-turn",.84)
+	print("Gate sounds ",town.discovery.heard)
+	if not town.discovery.heard.has("market_blind"):fail("missed blind")
 	await walk(road.slice(2,4))
 	await see("05-lane",-.9)
 	await walk([road[4],[2,-4.3]])

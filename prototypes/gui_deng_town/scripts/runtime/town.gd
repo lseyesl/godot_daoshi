@@ -597,6 +597,7 @@ func discovery_offers(audio):
 		audio.offer(self,"letter_open","pages",$Valley.point(101.,2.24,1.35),9.,opening_whisper())
 		if audio.heard.has("letter_open"):
 			audio.offer(self,"letter_echo","pages",$Valley.point(43.,2.24,1.35),8.,"信明明收起来了。前面是谁在拆信？")
+		if arrival_air:arrival_air.listen(self,audio)
 		return
 	if found.is_empty() and cycle==0:
 		audio.offer(self,"arrival","leaffall",walk.to_global(walk.TREE_BASE)+Vector3.UP,10.,"老槐树上的纸条，响得像有人在翻书。")

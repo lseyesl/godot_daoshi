@@ -17,6 +17,10 @@ func run():
 	var town=preload("res://scenes/main.tscn").instantiate()
 	root.add_child(town)
 	for i in 8:await physics_frame
+	var survival=preload("res://scripts/runtime/survival.gd").new()
+	survival.bind(town)
+	assert(survival.call_at(town)=="")
+	assert(not survival.advance(town,.2))
 	var refuge=preload("res://scripts/runtime/fire_refuge.gd").new()
 	refuge.bind(town)
 	var fires=preload("res://addons/player_survival/fires.gd").new()
@@ -36,6 +40,23 @@ func run():
 	assert(caught)
 	shade.clear()
 	assert(not shade.actor.visible)
+	town.set_physics_process(false)
+	town.player.global_position=Vector3(2,.05,24)
+	town.clock.hour=20.
+	assert(survival.call_at(town)=="gate")
+	survival.advance(town,.1)
+	Input.action_press("answer_echo")
+	for i in 36:survival.advance(town,.1)
+	assert(survival.fires.count==2)
+	Input.action_release("answer_echo")
+	survival.advance(town,.1)
+	town.exploration.focus="ledger"
+	Input.action_press("answer_echo")
+	survival.advance(town,3.)
+	town.exploration.focus=""
+	survival.advance(town,3.)
+	Input.action_release("answer_echo")
+	assert(survival.fires.count==2)
 	town.queue_free()
 	await process_frame
 	OS.delay_msec(320)

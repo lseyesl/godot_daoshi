@@ -4,6 +4,7 @@ var birds
 var leaves
 var bird_day:float
 var leaf_day:float
+var tea:=preload("res://scripts/inn_tea.gd").new()
 var blind:=Node3D.new()
 var lining:=StandardMaterial3D.new()
 
@@ -14,6 +15,7 @@ func bind(town):
 	bird_day=birds.day_db
 	leaf_day=leaves.day_db
 	dress_stall(town.walk)
+	serve(town.town.get_node("Props/table"))
 
 func pace(town)->float:
 	# A short, finite twilight on the approach. Browsing cannot stall night.
@@ -29,6 +31,7 @@ func advance(town):
 	var hush=road*smoothstep(1.,23.,pos.z)*(1.-smoothstep(37.,86.,pos.z))
 	birds.day_db=bird_day-16.*hush
 	leaves.day_db=leaf_day-6.*hush
+	tea.steam.visible=not town.clock.is_night() and not town.exploration.rite.released()
 	var wind:float=town.ambience_driver.elapsed
 	var gust=pow(maxf(0.,sin(wind*1.36+.7)),4.)
 	blind.rotation.x=-.05-.025*sin(wind*2.)-.12*gust
@@ -73,3 +76,21 @@ func listen(town,audio):
 	if audio.offer(town,"market_blind","bamboo",blind.global_position,8.5,"",0.,-12.):
 		# Brief accent leaves space for the tree and ledger on a running approach.
 		audio.wait=1.8
+
+func serve(table:Node3D):
+	# Keep everything in table space so an edited prop carries its place setting.
+	var top:float=table.get_node("Visual").get_aabb().end.y
+	var tray=part(table,Vector3(.435,top+.014,0),Vector3(.62,.028,.36),"452518")
+	tray.name="SinglePlace"
+	tray.rotation.y=PI*.5
+	for side in [-1.,1.]:
+		part(tray,Vector3(side*.30,.032,0),Vector3(.018,.052,.36),"714225")
+		part(tray,Vector3(0,.032,side*.17),Vector3(.60,.052,.018),"714225")
+	tray.add_child(tea)
+	tea.position=Vector3(.038,.014,-.038)
+	var cloth=part(table,Vector3(-.415,top+.041,-.03),Vector3(.27,.08,.48),"737866")
+	for z in [-.19,-.165,.165,.19]:
+		part(cloth,Vector3(0,.041,z),Vector3(.27,.004,.012),"c4b188")
+	part(tray,Vector3(.16,.031,.113),Vector3(.046,.034,.076),"828e78")
+	for z in [.095,.133]:
+		part(tray,Vector3(.06,.056,z),Vector3(.39,.015,.015),"bb884a")

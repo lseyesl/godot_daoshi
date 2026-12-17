@@ -45,6 +45,8 @@ func run():
 	await walk([[-2.8,-8.45]])
 	await see("08-desk",PI*.5,-.32)
 	if town.clock.is_night() or town.soundscape.mixer.shelter<.95:fail("lost twilight or shelter")
+	await see("08-place",2.7,-.39)
+	if not town.arrival_air.tea.steam.visible:fail("cold tea on arrival")
 	await action("ledger")
 	await see("09-room",2.7,-.19)
 	await see("10-seat",.36,-.2)
@@ -53,6 +55,8 @@ func run():
 		await physics_frame
 	if not town.clock.is_night():fail("night")
 	await see("11-seat",.36,-.2)
+	await see("11-place",2.7,-.39)
+	if town.arrival_air.tea.steam.visible:fail("steam after dark")
 	await see("12-exit",-PI*.5)
 	await walk([[.65,-8.5],[2,-8.5],[2,-4.3]])
 	await see("13-back",.43)

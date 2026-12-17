@@ -90,3 +90,10 @@ godot --resolution 800x500 --fixed-fps 12 --write-movie /tmp/court.avi --script 
 ```bash
 LANE_OUT=/tmp/lantern-lane godot --resolution 1440x900 --fixed-fps 60 --audio-driver Dummy examples/architecture/lantern_lane.tscn
 ```
+
+灯影巷 V3 的 N 键在阴天和深夜之间切换，F 冻结摆动与雾气，R 恢复固定相位。另可按 18 帧每秒采样古槐转角，保存 72 帧实际渲染，输出到单独目录。帧率指采样间隔。
+
+```bash
+LANE_FILM=1 LANE_OUT=/tmp/lamp-frames godot --resolution 864x540 --fixed-fps 60 --audio-driver Dummy examples/architecture/lantern_lane.tscn
+ffmpeg -framerate 18 -i /tmp/lamp-frames/%03d.png -frames:v 72 -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart /tmp/lanterns.mp4
+```

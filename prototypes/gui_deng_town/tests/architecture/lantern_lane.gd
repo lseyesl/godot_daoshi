@@ -47,24 +47,36 @@ func verify_effects():
 	assert(scene.stair_stone.get_shader_parameter("stair_edge"))
 	scene.lighting(true)
 	scene.animate_at(scene.REST_PHASE)
+	assert(scene.sun.light_energy<.2 and scene.sky_material.get_shader_parameter("night"))
 	var start=scene.positions.duplicate()
+	var first=scene.flames[0].position
+	var tilt=scene.pendulums[0].rotation
 	var drift=scene.banks[0].drift
 	var strength=scene.banks[0].surface.get_shader_parameter("strength")
 	assert(start[0].w!=start[1].w)
 	scene.frozen=true
 	scene._process(.4)
 	assert(scene.positions==start and scene.banks[0].drift==drift)
+	assert(scene.pendulums[0].rotation==tilt and scene.flames[0].position==first)
 	scene.frozen=false
 	scene._process(.4)
 	assert(scene.positions!=start and scene.banks[0].drift!=drift)
+	assert(scene.pendulums[0].rotation!=tilt and first!=scene.flames[0].position)
 	for j in scene.flames.size():
+		var center=scene.pendulums[j].transform*(Vector3.DOWN*scene.HANG)
+		assert(scene.blooms[j].position.is_equal_approx(center))
+		var point=scene.positions[j]
+		assert(Vector3(point.x,point.y,point.z).is_equal_approx(center))
 		var power=scene.positions[j].w
-		assert(is_equal_approx(scene.flames[j].light_energy,2.14*power))
-		assert(is_equal_approx(scene.shades[j].emission_energy_multiplier,1.06*power))
+		assert(is_equal_approx(scene.flames[j].light_energy,scene.LAMP_ENERGY*power))
+		assert(is_equal_approx(scene.shades[j].emission_energy_multiplier,scene.SHADE_ENERGY*power))
 		assert(is_equal_approx(scene.halos[j].get_shader_parameter("power"),power))
 	scene.animate_at(scene.REST_PHASE)
 	assert(scene.positions==start and scene.banks[0].drift==drift)
+	assert(scene.pendulums[0].rotation==tilt and scene.flames[0].position==first)
 	scene.lighting(false)
+	assert(scene.sun.shadow_opacity<.35 and scene.sun.light_energy<.4)
+	assert(not scene.sky_material.get_shader_parameter("night"))
 	assert(not scene.paint.slab.get_shader_parameter("night"))
 	assert(scene.banks[0].surface.get_shader_parameter("strength")<strength)
 	for shade in scene.shades: assert(not shade.emission_enabled)

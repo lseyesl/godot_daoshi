@@ -8,7 +8,7 @@
 
 | 场景 | 操作 | 观察重点 | 主要插件 |
 |---|---|---|---|
-| [灯影巷 · 昼夜漫游](architecture/lantern_lane.tscn) | 1～5 定位，N 昼夜，F 冻结流雾与灯火，R 重置相位，单击捕获鼠标，WASD 行走，Esc 释放 | 从客栈绕影壁上石阶到祠堂，回望入口 | procedural_buildings、procedural_roofs、procedural_paths、procedural_trees、art_style、local_fog |
+| [灯影巷 · 昼夜漫游](architecture/lantern_lane.tscn) | 1～5 定位，N 阴天与深夜，F 冻结流雾与灯笼摆动，R 重置相位，单击捕获鼠标，WASD 行走，Esc 释放 | 从客栈绕影壁上石阶到祠堂，回望入口 | procedural_buildings、procedural_roofs、procedural_paths、procedural_trees、art_style、local_fog |
 | [中模手绘院落](architecture/mid_court.tscn) | F6 后按 1 原版、2 中模、3 中模手绘，Tab 切换全景、檐口、铺地 | 相同光照下比较筒瓦、叠托、石板与落叶 | procedural_buildings、procedural_roofs、procedural_paths、procedural_rocks、procedural_scatter、procedural_trees、art_style |
 | [木构立面对照](architecture/timber_study.tscn) | 1～5 房型、6～7 窗门、V 切换 2.4 与 2.5、空格切换基础立面、W 破败 | 同光照对比斗拱、门扇、格窗和残损 | procedural_buildings、procedural_roofs、art_style |
 | [组合庭院](architecture/procedural_courtyard.tscn) | 编辑器选 House、Roof、Lane 或 Scatter 修改参数，F6 预览 | 重建后屋顶和屋身对齐，道路碰撞与散布避让 | procedural_buildings、procedural_roofs、procedural_paths、procedural_scatter |

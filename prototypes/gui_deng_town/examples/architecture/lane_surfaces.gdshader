@@ -39,7 +39,7 @@ void fragment() {
 		SPECULAR = .38+.21*water;
 		vec3 eye = normalize(CAMERA_POSITION_WORLD-world);
 		float grazing = pow(1.-clamp(eye.y,0.,1.),2.);
-		vec3 sky = night ? vec3(.063,.108,.176) : vec3(.43,.55,.6);
+		vec3 sky = night ? vec3(.029,.052,.083) : vec3(.26,.31,.32);
 		EMISSION = sky*water*(.115+.49*grazing);
 		// A broken reflection of each finite lantern, projected across the wet flags.
 		if (night && n.y>.85) {
@@ -55,7 +55,7 @@ void fragment() {
 				float across = dot(h,vec2(-along.y,along.x));
 				glint += lamps[i].w*exp(-32.*streak*streak-310.*across*across)*(1.-smoothstep(3.,7.,dist));
 			}
-			EMISSION += vec3(1.,.31,.058)*glint*(.12+.66*water)*bed;
+			EMISSION += vec3(1.,.31,.058)*glint*(.092+.53*water)*bed;
 		}
 	} else {
 		// Ground-relative capillary staining and ragged islands of moss on the plinth.

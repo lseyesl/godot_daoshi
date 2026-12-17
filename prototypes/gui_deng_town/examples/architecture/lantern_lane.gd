@@ -35,12 +35,18 @@ var tree_maker=TreeMaker.new()
 const Mist=preload("res://addons/local_fog/bank.gd")
 const Surface=preload("lane_surfaces.gdshader")
 const REST_PHASE=4.2
+const LAMP_ENERGY=1.62
+const SHADE_ENERGY=.89
+const HANG=.52
+var pendulums: Array[Node3D]=[]
+var sky_material:=ShaderMaterial.new()
 var phase:=REST_PHASE
 var frozen:=false
 var banks: Array[Node3D]=[]
 var flames: Array[OmniLight3D]=[]
 var shades: Array[StandardMaterial3D]=[]
 var halos: Array[ShaderMaterial]=[]
+var blooms: Array[MeshInstance3D]=[]
 var positions:=PackedVector4Array()
 var plinths: Array[ShaderMaterial]=[]
 var plaster: Array[ShaderMaterial]=[]
@@ -54,6 +60,7 @@ func surfaces():
 	var field:=noise.get_seamless_image(512,512)
 	field.generate_mipmaps()
 	var mask:=ImageTexture.create_from_image(field)
+	sky_material.set_shader_parameter("clouds",mask)
 	for i in 3:
 		var mat:=ShaderMaterial.new()
 		mat.shader=Surface
@@ -81,8 +88,9 @@ func mist(pos:Vector3,extent:Vector3,density:float,tilt:=0.):
 	bank.clear_radius=1.24
 	bank.scale_m=2.8
 	bank.wind=Vector2(.18,-.054)
-	bank.day_amount=.31
-	bank.night_color=Color("70899b")
+	bank.day_amount=.52
+	bank.day_color=Color("949d9b")
+	bank.night_color=Color("475e70")
 	bank.noise_seed=137+banks.size()*31
 	bank.phase=REST_PHASE
 	bank.frozen=true # All motion is driven by the same clock as the lanterns.
@@ -93,16 +101,26 @@ func animate_at(seconds:float):
 	phase=seconds
 	for bank in banks:
 		bank.phase=seconds
-	if not night: return
 	for i in flames.size():
-		var t:=seconds*float(1.+i*.037)+i*4.61
-		var flutter:=.99+.086*sin(3.23*t)+.05*sin(8.11*t+.13)+.026*sin(17.4*t)
-		var gust:=pow(maxf(0.,sin(t*1.06)),12.)
-		var power:=flutter-.30*gust
-		flames[i].light_energy=2.14*power
-		shades[i].emission_energy_multiplier=1.06*power
+		# A passing gust reaches the housings at slightly different times.
+		var pivot:=pendulums[i]
+		var wind:=seconds+.095*pivot.position.z
+		var gust:=pow(maxf(0.,sin(wind*1.36+.7)),4.)
+		var t:=seconds*(1.+i*.037)+i*4.61
+		var roll:=(.103+.135*gust)*sin(t*3.82)+.039*sin(1.54*wind)
+		pivot.rotation=Vector3(.074*sin(2.91*t+.8),0.,roll)
+		if not night: continue
+		var center:=pivot.transform*(Vector3.DOWN*HANG)
+		var flutter:=.98+.111*sin(4.23*t)+.067*sin(8.11*t+.13)+.031*sin(16.4*t)
+		var power:=flutter-.34*gust
+		var flame:=center+Vector3(.045*sin(7.3*t),-.33+.039*sin(6.*t),.025*cos(5.*t))
+		flames[i].position=flame
+		flames[i].light_energy=LAMP_ENERGY*power
+		flames[i].light_color=Color("ff7736").lerp(Color("ffb961"),clampf(power-.38,0.,1.))
+		shades[i].emission_energy_multiplier=SHADE_ENERGY*power
 		halos[i].set_shader_parameter("power",power)
-		positions[i].w=power
+		blooms[i].position=center
+		positions[i]=Vector4(center.x,center.y,center.z,power)
 	paint.slab.set_shader_parameter("lamps",positions)
 
 func _process(delta:float):
@@ -199,7 +217,19 @@ func wall(a:Vector3,b:Vector3,h:float):
 		box(end+Vector3.UP*h*.5,Vector3(.48,h+.12,.48),base,true)
 		box(end+Vector3.UP*(h+.17),Vector3(.63,.23,.63),paint.tile)
 
+func hanging_part(pivot:Node3D,y:float,size:Vector3,mat:Material):
+	var part:=MeshInstance3D.new()
+	part.mesh=BoxMesh.new()
+	part.mesh.size=size
+	part.mesh.material=mat
+	part.position.y=y-HANG
+	pivot.add_child(part)
+
 func lamp(p:Vector3,pole:=false):
+	var pivot:=Node3D.new()
+	pivot.position=p+Vector3.UP*HANG
+	add_child(pivot)
+	pendulums.append(pivot)
 	var shade:StandardMaterial3D=red.duplicate()
 	shades.append(shade)
 	positions.append(Vector4(p.x,p.y,p.z,1.))
@@ -207,7 +237,7 @@ func lamp(p:Vector3,pole:=false):
 		box(p+Vector3(0,-.92,-.48),Vector3(.109,3.,.109),paint.post,true)
 		box(p+Vector3(0,.52,-.32),Vector3(.13,.12,.94),paint.beam)
 		box(p+Vector3(0,-2.24,-.48),Vector3(.32,.35,.32),stone)
-	box(p+Vector3.UP*.36,Vector3(.028,.32,.028),paint.beam)
+	hanging_part(pivot,.415,Vector3(.028,.21,.028),paint.beam)
 	for j in range(-3,4):
 		var r:=.27-.011*j*j
 		var ring:=CylinderMesh.new()
@@ -226,20 +256,20 @@ func lamp(p:Vector3,pole:=false):
 			rib.material=paint.beam
 			var rim:=MeshInstance3D.new()
 			rim.mesh=rib
-			rim.position=p+Vector3.UP*j*.085
-			add_child(rim)
+			rim.position.y=j*.085-HANG
+			pivot.add_child(rim)
 		part.mesh=ring
-		part.position=p+Vector3.UP*j*.085
+		part.position.y=j*.085-HANG
 		part.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(part)
+		pivot.add_child(part)
 	for s in [-1,1]:
-		box(p+Vector3.UP*.304*s,Vector3(.3,.064,.3),paint.beam)
-	box(p-Vector3.UP*.47,Vector3(.057,.29,.057),red)
+		hanging_part(pivot,.304*s,Vector3(.3,.064,.3),paint.beam)
+	hanging_part(pivot,-.47,Vector3(.057,.29,.057),red)
 	var glow:=OmniLight3D.new()
 	glow.position=p+Vector3.DOWN*.34
 	glow.light_color=Color("ffac58")
 	glow.light_energy=1.85
-	glow.omni_range=5.6
+	glow.omni_range=4.95
 	lights.add_child(glow)
 	flames.append(glow)
 	var bloom:=MeshInstance3D.new()
@@ -250,6 +280,7 @@ func lamp(p:Vector3,pole:=false):
 	bloom.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bloom.position=p
 	lights.add_child(bloom)
+	blooms.append(bloom)
 
 func tree_at(pos:Vector3,kind:int,factor:float):
 	var tree:=MeshInstance3D.new()
@@ -390,18 +421,16 @@ func build():
 func lighting(dark:bool):
 	night=dark
 	lights.visible=dark
-	var sky:ProceduralSkyMaterial=env.sky.sky_material
-	sky.sky_top_color=Color("091123" if dark else "55869b")
-	sky.sky_horizon_color=Color("475c74" if dark else "e4d9bb")
-	sky.sky_curve=.37
-	sky.sun_angle_max=0.
-	env.ambient_light_color=Color("7897c2" if dark else "bed2db")
-	env.ambient_light_energy=.35 if dark else .67
-	env.fog_density=.026 if dark else .011
-	env.fog_light_color=Color("253953" if dark else "96aba7")
-	sun.rotation_degrees=Vector3(-53,31,0) if dark else Vector3(-47,-29,0)
-	sun.light_color=Color("aacafa" if dark else "ffdeb2")
-	sun.light_energy=.33 if dark else 1.03
+	sky_material.set_shader_parameter("night",dark)
+	env.ambient_light_color=Color("667991" if dark else "abb5b7")
+	env.ambient_light_energy=.19 if dark else .57
+	env.fog_density=.028 if dark else .023
+	env.fog_light_color=Color("111c28" if dark else "818a88")
+	sun.rotation_degrees=Vector3(-53,31,0) if dark else Vector3(-64,-29,0)
+	sun.light_color=Color("829ec1" if dark else "cdd6da")
+	sun.light_energy=.14 if dark else .24
+	sun.shadow_opacity=.69 if dark else .22
+	sun.light_specular=.46 if dark else .19
 	for shade in shades: shade.emission_enabled=dark
 	for bank in banks: bank.apply_weather(0. if dark else 1.,0.)
 	paint.slab.set_shader_parameter("night",dark)
@@ -434,13 +463,14 @@ void fragment(){
 	red.emission_energy_multiplier=.9
 	paper.albedo_color=Color("aa8656")
 	paper.emission=Color("e59348")
-	paper.emission_energy_multiplier=.56
+	paper.emission_energy_multiplier=.32
 	env.background_mode=Environment.BG_SKY
 	env.sky=Sky.new()
-	env.sky.sky_material=ProceduralSkyMaterial.new()
+	sky_material.shader=preload("lane_sky.gdshader")
+	env.sky.sky_material=sky_material
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	env.fog_enabled=true
-	env.fog_sky_affect=.36
+	env.fog_sky_affect=.28
 	sun.shadow_enabled=true
 	sun.directional_shadow_max_distance=42.
 	add_child(sun)
@@ -470,6 +500,18 @@ void fragment(){
 	recording=true
 	DirAccess.make_dir_recursive_absolute(out)
 	for j in 5: await get_tree().process_frame
+	if OS.get_environment("LANE_FILM")=="1":
+		viewpoint(1)
+		lighting(true)
+		for j in 72:
+			animate_at(REST_PHASE+j/18.)
+			await RenderingServer.frame_post_draw
+			var still:=get_viewport().get_texture().get_image()
+			if still.save_png(out.path_join("%03d.png"%j))!=OK:
+				get_tree().quit(1)
+				return
+		get_tree().quit()
+		return
 	var records:={}
 	for i in VIEWS.size():
 		viewpoint(i)

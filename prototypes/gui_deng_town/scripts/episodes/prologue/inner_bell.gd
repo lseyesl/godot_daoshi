@@ -191,4 +191,5 @@ func return_to_gate(town):
 	p.orbit_pitch=-.14
 	p.model.rotation.y=PI
 	p.update_camera()
+	if town.survival:town.survival.restore(town)
 	town.refresh_journal()

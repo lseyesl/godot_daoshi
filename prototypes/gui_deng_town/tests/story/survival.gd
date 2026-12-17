@@ -17,12 +17,10 @@ func run():
 	var town=preload("res://scenes/main.tscn").instantiate()
 	root.add_child(town)
 	for i in 8:await physics_frame
-	var survival=preload("res://scripts/runtime/survival.gd").new()
-	survival.bind(town)
+	var survival=town.survival
 	assert(survival.call_at(town)=="")
 	assert(not survival.advance(town,.2))
-	var refuge=preload("res://scripts/runtime/fire_refuge.gd").new()
-	refuge.bind(town)
+	var refuge=survival.refuge
 	var fires=preload("res://addons/player_survival/fires.gd").new()
 	assert(fires.answer("tree",true,2.1))
 	assert(refuge.recover(fires,false,false,true,.1)!="" and not fires.charm)
@@ -57,6 +55,18 @@ func run():
 	survival.advance(town,3.)
 	Input.action_release("answer_echo")
 	assert(survival.fires.count==2)
+	var path="user://survival-test.bin"
+	assert(town.save_game(path)==OK)
+	survival.perish(town)
+	assert(town.cycle==1 and town.inner.memory=="" and survival.fires.count==3 and survival.ash.visible)
+	assert(town.load_game(path) and town.cycle==0 and survival.fires.count==2 and not survival.ash.visible)
+	var save=preload("res://addons/story_runtime/state.gd").new()
+	assert(save.load_game(path))
+	save.run.survival.fires=9
+	assert(save.save_game(path)==OK and not town.load_game(path) and survival.fires.count==2)
+	save.run.erase("survival")
+	assert(save.save_game(path)==OK and town.load_game(path) and survival.fires.count==3)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	town.queue_free()
 	await process_frame
 	OS.delay_msec(320)

@@ -7,11 +7,13 @@ static func write(town,path:String) -> Error:
 	if rite.active() or town.inner.age>=0. or town.inner.lowering>0.:return ERR_BUSY
 	var save:=State.new()
 	save.restore(town.state.snapshot())
+	if town.survival:save.run.survival=town.survival.fires.snapshot()
 	save.run.progress={"hour":town.clock.hour,"stage":int(rite.stage),"visited":rite.visited,
 		"hill":rite.hill,"armed":town.inner.armed,"rub":town.inner.imprint}
 	return save.save_game(path)
 
 static func valid(town,save:State) -> bool:
+	if not preload("res://scripts/runtime/survival.gd").valid(save):return false
 	for key in ["extra_step_day","extra_step_night"]:
 		if save.run.has(key) and (not save.run[key] is bool or not save.run[key]):return false
 	if not town.episodes.valid(save.run.get("episodes",{})):return false
@@ -70,5 +72,6 @@ static func read(town,path:String) -> bool:
 	town.clock.hour=data.hour
 	town.set_apparitions_night(false)
 	town.set_apparitions_night(town.clock.is_night())
+	if town.survival:town.survival.restore(town)
 	town.refresh_journal()
 	return true

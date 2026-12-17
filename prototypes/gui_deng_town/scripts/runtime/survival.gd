@@ -82,3 +82,49 @@ func advance(town,dt:float)->bool:
 			hint="三火已灭 · "+("快跑，离它远些！" if touching else "离开身后的影子，奔向客栈")
 		if active and fires.count<3 and fires.charm and fires.held==0.:hint+="  "+ward+" 燃符自救"
 	return fires.danger(active,touching,dt)
+
+var ash:Node3D
+static func valid(save)->bool:
+	if save.run.has("survival"):
+		var data=save.run.survival
+		if not Fires.valid(data) or (data.bond!="" and not Calls.has(data.bond)):return false
+	if save.memory.has("lost_at"):
+		var point=save.memory.lost_at
+		if not point is Vector3 or not point.is_finite() or point.length()>500.:return false
+	return true
+
+func restore(town):
+	fires.restore(town.state.run.get("survival",Fires.new().snapshot()))
+	town.state.run.erase("survival")
+	released=town.exploration.rite.released()
+	shadow.clear()
+	refuge.rest=0.
+	fx.clear()
+	hint=""
+	remaining=0.
+	if ash:ash.hide()
+	if town.state.memory.has("lost_at"):
+		if not ash:
+			ash=Node3D.new()
+			ash.name="BurntPaper"
+			town.add_child(ash)
+			for i in 5:
+				var scrap=MeshInstance3D.new()
+				var paper=BoxMesh.new()
+				paper.size=Vector3(.065,.006,.16)
+				var mat=StandardMaterial3D.new()
+				mat.albedo_color=Color("b58a4e") if i<2 else Color("322721")
+				paper.material=mat
+				scrap.mesh=paper
+				ash.add_child(scrap)
+				scrap.rotation.y=i*2.4
+				scrap.position=Vector3(.04*i,.018,0).rotated(Vector3.UP,i*2.4)
+		ash.global_position=town.state.memory.lost_at
+		ash.show()
+
+func perish(town):
+	# Reuse the normal reset, never commit a cord choice or overwrite the last passage.
+	town.state.memory.lost_at=town.player.global_position
+	town.inner.imprint=town.inner.memory
+	town.inner.return_to_gate(town)
+	tell("三火俱灭。再睁眼，又是山口。")

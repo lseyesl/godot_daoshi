@@ -24,6 +24,7 @@ var tree_lod
 var innkeeper
 var extra_step
 var arrival_air
+var survival
 var player: CharacterBody3D
 var item_nodes: Dictionary = {}
 const Region=preload("res://addons/story_runtime/region.gd")
@@ -170,6 +171,8 @@ func _ready() -> void:
 		extra_step.bind(self)
 		arrival_air=preload("res://scripts/runtime/arrival_atmosphere.gd").new()
 		arrival_air.bind(self)
+		survival=preload("res://scripts/runtime/survival.gd").new()
+		survival.bind(self)
 	dwellings.bind(self,quarter.homes)
 	episodes.bind(self)
 	wildlife.name="Wildlife"
@@ -311,6 +314,7 @@ func set_apparitions_night(night: bool) -> void:
 	exploration.phase(self,night)
 
 func on_phase_changed(night: bool) -> void:
+	if survival and not night:survival.fires.cleanse()
 	set_apparitions_night(night)
 	phase_notice = 4.5
 
@@ -423,7 +427,7 @@ func refresh_journal() -> void:
 	if not exploration.rite.released():
 		for key in quest.items:
 			if found.has(key):journal.text+="\n"+quest.items[key].note
-	if cycle>0:
+	if not inner.memory.is_empty():
 		journal.text+="\n信背 · "+cues.line("memory",inner.memory)
 
 func visible_from_player(at: Vector3) -> bool:
@@ -540,6 +544,9 @@ func _physics_process(delta: float) -> void:
 	wildlife.advance(delta)
 	if arrival_air:arrival_air.advance(self)
 	soundscape.mixer.advance(player.global_position + Vector3.UP * 1.4, float(not clock.is_night()), delta, float(dwellings.inside!=0))
+	if survival and survival.advance(self,delta):
+		survival.perish(self)
+		return
 	var choice:=candidate()
 	target=choice.selected
 	prompt.text=choice.hint

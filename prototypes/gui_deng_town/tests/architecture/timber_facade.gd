@@ -79,6 +79,30 @@ func run():
 	assert(not blocked(house.bay_width) and house._output.has_node("OwnWindow"))
 	assert(not house._output.has_node("RicePaper"))
 	house.window_module=null
+	house.household_details=true
+	house.weathering=.8
+	var raw:=StandardMaterial3D.new()
+	house.timber=raw
+	assert(house._aged(raw)!=raw and raw.albedo_color==Color.WHITE)
+	var shader:=Shader.new()
+	shader.code="shader_type spatial; uniform float wood_weathering = 0.;"
+	var custom:=ShaderMaterial.new()
+	custom.shader=shader
+	var worn=house._aged(custom)
+	assert(worn!=custom and is_equal_approx(worn.get_shader_parameter("wood_weathering"),.8))
+	for i in 5:
+		house.style=i
+		house.apply_preset()
+		await process_frame
+		assert(house._output.has_node(["Rod","Lantern","Tray","Altar","Votive"][i]))
+		var fixed=signature()
+		house.rebuild()
+		assert(fixed==signature())
+	house.bays=1
+	await process_frame
+	assert(not house._output.has_node("Altar"))
+	house.style=0
+	house.apply_preset()
 	house.batch_geometry=true
 	house.bay_width=6.
 	house.depth=2.
@@ -90,6 +114,7 @@ func run():
 	var copy=ResourceLoader.load(path,"",ResourceLoader.CACHE_MODE_IGNORE).instantiate()
 	root.add_child(copy)
 	await process_frame
+	assert(copy.household_details and is_equal_approx(copy.weathering,.8))
 	assert(copy.crafted_facade and copy.lattice==4 and copy.door_style==1 and copy._output)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	print("PASS timber facade presets, doorway, windows, repeatability, legacy, save/reload")

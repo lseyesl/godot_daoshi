@@ -1,4 +1,4 @@
-# ProceduralBuilding 2.4.0
+# ProceduralBuilding 2.5.0
 
 把目录放到 Godot 4.7.2 工程的 addons，在插件页启用 Procedural Building。添加 ProceduralBuilding，原点为首层地坪中心，正面朝 +Z。Style 控制建筑构件。选择类型后按 Apply dimensions 套用推荐尺寸，可继续手调。按钮会覆盖已有尺寸。
 
@@ -29,3 +29,9 @@ Mid Poly 默认关闭。开启后在每层正面按开间增加柱箍、叠托�
 - 固定 Seed Value 逐步调高 Decay 可在原缺损位置继续增加破纸、断棂、斜封板和露砖。Stone Base 同时用于墙脚露砖。缺瓦需要另装 Procedural Roof 并开启 Auto Fit。
 - 首层正中 Open Door 为静态内开双扇，关闭时补门和碰撞。Exterior Only 始终封闭。自定义 Window Module 优先于自动窗，保留普通关闭房屋的自定义中央窗。挑廊、门扇、斗拱为视觉构件，挑廊不可行走。破窗仍挡人。只在近景重点房屋启用，建议保留 Batch Geometry。
 - 完整示例工程 F6 运行 examples/architecture/timber_study.tscn。1～5 切换房型，6、7 查看窗、门，空格对照旧版，W 增加破败程度并循环。单独安装建筑插件无需示例依赖。
+
+## 2.5 生活痕迹与旧木
+
+- Household Details 默认关闭。至少三开间时，民居生成晾晒架、柴垛，客栈生成灯笼，商铺生成布幌、货盘，祠堂和殿堂有供案，殿堂另挂祈愿布。客栈匾额依附二层木构挑廊，需同时开启 Crafted Facade。饰物不增加碰撞、拾取或剧情状态。中央门洞保留，避免与人工布置重复。
+- Weathering 控制木材风化，默认 0。标准材质副本调整颜色和粗糙度，带 wood_weathering 浮点参数的 ShaderMaterial 副本由着色器处理，其余材质原样保留。使用 art_style 的 mid_palette 时有露木、漆面磨损和柱脚潮痕，坡地需按地坪调整 ground_y。
+- 运行 timber_study 后，V 切换 2.4 和 2.5，空格切换至旧基础立面。屋顶造型需另装 Procedural Roof 2.2，选择 Crown。外部种子控制布条长度、缺失和柴木排列，屋顶造型按需选择。

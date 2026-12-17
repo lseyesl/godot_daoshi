@@ -24,7 +24,7 @@ func _init(owner_node,frame:Material):
 	width=host.bay_width
 	wear=clampf(host.decay,0.,1.)
 	wood=frame
-	dark=host.trim if host.trim else finish("402923")
+	dark=host._aged(host.trim if host.trim else finish("402923"))
 	bronze=finish("a47d42",.42)
 	paper=host.window_paper if host.window_paper else finish("b59a70")
 	scar=finish("71533c")
@@ -193,3 +193,90 @@ func doorway(p:Vector3,opened:bool):
 	part("Head",p+Vector3(0,2.244,.138),Vector3(width-.177,.132,.207),dark)
 	for s in [-1,1]:
 		part("Pin",p+Vector3(s*width*.22,2.247,.276),Vector3(.118,.11,.103),scar)
+
+## Keep the central bay free. All coordinates are relative to the front wall.
+func household(w:float,z:float):
+	if host.bays<3: return
+	var side:=1 if chance(0,0,730)>.5 else -1
+	var h:float=host.storey
+	var edge:=w*.5-width*.5
+	var ink:=finish("24363a")
+	var red:=finish("8a3525")
+	var straw:=finish("996d39")
+	match host.style:
+		0:
+			# Split bamboo drying rack and a short stack of bundled firewood.
+			var base:=Vector3(side*edge,0,z+.33)
+			for s in [-1,1]:
+				part("Pole",base+Vector3(s*.83,.97,0),Vector3(.055,1.94,.06),dark)
+				part("FootRail",base+Vector3(s*.83,.055,0),Vector3(.13,.1,.44),wood)
+			part("Rod",base+Vector3(0,1.83,0),Vector3(1.98,.061,.075),straw)
+			for i in 3:
+				if chance(i,0,738)<wear*.38: continue
+				for k in 6:
+					var drop:=.49+.48*chance(i,0,733)+.09*chance(i,k,734)
+					part("DryingCloth",base+Vector3((i-1)*.48+(k-2.5)*.067,1.85-drop*.5,.061+.012*(k%2)),Vector3(.068,drop,.047),ink if i!=1 else paper)
+			# Ends face the street, offset each course by half a log.
+			for j in 5:
+				for k in 8-j:
+					var x:float=-side*edge+(k-(7-j)*.5)*.154
+					var length:=.38+.18*chance(j,k,736)
+					var pos:=Vector3(x,.097+j*.144,z+.13+length*.5)
+					part("SplitLog",pos,Vector3(.128,.134,length),dark,PI*.25)
+					part("EndGrain",pos+Vector3.BACK*length*.5,Vector3(.093,.101,.015),straw if (j+k)%3 else scar,PI*.25)
+		1,2:
+			var inn:bool=host.style==1
+			var y:=h-.72
+			var reach:=z+(1.35 if inn else 1.09)
+			for s in [-1,1]:
+				var p:=Vector3(s*(w*.5-.27),y,reach)
+				part("Hook",p+Vector3(0,.15,-.33),Vector3(.097,.1,.88),dark)
+				part("Cord",p,Vector3(.034,.33,.03),bronze)
+				if inn:
+					for j in 5:
+						var radius:float=.47-abs(j-2)*.064
+						part("Lantern",p+Vector3(0,-.21-j*.115,0),Vector3(radius,.116,radius),red)
+					for at in [-.156,-.75]:
+						part("Cap",p+Vector3(0,at,0),Vector3(.3,.075,.3),bronze)
+					part("Tassel",p+Vector3(0,-.93,0),Vector3(.065,.32,.065),red)
+				else:
+					part("Pennant",p+Vector3(0,-.57,0),Vector3(.48,1.04,.052),ink)
+					part("Diamond",p+Vector3(0,-.55,.032),Vector3(.257,.257,.017),straw,PI/4.)
+					part("Inlay",p+Vector3(0,-.55,.045),Vector3(.192,.192,.016),ink,PI/4.)
+					part("Seal",p+Vector3(0,-.55,.057),Vector3(.114,.114,.012),red,PI/4.)
+					for at in [-.12,-.97]:
+						part("Hem",p+Vector3(0,at,.029),Vector3(.47,.035,.015),straw)
+					for j in 5:
+						var drop:=.3*chance(s,j,735)
+						part("Fringe",p+Vector3((j-2)*.095,-1.084-drop*.5,0),Vector3(.088,drop+.02,.046),ink)
+			if inn and (host.floors<2 or not host.crafted_facade): return
+			if inn:
+				var p:=Vector3(0,h+.34,z+1.047)
+				part("Sign",p,Vector3(2.5,.68,.103),ink)
+				for s in [-1,1]:
+					part("Border",p+Vector3(0,.282*s,.059),Vector3(2.38,.04,.018),straw)
+					part("Border",p+Vector3(1.17*s,0,.059),Vector3(.04,.57,.018),straw)
+					part("Knot",p+Vector3(s*.94,0,.066),Vector3(.155,.155,.023),bronze,PI/4.)
+				for j in 3:
+					part("Seal",p+Vector3((j-1)*.44,0,.072),Vector3(.27,.27,.026),red,PI/4.)
+			else:
+				for j in 3:
+					var p:=Vector3(-width+(j-1)*.61,1.04,z+.41)
+					part("Tray",p,Vector3(.55,.19,.36),dark)
+					for k in 6:
+						part("Roll",p+Vector3((k-2.5)*.076,.17,0),Vector3(.069,.23+chance(j,k,742)*.29,.13),paper if j!=1 else straw,.05*(k-2))
+		3,4:
+			for s in [-1,1]:
+				var p:=Vector3(s*width,0,z+.51)
+				for k in [-1,1]:
+					part("Leg",p+Vector3(k*.61,.43,0),Vector3(.096,.86,.28),dark)
+					part("Candle",p+Vector3(k*.51,1.066,0),Vector3(.076,.31,.081),red)
+				part("Altar",p+Vector3(0,.85,0),Vector3(1.58,.127,.57),wood)
+				part("Bowl",p+Vector3(0,1.,0),Vector3(.45,.2,.32),ink)
+				part("Rim",p+Vector3(0,1.11,0),Vector3(.51,.06,.36),bronze)
+				for k in range(-2,3):
+					part("Incense",p+Vector3(.056*k,1.29,0),Vector3(.017,.39,.017),straw,-k*.09)
+				if host.style==4:
+					for k in 5:
+						var drop:=.84+chance(s,k,739)*.74
+						part("Votive",Vector3(s*(edge+(k-2)*.21),h-.26-drop*.5,z+.81),Vector3(.17,drop,.038),red if k%2 else straw)

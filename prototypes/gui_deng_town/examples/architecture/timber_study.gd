@@ -10,6 +10,7 @@ var roof = Roof.new()
 var cam := Camera3D.new()
 var sun := DirectionalLight3D.new()
 var active := true
+var lived := true
 var idx := 0
 var busy := true
 var records := {}
@@ -59,10 +60,11 @@ func _ready():
 		return
 	DirAccess.make_dir_recursive_absolute(folder)
 	var modern := OS.get_environment("TIMBER_BASE")!="1"
+	lived=modern and OS.get_environment("TIMBER_V24")!="1"
 	for i in TITLES.size():
 		await select(i,modern)
 		await capture(folder,TITLES[i])
-	if modern:
+	if modern and lived:
 		for i in 3:
 			await select(0,true,[0.,.52,1.][i])
 			await capture(folder,"wear%d"%i)
@@ -83,6 +85,10 @@ func select(i:int, enabled:bool, wear:float=-1.):
 	roof.overhang=.94 if house.style>=3 else .72
 	roof.rise=[1.6,2.,1.4,2.5,3.1][house.style]
 	if "crafted_facade" in house: house.crafted_facade=enabled
+	house.household_details=enabled and lived
+	house.weathering=(.53+.45*house.decay) if enabled and lived else 0.
+	roof.crown=house.style+1 if enabled and lived else 0
+	roof.gable_finish=house.plaster
 	var width:float=house.bay_width*house.bays
 	var front:float=house.depth*.5
 	var h:float=house.storey*house.floors
@@ -94,6 +100,16 @@ func select(i:int, enabled:bool, wear:float=-1.):
 		cam.look_at(Vector3(x,1.47,front))
 	for frame in 3: await get_tree().process_frame
 	busy=false
+
+func roof_triangles(node:Node) -> int:
+	var count:=0
+	if node is MultiMeshInstance3D:
+		count+=node.multimesh.instance_count*node.multimesh.mesh.get_faces().size()/3
+	elif node is MeshInstance3D and node.mesh:
+		count+=node.mesh.get_faces().size()/3
+	for child in node.get_children(true):
+		count+=roof_triangles(child)
+	return count
 
 func capture(folder:String,label:String):
 	busy=true
@@ -108,11 +124,14 @@ func capture(folder:String,label:String):
 			tris+=child.multimesh.instance_count*child.multimesh.mesh.get_faces().size()/3
 		elif child is MeshInstance3D and child.mesh:
 			tris+=child.mesh.get_faces().size()/3
-	records[label]={"view":[str(cam.transform),cam.fov,str(sun.transform),sun.light_energy,str(sun.light_color),cam.environment.ambient_light_energy,cam.environment.tonemap_exposure],"body":tris,"draws":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)}
+	records[label]={"view":[str(cam.transform),cam.fov,str(sun.transform),sun.light_energy,str(sun.light_color),cam.environment.ambient_light_energy,cam.environment.tonemap_exposure],"body":tris,"roof":roof_triangles(roof),"draws":RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)}
 	print(label," ",tris)
 
 func _input(event):
 	if busy or not event is InputEventKey or not event.pressed or event.echo: return
 	if event.keycode>=KEY_1 and event.keycode<=KEY_7: select(event.keycode-KEY_1,active)
+	elif event.keycode==KEY_V:
+		lived=not lived
+		select(idx,true,house.decay)
 	elif event.keycode==KEY_SPACE: select(idx,not active,house.decay)
 	elif event.keycode==KEY_W: select(idx,active,0. if house.decay>=.99 else minf(1.,house.decay+.25))

@@ -73,6 +73,95 @@ func fit_building(w: float,d: float,h: float,wear: float,seed_id: int) -> void:
 
 var _output: Node3D
 var _pending := false
+var _upper_tier := false
+
+## Roof-specific silhouettes. No dependency on a building script.
+enum Crown { NONE, STEPPED, SWALLOW, LOW_CAP, CEREMONIAL, DOUBLE_EAVE }
+@export var crown: Crown = Crown.NONE:
+	set(value):
+		crown = value
+		_schedule()
+@export var gable_finish: Material:
+	set(value):
+		gable_finish = value
+		_schedule()
+
+func _block(parts:Array, p:Vector3, size:Vector3):
+	parts.append(Transform3D(Basis.from_scale(size),p))
+
+func _double_eave() -> bool:
+	return crown==Crown.DOUBLE_EAVE and form!=Form.PYRAMID and span>=6. and depth>=4. and rise>=1.6
+
+func _crown(parts:Array):
+	if crown == Crown.NONE:
+		return
+	if crown == Crown.STEPPED and form <= Form.FLUSH:
+		var walls := []
+		var step := _run / 3.
+		for side in [-1,1]:
+			var x:float = side * minf(span*.5,_half-.1)
+			for i in range(-2,3):
+				var t := maxf(0.,(abs(i)-.5)/3.)
+				var h := _height(t) + .31 + upturn*pow(t+1./3.,4)
+				var length := step if i==0 else step*1.5 if abs(i)==2 else step
+				var z := i*step*(1.125 if abs(i)==2 else 1.)
+				_block(walls,Vector3(x,h*.5,z),Vector3(.21,h,length))
+				_block(parts,Vector3(x,h,z),Vector3(.38,.095,length+.09))
+				_block(parts,Vector3(x,h+.089,z),Vector3(.22,.092,length+.06))
+				if abs(i)==2:
+					var end := Vector3(x,h+.06,z+signi(i)*length*.5)
+					parts.append(_strip(end-Vector3(0,0,signi(i)*.17),end+Vector3(0,.17,signi(i)*.12),.23,.12))
+		_batch(walls,gable_finish,Color("a69878"))
+	if _ridge<.1:
+		for j in 3:
+			_block(parts,Vector3(0,rise+.68+j*.14,0),Vector3.ONE*(.46-j*.11))
+		return
+	var tall := crown in [Crown.CEREMONIAL,Crown.DOUBLE_EAVE]
+	var lift := .92 if tall else (.66 if crown==Crown.SWALLOW else .22)
+	var length := minf(_ridge*.78,2.1)
+	for side in [-1,1]:
+		var foot := Vector3(side*_ridge,rise+.15,0)
+		for i in 8:
+			var t := i/8.
+			var u := (i+1)/8.
+			var a := foot+Vector3(side*length*(t-.84),lift*t*t*t,0)
+			var b := foot+Vector3(side*length*(u-.84),lift*u*u*u,0)
+			parts.append(_strip(a,b,.235-.1*t,.155))
+			if tall:
+				_block(parts,Vector3(a.x,a.y-lift*t*t*t*.5,0),Vector3(length*.13,.12+lift*t*t*t,.115))
+		if tall:
+			parts.append(_strip(foot+Vector3(side*.21,.39,0),foot+Vector3(-side*.11,lift+.12,0),.23,.18))
+			for j in 3:
+				var t := 1.-.074*j
+				var p := _point(false,1,t,side)
+				for end in [-1,1]:
+					var pos := Vector3(p.x,p.y+.18,p.z*end)
+					_block(parts,pos,Vector3(.18,.29,.16))
+					_block(parts,pos+Vector3(0,.16,.06*end),Vector3(.14,.105,.23))
+	if _double_eave():
+		# The upper roof straddles a recessed timber drum. Never inherit this crown.
+		var upper = get_script().new()
+		upper._upper_tier=true
+		upper.span=span*.62
+		upper.depth=depth*.49
+		upper.overhang=minf(.82,overhang)
+		upper.form=Form.HIP_GABLE
+		upper.rise=rise*.55
+		upper.position.y=rise*.72
+		upper.tiles=tiles
+		upper.wood=wood
+		upper.mid_poly=mid_poly
+		upper.upturn=upturn
+		upper.damage=damage*.57
+		upper.seed_value=seed_value+73
+		upper.crown=Crown.CEREMONIAL
+		_output.add_child(upper)
+		var drum := []
+		_block(drum,Vector3(0,rise*.46,0),Vector3(upper.span,rise*.52,upper.depth))
+		for i in 11:
+			for side in [-1,1]:
+				_block(drum,Vector3((i*.1-.5)*upper.span,rise*.55,side*upper.depth*.5),Vector3(.156,rise*.35,.21))
+		_batch(drum,wood,Color("59362a"))
 
 func _ready() -> void:
 	_schedule()
@@ -191,6 +280,9 @@ func _generate() -> void:
 			var first := _start if end else 0.0
 			var rows := maxi(4,ceili((_run if not end else _half-_ridge)/0.32))
 			var cols := ceili(2*(_run if end else _half)/0.29)
+			if _upper_tier:
+				rows=maxi(4,ceili(rows*.54))
+				cols=maxi(4,ceili(cols*.76))
 			var cuts := PackedFloat32Array()
 			for row in rows+1:
 				cuts.append(lerpf(first,1.0,float(row)/rows))
@@ -217,6 +309,9 @@ func _generate() -> void:
 					if row == cuts.size()-2:
 						eaves.append(_strip(s,r,0.14,0.17))
 					if rng.randf() < damage:
+						continue
+					# Keep the continuous waterproof shell. Skip tiles hidden inside the drum.
+					if _double_eave() and maxf(absf(r.x),absf(s.x)) < span*.30 and absf(r.z)<depth*.235 and absf(s.z)<depth*.235:
 						continue
 					var from := (p+q)/2
 					var to := (r+s)/2
@@ -263,6 +358,7 @@ func _generate() -> void:
 				var size := Vector3(0.32+0.23*j,0.13,0.3+0.1*j)
 				brackets.append(Transform3D(Basis.from_scale(size),p+Vector3(0,0.12*j-0.2,side*(0.1*j+0.06))))
 			brackets.append(Transform3D(Basis.from_scale(Vector3(0.18,0.17,1.7*overhang)),p+Vector3.UP*0.1))
+	_crown(ridges)
 	_batch(ridges,tiles,Color("33363b"))
 	_batch(brackets,wood,Color("73412c"))
 	_batch(caps,tiles,Color("42484b"),_plate() if mid_poly else null)

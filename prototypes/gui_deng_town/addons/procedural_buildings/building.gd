@@ -126,6 +126,35 @@ enum DoorStyle { AUTO, PLANK, GLAZED, STUDDED }
 		_schedule()
 
 var _details := {}
+@export var household_details := false:
+	set(value):
+		household_details = value
+		_schedule()
+@export_range(0.,1.) var weathering := 0.:
+	set(value):
+		weathering = value
+		_schedule()
+
+func _aged(source:Material) -> Material:
+	if not source or weathering<=0.:
+		return source
+	if source is StandardMaterial3D:
+		var aged:StandardMaterial3D = source.duplicate()
+		aged.albedo_color=source.albedo_color.lerp(Color("77624c"),weathering*.61)
+		aged.roughness=lerpf(source.roughness,.97,weathering)
+		return aged
+	if source is ShaderMaterial and source.shader:
+		var supports_weathering:=false
+		for uniform in source.shader.get_shader_uniform_list():
+			if uniform.name=="wood_weathering":
+				supports_weathering=true
+				break
+		if not supports_weathering:
+			return source
+		var aged:ShaderMaterial = source.duplicate()
+		aged.set_shader_parameter("wood_weathering",weathering)
+		return aged
+	return source
 var _output: Node3D
 var _pending := false
 
@@ -208,7 +237,8 @@ func _generate() -> void:
 	if not wall:
 		wall = StandardMaterial3D.new()
 		wall.albedo_color = Color("b8a78d")
-	var facade = preload("facade.gd").new(self,frame) if crafted_facade else null
+	frame = _aged(frame)
+	var facade = preload("facade.gd").new(self,frame) if crafted_facade or household_details else null
 	var plinth := stone_base
 	if mid_poly and not plinth:
 		plinth = StandardMaterial3D.new()
@@ -217,7 +247,8 @@ func _generate() -> void:
 	var z := depth / 2.0
 	for level in floors:
 		var y := level * storey
-		if facade: facade.framing(w,y,z)
+		if household_details and level==0: facade.household(w,z)
+		if crafted_facade: facade.framing(w,y,z)
 		if not exterior_only:
 			_interior(level,w,y,frame,wall)
 		if style == Style.INN or style == Style.SHOP:
@@ -250,7 +281,7 @@ func _generate() -> void:
 				continue
 			x += bay_width/2
 			var entrance := level == 0 and i == floori(bays/2.0) and open_door and not exterior_only
-			var has_gate:bool = facade != null and level==0 and i==floori(bays/2.) and (entrance or exterior_only or not window_module)
+			var has_gate:bool = crafted_facade and level==0 and i==floori(bays/2.) and (entrance or exterior_only or not window_module)
 			var lintel := 2.25 if entrance or has_gate else 2.1
 			_box("Lintel", Vector3(x,y+(storey+lintel)/2,z), Vector3(bay_width,storey-lintel,0.14), wall, true)
 			if mid_poly:
@@ -275,7 +306,7 @@ func _generate() -> void:
 					_output.add_child(module)
 					continue
 				module.free()
-			if facade:
+			if crafted_facade:
 				facade.fenestration(Vector3(x,y+1.5,z),i,level)
 				if collision:
 					var pane:=StaticBody3D.new()
@@ -385,6 +416,8 @@ func scatter_outline(target: Node3D) -> PackedVector2Array:
 	var x := bays*bay_width/2+0.18
 	var z := depth/2
 	var front: float = z + [0.2,1.3,1.1,0.94,0.94][style]
+	if household_details and bays>=3:
+		front=z+[.74,1.62,1.22,.94,.94][style]
 	var door := minf(x-0.01,bay_width/2)
 	var poly := PackedVector2Array()
 	var tr := target.global_transform.affine_inverse()*global_transform

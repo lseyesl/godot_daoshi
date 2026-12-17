@@ -5,6 +5,7 @@ uniform sampler2D patches:source_color,repeat_enable,filter_linear_mipmap_anisot
 uniform int kind;
 uniform vec3 pigment_scale = vec3(1.);
 uniform float ground_y = 0.;
+uniform float wood_weathering : hint_range(0.,1.) = 0.;
 varying vec3 world;
 varying vec3 face;
 void vertex(){
@@ -30,6 +31,14 @@ void fragment(){
 		col*=.55+.58*k;
 		float scar=1.-smoothstep(.42,.66,marks);
 		col=mix(col,vec3(.26,.20,.14),scar*.85);
+		if(wood_weathering>0.){
+			float streak=texture(patches,vec2(p.x*2.7,p.y*.26)).g;
+			float patchiness=.46*streak+.34*grain+.20*k;
+			float peel=smoothstep(.46,.61,patchiness+.29*wood_weathering);
+			vec3 bare=mix(vec3(.115,.096,.069),vec3(.46,.385,.276),grain);
+			col=mix(col,bare,peel*wood_weathering);
+			col*=1.-wood_weathering*foot*.28;
+		}
 	}else if(kind==2){
 		col=mix(vec3(.18,.19,.21),vec3(.49,.47,.39),smoothstep(.19,.47,grain));
 		col=mix(col,vec3(.40,.37,.24),wear*.41);

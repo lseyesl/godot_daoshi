@@ -23,6 +23,7 @@ var actors := preload("res://addons/story_runtime/actors.gd").new()
 var tree_lod
 var innkeeper
 var extra_step
+var arrival_air
 var player: CharacterBody3D
 var item_nodes: Dictionary = {}
 const Region=preload("res://addons/story_runtime/region.gd")
@@ -167,6 +168,8 @@ func _ready() -> void:
 	if scene_file_path=="res://scenes/main.tscn" and not has_meta("director_session"):
 		extra_step=preload("res://scripts/episodes/prologue/one_more_step.gd").new()
 		extra_step.bind(self)
+		arrival_air=preload("res://scripts/runtime/arrival_atmosphere.gd").new()
+		arrival_air.bind(self)
 	dwellings.bind(self,quarter.homes)
 	episodes.bind(self)
 	wildlife.name="Wildlife"
@@ -535,6 +538,7 @@ func _physics_process(delta: float) -> void:
 	update_hillside_lighting()
 	discovery.advance(self,delta)
 	wildlife.advance(delta)
+	if arrival_air:arrival_air.advance(self)
 	soundscape.mixer.advance(player.global_position + Vector3.UP * 1.4, float(not clock.is_night()), delta, float(dwellings.inside!=0))
 	var choice:=candidate()
 	target=choice.selected
@@ -576,7 +580,7 @@ func load_game(path:String) -> bool:
 
 func advance_time(delta:float):
 	if inner.age<0. and (arrived or clock.hour < 17.5 or clock.is_night()):
-		clock.advance(delta)
+		clock.advance(delta*arrival_air.pace(self) if arrival_air else delta)
 
 func discovery_reserved() -> bool:
 	return false

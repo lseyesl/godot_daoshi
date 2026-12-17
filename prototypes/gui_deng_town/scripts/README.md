@@ -15,6 +15,7 @@
 - [town_clock.gd](runtime/town_clock.gd) — 昼夜时钟和报时
 - [town_audio.gd](runtime/town_audio.gd) — 环境与交互声源
 - [discovery_audio.gd](runtime/discovery_audio.gd) — 探索声源、字幕与演出避让，见[试听及触发说明](../assets/foley/town/README.md)
+- [house_anomalies.gd](runtime/house_anomalies.gd) — 夜间住户异常，触发条件与复拍见[说明](../../../docs/design/house-anomalies.md)
 - [town_atmosphere.gd](runtime/town_atmosphere.gd) — 灯光、潮湿与局部雾
 
 ## 角色 · characters

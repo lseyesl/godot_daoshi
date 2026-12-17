@@ -586,3 +586,6 @@ func discovery_offers(audio):
 		audio.offer(self,"book","pages",item_nodes.ledger.global_position,9.,ledger_whisper(),30.)
 	elif not found.has("letter"):
 		audio.offer(self,"yard","pages",item_nodes.letter.global_position,6.,"后院也响了一声。",26.)
+
+func allow_anomalies() -> bool:
+	return true

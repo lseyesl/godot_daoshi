@@ -333,3 +333,6 @@ func discovery_offers(audio):
 	var house=dwellings.homes[9]
 	if house.content:
 		audio.offer(self,"medicine","drawer",house.to_global(house.content.trace),8.,"药铺里，什么东西滑出来了。",23.)
+
+func allow_anomalies() -> bool:
+	return false

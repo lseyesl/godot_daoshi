@@ -10,6 +10,7 @@ const SOUNDS := {
 	"eave":preload("res://assets/foley/town/eave.wav"),
 	"leaffall":preload("res://assets/foley/town/leaffall.wav")
 }
+var anomalies:=preload("res://scripts/runtime/house_anomalies.gd").new()
 var voice:AudioStreamPlayer3D
 var heard:={}
 var next:={}
@@ -35,6 +36,7 @@ func silence(town):
 	wait=maxf(wait,1.6)
 
 func reset(town):
+	anomalies.restore(town)
 	silence(town)
 	heard.clear()
 	next.clear()
@@ -67,6 +69,9 @@ func advance(town,delta:float):
 		or town.exploration.bridge.elapsed>=0. or town.episodes.active_lot!=0
 	if town.captions.entries.size()>int(town.captions.entries.has("discovery")):
 		blocked=true
+	if town.allow_anomalies() and anomalies.advance(town,delta,blocked or line>0.):
+		mixer.events_enabled=false
+		return
 	if blocked:
 		mixer.events_enabled=false
 		silence(town)

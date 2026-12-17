@@ -56,6 +56,7 @@ func rebuild():
 		homes.append(Vector3(cos(angle),0,sin(angle))*radius*sqrt(float(i)/count))
 		phases.append(rng.randf_range(0,TAU))
 	# BUILD
+	if species in ["rat","moth","firefly"]:actor=preload("small.gd").new()
 	if species in ["crow","sparrow"]:actor=preload("birds.gd").new()
 	if actor:
 		actor.build(self)

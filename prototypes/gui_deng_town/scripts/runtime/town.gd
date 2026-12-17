@@ -536,7 +536,7 @@ func _physics_process(delta: float) -> void:
 	target=choice.selected
 	prompt.text=choice.hint
 	if Input.is_action_just_pressed("interact"):request_interaction(target)
-	if Input.is_action_just_pressed("restart"):
+	if not has_meta("director_session") and Input.is_action_just_pressed("restart"):
 		get_tree().set_meta("town_reset_cue", true)
 		get_tree().reload_current_scene()
 
@@ -563,9 +563,11 @@ func mount_lamp():
 	exploration.rite.turn(false)
 
 func save_game(path:String) -> Error:
+	if has_meta("director_session"):return ERR_UNAUTHORIZED
 	return preload("res://story/save.gd").write(self,path)
 
 func load_game(path:String) -> bool:
+	if has_meta("director_session"):return false
 	return preload("res://story/save.gd").read(self,path)
 
 func advance_time(delta:float):

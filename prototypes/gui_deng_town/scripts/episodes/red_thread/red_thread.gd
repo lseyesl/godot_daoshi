@@ -299,6 +299,7 @@ func save_game(path:String)->Error:
 	return super.save_game(path)
 
 func load_game(path:String)->bool:
+	if has_meta("director_session"):return false
 	var snapshot=preload("res://addons/story_runtime/state.gd").new()
 	if not snapshot.load_game(path):return false
 	var data=snapshot.run.get("thread")

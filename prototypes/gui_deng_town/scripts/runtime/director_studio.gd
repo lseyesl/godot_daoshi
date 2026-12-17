@@ -8,6 +8,9 @@ func stage_ready():
 	subject=stage.player
 	view=stage.player.camera
 	figure=stage.player.model
+	mixer=stage.player.animation
+	var rigs=figure.find_children("*","Skeleton3D",true,false)
+	if rigs:rig=rigs[0]
 	eye_height=stage.player.model.settings.interaction_height+.12
 	camera_mode(2)
 	rain=preload("res://addons/weather_system/weather.gd").new()

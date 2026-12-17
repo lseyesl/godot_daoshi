@@ -54,6 +54,10 @@ func button(parent,title,callback):
 	return b
 
 func reset_stage():
+	recording=false
+	reviewing=false
+	rig=null
+	mixer=null
 	playing=false
 	if stage:
 		remove_child(stage)
@@ -83,6 +87,7 @@ func build_tools():
 	climate_tools()
 	cast_tools()
 	timeline_tools()
+	record_tools()
 func prepare_stage():pass
 func stage_ready():
 	bind_camera()
@@ -157,8 +162,10 @@ func camera_mode(index):
 	mode=index
 	mode_picker.select(index)
 	if figure:figure.visible=mode!=1
-	if subject is CharacterBody3D:subject.set_physics_process(mode!=0)
-	if stage:stage.set_process_unhandled_input(mode!=0 and not controls.visible)
+	if subject is CharacterBody3D:
+		subject.set_physics_process(mode!=0 and not reviewing and not pinned(subject))
+		subject.set_process_unhandled_input(mode!=0 and not reviewing and not controls.visible)
+	if stage:stage.set_process_unhandled_input(mode!=0 and not reviewing and not controls.visible)
 	update_lens()
 
 func update_lens():
@@ -177,6 +184,7 @@ func _input(event):
 			camera_mode(mode)
 		elif get_viewport().gui_get_focus_owner() is LineEdit:return
 		elif event.keycode>=KEY_1 and event.keycode<=KEY_4:camera_mode(event.keycode-KEY_1)
+		elif event.keycode==KEY_R:toggle_record()
 		elif event.keycode==KEY_H:show_hud(not hud)
 		else:return
 		get_viewport().set_input_as_handled()
@@ -295,7 +303,9 @@ func release_actor(id):
 	perform(actor,"release")
 
 func _physics_process(_dt):
-	for id in directions:apply_mark(id)
+	if recording:capture_pose(_dt)
+	for id in directions:
+		if not reviewing or actors[id]!=subject:apply_mark(id)
 
 var keys:Array=[]
 var cursor:=0.
@@ -314,6 +324,7 @@ func timeline_tools():
 	ruler.value_changed.connect(scrub)
 	edit.add_child(ruler)
 	path_enabled.text="按关键帧运镜"
+	path_enabled.toggled.connect(func(_v):refresh_keys())
 	path_enabled.button_pressed=true
 	edit.add_child(path_enabled)
 	var row=line(edit)
@@ -340,7 +351,7 @@ func refresh_keys():
 	status.text="镜头 %d 帧   ·   %.2f 秒"%[keys.size(),duration()]
 
 func duration():
-	return keys.back().t if keys else 0.
+	return maxf(keys.back().t if keys and path_enabled.button_pressed else 0.,take.back().t if take else 0.)
 
 func interval(track,t):
 	var lo=0
@@ -358,6 +369,8 @@ func scrub(t):
 	seek(t)
 
 func seek(t):
+	if recording:toggle_record()
+	if take:replay(t)
 	cursor=t
 	time_field.set_value_no_signal(t)
 	ruler.set_value_no_signal(t)
@@ -373,3 +386,66 @@ func seek(t):
 func toggle_play():
 	if cursor>=duration():seek(0.)
 	playing=not playing and duration()>0.
+
+var take:Array=[]
+var recording:=false
+var reviewing:=false
+var rig:Skeleton3D
+var mixer:AnimationPlayer
+var elapsed:=0.
+
+func record_tools():
+	var row=line(edit)
+	button(row,"录制 / 停止 R",toggle_record)
+	button(row,"恢复操控",resume_live)
+	button(row,"清除动作",func():resume_live();take.clear();refresh_keys())
+
+func toggle_record():
+	if recording:
+		recording=false
+		refresh_keys()
+		return
+	if not subject:return
+	resume_live()
+	for id in directions.keys():
+		if actors[id]==subject:release_actor(id)
+	if mode==0:camera_mode(2)
+	take.clear()
+	elapsed=0.
+	recording=true
+	status.text="录制中   ·   R 停止"
+
+func capture_pose(dt):
+	var bones:Array=[]
+	if rig:
+		for i in rig.get_bone_count():bones.append(rig.get_bone_pose(i))
+	take.append({"t":elapsed,"root":subject.global_transform,"body":figure.transform if figure else Transform3D.IDENTITY,"view":view.global_transform if view else lens.global_transform,"bones":bones})
+	elapsed+=dt
+	if elapsed>=300.:toggle_record()
+
+func replay(t):
+	if not reviewing:
+		reviewing=true
+		if mixer:mixer.pause()
+		camera_mode(mode)
+	var pair=interval(take,t)
+	var a=pair[0]
+	var b=pair[1]
+	var u=pair[2]
+	subject.global_transform=a.root.interpolate_with(b.root,u)
+	if figure:figure.transform=a.body.interpolate_with(b.body,u)
+	if view:view.global_transform=a.view.interpolate_with(b.view,u)
+	if rig and a.bones.size()==rig.get_bone_count() and b.bones.size()==a.bones.size():
+		for i in a.bones.size():rig.set_bone_pose(i,a.bones[i].interpolate_with(b.bones[i],u))
+
+func resume_live():
+	playing=false
+	recording=false
+	if reviewing and mixer and mixer.assigned_animation!=&"":mixer.play()
+	reviewing=false
+	camera_mode(mode)
+
+func pinned(actor):
+	for id in directions:
+		if actor==actors[id]:return true
+	return false

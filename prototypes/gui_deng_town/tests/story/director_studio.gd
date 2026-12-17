@@ -33,6 +33,17 @@ func run():
 		if idx==5:check(s.stage.umbrella.held(),"umbrella")
 		if idx==7:check(is_instance_valid(s.stage.echo),"red")
 		if idx==0:check(s.stage.cycle==0 and s.stage.found.is_empty(),"reset")
+	s.toggle_record()
+	Input.action_press("move_forward")
+	for j in 32:await physics_frame
+	Input.action_release("move_forward")
+	s.toggle_record()
+	check(s.take.size()>28 and s.take[0].bones.size()>10 and s.take[0].root.origin.distance_to(s.take.back().root.origin)>.25,"motion")
+	s.scrub(0.)
+	s.camera_mode(1)
+	s.scrub(s.duration())
+	check(s.subject.global_position.is_equal_approx(s.take.back().root.origin) and not s.figure.visible,"replay")
+	s.resume_live()
 	s.queue_free()
 	await process_frame
 	OS.delay_msec(400)

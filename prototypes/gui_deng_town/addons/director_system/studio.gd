@@ -77,9 +77,13 @@ func exit_session():
 func _exit_tree():
 	Input.mouse_mode=previous_mouse
 
-func build_tools():camera_tools()
+func build_tools():
+	camera_tools()
+	climate_tools()
 func prepare_stage():pass
-func stage_ready():bind_camera()
+func stage_ready():
+	bind_camera()
+	overrides.clear()
 
 var lens=Camera3D.new()
 var subject:Node3D
@@ -128,7 +132,7 @@ func camera_tools():
 
 func bind_camera():
 	hud_layers=stage.find_children("*","CanvasLayer",true,false)
-	view=stage.find_child("*",true,false) as Camera3D
+	view=null
 	var cameras=stage.find_children("*","Camera3D",true,false)
 	if not cameras.is_empty():view=cameras[0]
 	subject=stage as Node3D
@@ -181,3 +185,31 @@ func _process(dt):
 		var axis=Vector3(float(Input.is_key_pressed(KEY_D))-float(Input.is_key_pressed(KEY_A)),float(Input.is_key_pressed(KEY_E))-float(Input.is_key_pressed(KEY_Q)),float(Input.is_key_pressed(KEY_S))-float(Input.is_key_pressed(KEY_W)))
 		lens.position+=lens.basis*axis.normalized()*dt*(8. if Input.is_key_pressed(KEY_SHIFT) else 2.6)
 	update_lens()
+
+var overrides={}
+var fields={}
+const RANGES={"hour":[0.,23.99,.05,17.],"rain":[0.,1.,.05,0.],"fog":[0.,.12,.001,.02],"light":[0.,3.,.05,1.],"sound":[-60.,6.,1.,0.]}
+
+func climate_tools():
+	var box=tab("环境")
+	var labels=["时刻","雨量","雾密度","主光倍率","环境音 dB"]
+	for key in RANGES:
+		var r=RANGES[key]
+		fields[key]=number(box,labels.pop_front(),r[0],r[1],r[2],r[3],func(v):set_control(key,v))
+	button(box,"应用全部参数",func():
+		for key in fields:set_control(key,fields[key].value))
+	button(box,"取消覆盖并重置",reset_stage)
+	button(box,"闪电",func():event("flash"))
+
+func set_control(key:String,value:float):
+	if not RANGES.has(key) or not is_finite(value):return
+	var r=RANGES[key]
+	overrides[key]=clampf(value,r[0],r[1])
+	fields[key].set_value_no_signal(overrides[key])
+	if stage:apply_control(key,overrides[key])
+
+func apply_control(key,value):
+	if stage.has_method("director_control"):stage.director_control(key,value)
+
+func event(key):
+	if stage.has_method("director_event"):stage.director_event(key)

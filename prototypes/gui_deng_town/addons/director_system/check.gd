@@ -13,6 +13,10 @@ func run():
 	for i in 4:
 		host.camera_mode(i)
 		assert(host.lens.current and host.lens.global_transform.is_finite())
+	host.set_control("hour",27.)
+	assert(host.overrides.hour==23.99)
+	host.reset_stage()
+	assert(host.overrides.is_empty())
 	host.free()
 	print("PASS director")
 	quit()

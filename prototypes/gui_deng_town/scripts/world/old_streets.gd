@@ -335,10 +335,15 @@ func dress_front(id,base,basis,w,l):
 	marker.shaded=true
 	marker.modulate=Color("d0b17d")
 	add_child(marker)
-	marker.position=front+Vector3.UP*2.59-basis.z*.096
+	# Seat the tablet beyond the door header and keep its face clear of the trim.
+	var plaque=front+Vector3.UP*2.63-basis.z*.225
+	marker.position=plaque-basis.z*.106
 	marker.rotation.y=yaw+PI
 	landmarks[id]=marker
-	block(front+Vector3.UP*2.59,Vector3(2.21,.58,.18),dark,yaw)
+	block(plaque,Vector3(2.21,.55,.18),"291e19",yaw)
+	for side in [-1,1]:
+		block(plaque+Vector3.UP*.25*side-basis.z*.094,Vector3(2.2,.028,.024),"9f7844",yaw)
+		block(plaque+basis.x*.98*side+basis.z*.153,Vector3(.14,.46,.18),dark,yaw)
 	for side in [-1,1]:
 		var post=front+basis.x*side*w*.31
 		block(post+Vector3.UP*1.43,Vector3(.17,2.86,.19),dark,yaw)
@@ -352,11 +357,12 @@ func dress_front(id,base,basis,w,l):
 	front-=basis.x*(w*.5-.56)
 	if id==15:
 		block(front+Vector3.UP*1.25,Vector3(.81,2.2,.068),"271e1e",yaw)
-		block(front+Vector3.UP*.25,Vector3(.85,.5,.55),"60422e",yaw)
-		for j in 4:
-			var seat=front+basis.x*(j%2-.5)*.39-basis.z*(.18+.44*(j/2))
-			block(seat+Vector3.UP*.74,Vector3(.46,.48,.33),dark,yaw)
-			block(seat+Vector3.UP*1.07+basis.z*.12,Vector3(.44,.49,.07),"583226",yaw)
+		for j in 2:
+			var seat=front-basis.z*(.25+.42*j)
+			block(seat+Vector3.UP*.55,Vector3(.76,.068,.32),"855538",yaw)
+			for x in [-.29,.29]:
+				block(seat+basis.x*x+Vector3.UP*.33,Vector3(.063,.39,.26),"523125",yaw)
+			block(seat+Vector3.UP*.31,Vector3(.64,.056,.05),"6b422b",yaw)
 	elif id==7:
 		for j in 7:
 			var p=front+basis.x*(j-3)*.106-basis.z*.15

@@ -98,3 +98,7 @@ LANE_OUT=/tmp/lantern-lane godot --resolution 1440x900 --fixed-fps 60 --audio-dr
 LANE_FILM=1 LANE_OUT=/tmp/lamp-frames godot --resolution 864x540 --fixed-fps 60 --audio-driver Dummy examples/architecture/lantern_lane.tscn
 ffmpeg -framerate 18 -i /tmp/lamp-frames/%03d.png -frames:v 72 -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart /tmp/lanterns.mp4
 ```
+
+### 全镇巡查
+
+`godot --resolution 768x480 --fixed-fps 60 --audio-driver Dummy --script tools/art_validation/town/review.gd -- /tmp/review` 拍 41 组昼夜图。目录后加 `signs` 追加四处地标的三个角度，或给出空格分隔的机位名进行局部复拍。views.json 依次记录相机变换、视场角、时间、雨量、曝光、绘制调用、角色位置、水平角、俯仰角和灯火时间。室内采用测试开门，不能代替实走。

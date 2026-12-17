@@ -128,6 +128,8 @@ var unease:=false
 var shoulder:=1.
 var shoulder_target:=1.
 var reach:=3.
+var clearance:=1.
+var lift:=0.
 
 func update_camera() -> void:
 	var interior=room.contains(global_position) if room else AUDIO.INN_ROOM.has_point(global_position)
@@ -150,14 +152,31 @@ func update_camera() -> void:
 	var query:=PhysicsShapeQueryParameters3D.new()
 	query.shape=camera_radius
 	query.transform=Transform3D(Basis.IDENTITY,pivot)
-	query.motion=boom
 	query.collision_mask=1 | (1<<19)
+	# Probe above the near obstruction before accepting a face-filling close-up.
+	var safe:=safe_boom(query,boom)
+	var wanted:=0.
+	if safe*boom.length()<1.45 and not interior:
+		wanted=1.-smoothstep(.72,1.45,safe*boom.length())
+	lift=maxf(wanted,lerpf(lift,wanted,response))
+	if lift>.001:
+		var elevated:=boom.lerp(orbit*Vector3(model.settings.shoulder*shoulder,0.,.64)+Vector3.UP*1.08,lift)
+		var high:=safe_boom(query,elevated)
+		if elevated.length()*high>boom.length()*safe:
+			boom=elevated
+			safe=high
+	clearance=minf(safe,lerpf(clearance,safe,response))
+	camera.global_position=pivot+boom*clearance
+	camera.look_at(pivot+orbit*Vector3(model.settings.shoulder*(.47/.57)*shoulder,-.45*lift,-1.3),Vector3.UP)
+
+func safe_boom(query:PhysicsShapeQueryParameters3D,motion:Vector3)->float:
+	query.motion=motion
 	var limits:=get_world_3d().direct_space_state.cast_motion(query)
-	var fraction:=1.0 if limits.is_empty() else maxf(.065,limits[0]-.019)
-	camera.global_position=pivot+boom*fraction
-	camera.look_at(pivot+orbit*Vector3(model.settings.shoulder*(.47/.57)*shoulder,0,-1.3),Vector3.UP)
+	return 1. if limits.is_empty() else maxf(0.,limits[0]-.019)
 
 func reset_at(target: Vector3) -> void:
+	clearance=1.
+	lift=0.
 	global_position=target
 	velocity=Vector3.ZERO
 	jump_time=-1

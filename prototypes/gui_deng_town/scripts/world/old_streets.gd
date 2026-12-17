@@ -32,6 +32,21 @@ func _ready():
 	shelter.position=Vector3(11,-.13,-29.6)
 	shelter.rotation.y=PI
 	add_child(shelter)
+	# Reuse the town's weather-driven wall and stone materials without editing the kit.
+	for panel in shop.get_children():
+		if not panel is MeshInstance3D or not panel.mesh is BoxMesh:continue
+		var size:Vector3=panel.mesh.size
+		if size.y>1.2 and maxf(size.x,size.z)>1.5:
+			panel.material_override=plaster(true)
+		elif size.y<.6 and maxf(size.x,size.z)>3.9:
+			panel.material_override=weather.material(2)
+	for side in [-1,1]:
+		var rack=shop.position+Vector3(side*1.66,0,2.26)
+		for i in 9:
+			block(rack+Vector3((i-4)*.11,.57,.01),Vector3(.028,1.08,.035),"967044")
+		for y in [.24,.96]:block(rack+Vector3(0,y,.04),Vector3(1.06,.045,.045),"613f2c")
+	for x in [-2.19,-.78,.78,2.19]:
+		block(shop.position+Vector3(x,1.28,-2.16),Vector3(.13,2.49,.17),"4f3022")
 	merge_frame(shop)
 	merge_frame(shelter)
 	for building in PLAN.BUILDINGS:
@@ -325,6 +340,7 @@ func dress_front(id,base,basis,w,l):
 	var yaw=basis.get_euler().y
 	var front=base-basis.z*(l*.5+.12)
 	var dark="382e27"
+	landmark_trim(id,front,basis,w)
 	var fabric="71312a" if id==15 else "ada381"
 	var marker=Label3D.new()
 	marker.name="Sign%d"%id
@@ -482,6 +498,24 @@ func mill():
 		paddle.position.y=.9
 		paddle.rotation.x=PI/2
 		paddle.scale=Vector3(3.,.52,1.)
+	# Both rims turn with the paddles.
+	var rim=preload("res://scenes/parts/joinery/timber.gd").new()
+	for side in [-.41,.41]:
+		for j in 12:
+			var a=j*TAU/12
+			var b=(j+1)*TAU/12
+			rim.beam(Vector3(cos(a)*1.61,sin(a)*1.61,side),Vector3(cos(b)*1.61,sin(b)*1.61,side),.12,.14,"5d412a")
+	var rings=MeshInstance3D.new()
+	rings.mesh=rim.finish()
+	wheel.add_child(rings)
+	for z in [5.83,7.65]:
+		block(Vector3(33,.05,z),Vector3(.32,2.69,.32),"483322")
+		block(Vector3(33,1.12,z),Vector3(.58,.46,.44),"76573b")
+	for z in [5.05,6.43,7.61]:
+		block(Vector3(31.055,.49,z),Vector3(.78,.12,.12),"472f21")
+		for x in [30.84,31.27]:block(Vector3(x,-.53,z),Vector3(.119,2.,.119),"583d27")
+	for x in [30.79,31.32]:block(Vector3(x,.75,6.24),Vector3(.072,.38,3.2),"735238")
+	block(Vector3(31.055,.58,6.24),Vector3(.57,.06,3.2),"47382c")
 	block(Vector3(33,1.12,5.2),Vector3(.27,.27,3.4),"47382c")
 
 func _process(dt):
@@ -602,3 +636,42 @@ func detail():
 	block(Vector3(-8.26,2.15,-11.53),Vector3(.13,.12,.75),"49342a")
 	block(Vector3(-8.75,2.39,-11.55),Vector3(1.95,.22,1.46),"424443")
 	block(Vector3(-9.61,1.,-11.84),Vector3(.13,2.7,.13),"49342a")
+
+# Static landmark trim expressed in the same local frame as each doorway.
+func landmark_trim(id:int,front:Vector3,basis:Basis,width:float):
+	var trim=func(x,y,z,w,h,d,color):
+		block(front+basis*Vector3(x,y,-z),Vector3(w,h,d),color,basis.get_euler().y)
+	var edge=width*.31
+	match id:
+		15:
+			trim.call(0,2.92,.32,width-.1,.11,.73,"432422")
+			for s in [-1,1]:
+				# Pleats draw back to reveal the stage entrance.
+				for i in 6:
+					var x=(edge-.075*i)*s
+					var hem=.55+.12*i
+					trim.call(x,(2.34+hem)*.5,.22+.036*(i%2),.086,2.34-hem,.047,["842525","5b1b21"][i%2])
+					trim.call(x,hem+.05,.25+.036*(i%2),.087,.038,.02,"bc8a45")
+				trim.call(s*edge,1.37,.23,.17,2.49,.17,"67261d")
+				for y in [.35,2.24,2.82]:trim.call(s*edge,y,.23,.24,.078,.24,"a67942")
+		7:
+			for s in [-1,1]:
+				var x=s*(width*.5-.25)
+				trim.call(x,1.45,.24,.24,2.74,.24,"462721")
+				for y in [.21,.39,2.73,2.85]:
+					trim.call(x,y,.24,.46,.14,.46,"635e52" if y<1 else "5f3729")
+				for i in 4:trim.call(s*(edge+.12*i),2.25+i*.13,.21,.14,.14,.31,"713e26")
+				trim.call(s*edge,1.48,.117,.165,1.64,.035,"211b19")
+				for i in 6:trim.call(s*edge,1+i*.2,.14,.051,.096,.014,"ad824b")
+		31:
+			for s in [-1,1]:
+				trim.call(s*edge,2.33,.27,.79,.065,.11,"4f4034")
+				for j in 5:
+					var length=1.06+.44*abs(sin(j*3.7+s))
+					trim.call(s*(edge+.113*(j-2)),2.31-length*.5,.28,.109,length,.024,"a99e82" if j%2 else "c0b597")
+				trim.call(s*edge,1.67,.304,.044,.65,.017,"544839")
+		5:
+			for s in [-1,1]:
+				for j in 4:
+					trim.call(s*(edge+.14*j),1.4,.15,.062,2.24,.095,"6c4e32")
+				for y in [.37,1.83,2.21]:trim.call(s*(edge+.21),y,.21,.67,.099,.083,"382718")

@@ -314,6 +314,10 @@ func market():
 	block(center+Vector3(0,2.33,.68),Vector3(3.62,.13,.13),"574333")
 	block(center-Vector3.UP*.34,Vector3(3.66,.61,1.95),"4e4e43",0,true)
 	block(center+Vector3.UP*.78,Vector3(3.18,.12,.82),"50402e",0,true)
+	for i in 10:
+		block(center+Vector3((i-4.5)*.364,-.33,.98),Vector3(.353,.55,.052),["554637","634f39","453a2d"][i%3])
+	for y in [-.56,-.088]:
+		block(center+Vector3(0,y,1.015),Vector3(3.67,.074,.058),"372a22")
 	for j in 17:
 		var v=center+Vector3((j-8)*.21,2.59,-.15)
 		var tint=["695749","786c57","746450"][j%3]
@@ -328,6 +332,11 @@ func market():
 		add_child(prop)
 		prop.position=center+Vector3(-1.16+.7*j,.84 if j<3 else .01,.0 if j<3 else 1.)
 		prop.rotation.y=j*.84
+		if j==3:
+			for y in [.08,.39]:
+				for z in [-.255,.255]:
+					block(prop.position+prop.basis*Vector3(0,y,z),Vector3(.55,.06,.047),"86633d",prop.rotation.y)
+
 
 func quay_mist():
 	var veil=ShaderMaterial.new()
@@ -340,6 +349,12 @@ func quay_mist():
 		stamp(plane,Transform3D(Basis(Vector3.RIGHT,.026*sin(i)),Vector3(8,-.48+.21*sin(i),-44.+9*i)))
 
 func desk():
+	for y in [.38,.94]:
+		block(Vector3(-2.03,y,-9.99),Vector3(1.64,.057,.038),"422e22")
+	for j in 3:
+		var x=-2.03+(j-1)*.52
+		block(Vector3(x,.74,-9.994),Vector3(.48,.24,.027),"714731")
+		block(Vector3(x,.74,-9.96),Vector3(.1,.04,.049),"a57e43")
 	# A partition behind the counter carries rent slips and seventeen oil marks.
 	collider(Vector3(-3.34,1.37,-11.43),Vector3(4.48,2.77,.14),0.)
 	for j in 21:

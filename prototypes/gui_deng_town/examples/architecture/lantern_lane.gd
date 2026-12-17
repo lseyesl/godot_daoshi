@@ -32,6 +32,83 @@ var batches:={}
 var foliage=Foliage.new()
 var tree_maker=TreeMaker.new()
 
+const Mist=preload("res://addons/local_fog/bank.gd")
+const Surface=preload("lane_surfaces.gdshader")
+const REST_PHASE=4.2
+var phase:=REST_PHASE
+var frozen:=false
+var banks: Array[Node3D]=[]
+var flames: Array[OmniLight3D]=[]
+var shades: Array[StandardMaterial3D]=[]
+var halos: Array[ShaderMaterial]=[]
+var positions:=PackedVector4Array()
+var plinths: Array[ShaderMaterial]=[]
+var plaster: Array[ShaderMaterial]=[]
+var stair_stone: ShaderMaterial
+
+func surfaces():
+	var noise:=FastNoiseLite.new()
+	noise.seed=2704
+	noise.frequency=.054
+	noise.fractal_octaves=4
+	var field:=noise.get_seamless_image(512,512)
+	field.generate_mipmaps()
+	var mask:=ImageTexture.create_from_image(field)
+	for i in 3:
+		var mat:=ShaderMaterial.new()
+		mat.shader=Surface
+		mat.set_shader_parameter("field",mask)
+		mat.set_shader_parameter("paving",i==2)
+		mat.set_shader_parameter("base_height",HEIGHT if i==1 else 0.)
+		mat.set_shader_parameter("brush",Paint.PAINT.plaster if i==2 else Paint.PAINT.tile)
+		if i==2: paint.slab=mat
+		else:
+			plinths.append(mat)
+			var lime:ShaderMaterial=mat.duplicate()
+			lime.set_shader_parameter("washed_lime",true)
+			lime.set_shader_parameter("brush",Paint.PAINT.plaster)
+			plaster.append(lime)
+	stair_stone=plinths[0].duplicate()
+	stair_stone.set_shader_parameter("stair_edge",true)
+	earth.set_shader_parameter("wetness",.57)
+
+func mist(pos:Vector3,extent:Vector3,density:float,tilt:=0.):
+	var bank=Mist.new()
+	bank.position=pos
+	bank.size=extent
+	bank.rotation.x=tilt
+	bank.density=density
+	bank.clear_radius=1.24
+	bank.scale_m=2.8
+	bank.wind=Vector2(.18,-.054)
+	bank.day_amount=.31
+	bank.night_color=Color("70899b")
+	bank.noise_seed=137+banks.size()*31
+	bank.phase=REST_PHASE
+	bank.frozen=true # All motion is driven by the same clock as the lanterns.
+	add_child(bank)
+	banks.append(bank)
+
+func animate_at(seconds:float):
+	phase=seconds
+	for bank in banks:
+		bank.phase=seconds
+	if not night: return
+	for i in flames.size():
+		var t:=seconds*float(1.+i*.037)+i*4.61
+		var flutter:=.99+.086*sin(3.23*t)+.05*sin(8.11*t+.13)+.026*sin(17.4*t)
+		var gust:=pow(maxf(0.,sin(t*1.06)),12.)
+		var power:=flutter-.30*gust
+		flames[i].light_energy=2.14*power
+		shades[i].emission_energy_multiplier=1.06*power
+		halos[i].set_shader_parameter("power",power)
+		positions[i].w=power
+	paint.slab.set_shader_parameter("lamps",positions)
+
+func _process(delta:float):
+	if not recording and not frozen:
+		animate_at(phase+delta)
+
 func box(p:Vector3,size:Vector3,mat:Material,solid:=false,basis3:=Basis.IDENTITY):
 	if not batches.has(mat): batches[mat]=[]
 	batches[mat].append(Transform3D(basis3.scaled_local(size),p))
@@ -74,7 +151,7 @@ func house(style:int,pos:Vector3,yaw:float,seed_id:int,lit:=false):
 	h.timber=paint.post
 	h.trim=paint.beam
 	h.plaster=paint.lime
-	h.stone_base=stone
+	h.stone_base=plinths[int(pos.y>0.)]
 	h.exterior_only=true
 	h.open_door=false
 	if lit: h.window_paper=paper
@@ -109,8 +186,9 @@ func wall(a:Vector3,b:Vector3,h:float):
 	var rot:=Basis(axis,Vector3.UP,axis.cross(Vector3.UP))
 	var length:=a.distance_to(b)
 	var p:=(a+b)/2.
-	box(p+Vector3.UP*h*.5,Vector3(length,h,.31),paint.lime,true,rot)
-	box(p+Vector3.UP*.26,Vector3(length,.52,.38),stone,false,rot)
+	var base:=plinths[int(a.y>0.)]
+	box(p+Vector3.UP*h*.5,Vector3(length,h,.31),plaster[int(a.y>0.)],true,rot)
+	box(p+Vector3.UP*.26,Vector3(length,.52,.38),base,false,rot)
 	box(p+Vector3.UP*(h+.06),Vector3(length+.21,.17,.57),paint.tile,false,rot)
 	var n:=ceili(length/.215)
 	for i in n:
@@ -118,10 +196,13 @@ func wall(a:Vector3,b:Vector3,h:float):
 		for s in [-1,1]:
 			box(q+rot.z*.17*s,Vector3(.135,.092,.41),paint.tile,false,rot*Basis(Vector3.RIGHT,.27*s))
 	for end in [a,b]:
-		box(end+Vector3.UP*h*.5,Vector3(.48,h+.12,.48),stone,true)
+		box(end+Vector3.UP*h*.5,Vector3(.48,h+.12,.48),base,true)
 		box(end+Vector3.UP*(h+.17),Vector3(.63,.23,.63),paint.tile)
 
 func lamp(p:Vector3,pole:=false):
+	var shade:StandardMaterial3D=red.duplicate()
+	shades.append(shade)
+	positions.append(Vector4(p.x,p.y,p.z,1.))
 	if pole:
 		box(p+Vector3(0,-.92,-.48),Vector3(.109,3.,.109),paint.post,true)
 		box(p+Vector3(0,.52,-.32),Vector3(.13,.12,.94),paint.beam)
@@ -134,7 +215,7 @@ func lamp(p:Vector3,pole:=false):
 		ring.height=.085
 		ring.top_radius=r-.009*j
 		ring.bottom_radius=r+.009*j
-		ring.material=red
+		ring.material=shade
 		var part:=MeshInstance3D.new()
 		if j%2==0:
 			var rib:=CylinderMesh.new()
@@ -160,10 +241,12 @@ func lamp(p:Vector3,pole:=false):
 	glow.light_energy=1.85
 	glow.omni_range=5.6
 	lights.add_child(glow)
+	flames.append(glow)
 	var bloom:=MeshInstance3D.new()
 	bloom.mesh=QuadMesh.new()
-	bloom.mesh.size=Vector2(2.9,2.9)
-	bloom.material_override=halo
+	bloom.mesh.size=Vector2(2.55,2.55)
+	halos.append(halo.duplicate())
+	bloom.material_override=halos.back()
 	bloom.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bloom.position=p
 	lights.add_child(bloom)
@@ -266,9 +349,9 @@ func build():
 	for x in [1.38,5.42]:
 		for j in 9:
 			var h:float=HEIGHT*(j+1)/9.
-			box(Vector3(x,h*.5+.16,-1.22-j*4./9.),Vector3(.4,h+.32,.45),stone,true)
+			box(Vector3(x,h*.5+.16,-1.22-j*4./9.),Vector3(.4,h+.32,.45),stair_stone,true)
 		for j in [0,4,8]:
-			box(Vector3(x,HEIGHT*(j+1)/9.+.52,-1.22-j*4./9.),Vector3(.33,1.1,.33),stone,true)
+			box(Vector3(x,HEIGHT*(j+1)/9.+.52,-1.22-j*4./9.),Vector3(.33,1.1,.33),stair_stone,true)
 	for x in [-3.6,3.6]:
 		wall(Vector3(x,0,18.75),Vector3(x,0,22.),2.44)
 	wall(Vector3(-3.6,0,22.),Vector3(3.6,0,22.),3.)
@@ -319,7 +402,10 @@ func lighting(dark:bool):
 	sun.rotation_degrees=Vector3(-53,31,0) if dark else Vector3(-47,-29,0)
 	sun.light_color=Color("aacafa" if dark else "ffdeb2")
 	sun.light_energy=.33 if dark else 1.03
-	red.emission_enabled=dark
+	for shade in shades: shade.emission_enabled=dark
+	for bank in banks: bank.apply_weather(0. if dark else 1.,0.)
+	paint.slab.set_shader_parameter("night",dark)
+	animate_at(phase)
 	paper.emission_enabled=dark
 
 func viewpoint(i:int):
@@ -333,13 +419,14 @@ func _ready():
 	halo.shader.code="""
 shader_type spatial;
 render_mode blend_add, unshaded, depth_draw_never, fog_disabled;
+uniform float power=1.;
 void vertex(){
 	MODELVIEW_MATRIX=VIEW_MATRIX*mat4(INV_VIEW_MATRIX[0],INV_VIEW_MATRIX[1],INV_VIEW_MATRIX[2],MODEL_MATRIX[3]);
 }
 void fragment(){
 	float d=length(UV-.5);
 	ALBEDO=vec3(1.,.29,.055);
-	ALPHA=.42*pow(max(0.,1.-2.*d),3.);
+	ALPHA=.52*power*pow(max(0.,1.-2.*d),3.);
 }
 """
 	red.albedo_color=Color("b52714")
@@ -358,7 +445,12 @@ void fragment(){
 	sun.directional_shadow_max_distance=42.
 	add_child(sun)
 	add_child(lights)
+	surfaces()
 	build()
+	mist(Vector3(-.53,.41,11.72),Vector3(8.,1.21,10.8),.091)
+	mist(Vector3(1.35,.51,3.64),Vector3(8.,1.49,6.2),.136)
+	mist(Vector3(3.5,1.08,-3.21),Vector3(5.5,1.24,6.),.104,.31)
+	mist(Vector3(3.24,1.78,-12.7),Vector3(12.,1.38,10.),.085)
 	add_child(walker)
 	var collider:=CollisionShape3D.new()
 	collider.shape=CapsuleShape3D.new()
@@ -381,22 +473,33 @@ void fragment(){
 	var records:={}
 	for i in VIEWS.size():
 		viewpoint(i)
-		for phase in ["day","night"]:
-			lighting(phase=="night")
+		for period in ["day","night"]:
+			lighting(period=="night")
 			for j in 2: await RenderingServer.frame_post_draw
-			var key:String=VIEWS[i][0]+"-"+phase
+			var key:String=VIEWS[i][0]+"-"+period
 			var frame:=get_viewport().get_texture().get_image()
 			if frame.save_png(out.path_join(key+".png"))!=OK:
 				get_tree().quit(1)
 				return
 			records[key]=[str(camera.global_transform),camera.fov,RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)]
 			print(key," ",records[key][2])
+	# Film the corner at fixed time offsets for deterministic motion comparisons.
+	viewpoint(1)
+	for j in 4:
+		animate_at(REST_PHASE+[.24,.61,1.34,5.9][j])
+		for k in 2: await RenderingServer.frame_post_draw
+		var frame:=get_viewport().get_texture().get_image()
+		if frame.save_png(out.path_join("motion%d.png"%j))!=OK:
+			get_tree().quit(1)
+			return
 	FileAccess.open(out.path_join("views.json"),FileAccess.WRITE).store_string(JSON.stringify(records,"  "))
 	get_tree().quit()
 
 func _input(event):
 	if recording: return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode==KEY_F: frozen=not frozen
+		if event.keycode==KEY_R: animate_at(REST_PHASE)
 		if event.keycode==KEY_N: lighting(not night)
 		if event.keycode>=KEY_1 and event.keycode<=KEY_5: viewpoint(event.keycode-KEY_1)
 		if event.keycode==KEY_ESCAPE: Input.mouse_mode=Input.MOUSE_MODE_VISIBLE

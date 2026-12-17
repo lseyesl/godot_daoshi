@@ -85,7 +85,7 @@ godot --resolution 800x500 --fixed-fps 12 --write-movie /tmp/court.avi --script 
 
 ## 灯影巷昼夜
 
-运行独立的 [灯影巷场景](../../examples/architecture/lantern_lane.tscn)。设置 LANE_OUT 后冻结行走，在同一场景依次渲染 5 个固定机位的昼夜 PNG。views.json 各项依次为相机全局变换、垂直视角、全帧绘制调用次数。最后一项会随平台和阴影设置变化。
+运行独立的 [灯影巷场景](../../examples/architecture/lantern_lane.tscn)。设置 LANE_OUT 后冻结行走，在同一场景依次渲染 5 个固定机位的昼夜 PNG。动态效果统一固定在 4.2 秒，另拍古槐转角夜景 motion0～3，分别后移 0.24、0.61、1.34、5.90 秒。views.json 各项依次为相机全局变换、垂直视角、全帧绘制调用次数。最后一项会随平台和阴影设置变化。
 
 ```bash
 LANE_OUT=/tmp/lantern-lane godot --resolution 1440x900 --fixed-fps 60 --audio-driver Dummy examples/architecture/lantern_lane.tscn

@@ -33,7 +33,7 @@
 
 ## 插件与资产边界
 
-- 导演拍摄见 `addons/director_system/README.md`。只从 `scenes/systems/director.tscn` 独立启动。新增存档入口要识别 director_session 元数据，单元与演员绑定放在 scripts/runtime/director_studio.gd。复测 tests/story/director_studio.gd。
+- 导演拍摄 1.1 的姿态、演员显隐和声音轨见 `addons/director_system/README.md`。只从 `scenes/systems/director.tscn` 独立启动。新增存档入口要识别 director_session 元数据，单元与演员绑定放在 scripts/runtime/director_studio.gd。复测 tests/story/director_studio.gd。
 
 - 环境生物 1.3 见 `addons/ambient_wildlife/README.md`。插件只负责局部活动，主镇栖点和轮回异常在 `scripts/runtime/town_wildlife.gd` 与 `wildlife_events.gd`。修改后运行独立图形检查、觅食、木箱避让和地形接触检查及两个 environment 专项测试，复拍时区分主镇与演示。
 - 工程示例按用途归类，新增或移动时同步维护 [示例索引](prototypes/gui_deng_town/examples/README.md)、脚本、测试和复拍命令。插件自带示例留在插件内，正式游戏不得依赖 `res://examples/`。

@@ -58,6 +58,8 @@ func button(parent,title,callback):
 	return b
 
 func reset_stage():
+	performance.restore(actors)
+	cue_time.set_value_no_signal(0.)
 	recording=false
 	reviewing=false
 	rig=null
@@ -79,6 +81,10 @@ func reset_stage():
 	prepare_stage()
 	add_child(stage)
 	stage_ready()
+	gestures.clear()
+	audio_picker.clear()
+	for label in gesture_bank:gestures.add_item(label)
+	for id in performance.bank:audio_picker.add_item(id)
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	status.text="独立拍摄   ·   F9 面板   ·   种子 %d"%session_seed
 
@@ -96,6 +102,7 @@ func build_tools():
 	timeline_tools()
 	record_tools()
 	output_tools()
+	performance_tools()
 func prepare_stage():pass
 func stage_ready():
 	bind_camera()
@@ -205,6 +212,7 @@ func _input(event):
 func _process(dt):
 	if exporting:return
 	if playing:
+		performance.fire(cursor,cursor+dt)
 		seek(minf(cursor+dt,duration()))
 		if cursor>=duration():playing=false
 		return
@@ -314,9 +322,11 @@ func release_actor(id):
 	perform(actor,"release")
 
 func _physics_process(_dt):
+	if exporting:return
 	if recording:capture_pose(_dt)
 	for id in directions:
 		if not reviewing or actors[id]!=subject:apply_mark(id)
+	if performance.original:performance.apply_visibility(actors,cursor)
 
 var keys:Array=[]
 var cursor:=0.
@@ -358,12 +368,13 @@ func add_key(t,pose,angle):
 	refresh_keys()
 
 func refresh_keys():
+	refresh_cues()
 	ruler.max_value=maxf(1.,duration())
 	ruler.set_value_no_signal(cursor)
 	status.text="镜头 %d 帧   ·   %.2f 秒"%[keys.size(),duration()]
 
 func duration():
-	return maxf(keys.back().t if keys and path_enabled.button_pressed else 0.,take.back().t if take else 0.)
+	return maxf(performance.length(),maxf(keys.back().t if keys and path_enabled.button_pressed else 0.,take.back().t if take else 0.))
 
 func interval(track,t):
 	var lo=0
@@ -377,12 +388,17 @@ func interval(track,t):
 	return [a,b,clampf((t-a.t)/maxf(.000001,b.t-a.t),0.,1.)]
 
 func scrub(t):
+	performance.silence()
 	playing=false
 	seek(t)
 
 func seek(t):
 	if recording:toggle_record()
-	if take:replay(t)
+	if take:
+		replay(t)
+		performance.pose(rig,t)
+	performance.apply_visibility(actors,t)
+	cue_time.set_value_no_signal(t)
 	cursor=t
 	time_field.set_value_no_signal(t)
 	ruler.set_value_no_signal(t)
@@ -398,6 +414,7 @@ func seek(t):
 func toggle_play():
 	if cursor>=duration():seek(0.)
 	playing=not playing and duration()>0.
+	if not playing:performance.silence()
 
 var take:Array=[]
 var recording:=false
@@ -454,6 +471,7 @@ func replay(t):
 		for i in a.bones.size():rig.set_bone_pose(i,a.bones[i].interpolate_with(b.bones[i],u))
 
 func resume_live():
+	performance.restore(actors)
 	playing=false
 	recording=false
 	if reviewing:stage.set_physics_process(stage_physics)
@@ -499,7 +517,7 @@ func save_plan():
 	if not file:
 		status.text="保存失败"
 		return false
-	file.store_var({"version":1,"scene":scene_id(),"seed":session_seed,"overrides":overrides,"marks":directions,"keys":keys,"take":take,"mode":mode,"lens":lens.global_transform,"fov":fov,"path":path_enabled.button_pressed,"fps":fps_picker.value},false)
+	file.store_var({"version":1,"performance":performance.snapshot(),"scene":scene_id(),"seed":session_seed,"overrides":overrides,"marks":directions,"keys":keys,"take":take,"mode":mode,"lens":lens.global_transform,"fov":fov,"path":path_enabled.button_pressed,"fps":fps_picker.value},false)
 	file.close()
 	status.text="已保存 "+plan_path()
 	return true
@@ -520,6 +538,7 @@ func load_plan():
 	for id in data.marks:
 		var cue=data.marks[id]
 		direct(id,cue.point,cue.yaw,cue.shown,cue.action)
+	performance.load_tracks(data.get("performance",{}))
 	keys=data.keys
 	take=data.take
 	path_enabled.button_pressed=data.path
@@ -571,7 +590,62 @@ func export_take(fps:int):
 		status.text="写入失败，请检查磁盘空间"
 		return false
 	var log=[]
-	var result=OS.execute("ffmpeg",["-loglevel","error","-framerate",str(fps),"-i",last_dir+"/%05d.png","-vf","pad=ceil(iw/2)*2:ceil(ih/2)*2","-c:v","libx264","-pix_fmt","yuv420p","-crf","16","-movflags","+faststart",last_dir+"/shot.mp4"],log,true)
+	var result=OS.execute("ffmpeg",["-loglevel","error","-framerate",str(fps),"-i",last_dir+"/%05d.png"]+performance.audio_args(float(count)/fps)+["-vf","pad=ceil(iw/2)*2:ceil(ih/2)*2","-c:v","libx264","-pix_fmt","yuv420p","-crf","16","-movflags","+faststart",last_dir+"/shot.mp4"],log,true)
 	status.text=("PNG 和 MP4 已输出" if result==0 else "已保留 PNG，请检查 FFmpeg")+"   ·   "+last_dir.get_file()
 	print(status.text,log)
 	return result==0
+
+var performance=preload("performance.gd").new()
+var gesture_bank={"原姿态":{}}
+var gestures=OptionButton.new()
+var audio_picker=OptionButton.new()
+var cue_time
+var cue_list=ItemList.new()
+
+func performance_tools():
+	add_child(performance)
+	var box=tab("表演")
+	cue_time=number(box,"秒",0.,3600.,.01,0.,scrub)
+	box.add_child(gestures)
+	button(box,"插入姿态",func():
+		if take.is_empty():
+			status.text="请先录制动作"
+			return
+		performance.key(cursor,gesture_bank[gestures.get_item_text(gestures.selected)])
+		refresh_keys()
+		scrub(cursor))
+	var row=line(box)
+	for label in ["演员入镜","演员退场"]:
+		button(row,label,func():
+			if cast_picker.selected<0:return
+			performance.show_at(cursor,cast_picker.get_item_text(cast_picker.selected),label=="演员入镜")
+			refresh_keys()
+			scrub(cursor))
+	box.add_child(audio_picker)
+	var volume=number(box,"音量 dB",-60,6,1,-9,func(_x):pass)
+	var pan=number(box,"导出声像",-1,1,.05,0,func(_x):pass)
+	button(box,"插入声音",func():
+		if audio_picker.selected>=0:
+			performance.sound(cursor,audio_picker.get_item_text(audio_picker.selected),volume.value,pan.value)
+			refresh_keys())
+	cue_list.custom_minimum_size.y=110
+	box.add_child(cue_list)
+	cue_list.item_activated.connect(func(i):scrub(cue_list.get_item_metadata(i)[1].t))
+	row=line(box)
+	button(row,"删除选中",func():
+		if not cue_list.is_anything_selected():return
+		var ref=cue_list.get_item_metadata(cue_list.get_selected_items()[0])
+		performance.restore(actors)
+		ref[0].erase(ref[1])
+		refresh_keys()
+		scrub(cursor))
+	button(row,"播放 / 暂停",toggle_play)
+
+func refresh_cues():
+	cue_list.clear()
+	for track in [performance.poses,performance.visibility,performance.sounds]:
+		for k in track:
+			var name_text=k.get("id","姿态")
+			if k.has("shown"):name_text+=(" 入镜" if k.shown else " 退场")
+			var i=cue_list.add_item("%.3f s   %s"%[k.t,name_text])
+			cue_list.set_item_metadata(i,[track,k])

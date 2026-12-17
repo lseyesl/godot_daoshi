@@ -27,6 +27,12 @@ func run():
 	host.add_key(0.,Transform3D.IDENTITY,50.)
 	host.scrub(1.)
 	assert(host.keys.size()==2 and host.lens.position.x==3. and host.fov==65.)
+	var perf=host.performance
+	perf.show_at(.5,"actor",false)
+	host.scrub(.8)
+	assert(not host.stage.visible)
+	host.scrub(.2)
+	assert(host.stage.visible and not perf.sound(0.,"missing"))
 	host.free()
 	print("PASS director")
 	quit()

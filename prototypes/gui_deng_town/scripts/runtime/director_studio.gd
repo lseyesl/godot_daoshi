@@ -166,3 +166,14 @@ func cue_beat():
 
 func scene_id():return beat_index
 func restore_scene(id):select_beat(clampi(id,0,BEATS.size()-1))
+
+func performance_tools():
+	super.performance_tools()
+	gesture_bank.merge({
+		"侧耳倾听":{"Head":Vector3(3,-26,-7),"Chest":Vector3(0,-6,0)},
+		"回望":{"Head":Vector3(1,-53,-3),"Neck":Vector3(0,-15,0),"Chest":Vector3(0,-24,0)},
+		"护腰戒备":{"UpperArm.R":Vector3(-8,0,-6),"Forearm.R":Vector3(-48,15,36),"Hand.R":Vector3(0,16,8)},
+		"受惊后缩":{"Head":Vector3(-7,0,0),"Chest":Vector3(-9,0,0),"Forearm.L":Vector3(-22,0,0)}
+	})
+	performance.bank={"石板脚步":preload("res://assets/foley/stone-step-2.ogg"),"衣料":preload("res://assets/foley/gear.ogg"),"掌柜":preload("res://assets/foley/innkeeper.ogg"),"暮鼓":preload("res://assets/time/evening-drum.wav"),"晨钟":preload("res://assets/time/morning-bell.wav")}
+	performance.onset={"石板脚步":.103,"暮鼓":.059,"衣料":.004}

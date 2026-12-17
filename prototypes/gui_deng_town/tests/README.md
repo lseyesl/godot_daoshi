@@ -134,4 +134,4 @@ godot --headless --fixed-fps 60 --script tests/environment/wildlife_events.gd
 godot --headless --fixed-fps 60 --script tests/environment/town_wildlife.gd
 ```
 
-导演系统用 `godot --headless --fixed-fps 60 --script tests/story/director_studio.gd`。复拍后可追加 `-- /tmp/town-shots/slot-001.take /tmp/town-shots/slot-002.take` 比对两机位的动作轨。独立工程用 `godot --headless --script addons/director_system/check.gd`。
+导演系统的姿态叠加、声音边界、显隐和存取用 `godot --headless --fixed-fps 60 --script tests/story/director_studio.gd`。复拍后可追加 `-- /tmp/town-shots/slot-001.take /tmp/town-shots/slot-002.take` 比对两机位的动作轨。独立工程用 `godot --headless --script addons/director_system/check.gd`。

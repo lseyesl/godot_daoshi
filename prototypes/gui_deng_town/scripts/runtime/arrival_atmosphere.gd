@@ -4,6 +4,9 @@ var birds
 var leaves
 var bird_day:float
 var leaf_day:float
+var bird_night:float
+var leaf_night:float
+var glow:=OmniLight3D.new()
 var tea:=preload("res://scripts/inn_tea.gd").new()
 var blind:=Node3D.new()
 var lining:=StandardMaterial3D.new()
@@ -14,6 +17,9 @@ func bind(town):
 	leaves=mixer.get_node("Leaves")
 	bird_day=birds.day_db
 	leaf_day=leaves.day_db
+	bird_night=birds.night_db
+	leaf_night=leaves.night_db
+	fit_window(town.town.get_node("Architecture/wall_window5"))
 	dress_stall(town.walk)
 	serve(town.town.get_node("Props/table"))
 
@@ -31,6 +37,7 @@ func advance(town):
 	var hush=road*smoothstep(1.,23.,pos.z)*(1.-smoothstep(37.,86.,pos.z))
 	birds.day_db=bird_day-16.*hush
 	leaves.day_db=leaf_day-6.*hush
+	evening(town,road,pos.z)
 	tea.steam.visible=not town.clock.is_night() and not town.exploration.rite.released()
 	var wind:float=town.ambience_driver.elapsed
 	var gust=pow(maxf(0.,sin(wind*1.36+.7)),4.)
@@ -94,3 +101,28 @@ func serve(table:Node3D):
 	part(tray,Vector3(.16,.031,.113),Vector3(.046,.034,.076),"828e78")
 	for z in [.095,.133]:
 		part(tray,Vector3(.06,.056,z),Vector3(.39,.015,.015),"bb884a")
+
+func fit_window(frame:Node3D):
+	# Inner muntins on the blank back of the paper, aligned to the outer lattice.
+	for i in range(-3,4):
+		part(frame,Vector3(1.5+.16125*i,1.615,-.072),Vector3(.029,1.16,.045),"422c20")
+	for y in [1.21,1.63,2.02]:
+		part(frame,Vector3(1.5,y,-.081),Vector3(1.32,.033,.048),"452d21")
+	frame.add_child(glow)
+	glow.position=Vector3(1.5,1.66,-.52)
+	glow.light_color=Color("ffd59a")
+	glow.omni_range=3.8
+	glow.light_specular=.25
+
+func evening(town,road:float,z:float):
+	var hour:float=town.clock.hour
+	var warm=smoothstep(5.98,6.3,hour)*(1.-smoothstep(17.7,18.12,hour))
+	var before=smoothstep(17.72,17.99,hour)*(1.-smoothstep(18.,18.32,hour))
+	var street=road*smoothstep(-17.,-9.,z)*(1.-smoothstep(19.,28.,z))
+	birds.day_db-=street*before*12.
+	leaves.day_db-=street*before*6.
+	birds.night_db=bird_night-street*(6.+10.*before)
+	leaves.night_db=leaf_night-street*(2.+5.*before)
+	glow.light_energy=warm*.92*clampf(town.desk_light.light_energy/1.1,0.,1.)
+	glow.visible=warm>.001
+	lining.emission_energy_multiplier=.36*warm

@@ -5,7 +5,7 @@ func see(id,yaw,pitch=-.14):
 	p.orbit_yaw=yaw
 	p.orbit_pitch=pitch
 	for j in 18:await physics_frame
-	print(id," ",p.position," hour=",snappedf(town.clock.hour,.01)," shelter=",snappedf(town.soundscape.mixer.shelter,.01)," birds_db=",snappedf(town.arrival_air.birds.voices[0].volume_db,.1))
+	print(id," ",p.position," hour=",snappedf(town.clock.hour,.01)," shelter=",snappedf(town.soundscape.mixer.shelter,.01)," wildlife_db=",snappedf(town.arrival_air.birds.voices[int(town.clock.is_night())].volume_db,.1))
 	if not out.is_empty():
 		RenderingServer.force_draw(false)
 		RenderingServer.force_draw(false)
@@ -46,6 +46,7 @@ func run():
 	await see("08-desk",PI*.5,-.32)
 	if town.clock.is_night() or town.soundscape.mixer.shelter<.95:fail("lost twilight or shelter")
 	await see("08-place",2.7,-.39)
+	if town.arrival_air.glow.light_energy<.5:fail("missing window light")
 	if not town.arrival_air.tea.steam.visible:fail("cold tea on arrival")
 	await action("ledger")
 	await see("09-room",2.7,-.19)
@@ -56,6 +57,7 @@ func run():
 	if not town.clock.is_night():fail("night")
 	await see("11-seat",.36,-.2)
 	await see("11-place",2.7,-.39)
+	if town.arrival_air.glow.visible or town.arrival_air.lining.emission_energy_multiplier>.001:fail("warmth persisted")
 	if town.arrival_air.tea.steam.visible:fail("steam after dark")
 	await see("12-exit",-PI*.5)
 	await walk([[.65,-8.5],[2,-8.5],[2,-4.3]])
@@ -63,6 +65,9 @@ func run():
 	await walk([road[4],road[3]])
 	await see("14-lane",-.9)
 	await see("15-road",-.15)
+	await walk([road[2],road[1]])
+	await see("16-turn",.84)
+	if town.soundscape.mixer.shelter>.05:fail("indoor mix stuck")
 	town.queue_free()
 	await process_frame
 	OS.delay_msec(300)

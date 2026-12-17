@@ -53,6 +53,7 @@ var using_gamepad := false
 var town_environment: Environment
 var sky_light: DirectionalLight3D
 var soundscape: AUDIO
+var discovery:=preload("res://scripts/runtime/discovery_audio.gd").new()
 const INFLUENCE = preload("res://scripts/inn_influence.gd")
 @onready var weather=preload("res://addons/environment_materials/weather.gd").new(INFLUENCE.bake(), INFLUENCE.BOUNDS)
 @onready var walk=preload("res://scripts/lantern_walk.gd").new()
@@ -159,6 +160,7 @@ func _ready() -> void:
 	soundscape = AUDIO.new()
 	soundscape.name = "Soundscape"
 	add_child(soundscape)
+	discovery.bind(self)
 	dwellings.bind(self,quarter.homes)
 	episodes.bind(self)
 	if get_tree().has_meta("town_reset_cue"):
@@ -520,6 +522,7 @@ func _physics_process(delta: float) -> void:
 	exploration.advance(self,delta)
 	refresh_clock(delta)
 	update_hillside_lighting()
+	discovery.advance(self,delta)
 	soundscape.mixer.advance(player.global_position + Vector3.UP * 1.4, float(not clock.is_night()), delta, float(dwellings.inside!=0))
 	var choice:=candidate()
 	target=choice.selected
@@ -560,3 +563,26 @@ func load_game(path:String) -> bool:
 func advance_time(delta:float):
 	if inner.age<0. and (arrived or clock.hour < 17.5 or clock.is_night()):
 		clock.advance(delta)
+
+func discovery_reserved() -> bool:
+	return false
+
+func ledger_whisper() -> String:
+	return "客栈里，有人在翻账。"
+
+func opening_whisper() -> String:
+	return "又是这封信。折痕一点没变。" if cycle>0 else "信上只叫我住一宿。镇里还有客栈开着吗？"
+
+func discovery_offers(audio):
+	if dwellings.inside!=0:return
+	if not arrived:
+		audio.offer(self,"letter_open","pages",$Valley.point(101.,2.24,1.35),9.,opening_whisper())
+		if audio.heard.has("letter_open"):
+			audio.offer(self,"letter_echo","pages",$Valley.point(43.,2.24,1.35),8.,"信明明收起来了。前面是谁在拆信？")
+		return
+	if found.is_empty() and cycle==0:
+		audio.offer(self,"arrival","leaffall",walk.to_global(walk.TREE_BASE)+Vector3.UP,10.,"老槐树上的纸条，响得像有人在翻书。")
+	if not found.has("ledger"):
+		audio.offer(self,"book","pages",item_nodes.ledger.global_position,9.,ledger_whisper(),30.)
+	elif not found.has("letter"):
+		audio.offer(self,"yard","pages",item_nodes.letter.global_position,6.,"后院也响了一声。",26.)

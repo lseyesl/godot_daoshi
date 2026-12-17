@@ -324,3 +324,12 @@ func load_game(path:String)->bool:
 	loom.position=Vector3(dwellings.homes[22].width*.5-.76,1.34,dwellings.homes[22].depth-.81)
 	refresh_journal()
 	return true
+
+func discovery_reserved() -> bool:
+	return stage==1 or beat>0. or reveal_delay>0. or is_instance_valid(echo) or knock.playing or bell.playing
+
+func discovery_offers(audio):
+	if stage!=0:return
+	var house=dwellings.homes[9]
+	if house.content:
+		audio.offer(self,"medicine","drawer",house.to_global(house.content.trace),8.,"药铺里，什么东西滑出来了。",23.)

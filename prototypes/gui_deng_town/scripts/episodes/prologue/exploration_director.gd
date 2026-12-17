@@ -7,6 +7,7 @@ var cooldown := 0.
 var focus := ""
 
 func reset(town) -> void:
+	town.discovery.reset(town)
 	rite.reset(town)
 	bridge.clear(town)
 	bridge.spent = false

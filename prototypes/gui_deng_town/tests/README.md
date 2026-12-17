@@ -4,6 +4,7 @@
 在 [Godot 工程根目录](../README.md) 运行。新检出先安装 [Terrain3D](../terrain/README.md)，再执行 `godot --headless --import`。用 Godot 4.7.2 按固定 60 FPS 运行，检查退出码及日志中的脚本错误。
 
 ## 常用入口
+- 探索声源与剧情让位用 `godot --headless --fixed-fps 60 --script tests/story/discovery_audio.gd`。
 - 灯影巷五机位昼夜一致性、阴天光照、灯笼摆动与雾区复现、石阶上行与下行使用 `godot --headless --fixed-fps 60 --script tests/architecture/lantern_lane.gd`。
 - 中模生成器与手绘院落用 `godot --headless --script tests/architecture/mid_poly.gd` 和 `godot --headless --script tests/architecture/mid_court.gd`。单包验证可在独立工程复制前一个测试脚本，在 -- 后指定 buildings、roofs、paths、rocks、scatter 或 paint。
 - 木构立面、碰撞、自定义窗与存取回归用 `godot --headless --script tests/architecture/timber_facade.gd`。可单独复制建筑插件和该测试运行。

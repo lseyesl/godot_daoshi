@@ -227,3 +227,27 @@ func retry_dusk():
 func mount_lamp():
 	super.mount_lamp()
 	exploration.rite.turn(state.run.get("trial_hill",false))
+
+func discovery_reserved() -> bool:
+	return encounter.active or pending_exchange or exchange.active or yard.elapsed>=0. \
+		or umbrella.beat!=umbrella.Beat.IDLE or umbrella.shadow_time>0. or umbrella.steps>0 \
+		or umbrella.moving or (umbrella.held() and clock.is_night() and umbrella.near_door())
+
+func opening_whisper() -> String:
+	if cycle>0:return super.opening_whisper()
+	return "师父死了十七年。谁寄来的信？　" + ("Y" if using_gamepad else "J") + " 翻阅"
+
+func ledger_whisper() -> String:
+	return "水声停了。客栈里又翻过一页。" if umbrella.done() else super.ledger_whisper()
+
+func discovery_offers(audio):
+	if dwellings.inside==0 and not umbrella.done() and not umbrella.held():
+		var rack:Vector3=umbrella.props.rack.to_global(Vector3(.25,.1,.15))
+		# Let the actual falling drop land. Listen again on returning from the inn.
+		if fmod(umbrella.props.age,1.)<.12:
+			var hint:="檐下那把伞，还在滴水。" if sky.effective_rain>.1 else "没下雨。檐下怎么有水声？"
+			if exploration.rite.released():hint="桥灯已经挂好了。客栈檐下，还有一把伞没人认领。"
+			if umbrella.read_page():hint="伞沿缺了一角，和纸上画的一样。"
+			if audio.offer(self,"rack","drop",rack,5.8,hint,11.,-6.):return
+		if not audio.heard.has("rack") and audio.listener.distance_to(rack)<=5.8:return
+	super.discovery_offers(audio)

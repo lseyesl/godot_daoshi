@@ -130,3 +130,32 @@ godot --fixed-fps 60 --resolution 544x340 --audio-driver Dummy --script tools/ar
 ## 导演双机位
 
 从工程目录执行 `godot --audio-driver Dummy --fixed-fps 60 --resolution 768x432 --script tools/art_validation/town/director.gd -- /tmp/town-shots`。需图形会话与 FFmpeg，使用空输出目录。追加 `preview` 只出首、中、尾帧和面板。正式模式输出面板、两份 MP4 和两份方案。用 [导演测试](../../tests/README.md) 回读。
+
+## 《多一步》导演短片
+
+在正式镇运行 [拍摄脚本](town/one_more_step.gd)，再用 [后期脚本](town/one_more_step.py) 混音、调色和剪辑。需要图形会话、Godot 4.7.2、Python 3、NumPy、SciPy、Pillow、FFmpeg 和思源宋体或 Noto Serif CJK SC。命令从 Godot 工程目录执行，传入独立的空目录，避免覆盖同名帧。先按工程说明完成资源导入。
+
+```sh
+godot --audio-driver Dummy --fixed-fps 60 --resolution 900x504 --script tools/art_validation/town/one_more_step.gd -- /tmp/step-frames
+python3 tools/art_validation/town/one_more_step.py /tmp/step-frames /tmp/step-film
+```
+
+第一条命令在输出目录参数后附加 `preview` 时每镜只写首尾帧，仅用于检查构图。附加 `56` 时只重拍镜号 5 与 6。正式渲染共九个机位段、528 个 PNG 和落脚记录 steps.json。按 16 fps 播放，物理模拟为 60 Hz。项目锁定画幅时视口约 806 × 504，后期居中裁切并缩放至 1280 × 720。第二条命令可附加 `--font /绝对路径/字体.otf` 指定片名所用中文字体，默认使用 Linux 的 Noto Serif CJK 字体集合。
+
+### 镜头与声音
+
+| 镜号 | 成片秒数 | 镜头内容及剪接依据 |
+|---|---|---|
+| 0 | 00–04 | 暮鼓，沿石路推近牌楼。以门柱为下一镜的位置参照。 |
+| 1 | 04–09 | 跟沈照走向归灯镇，建立落脚节拍。 |
+| 2 | 09–12 | 顺接右手和腰带，衣摆停下后再多响一步。 |
+| 3 | 12–16 | 切回身后的空桥，留下水声与木响。 |
+| 4 | 16–20 | 沿原方向继续进镇，近处脚步的间隙混入另一组声音。 |
+| 5 | 20–24 | 正面反拍，沈照继续向前，掌柜留在他身后的路上。 |
+| 6 | 24–27 | 沿上一镜的方向收紧，刚才的站位空了。近处又响了一步。 |
+| 7 | 27–30 | 切回肩后，掌柜已在前路。 |
+| 8 | 30–33 | 推近掌柜，衣料与低响收住。 |
+| 回环 | 33–37 | 晨钟响，重用开场同一段门楼画面，镇口空无一人。 |
+| 片名 | 37–40 | 黑底出字，留最后一步再切黑。 |
+
+掌柜的现身、瞬移和钟鼓时序是短片调度。会话锁定黄昏，在独立场景中回放沈照的运动与骨骼。其他演员由镜头切换调度。没有修改可玩地图或剧情。声轨由项目内的[脚步与环境录音](../../assets/foley/README.md)、[钟鼓](../../assets/time/README.md)、竹风及脚本合成的低音组成。静音渲染后，按落脚信号生成双声道混音。色调和片名只在合成时生效。

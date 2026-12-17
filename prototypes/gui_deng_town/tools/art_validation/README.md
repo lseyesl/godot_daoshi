@@ -126,3 +126,7 @@ godot --fixed-fps 60 --resolution 544x340 --audio-driver Dummy --script tools/ar
 ```
 
 第一条输出 150 帧，依次为桥头 45 帧、客栈 45 帧、交会 60 帧，按 15 fps 播放。第二条输出 168 帧，按 12 fps 播放。各目录的 tracks.csv 保存相对镜头锚点的坐标，帧序号在每个镜头从零重新开始。
+
+## 导演双机位
+
+从工程目录执行 `godot --audio-driver Dummy --fixed-fps 60 --resolution 768x432 --script tools/art_validation/town/director.gd -- /tmp/town-shots`。需图形会话与 FFmpeg，使用空输出目录。追加 `preview` 只出首、中、尾帧和面板。正式模式输出面板、两份 MP4 和两份方案。用 [导演测试](../../tests/README.md) 回读。

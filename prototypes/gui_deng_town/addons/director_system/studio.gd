@@ -25,6 +25,10 @@ func _ready():
 	style.set_content_margin_all(14)
 	panel.add_theme_stylebox_override("panel",style)
 	panel.add_child(tools)
+	var font=SystemFont.new()
+	font.font_names=["Noto Serif CJK SC","Microsoft YaHei","PingFang SC"]
+	tools.theme=Theme.new()
+	tools.theme.default_font=font
 	var title=Label.new()
 	title.text="拍摄   /   DIRECTOR     ·     01"
 	title.add_theme_color_override("font_color",Color("eac78e"))
@@ -59,6 +63,9 @@ func reset_stage():
 	rig=null
 	mixer=null
 	playing=false
+	cursor=0.
+	time_field.set_value_no_signal(0.)
+	ruler.set_value_no_signal(0.)
 	if stage:
 		remove_child(stage)
 		stage.free()
@@ -88,6 +95,7 @@ func build_tools():
 	cast_tools()
 	timeline_tools()
 	record_tools()
+	output_tools()
 func prepare_stage():pass
 func stage_ready():
 	bind_camera()
@@ -142,7 +150,7 @@ func camera_tools():
 	box.add_child(help)
 
 func bind_camera():
-	hud_layers=stage.find_children("*","CanvasLayer",true,false)
+	hud_layers=stage.find_children("*","CanvasLayer",true,false).filter(func(layer):return layer.visible)
 	view=null
 	var cameras=stage.find_children("*","Camera3D",true,false)
 	if not cameras.is_empty():view=cameras[0]
@@ -177,6 +185,7 @@ func update_lens():
 	lens.fov=fov
 
 func _input(event):
+	if exporting:return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode==KEY_F9:
 			controls.visible=not controls.visible
@@ -194,6 +203,7 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 
 func _process(dt):
+	if exporting:return
 	if playing:
 		seek(minf(cursor+dt,duration()))
 		if cursor>=duration():playing=false
@@ -273,6 +283,7 @@ func read_mark(index):
 
 func direct(id,point,yaw,visible_now,action):
 	if not actors.has(id):return
+	if actors[id]==subject and reviewing:resume_live()
 	var actor=actors[id]
 	if not directions.has(id):
 		directions[id]={"original":actor.global_transform,"visible":actor.visible}
@@ -348,6 +359,7 @@ func add_key(t,pose,angle):
 
 func refresh_keys():
 	ruler.max_value=maxf(1.,duration())
+	ruler.set_value_no_signal(cursor)
 	status.text="镜头 %d 帧   ·   %.2f 秒"%[keys.size(),duration()]
 
 func duration():
@@ -390,6 +402,7 @@ func toggle_play():
 var take:Array=[]
 var recording:=false
 var reviewing:=false
+var stage_physics:=false
 var rig:Skeleton3D
 var mixer:AnimationPlayer
 var elapsed:=0.
@@ -426,6 +439,8 @@ func capture_pose(dt):
 func replay(t):
 	if not reviewing:
 		reviewing=true
+		stage_physics=stage.is_physics_processing()
+		stage.set_physics_process(false)
 		if mixer:mixer.pause()
 		camera_mode(mode)
 	var pair=interval(take,t)
@@ -441,6 +456,7 @@ func replay(t):
 func resume_live():
 	playing=false
 	recording=false
+	if reviewing:stage.set_physics_process(stage_physics)
 	if reviewing and mixer and mixer.assigned_animation!=&"":mixer.play()
 	reviewing=false
 	camera_mode(mode)
@@ -449,3 +465,113 @@ func pinned(actor):
 	for id in directions:
 		if actor==actors[id]:return true
 	return false
+
+var exporting:=false
+var slot
+var fps_picker
+var last_dir:String
+const STORAGE="user://director/"
+
+func output_tools():
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(STORAGE))
+	slot=number(edit,"方案编号",1,999,1,1,func(_x):pass)
+	var row=line(edit)
+	button(row,"保存方案",func():save_plan())
+	button(row,"打开方案",func():load_plan())
+	fps_picker=number(edit,"输出帧率",12,60,1,24,func(_x):pass)
+	button(edit,"无界面导出 PNG + MP4",func():await export_take(int(fps_picker.value)))
+	button(edit,"打开输出目录",func():OS.shell_open(ProjectSettings.globalize_path(STORAGE)))
+
+func scene_id():return 0
+func restore_scene(_id):reset_stage()
+
+func plan_path():return STORAGE+"slot-%03d.take"%int(slot.value)
+
+func vacant_slot():
+	for i in range(1,1000):
+		slot.value=i
+		if not FileAccess.file_exists(plan_path()):return true
+	return false
+func save_plan():
+	if recording:toggle_record()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(STORAGE))
+	var file=FileAccess.open(plan_path(),FileAccess.WRITE)
+	if not file:
+		status.text="保存失败"
+		return false
+	file.store_var({"version":1,"scene":scene_id(),"seed":session_seed,"overrides":overrides,"marks":directions,"keys":keys,"take":take,"mode":mode,"lens":lens.global_transform,"fov":fov,"path":path_enabled.button_pressed,"fps":fps_picker.value},false)
+	file.close()
+	status.text="已保存 "+plan_path()
+	return true
+
+func load_plan():
+	var file=FileAccess.open(plan_path(),FileAccess.READ)
+	if not file:
+		status.text="找不到方案"
+		return false
+	var data=file.get_var(false)
+	file.close()
+	if not data is Dictionary or data.get("version")!=1 or not data.has_all(["scene","seed","overrides","marks","keys","take","mode","lens","fov","path","fps"]):
+		status.text="方案损坏或版本不符"
+		return false
+	session_seed=data.seed
+	restore_scene(data.scene)
+	for key in data.overrides:set_control(key,data.overrides[key])
+	for id in data.marks:
+		var cue=data.marks[id]
+		direct(id,cue.point,cue.yaw,cue.shown,cue.action)
+	keys=data.keys
+	take=data.take
+	path_enabled.button_pressed=data.path
+	fps_picker.value=data.fps
+	lens.global_transform=data.lens
+	fov=data.fov
+	zoom.set_value_no_signal(fov)
+	camera_mode(data.mode)
+	refresh_keys()
+	scrub(0.)
+	return true
+
+func export_take(fps:int):
+	if exporting or duration()<=0. or DisplayServer.get_name()=="headless":
+		status.text="需要有画面的窗口和非零时长"
+		return false
+	fps=clampi(fps,12,60)
+	last_dir=ProjectSettings.globalize_path(STORAGE+"shot-%d-%d"%[int(Time.get_unix_time_from_system()),Time.get_ticks_msec()])
+	if DirAccess.make_dir_recursive_absolute(last_dir)!=OK:
+		status.text="无法创建输出目录"
+		return false
+	var saved=[controls.visible,hud,stage.process_mode,cursor,reviewing,mode,lens.global_transform,fov]
+	exporting=true
+	playing=false
+	controls.hide()
+	show_hud(false)
+	if recording:toggle_record()
+	stage.process_mode=Node.PROCESS_MODE_DISABLED
+	var ok=true
+	var count=ceili(duration()*fps-.00001)
+	for i in count:
+		seek(float(i)/fps)
+		await RenderingServer.frame_post_draw
+		var frame=get_viewport().get_texture().get_image()
+		if not frame or frame.save_png(last_dir+"/%05d.png"%i)!=OK:
+			ok=false
+			break
+	stage.process_mode=saved[2]
+	seek(saved[3])
+	if not saved[4]:resume_live()
+	lens.global_transform=saved[6]
+	fov=saved[7]
+	zoom.set_value_no_signal(fov)
+	controls.visible=saved[0]
+	show_hud(saved[1])
+	camera_mode(saved[5])
+	exporting=false
+	if not ok:
+		status.text="写入失败，请检查磁盘空间"
+		return false
+	var log=[]
+	var result=OS.execute("ffmpeg",["-loglevel","error","-framerate",str(fps),"-i",last_dir+"/%05d.png","-vf","pad=ceil(iw/2)*2:ceil(ih/2)*2","-c:v","libx264","-pix_fmt","yuv420p","-crf","16","-movflags","+faststart",last_dir+"/shot.mp4"],log,true)
+	status.text=("PNG 和 MP4 已输出" if result==0 else "已保留 PNG，请检查 FFmpeg")+"   ·   "+last_dir.get_file()
+	print(status.text,log)
+	return result==0

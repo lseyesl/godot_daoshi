@@ -93,6 +93,7 @@ func perform(actor,action):
 
 const LOCATIONS=["res://scenes/main.tscn","res://scenes/one_night.tscn","res://scenes/red_thread.tscn"]
 const BEATS=["归灯镇 · 山口","住一宿 · 进店","住一宿 · 暮鼓迎客","借伞 · 伞架","借伞 · 树下候暮","借伞 · 门前应声","红线 · 药屉","红线 · 织架窗影","红线 · 续上断线"]
+var seed_field
 var beat_index:=0
 var beat_picker=OptionButton.new()
 
@@ -103,9 +104,10 @@ func build_tools():
 	box.add_child(beat_picker)
 	button(box,"装载选定阶段",func():select_beat(beat_picker.selected))
 	button(box,"触发现场事件",cue_beat)
-	number(box,"重置种子",1,999999,1,session_seed,func(x):session_seed=int(x))
+	seed_field=number(box,"重置种子",1,999999,1,session_seed,func(x):session_seed=int(x))
 
 func select_beat(index):
+	seed_field.set_value_no_signal(session_seed)
 	beat_index=index
 	beat_picker.select(index)
 	location=load(LOCATIONS[0 if index==0 else (2 if index>=6 else 1)])
@@ -125,18 +127,22 @@ func place_beat():
 			if beat_index==5:
 				stage.state.run.umbrella_night=true
 				set_control("hour",20.)
-		7,8:
-			var home=stage.dwellings.homes[22]
-			point=home.to_global(Vector3(home.entry,.25,1.72))
-			stage.stage=2 if beat_index==7 else 3
+		6,7,8:
+			var home=stage.dwellings.homes[9 if beat_index==6 else 22]
+			stage.dwellings.resources[stage.dwellings.ROOM]=load(stage.dwellings.ROOM)
+			point=home.to_global(Vector3(home.width*.5-1.38,.12,home.depth-1.55))
+			subject.orbit_yaw=home.global_rotation.y+PI+(.41 if beat_index==6 else .68)
+			subject.model.rotation.y=subject.orbit_yaw+PI
+			stage.stage={6:0,7:1,8:3}[beat_index]
 			if beat_index==8:
 				stage.bits=3
 				stage.touched=3
-			set_control("hour",20.)
+			if beat_index!=6:set_control("hour",20.)
 			stage.refresh_journal()
 	if beat_index!=0:
 		stage.arrived=true
 		subject.reset_at(point)
+		if beat_index>=6:stage.dwellings.advance(stage)
 		subject.update_camera()
 		update_lens()
 
@@ -151,9 +157,12 @@ func cue_beat():
 			stage.umbrella.use("umbrella/dusk")
 			set_control("hour",18.05)
 		5:stage.umbrella.knock(0)
-		6:stage.say("药铺里，有一格抽屉合不上。")
-		7:stage.show_woman()
-		8:
-			stage.loom.play()
-			stage.after_reveal(22,3.25,"这半枚朱印……是我进门时踩过的药方。")
+		6,7,8:
+			var lot=9 if beat_index==6 else 22
+			if not stage.request_interaction("home/%d/trace"%lot):
+				status.text="请返回痕迹旁或重置现场"
+				return
 	status.text="已触发   ·   "+BEATS[beat_index]
+
+func scene_id():return beat_index
+func restore_scene(id):select_beat(clampi(id,0,BEATS.size()-1))

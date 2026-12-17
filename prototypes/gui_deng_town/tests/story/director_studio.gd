@@ -25,12 +25,20 @@ func run():
 	check(t.innkeeper.figure.visible and t.innkeeper.global_position.distance_to(Vector3(1.,0.,24.))<.01,"ghost")
 	check(absf(t.sky.effective_rain-.61)<.01 and absf(t.clock.hour-21.)<.01,"environment")
 	s.release_actor("掌柜")
-	for idx in [2,5,7,0]:
+	var group=t.wildlife.habitats[0]
+	s.direct(str(group.name),group.global_position,0.,true,"watch")
+	check(group.reaction=="watch","wildlife")
+	s.release_actor(str(group.name))
+	for idx in [1,2,3,4,5,6,7,8,0]:
 		s.select_beat(idx)
 		for j in 3:await physics_frame
 		s.cue_beat()
+		if idx==1:check(s.stage.found.has("ledger"),"ledger")
+		if idx==3:check(s.stage.umbrella.held(),"take")
+		if idx==4:check(s.stage.clock.is_night(),"dusk")
 		if idx==2:check(s.stage.encounter.active,"inn")
 		if idx==5:check(s.stage.umbrella.held(),"umbrella")
+		if idx in [6,7,8]:check(s.stage.stage=={6:1,7:2,8:4}[idx],"red phase "+str(idx))
 		if idx==7:check(is_instance_valid(s.stage.echo),"red")
 		if idx==0:check(s.stage.cycle==0 and s.stage.found.is_empty(),"reset")
 	s.toggle_record()
@@ -44,6 +52,26 @@ func run():
 	s.scrub(s.duration())
 	check(s.subject.global_position.is_equal_approx(s.take.back().root.origin) and not s.figure.visible,"replay")
 	s.resume_live()
+	if not s.vacant_slot():
+		quit(1)
+		return
+	s.set_control("hour",19.)
+	check(s.save_plan(),"save")
+	s.take.clear()
+	check(s.load_plan() and s.take.size()>28 and s.overrides.hour==19.,"load")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(s.plan_path()))
+	var previous=[]
+	for source in OS.get_cmdline_user_args():
+		check(DirAccess.copy_absolute(source,ProjectSettings.globalize_path(s.plan_path()))==OK,"copy take")
+		check(s.load_plan() and s.take.size()==241 and s.keys.size()==2,"open take")
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(s.plan_path()))
+		if previous:check(previous==s.take,"identical motion track")
+		previous=s.take.duplicate(true)
+		s.scrub(2.)
+		check(s.rig.get_bone_pose(5).is_equal_approx(s.take[120].bones[5]),"midpoint bones")
+		check(not s.stage.is_physics_processing(),"story paused")
+		s.resume_live()
+		check(s.stage.is_physics_processing(),"story resumed")
 	s.queue_free()
 	await process_frame
 	OS.delay_msec(400)

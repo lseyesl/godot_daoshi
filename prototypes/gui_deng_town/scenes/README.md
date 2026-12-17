@@ -29,3 +29,5 @@
 [梁柱墙体](parts/structure/) · [屋瓦山墙](parts/roofing/) · [门窗](parts/joinery/) · [地面道路](parts/roads/) · [桥梁河岸](parts/bridges/) · [道具陈设](parts/props/) · [植被](parts/vegetation/)
 
 静态引用直接使用分类后的场景路径。配方、运行时按名称加载和住户目录共用 [modules.gd](parts/modules.gd)。新增配方组件时用唯一文件名登记分类，运行 `godot --headless --script tests/resident_catalog.gd` 核对物件索引。旧资产 ID 仍为 `parts/ledger` 等，原门窗保留 `parts/joinery/door` 和 `parts/joinery/window`。外部工具若拼接旧文件路径，改用 `preload("res://scenes/parts/modules.gd").path(key)`。
+
+[导演拍摄入口](systems/director.tscn) 用 F6 独立运行，详见 [拍摄说明](../addons/director_system/README.md)。

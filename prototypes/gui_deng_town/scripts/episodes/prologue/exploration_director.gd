@@ -7,6 +7,7 @@ var cooldown := 0.
 var focus := ""
 
 func reset(town) -> void:
+	if town.extra_step:town.extra_step.restart()
 	town.discovery.reset(town)
 	town.wildlife.reset()
 	rite.reset(town)
@@ -20,6 +21,7 @@ func reset(town) -> void:
 	town.soundscape.mixer.events_enabled = true
 
 func phase(town, night: bool) -> void:
+	if town.extra_step:town.extra_step.restart()
 	if not night or town.innkeeper.night_active!=night:
 		active_ghost = null
 		cooldown = 0.
@@ -97,6 +99,14 @@ func advance(town, delta: float) -> void:
 	elif crossing: focus = "bridge"
 	elif active_ghost: focus = str(active_ghost.get_meta("actor_id",""))
 	town.soundscape.mixer.events_enabled = focus.is_empty() and cooldown<=0.
+	if town.extra_step:
+		var available:bool=town.soundscape.mixer.events_enabled and bridge.elapsed<0. \
+			and town.episodes.active_lot==0 and town.dwellings.inside==0 \
+			and not town.discovery.voice.playing and town.discovery.line<=0. \
+			and not town.soundscape.prop.playing and not town.field_guide.opened
+		if town.extra_step.update(delta,available):
+			focus="extra_step"
+			town.soundscape.mixer.events_enabled=false
 	var target := 0.
 	if not returning:
 		if town.player.unease or court: target = 1.

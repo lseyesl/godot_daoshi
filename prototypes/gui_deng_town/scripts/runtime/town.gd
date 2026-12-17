@@ -22,6 +22,7 @@ var actors := preload("res://addons/story_runtime/actors.gd").new()
 @export var painted_trees := true
 var tree_lod
 var innkeeper
+var extra_step
 var player: CharacterBody3D
 var item_nodes: Dictionary = {}
 const Region=preload("res://addons/story_runtime/region.gd")
@@ -163,6 +164,9 @@ func _ready() -> void:
 	soundscape.name = "Soundscape"
 	add_child(soundscape)
 	discovery.bind(self)
+	if scene_file_path=="res://scenes/main.tscn" and not has_meta("director_session"):
+		extra_step=preload("res://scripts/episodes/prologue/one_more_step.gd").new()
+		extra_step.bind(self)
 	dwellings.bind(self,quarter.homes)
 	episodes.bind(self)
 	wildlife.name="Wildlife"

@@ -84,3 +84,5 @@
 环境生物由 runtime/town_wildlife.gd 绑定栖地、时钟和玩家，runtime/wildlife_events.gd 只读前轮调查记录。物种、声音与动画在 addons/ambient_wildlife。
 
 导演适配层 [runtime/director_studio.gd](runtime/director_studio.gd) 绑定正式镇、演员与单元预设。通用轨道逻辑归 addons/director_system。
+
+- [《多一步》](episodes/prologue/one_more_step.gd) 由主镇按场景入口挂载。脚步使用 player.foot_contact，显形由 exploration_director 分配空闲时段，视觉位置相对 LanternWalk。通用时序与视线查询见 [Horror Event System](../addons/horror_event_system/README.md)。

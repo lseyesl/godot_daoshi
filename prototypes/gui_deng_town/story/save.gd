@@ -12,6 +12,8 @@ static func write(town,path:String) -> Error:
 	return save.save_game(path)
 
 static func valid(town,save:State) -> bool:
+	for key in ["extra_step_day","extra_step_night"]:
+		if save.run.has(key) and (not save.run[key] is bool or not save.run[key]):return false
 	if not town.episodes.valid(save.run.get("episodes",{})):return false
 	if not town.dwellings.valid(save.run.get("houses",{})):return false
 	var data=save.run.get("progress")

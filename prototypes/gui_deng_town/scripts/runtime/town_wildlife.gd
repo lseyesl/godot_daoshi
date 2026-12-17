@@ -21,7 +21,7 @@ func habitat(kind:String,p:Vector3,n:int,r:float,route:=Vector3.FORWARD*2.,scale
 	h.route=route
 	h.size_factor=scale_by
 	add_child(h)
-	h.set_process(false)
+	h.set_physics_process(false)
 	habitats.append(h)
 	return h
 
@@ -77,6 +77,7 @@ func refresh():
 			if h.species in ["rat","snake"]:h.route=ground(pos+h.route)-h.global_position
 			for i in h.homes.size():
 				h.homes[i]=h.to_local(ground(h.to_global(h.homes[i])))
+		h.motion.reset(h)
 	generation=town.cycle
 	reset_pending=false
 

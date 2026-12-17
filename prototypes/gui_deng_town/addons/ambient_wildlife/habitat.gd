@@ -9,6 +9,13 @@ const SPECIES=["crow","sparrow","rat","moth","firefly","frog","fish","dragonfly"
 @export_range(.1,5.) var size_factor:=1.
 @export var route:=Vector3(0,0,2)
 @export_range(0.,10.) var alert_radius:=3.
+@export_range(0.,1.) var ink_strength:=.9
+var paint:ShaderMaterial
+@export var foraging:=true
+@export var food_points:PackedVector3Array=[]
+@export_range(0.,2.) var separation:=1.
+@export_flags_3d_physics var obstacle_mask:=1
+var motion
 @export var showcase:=false
 @export var quiet:=false
 @export var call_sound:AudioStream
@@ -42,7 +49,7 @@ func _ready():
 	rebuild()
 
 func config():
-	return str([species,count,seed_value,radius,size_factor,route,preview])
+	return str([species,count,seed_value,radius,size_factor,route,preview,ink_strength,food_points])
 
 func rebuild():
 	if is_instance_valid(root):root.free()
@@ -73,7 +80,11 @@ func rebuild():
 	if species in ["rat","moth","firefly"]:actor=preload("small.gd").new()
 	if species in ["crow","sparrow"]:actor=preload("birds.gd").new()
 	assert(actor!=null,"Unknown wildlife species")
+	paint=preload("paint.gd").make(species,ink_strength) if ink_strength>0. else null
+	motion=preload("steering.gd").new()
+	motion.setup(self)
 	actor.build(self)
+	if species=="cat":actor.rig.get_child(0).material_override=paint
 	build_lod()
 	if species in ["cat","rat","sparrow","crow"]:
 		contact=MultiMeshInstance3D.new()
@@ -97,6 +108,9 @@ func part(id:String,shape):
 	m.instance_count=homes.size()
 	var batch=MultiMeshInstance3D.new()
 	batch.multimesh=m
+	if id not in ["light","distant","silk"]:batch.material_override=paint
+	if id=="head" and species in ["crow","sparrow"] and paint:
+		batch.material_override=preload("paint.gd").make(species+"_head",ink_strength)
 	root.add_child(batch)
 	parts[id]=batch
 
@@ -111,6 +125,7 @@ func frame(p:Vector3,yaw:=0.,scale_by:=1.)->Transform3D:
 	return Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3.ONE*size_factor*scale_by),p)
 
 func pose():
+	motion.begin(self)
 	for i in homes.size():
 		actor.animate(self,i,elapsed,phases[i])
 
@@ -229,7 +244,7 @@ func advance(dt:float,observer:Vector3):
 	if detail==0:pose()
 	else:coarse()
 
-func _process(dt):
+func _physics_process(dt):
 	if Engine.is_editor_hint() and signature!=config():rebuild()
 	if homes.is_empty() or (not automatic and not Engine.is_editor_hint()):return
 	var target=listener if is_instance_valid(listener) else get_viewport().get_camera_3d()

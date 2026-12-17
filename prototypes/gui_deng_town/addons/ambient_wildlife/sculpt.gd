@@ -13,7 +13,14 @@ func _init():
 
 func tri(a,b,c,col):
 	st.set_color(Color(col))
-	for p in [a,b,c]:st.add_vertex(p)
+	var axis=(b-a).cross(c-a).abs().max_axis_index()
+	for p in [a,b,c]:
+		# Bind the brush to the unposed surface, including bones.
+		var uv=Vector2(p.z,-p.y)
+		if axis==1:uv=Vector2(p.z,p.x)
+		elif axis==2:uv=Vector2(p.x,-p.y)
+		st.set_uv(uv)
+		st.add_vertex(p)
 
 func blob(center:Vector3,r:Vector3,col,n:=8,rot:=Basis.IDENTITY):
 	var prev=[]

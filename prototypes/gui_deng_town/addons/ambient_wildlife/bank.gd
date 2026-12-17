@@ -121,6 +121,8 @@ func animate(h,i,t,f):
 			yaw+=PI*(smoothstep(2.1,2.69,a)-smoothstep(4.,4.51,a))
 			p+=h.route*(jump-back)+Vector3.UP*(.37*height-.009*takeoff)
 			pitch=.44*height*(2.*(jump+back-floor(jump+back))-1.)
+			p=h.motion.steer(h,i,p,yaw,false,5.)
+			yaw=h.motion.agents[i].yaw
 			var torso=h.frame(p,yaw,scale_by)*Transform3D(Basis(Vector3.RIGHT,pitch),Vector3.ZERO)
 			var reach=height*(1.-smoothstep(.68,.99,maxf(jump if jump<1. else 0.,back)))
 			for s in [-1,1]:
@@ -133,6 +135,9 @@ func animate(h,i,t,f):
 			p+=h.route*.55*sin(w)+Vector3(.22*cos(w)+u*cos(f)*.38,.009*sin(t*2.+f),u*sin(f)*.38)
 			yaw=atan2(h.route.x*.55*cos(w)-.22*sin(w),h.route.z*.55*cos(w))
 			yaw+=.13*sin(9.*t+f)
+			p=h.motion.steer(h,i,p,yaw,a>4.5,2.6)
+			yaw=h.motion.agents[i].yaw
+			pitch=-.29*sin(h.motion.agents[i].eat*6.)
 			roll=.23*sin(w)
 			h.put("tail",i,h.frame(p,yaw,scale_by),Vector3(0,0,-.118),Basis(Vector3.UP,.57*sin(9.*t+f-.9)))
 		"dragonfly","bat":
@@ -142,6 +147,8 @@ func animate(h,i,t,f):
 			var r:float=1.42+.23*sin(t*1.2+f) if bat else .28
 			p+=Vector3(cos(w)*r,.23*sin(2*w)+.065*sin(3*t+f),sin(w)*r)
 			yaw=-w
+			p=h.motion.steer(h,i,p,yaw,false,5.)
+			yaw=h.motion.agents[i].yaw
 			roll=.48+.24*sin(w) if bat else .15*sin(w)
 			pitch=-.16*cos(2*w)
 			var flap:float=sin(((31 if bat else 61)+2.*sin(f))*t+f)
@@ -159,6 +166,8 @@ func animate(h,i,t,f):
 			var side:=Vector3(cos(yaw),0,-sin(yaw))
 			p+=h.route*(.5+.5*sin(w))+side*.29*cos(w)+Vector3.UP*.033
 			yaw+=atan2(-.29*sin(w),.5*h.route.length()*cos(w))
+			p=h.motion.steer(h,i,p,yaw,false,1.)
+			yaw=h.motion.agents[i].yaw
 			var anchor=p
 			for j in 15:
 				var angle:float=yaw+.61*sin(t*4.-j*.69+f)+j*.081

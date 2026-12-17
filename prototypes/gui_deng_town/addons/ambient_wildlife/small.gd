@@ -67,6 +67,13 @@ func animate(h,i,t,f):
 		var pace:float=TAU*u*h.route.length()/(.24*h.size_factor)+f
 		var sniff:=smoothstep(-.3,.8,sin(t*1.8+f))
 		var heading:=b+PI*(smoothstep(3.6,4.,a)-smoothstep(6.,6.4,a))+.64*sin(f*2.)*(1.-move)
+		p=h.motion.steer(h,i,p,heading,a>6.5,3.7)
+		var agent=h.motion.agents[i]
+		heading=agent.yaw
+		if not h.showcase:
+			pace=TAU*agent.travel/(.24*h.size_factor)+f
+			move=clampf(agent.speed/.35,0.,1.)
+			if agent.eat>0.:sniff=1.+.23*sin(t*14.)
 		var tr=h.frame(p,heading,.96+.09*sin(f))
 		h.ground_shadow(i,p,heading)
 		var body=tr.translated_local(Vector3.UP*(.003*sin(t*6.+f)+.009*move*absf(sin(pace))))
@@ -81,7 +88,8 @@ func animate(h,i,t,f):
 		var a=t*(2.55+.4*sin(f))+f+.42*sin(t*2.+f)
 		var pos=base*.38+Vector3(cos(a)*(.18+.045*sin(3*t+f)),sin(a*1.6)*.15,sin(a)*.15)
 		if glow:pos=base+Vector3(sin(t+f),sin(t*1.27+2*f),cos(t*.7+f))*.26
-		var tr=h.frame(pos,-a if not glow else sin(t+f))
+		pos=h.motion.steer(h,i,pos,-a if not glow else sin(t+f),false,1.55)
+		var tr=h.frame(pos,h.motion.agents[i].yaw)
 		h.put("body",i,tr)
 		for s in [-1,1]:h.put(str(s),i,tr,Vector3.ZERO,Basis(Vector3.BACK,s*(.3+.82*sin((45+4*cos(f))*t+f))))
 		if glow:

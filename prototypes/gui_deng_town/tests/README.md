@@ -123,10 +123,12 @@ godot --headless --fixed-fps 60 --script tests/red_walk.gd -- reverse
 
 ### 环境生物
 
-在工程目录执行。第一项需要图形设备，其余两项支持无窗口运行。
+在工程目录执行。第一项需要图形设备，其余各项支持无窗口运行。
 
 ```bash
 godot --audio-driver Dummy --script addons/ambient_wildlife/check.gd
+godot --headless --fixed-fps 60 --script addons/ambient_wildlife/forage_check.gd
+godot --headless --fixed-fps 60 --script addons/ambient_wildlife/field_trial.gd
 godot --headless --fixed-fps 60 --script tests/environment/wildlife_events.gd
 godot --headless --fixed-fps 60 --script tests/environment/town_wildlife.gd
 ```

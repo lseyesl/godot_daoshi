@@ -94,6 +94,7 @@ func build(h):
 			surface.set_bones(PackedInt32Array([index,0,0,0]))
 			surface.set_weights(PackedFloat32Array([1,0,0,0]))
 			surface.set_color(arrays[Mesh.ARRAY_COLOR][k])
+			surface.set_uv(arrays[Mesh.ARRAY_TEX_UV][k])
 			surface.set_normal(arrays[Mesh.ARRAY_NORMAL][k])
 			surface.add_vertex(rest*arrays[Mesh.ARRAY_VERTEX][k])
 		attachment.free()
@@ -134,6 +135,12 @@ func animate(h,_i,t,_f):
 	offset=smoothstep(0.,1.,progress)
 	var move:Vector3=h.route*offset
 	var distance:float=absf(old-offset)*h.route.length()
+	var agent=h.motion.agents[0]
+	var last:Vector3=agent.pos
+	move=h.motion.steer(h,0,move,yaw,h.fright>9.,2.1)
+	if not h.showcase:
+		yaw=agent.yaw
+		distance=move.distance_to(last)
 	stride+=distance*TAU/(.38*h.size_factor)
 	speed=move_toward(speed,clampf(distance/maxf(.001,dt*.72),0.,1.),dt*10.)
 	rig.transform=h.frame(move,yaw)
@@ -144,7 +151,8 @@ func animate(h,_i,t,_f):
 	gaze=lerp_angle(gaze,clampf(atan2(look.x,look.z),-1.12,1.12),minf(1.,dt*6.))
 	var height:=.114 if rest else .244+speed*.009*sin(2.*stride)+.003*sin(t*3.)
 	rig.set_bone_pose_position(0,Vector3.UP*height)
-	turn("head",.31 if rest else -.08+.084*sin(t*2.),gaze*(1.-speed*.8),.39*sin(t*4.) if rub else .03)
+	var nose:=smoothstep(0.,.23,agent.eat)*(.6+.07*sin(t*13.))
+	turn("head",.31 if rest else nose-.08+.084*sin(t*2.),gaze*(1.-speed*.8),.39*sin(t*4.) if rub else .03)
 	for s in [-1,1]:turn("ear"+str(s),.1*sin(t*5.+s),s*.2,s*.2*pow(maxf(0.,sin(t*2.+s)),8.))
 	for j in 4:
 		var cycle=fposmod(stride/TAU+[0.,.5,.65,.15][j],1.)

@@ -57,13 +57,20 @@ func animate(h,i,t,f):
 	yaw=lerp_angle(yaw,travel,smoothstep(.0,.28,u)*(1.-smoothstep(4.77,5.26,u)))
 	var scale_b:float=(.37 if small else 1.)*(.96+.05*sin(f))
 	var crouch:=.041*(smoothstep(0.,.11,u)-smoothstep(.11,.23,u))
-	var tr=h.frame(p,yaw,scale_b)
-	h.ground_shadow(i,h.homes[i],yaw,1.-smoothstep(0.,.12,lift))
+	p=h.motion.steer(h,i,p,yaw,u>5.4,5.)
+	var agent=h.motion.agents[i]
+	yaw=agent.yaw
+	var pace=agent.travel/(.21*scale_b)
+	var hop:float=minf(1.,agent.speed/.19)*(1.-spread)*absf(sin(PI*pace))
+	var tr=h.frame(p+Vector3.UP*.027*hop*scale_b,yaw,scale_b)
+	h.ground_shadow(i,p,yaw,1.-smoothstep(0.,.12,lift))
 	h.put("feet",i,tr,Vector3.UP*.111*spread)
 	var body:Transform3D=tr.translated_local(Vector3.UP*(.179-crouch+.003*sin(4*t+f)))
 	h.put("body",i,body)
 	var peck:=pow(maxf(0.,sin(t*(3.1+.69*sin(f))+f)),10.)*(1.-spread)*smoothstep(-.61,.02,cos(.94*t+f))
 	var turn:=.49*tanh(3.*sin(f+1.28*t))*(1.-.88*spread)*(1.-peck)
+	if agent.eat>0.:peck=pow(absf(sin(agent.eat*7.)),4.)
+	elif agent.speed>.04:peck=0.
 	if h.reaction=="watch":
 		var d=tr.affine_inverse()*h.eye
 		turn=clampf(atan2(d.x,d.z),-1.29,1.29)

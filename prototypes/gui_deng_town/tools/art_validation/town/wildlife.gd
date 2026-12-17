@@ -46,6 +46,7 @@ func run():
 			group.elapsed=1.2
 		w.events.cooldown=9999.
 		for enabled in [false,true]:
+			await physics_frame
 			w.enabled=enabled
 			w.advance(.1)
 			var start=Time.get_ticks_usec()

@@ -1,4 +1,4 @@
-# Ambient Wildlife 1.1 环境生物
+# Ambient Wildlife 1.2 环境生物
 
 适用 Godot 4.7.2 Compatibility。独立安装时将 addons/ambient_wildlife 原样复制进工程，等待导入，在项目设置的插件页启用 Ambient Wildlife。所有造型为程序网格，内含三条合成音效。无需外部模型、导航网格、物理碰撞或归灯镇脚本。
 
@@ -50,3 +50,28 @@ func _physics_process(delta):
 灰鼠的四足按位移推进步态，头部会单独嗅探。蛙跳按预备、蹬伸、腾空和回收分段。蛇沿闭合路线摆动，身体各节按固定长度衔接。黑猫在避让前朝向观察者，转向后加速离开。萤火虫仅腹部明灭。各栖点动作通过种子和个体相位错开，调试时可固定 seed_value 重现。
 
 放置时为蛇的弯道额外预留约 1.3 米空间，为灰鼠留出尾巴长度，鱼和蛙应检查水位。路线仍为程序轨迹，未做全场碰撞避障。check.gd 需要使用图形后端运行，每个物种额外模拟 540 步，检查三角面数、变换、动作和回程。
+
+## 1.2 设色与自主活动
+
+- 近景使用原创 SVG 笔触和背腹顶点色叠染。fur 是短毫，plume 是羽片，scales 是鱼鳞，fleck 是湿斑。网格生成时投影 UV，猫的蒙皮合并时保留静态 UV。ink_strength 默认为 0.9，设为 0 并重建可还原原始顶点色。萤火虫光腹、蛛丝和远景保持原材质。改 SVG 后应保留 mipmaps。
+- foraging 允许灰鼠、黑猫、乌鸦、麻雀和游鱼自主寻找食点。food_points 为局部坐标数组，留空时按种子在出生点附近布点。食点属于本栖息地，无可见道具，不修改玩家物品。每点只允许一个个体占用。进食约 1 秒，恢复 5 至 9 秒。受惊、异常、引路与休息优先。showcase 用于看原始动作，跳过自主运动。
+- separation 默认 1，控制栖点内部个体间距，0 关闭。丝上蜘蛛保持原有垂挂约束。其他动物按躯干中心和物种半径进行局部避让，不模拟翅尖、尾巴和四肢碰撞。
+- obstacle_mask 选择障碍物碰撞层，默认第 1 层，0 关闭。自动模式使用物理帧。手动模式请在 _physics_process 中调用 advance，非物理帧不会查询物理空间。前向球形扫掠遇阻时先测试小角度，短暂维持绕行方向。无可用方向就停下，觅食超时后释放目标。
+- 平坦地面和水面上使用与栖点同高的食点。检查初始点不在碰撞体内，墙体要有碰撞。该方法不能保证穿越迷宫、台阶或窄巷，不处理仅有网格的障碍。不同栖点不互相避让。15 米外仍按简模逻辑更新。
+
+示例中两处食点随栖点一起移动。
+
+```gdscript
+flock.food_points = PackedVector3Array([Vector3(-0.7, 0, 0.4), Vector3(0.6, 0, 0.8)])
+flock.separation = 1.0
+flock.obstacle_mask = 1
+flock.rebuild()
+```
+
+额外回归和复拍命令如下。木箱试验为 3 只灰鼠、3 个食点，独立验证 600 个物理步，带输出路径时每两个模拟步输出一帧，按 30 fps 编码。
+
+```bash
+godot --headless --fixed-fps 60 --script addons/ambient_wildlife/forage_check.gd
+godot --headless --fixed-fps 60 --script addons/ambient_wildlife/field_trial.gd
+godot --audio-driver Dummy --resolution 640x400 --fixed-fps 60 --script addons/ambient_wildlife/field_trial.gd -- /tmp/forage
+```

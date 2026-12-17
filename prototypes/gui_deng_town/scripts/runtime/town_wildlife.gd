@@ -32,7 +32,7 @@ func bind(host):
 	habitat("crow",valley.point(25.,-.43,.05),4,.94,Vector3(1.1,0,2.4),1.18)
 	habitat("sparrow",valley.point(42.,.15,.05),8,1.06,Vector3(-1.1,0,2.7),1.26)
 	habitat("crow",Vector3(1.36,.04,-30.5),3,.72,Vector3(1.9,0,-1.9))
-	habitat("rat",Vector3(1.31,.02,-9.68),3,.57,Vector3(.14,0,1.7),1.17)
+	habitat("rat",Vector3(1.31,.02,-9.68),3,.76,Vector3(.14,0,1.7),1.17)
 	for lamp in town.walk.embers:
 		var group=habitat("moth",lamp.global_position,7,.82,Vector3.ZERO,1.18)
 		group.set_meta("lamp",lamp)

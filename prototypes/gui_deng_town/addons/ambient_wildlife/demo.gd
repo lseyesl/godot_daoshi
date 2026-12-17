@@ -67,12 +67,14 @@ func step(dt):
 	var p=Vector3.ZERO
 	if index==11:p=animal.actor.rig.position+Vector3.UP*.27
 	elif index!=4:p=animal.parts.body.multimesh.get_instance_transform(0).origin
-	if index==10:p+=Vector3.FORWARD*.39
+	if index==10:p=p.lerp(animal.parts["14"].multimesh.get_instance_transform(0).origin,.48)
 	if index==2:p.y+=.035
 	var dist=RANGE[index]
+	var view=angle+(1.38 if index==6 else 0.)
+	if index==10:dist=1.48
 	if index<2:dist*=1.+.82*smoothstep(.8,1.4,age)*(1.-smoothstep(5.4,6.,age))
 	var high=.38 if index not in [3,6,7,8,10] else .87
-	camera.position=p+Vector3(sin(angle),high,cos(angle))*dist
+	camera.position=p+Vector3(sin(view),high,cos(view))*dist
 	camera.look_at(p)
 
 func _process(delta):

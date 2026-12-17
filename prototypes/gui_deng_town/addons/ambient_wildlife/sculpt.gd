@@ -46,3 +46,59 @@ func finish():
 	st.generate_normals()
 	st.set_material(material)
 	return st.commit()
+
+## Sections along +Z: depth, height of centre, half-width, half-height.
+## Paint a dorsal-to-ventral colour ramp directly onto the profile.
+func loft(rows:Array,top:String,belly:String,n:=16):
+	var previous=[]
+	for row in rows:
+		var ring=[]
+		for k in n:
+			var angle=TAU*k/n
+			ring.append(Vector3(row[2]*cos(angle),row[1]+row[3]*sin(angle),row[0]))
+		if previous:
+			for k in n:
+				var y=sin(TAU*(k-.5)/n)
+				var c=Color(top).lerp(Color(belly),smoothstep(.26,.96,-y))
+				if previous[k]!=previous[k-1]:tri(previous[k-1],ring[k-1],previous[k],c)
+				if ring[k]!=ring[k-1]:tri(previous[k],ring[k-1],ring[k],c)
+		previous=ring
+
+## A curved tapered shaft with shared cross sections, for tails, toes and veins.
+func arc(points:Array,widths:Array,col:String,n:=7):
+	var prev=[]
+	var axis=Vector3.UP
+	for j in points.size():
+		var d:Vector3=(points[mini(j+1,points.size()-1)]-points[maxi(j-1,0)]).normalized()
+		if absf(d.dot(axis))>.99:axis=Vector3.RIGHT if absf(d.x)<.9 else Vector3.BACK
+		var x=d.cross(axis).normalized()
+		axis=x.cross(d)
+		var ring=[]
+		for k in n:ring.append(points[j]+(axis*cos(TAU*k/n)+x*sin(TAU*k/n))*widths[j])
+		if j:
+			for k in n:
+				tri(prev[k-1],ring[k-1],prev[k],col)
+				if widths[j]>0.:tri(prev[k],ring[k-1],ring[k],col)
+		prev=ring
+
+## Cambered vane around a central rib, with a narrow pointed tip.
+func vane(a:Vector3,b:Vector3,width:float,col:String,edge:String,up:=Vector3.UP):
+	var d=b-a
+	var x=d.cross(up).normalized()*width
+	var prev=a
+	var l=a
+	var r=a
+	for j in range(1,8):
+		var t=j/7.
+		var center=a+d*t
+		var mid=center+up*width*.24*sin(PI*t)
+		var side=x*pow(maxf(0.,sin(PI*t)),.64)
+		if j>1:
+			tri(l,prev,mid,col)
+			tri(prev,r,mid,edge)
+		if j<7:
+			tri(l,mid,center-side,col)
+			tri(mid,r,center+side,edge)
+		prev=mid
+		l=center-side
+		r=center+side

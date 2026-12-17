@@ -26,13 +26,13 @@ def clip(name):
     return sample / max(0.001, abs(sample).max())
 
 
-def soundtrack(folder):
-    t = np.arange(RATE * DURATION) / RATE
+def soundtrack(folder, duration=DURATION, score=None):
+    t = np.arange(RATE * duration) / RATE
     mix = np.zeros((len(t), 2))
     rng = np.random.default_rng(17)
 
-    def play(name, start, gain, pan=0., speed=1., cutoff=15500, echo=.17, reverse=False):
-        x = clip(name)
+    def play(name, start, gain, pan=0., speed=1., cutoff=15500, echo=.17, reverse=False, trim=0.):
+        x = clip(name)[round(trim * RATE):]
         if reverse:
             x = x[::-1]
         if speed != 1:
@@ -49,6 +49,12 @@ def soundtrack(folder):
             mix[left:right] += (x[left-i:right-i, None] * gain * amount *
                                 np.sqrt([1 - direction, 1 + direction]))
 
+    (score or original_score)(folder, t, mix, play, rng)
+    mix = np.tanh(mix * 1.42)
+    wavfile.write(folder / 'mix.wav', RATE, (mix * (28000 / abs(mix).max())).astype('<i2'))
+
+
+def original_score(folder, t, mix, play, rng):
     for start in (0, 21.5):
         play('river', start, .086, -.52, .91, 3700)
         play('leaves', start - 2.1, .055, .62, .88, 6200)
@@ -86,8 +92,6 @@ def soundtrack(folder):
     play('innkeeper', 30.31, .19, .11, .67)
     play('time/morning-bell', 33, .135, .08, .95, 4300, .21)
     mix *= np.interp(t, [0, 36, 38.75, 39.5, 40], [1, 1, .55, .45, 0])[:, None]
-    mix = np.tanh(mix * 1.42)
-    wavfile.write(folder / 'mix.wav', RATE, (mix * (28000 / abs(mix).max())).astype('<i2'))
 
 
 @lru_cache(None)
@@ -131,7 +135,7 @@ def title_card(font_path):
     return canvas
 
 
-def edit(folder, out, font):
+def edit(folder, out, font, shots=SHOTS, end_seconds=3, filename="one-more-step.mp4"):
     black = Image.new('RGB', SIZE)
     title = title_card(font)
     cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
@@ -139,20 +143,20 @@ def edit(folder, out, font):
            '-vf', 'scale=out_color_matrix=bt709,format=yuv420p', '-colorspace', 'bt709',
            '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264',
            '-threads', '3', '-crf', '15', '-preset', 'fast', '-c:a', 'aac', '-b:a',
-           '192k', '-movflags', '+faststart', str(out / 'one-more-step.mp4')]
+           '192k', '-movflags', '+faststart', str(out / filename)]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as encoder:
-        for shot, duration in enumerate(SHOTS):
+        for shot, duration in enumerate(shots):
             # 门楼回环，刻意逐帧重用开场。
             source = shot if shot != 9 else 0
-            for i in range(duration * FPS):
+            for i in range(round(duration * FPS)):
                 frame = grade(folder / f'{source:02}-{i:03}.png')
                 if shot == 0 and i < FPS:
                     frame = Image.blend(black, frame, i / FPS)
-                if shot == 9 and i >= FPS * 3:
+                if shot == len(shots)-1 and i >= FPS * (duration - 1):
                     frame = Image.blend(black, frame, (duration * FPS-1-i) / FPS)
                 encoder.stdin.write(frame.tobytes())
-        for i in range(FPS * 3):
-            alpha = max(0., min(1., (i-3)/6, (FPS*3-i-1)/7))
+        for i in range(FPS * end_seconds):
+            alpha = max(0., min(1., (i-3)/6, (FPS*end_seconds-i-1)/7))
             encoder.stdin.write(Image.blend(black, title, alpha).tobytes())
         encoder.stdin.close()
         if encoder.wait():

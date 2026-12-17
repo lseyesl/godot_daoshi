@@ -77,6 +77,107 @@ func exit_session():
 func _exit_tree():
 	Input.mouse_mode=previous_mouse
 
-func build_tools():pass
+func build_tools():camera_tools()
 func prepare_stage():pass
-func stage_ready():pass
+func stage_ready():bind_camera()
+
+var lens=Camera3D.new()
+var subject:Node3D
+var view:Camera3D
+var figure:Node3D
+var mode:=2
+var mode_picker=OptionButton.new()
+var fov:=62.
+var hud:=true
+var hud_layers=[]
+var eye_height:=1.58
+
+func line(parent):
+	var box=HBoxContainer.new()
+	parent.add_child(box)
+	return box
+
+func number(parent,title,low,high,step,value,change):
+	var row=line(parent)
+	var label=Label.new()
+	label.text=title
+	label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	var spin=SpinBox.new()
+	spin.min_value=low
+	spin.max_value=high
+	spin.step=step
+	spin.value=value
+	spin.custom_minimum_size.x=152
+	spin.value_changed.connect(change)
+	row.add_child(spin)
+	return spin
+
+func camera_tools():
+	add_child(lens)
+	lens.near=.035
+	var box=tab("镜头")
+	for label in ["自由运镜","第一人称","第三人称","固定机位"]:mode_picker.add_item(label)
+	box.add_child(mode_picker)
+	mode_picker.item_selected.connect(camera_mode)
+	number(box,"视角 FOV",20,110,1,fov,func(x):fov=x)
+	button(box,"切换游戏界面   H",func():show_hud(not hud))
+	var help=Label.new()
+	help.text="F9 收起面板    1–4 切换机位\n自由镜头   右键拖动   WASD   Q/E 升降"
+	box.add_child(help)
+
+func bind_camera():
+	hud_layers=stage.find_children("*","CanvasLayer",true,false)
+	view=stage.find_child("*",true,false) as Camera3D
+	var cameras=stage.find_children("*","Camera3D",true,false)
+	if not cameras.is_empty():view=cameras[0]
+	subject=stage as Node3D
+	figure=null
+	if view:lens.global_transform=view.global_transform
+	lens.make_current()
+	camera_mode(2)
+	show_hud(true)
+
+func show_hud(value):
+	hud=value
+	for layer in hud_layers:
+		if is_instance_valid(layer):layer.visible=value
+
+func camera_mode(index):
+	mode=index
+	mode_picker.select(index)
+	if figure:figure.visible=mode!=1
+	if subject is CharacterBody3D:subject.set_physics_process(mode!=0)
+	if stage:stage.set_process_unhandled_input(mode!=0 and not controls.visible)
+	update_lens()
+
+func update_lens():
+	if not stage:return
+	if mode==2 and view:lens.global_transform=view.global_transform
+	if mode==1 and subject:
+		var orientation=view.global_basis if view else subject.global_basis
+		lens.global_transform=Transform3D(orientation,subject.global_position+Vector3.UP*eye_height)
+	lens.fov=fov
+
+func _input(event):
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode==KEY_F9:
+			controls.visible=not controls.visible
+			Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if controls.visible or mode==0 else Input.MOUSE_MODE_CAPTURED
+			camera_mode(mode)
+		elif get_viewport().gui_get_focus_owner() is LineEdit:return
+		elif event.keycode>=KEY_1 and event.keycode<=KEY_4:camera_mode(event.keycode-KEY_1)
+		elif event.keycode==KEY_H:show_hud(not hud)
+		else:return
+		get_viewport().set_input_as_handled()
+	if mode==0 and event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		lens.rotation.y-=event.relative.x*.003
+		lens.rotation.x=clampf(lens.rotation.x-event.relative.y*.003,-1.54,1.54)
+		get_viewport().set_input_as_handled()
+
+func _process(dt):
+	if not stage:return
+	if mode==0 and not get_viewport().gui_get_focus_owner() is LineEdit:
+		var axis=Vector3(float(Input.is_key_pressed(KEY_D))-float(Input.is_key_pressed(KEY_A)),float(Input.is_key_pressed(KEY_E))-float(Input.is_key_pressed(KEY_Q)),float(Input.is_key_pressed(KEY_S))-float(Input.is_key_pressed(KEY_W)))
+		lens.position+=lens.basis*axis.normalized()*dt*(8. if Input.is_key_pressed(KEY_SHIFT) else 2.6)
+	update_lens()

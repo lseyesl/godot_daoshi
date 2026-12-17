@@ -8,6 +8,10 @@ const SPECIES=["crow","sparrow","rat","moth","firefly","frog","fish","dragonfly"
 @export_range(.0,12.) var radius:=1.
 @export_range(.1,5.) var size_factor:=1.
 @export var route:=Vector3(0,0,2)
+@export_range(0.,10.) var alert_radius:=3.
+@export var showcase:=false
+@export var quiet:=false
+@export var call_sound:AudioStream
 @export var automatic:=true
 @export var preview:=true
 @export_range(0.,24.) var hour:=12.
@@ -15,6 +19,9 @@ const SPECIES=["crow","sparrow","rat","moth","firefly","frog","fish","dragonfly"
 @export var lit:=true
 @export var listener:Node3D
 @export_tool_button("Rebuild") var build_button=rebuild
+var speaker:AudioStreamPlayer3D
+var call_in:=0.
+var pending:=0.
 var root:Node3D
 var parts:Dictionary={}
 var homes:Array[Vector3]=[]
@@ -49,6 +56,9 @@ func rebuild():
 	elapsed=0.
 	fright=99.
 	near=false
+	detail=0
+	step=0.
+	pending=0.
 	if Engine.is_editor_hint() and not preview:return
 	var rng=RandomNumberGenerator.new()
 	rng.seed=seed_value
@@ -67,6 +77,7 @@ func rebuild():
 		var marker=Shape.new()
 		marker.blob(Vector3.UP*.12,Vector3(.08,.12,.17),"815638")
 		part("body",marker)
+	build_lod()
 	pose()
 
 func part(id:String,shape):
@@ -90,16 +101,112 @@ func pose():
 		if actor:actor.animate(self,i,elapsed,phases[i])
 		else:put("body",i,frame(homes[i]))
 
+func active_now()->bool:
+	if showcase:return true
+	var night=hour>=18. or hour<6.
+	match species:
+		"sparrow","dragonfly":return not night and rain<.62
+		"bat","firefly":return night and rain<.66
+		"moth":return night and lit and rain<.83
+		"rat":return night
+		"snake":return not night and rain<.76
+	return true
+
+func build_lod():
+	var shape=Shape.new()
+	var dim=Vector3(.075,.074,.174)
+	var tone="353344"
+	match species:
+		"sparrow":tone="9e7144"
+		"cat":dim=Vector3(.105,.143,.245)
+		"frog","fish":tone="65794a"
+		"bat":dim*=.46
+	shape.rod(Vector3(0,0,-dim.z),Vector3.ZERO,0.,dim.x,tone,5)
+	shape.rod(Vector3.ZERO,Vector3(0,0,dim.z),dim.x,.001,tone,5)
+	if species in ["crow","sparrow","bat"]:
+		for side in [-1,1]:
+			shape.tri(Vector3.ZERO,Vector3(.34*side,.045,-.05),Vector3(0,0,-.135),tone)
+	part("distant",shape)
+	parts.distant.hide()
+	speaker=AudioStreamPlayer3D.new()
+	speaker.max_distance=19.
+	speaker.unit_size=4.
+	speaker.volume_db=-13.
+	root.add_child(speaker)
+	call_in=4.+fposmod(seed_value*.43,8.)
+
+func coarse():
+	for i in homes.size():
+		var p=homes[i]
+		var f=phases[i]
+		var scale_by:=1.
+		var yaw:=0.
+		match species:
+			"crow","sparrow":
+				scale_by=.37 if species=="sparrow" else 1.
+				p.y=.18*scale_by
+				var a=clampf((fright-i*.062-.16)/4.8,0.,1.)
+				p+=route*sin(a*PI)+Vector3(1.6*sin(a*TAU),2.6*sin(a*PI),0.)
+			"bat":
+				var w=elapsed*1.9+f
+				p+=Vector3(1.42*cos(w),.23*sin(w*2),1.42*sin(w))
+				yaw=-w
+			"cat":
+				p+=route*actor.offset
+				p.y+=.19
+				yaw=actor.yaw
+			"fish":p+=route*.55*sin(elapsed+f*.24)
+			_:p.y+=.06
+		put("distant",i,frame(p,yaw,scale_by))
+
+func call_at(id:String):
+	if Engine.is_editor_hint() or quiet or speaker.playing:return
+	var clip=call_sound
+	if not clip:
+		var path=get_script().resource_path.get_base_dir().path_join(id+".wav")
+		if not ResourceLoader.exists(path):return
+		clip=load(path)
+	speaker.stream=clip
+	speaker.pitch_scale=1.+sin(elapsed+phases[0])*.085
+	speaker.play()
+	call_in=13.+absf(sin(elapsed))*16.
+
 func advance(dt:float,observer:Vector3):
-	step=dt
+	if homes.is_empty():return
 	eye=to_local(observer)
-	elapsed+=dt
-	fright+=dt
-	if eye.length()<3. and not near:
+	var distance:=eye.length()
+	var level:=0 if distance<15. else (1 if distance<40. else (2 if distance<100. else 3))
+	if level==2 and species not in ["crow","sparrow","bat"]:level=3
+	if level==1 and species in ["moth","firefly","spider","dragonfly","snake"]:level=3
+	var visible_now:=level<3 and active_now()
+	if speaker.playing and (not visible_now or quiet):speaker.stop()
+	if not visible_now:
+		root.hide()
+		near=false
+		detail=3
+		return
+	root.show()
+	var changed=detail!=level
+	if changed:
+		for id in parts:parts[id].visible=(id=="distant")==(level>0)
+		if species=="cat":actor.rig.visible=level==0
+	detail=level
+	pending+=dt
+	if not changed and pending<[0.,.09,.2][level]:return
+	step=pending
+	pending=0.
+	elapsed+=step
+	fright+=step
+	call_in-=step
+	if distance<alert_radius and not near:
 		fright=0.
 		near=true
-	if eye.length()>5.:near=false
-	pose()
+		if species in ["crow","sparrow","bat"]:call_at("flutter")
+	if distance>alert_radius+1.7:near=false
+	if call_in<=0. and level==0 and species in ["crow","frog"] and fright>5.:
+		call_at("caw" if species=="crow" else "frog")
+	if detail==0:pose()
+	else:coarse()
 
 func _process(dt):
 	if Engine.is_editor_hint() and signature!=config():rebuild()

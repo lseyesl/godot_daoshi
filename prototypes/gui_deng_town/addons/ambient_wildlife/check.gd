@@ -17,6 +17,26 @@ func run():
 	root.add_child(copy)
 	assert(copy.get_child_count()==1 and copy.homes==positions)
 	copy.free()
+	h.species="crow"
+	h.rebuild()
+	for dist in [20,55,105,7]:
+		h.advance(.3,Vector3.RIGHT*dist)
+		assert(h.detail==[1,2,3,0][[20,55,105,7].find(dist)])
+	h.advance(.1,Vector3.ZERO)
+	assert(h.speaker.playing)
+	h.quiet=true
+	h.advance(.1,Vector3.ZERO)
+	assert(not h.speaker.playing)
+	h.species="moth"
+	h.rebuild()
+	h.hour=23.
+	assert(h.active_now())
+	h.rain=1.
+	assert(not h.active_now())
+	h.rain=0.
+	h.lit=false
+	assert(not h.active_now())
+	h.showcase=true
 	# CHECKS
 	h.species="cat"
 	h.rebuild()

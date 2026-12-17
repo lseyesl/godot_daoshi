@@ -48,11 +48,15 @@ func run():
 				VIEWS[label]=[h.to_global(Vector3(h.entry+side*1.6,.1,-1.7)),h.to_global(Vector3(h.entry,1.8,0))]
 				if "signs" in args:keys.append(label)
 	if args.size()>1 and args[1]!="signs": keys=args.slice(1)
+	scene.dwellings.resources[scene.dwellings.ROOM]=load(scene.dwellings.ROOM)
+	print("Lane markers ",scene.get_node("Town/Terraces").waymarks)
 	var opened=false
 	for key in keys:
 		if key.begins_with("inside") and not opened:
-			for lot in [3,11,7,15]:scene.dwellings.homes[lot].set_open(true,true)
+			for lot in [3,11,7,15,5,31]:scene.dwellings.homes[lot].set_open(true,true)
 			opened=true
+			await physics_frame
+			await physics_frame
 		var v=VIEWS[key][1]-VIEWS[key][0]
 		p.position=VIEWS[key][0]
 		p.orbit_yaw=atan2(-v.x,-v.z)

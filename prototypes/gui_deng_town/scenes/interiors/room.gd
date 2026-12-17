@@ -67,6 +67,7 @@ func furnish(h,preview_row:Array=[]):
 	props.kit=m
 	if h.lot!=3:
 		resident=preview_row if not preview_row.is_empty() else preload("res://scenes/interiors/residents.tres").row(h.lot)
+		room_identity(m,h,resident[0])
 		if resident[0] in preload("res://scenes/interiors/residents.gd").PROPS:
 			trace=Vector3(w*.5-.76,.18,d-.81)
 			prop_height=preload("display_prop.gd").build(self,m,trace,resident[0])
@@ -133,3 +134,76 @@ func _process(delta):
 	slide=move_toward(slide,1.,delta*1.3)
 	panel.position.y=smoothstep(0.,1.,slide)*2.42
 	if slide==1.:set_process(false)
+
+# Dress the perimeter only. Keep the central walking strip and trace slots clear.
+func room_identity(m,h,kind:String):
+	var wall=h.depth-.24
+	var half=h.width*.5
+	match h.lot:
+		7:
+			# Ancestral tablets on two tiers. One blank tablet in the middle.
+			m.box(Vector3(0,1.58,wall),Vector3(1.8,2.19,.076),"31211b")
+			for row in 2:
+				var y=1.03+row*.62
+				var z=wall-.28+row*.125
+				m.box(Vector3(0,y,z),Vector3(1.86,.09,.32),"733f24")
+				for j in range(-2,3):
+					var x=.321*j
+					m.box(Vector3(x,y+.12,z),Vector3(.244,.127,.165),"381811")
+					m.box(Vector3(x,y+.327,z),Vector3(.183,.435,.085),"59291d")
+					m.box(Vector3(x,y+.547,z),Vector3(.123,.052,.08),"9f713a")
+					if j or row:m.box(Vector3(x,y+.36,z-.046),Vector3(.052,.29,.012),"d9ac5c")
+			for x in [-.77,.77]:m.box(Vector3(x,.61,wall-.29),Vector3(.13,.88,.14),"4b261c")
+			m.box(Vector3(0,2.37,wall-.067),Vector3(1.45,.12,.12),"965633")
+		15:
+			m.box(Vector3(0,2.52,wall-.34),Vector3(h.width-.4,.17,.14),"67321d")
+			for s in [-1,1]:
+				for i in 9:
+					var x=s*(half-.34-i*.11)
+					var y=.5+.125*i
+					m.box(Vector3(x,(2.5+y)*.5,wall-.35-.058*(i%2)),Vector3(.121,2.5-y,.045),["832b24","50191a"][i%2])
+					m.box(Vector3(x,y,wall-.37-.058*(i%2)),Vector3(.128,.057,.03),"c4954e")
+			var chest=Vector3(0,.44,wall-.33)
+			m.box(chest,Vector3(1.12,.51,.53),"742f22")
+			for x in [-.45,.45]:
+				m.box(chest+Vector3(x,0,-.273),Vector3(.053,.51,.026),"b08d51")
+			m.box(chest+Vector3(0,.276,.03),Vector3(1.18,.081,.56),"492419")
+		31:
+			m.box(Vector3(0,2.58,wall-.23),Vector3(1.92,.086,.08),"4b3428")
+			for j in 5:
+				var x=(j-2)*.34
+				var length=1.+.18*((h.lot+j)%4)
+				m.box(Vector3(x,2.58-length*.5,wall-.23),Vector3(.318,length,.025),"aca88e")
+				m.box(Vector3(x,2.,wall-.25),Vector3(.047,.46,.011),"554941")
+			for y in [.45,.72]:m.box(Vector3(0,y,wall-.26),Vector3(1.78,.19,.35),"35251d")
+			for x in [-.63,.63]:m.box(Vector3(x,.32,wall-.26),Vector3(.13,.28,.43),"5d4730")
+		5:
+			for i in 5:
+				var size=.32+.05*(i%3)
+				var x=.33*(i-2)
+				m.box(Vector3(x,.18+size*.5,wall-.14),Vector3(.309,size,.36),"a38658")
+				m.box(Vector3(x,.2+size,wall-.14),Vector3(.17,.063,.19),"79623f")
+		_:
+			# Occupation and plot determine how many items have been left out.
+			var dyes={"dye":"3b5368","silk":"8a4535","herbs":"728054","net":"59675c","paper":"c4ab77"}
+			if kind=="meal":
+				for j in 3:
+					var plate=Vector3(-.31+.31*j,1.24,wall-.102)
+					m.box(plate,Vector3(.27,.012,.18),"896144")
+					m.box(plate+Vector3.UP*.06,Vector3(.14,.11,.12),"ad9170")
+					m.box(plate+Vector3.UP*.117,Vector3(.17,.021,.15),"436260")
+				m.box(Vector3(0,1.19,wall),Vector3(1.12,.082,.45),"503221")
+			var count=2+h.lot%4
+			var x0=-.45 if h.lot%2 else .45
+			var y=1.93+.13*(h.lot%3)
+			m.box(Vector3(x0,y,wall),Vector3(.98,.065,.21),"684630")
+			for j in count:
+				var x=x0+(j-float(count-1)/2.)*.163
+				if dyes.has(kind):
+					var length=.48+.073*((h.lot+j)%5)
+					m.box(Vector3(x,y-length*.5,wall-.09),Vector3(.119,length,.037),dyes[kind])
+					m.box(Vector3(x,y-length+.077,wall-.112),Vector3(.122,.031,.016),"b69965")
+				else:
+					var height=.117+.044*((j+h.lot)%4)
+					m.box(Vector3(x,y+.034+height*.5,wall),Vector3(.139,height,.128),["925940","5d4431","887753"][j%3])
+					m.box(Vector3(x,y+.044+height,wall),Vector3(.098,.04,.095),"472919")

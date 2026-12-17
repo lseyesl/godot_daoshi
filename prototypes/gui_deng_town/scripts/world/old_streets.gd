@@ -605,6 +605,7 @@ func detail():
 					for l in 3:
 						var loc=preload("res://addons/procedural_scatter/placement.gd").jitter(rng,pt,Vector2(.41,.32))
 						stamp(tuft,Transform3D(Basis(Vector3.UP,rng.randf()*TAU),Vector3(loc.x,PROFILE.ground(loc,land)-.012,loc.y)),12.)
+	lane_markers(land)
 	var planted=[]
 	for i in 290:
 		var pt=Vector2(rng.randf_range(-39,34),rng.randf_range(-45,14))
@@ -675,3 +676,39 @@ func landmark_trim(id:int,front:Vector3,basis:Basis,width:float):
 				for j in 4:
 					trim.call(s*(edge+.14*j),1.4,.15,.062,2.24,.095,"6c4e32")
 				for y in [.37,1.83,2.21]:trim.call(s*(edge+.21),y,.21,.67,.099,.083,"382718")
+
+# Small non-interactive markers outside the walked ribbon, aligned to the local grade.
+var waymarks:Dictionary={}
+func lane_markers(land):
+	for id in [3,4,8,9]:
+		var route=PLAN.ROADS[id]
+		var start=Vector2(route[2][0][0],route[2][0][1])
+		var end=Vector2(route[2][1][0],route[2][1][1])
+		var dir=(end-start).normalized()
+		var yaw=-dir.angle()
+		var along=Vector3(dir.x,0,dir.y)
+		for f in [.41,.64,.32,.76]:
+			var placed=false
+			for side in [-1,1]:
+				var pt=start.lerp(end,f)+dir.orthogonal()*side*(route[1]*.5+.42)
+				if not clear_space(pt,.32) or blocks_approach(pt,dir):continue
+				var base=Vector3(pt.x,PROFILE.ground(pt,land),pt.y)
+				if not is_finite(base.y):continue
+				var height=[1.97,1.54,1.15,2.12][[3,4,8,9].find(id)]
+				for s in [-1,1]:
+					block(base+along*.68*s+Vector3.UP*(height*.5-.18),Vector3(.085,height+.36,.085),"503827",yaw)
+				block(base+Vector3.UP*height,Vector3(1.53,.081,.081),"735139",yaw)
+				if id in [3,9]:
+					for i in 3:
+						var length=1.34-.22*((id+i)%3)
+						block(base+along*(i-1)*.4+Vector3.UP*(height-length*.5),Vector3(.36,length,.043),"374c63" if id==9 else "9f8767",yaw)
+				elif id==4:
+					block(base+Vector3.UP*1.23,Vector3(.03,.59,.03),"927a54",yaw)
+					block(base+Vector3.UP*.79,Vector3(.35,.34,.35),"6f4d34",yaw)
+					for y in [.65,.92]:block(base+Vector3.UP*y,Vector3(.37,.041,.37),"353232",yaw)
+				else:
+					for j in 4:block(base+along*(j-1.5)*.29+Vector3.UP*.44,Vector3(.21,1.26,.081),"594331",yaw)
+				waymarks[id]=base
+				placed=true
+				break
+			if placed:break

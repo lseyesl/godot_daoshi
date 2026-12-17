@@ -18,6 +18,14 @@ func run():
 	assert(copy.get_child_count()==1 and copy.homes==positions)
 	copy.free()
 	# CHECKS
+	h.species="cat"
+	h.rebuild()
+	assert(h.actor.rig.get_bone_count()==24)
+	for mode in ["","wait","rest","rub","guide"]:
+		h.behavior=mode
+		for i in 60:h.advance(.02,Vector3.ZERO)
+		assert(h.actor.rig.get_bone_global_pose(6).is_finite())
+	assert(h.actor.offset>0.)
 	for kind in ["frog","fish","bat","dragonfly","spider","snake"]:
 		h.species=kind
 		h.rebuild()

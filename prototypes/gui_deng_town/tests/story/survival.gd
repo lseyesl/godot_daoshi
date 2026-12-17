@@ -12,5 +12,21 @@ func run():
 	fx.advance(.1,2,true)
 	assert(not fx.pulse.playing and not fx.breath.playing)
 	body.free()
+	await process_frame
+	OS.delay_msec(180)
+	var town=preload("res://scenes/main.tscn").instantiate()
+	root.add_child(town)
+	for i in 8:await physics_frame
+	var shade=preload("res://scripts/runtime/fire_shadow.gd").new()
+	shade.advance(town,false,.1)
+	assert(shade.actor and shade.actor.visible)
+	var caught=false
+	for i in 50:caught=shade.advance(town,true,.1)
+	assert(caught)
+	shade.clear()
+	assert(not shade.actor.visible)
+	town.queue_free()
+	await process_frame
+	OS.delay_msec(320)
 	print("PASS survival feedback")
 	quit()

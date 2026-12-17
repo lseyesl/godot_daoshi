@@ -33,13 +33,20 @@ func _ready():
 	shelter.rotation.y=PI
 	add_child(shelter)
 	# Reuse the town's weather-driven wall and stone materials without editing the kit.
+	var floorboards=StandardMaterial3D.new()
+	floorboards.albedo_texture=preload("res://addons/environment_materials/textures/rough_wood.jpg")
+	floorboards.albedo_color=Color("ac9276")
+	floorboards.roughness=.84
+	floorboards.uv1_triplanar=true
+	floorboards.uv1_world_triplanar=true
+	floorboards.uv1_scale=Vector3(.64,.64,.64)
 	for panel in shop.get_children():
 		if not panel is MeshInstance3D or not panel.mesh is BoxMesh:continue
 		var size:Vector3=panel.mesh.size
 		if size.y>1.2 and maxf(size.x,size.z)>1.5:
 			panel.material_override=plaster(true)
 		elif size.y<.6 and maxf(size.x,size.z)>3.9:
-			panel.material_override=weather.material(2)
+			panel.material_override=weather.material(2) if size.y>.36 else floorboards
 	for side in [-1,1]:
 		var rack=shop.position+Vector3(side*1.66,0,2.26)
 		for i in 9:
@@ -193,6 +200,7 @@ func house(b):
 						door.style=entry
 						variants[leaf_key]=door.piece(signum)
 					leaves.append(variants[leaf_key])
+				home.set_meta("wear_grade",grade)
 				home.build(b.id,width,depth,front.entrance,leaves,b.id==3)
 				homes[b.id]=home
 			# The first house is approached from the back. Only intact windows

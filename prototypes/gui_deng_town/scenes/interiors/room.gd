@@ -185,20 +185,46 @@ func room_identity(m,h,kind:String):
 				m.box(Vector3(x,.2+size,wall-.14),Vector3(.17,.063,.19),"79623f")
 		_:
 			# Occupation and plot determine how many items have been left out.
+			# Visual dressing only. Explicit lot overrides take precedence over stable defaults.
+			var look=household(h.lot,h.get_meta("wear_grade",-1) if h is Node else -1)
 			var dyes={"dye":"3b5368","silk":"8a4535","herbs":"728054","net":"59675c","paper":"c4ab77"}
 			if kind=="meal":
-				for j in 3:
+				var total=1+look.means
+				if look.exit=="packed":
+					m.box(Vector3(.17,1.39,wall-.085),Vector3(.54,.31,.23),"746441")
+					for x in [.016,.32]:m.box(Vector3(x,1.39,wall-.085),Vector3(.038,.32,.24),"393422")
+				if look.means==2:
+					for side in [-1,1]:
+						m.box(Vector3(.54*side,1.21,wall-.106),Vector3(.069,1.89,.086),"452b1e")
+						m.box(Vector3(.54*side,1.24,wall-.16),Vector3(.072,.044,.038),"b4945c")
+					m.box(Vector3(0,2.15,wall-.113),Vector3(1.23,.082,.126),"6a3624")
+				for j in total:
 					var plate=Vector3(-.31+.31*j,1.24,wall-.102)
 					m.box(plate,Vector3(.27,.012,.18),"896144")
 					m.box(plate+Vector3.UP*.06,Vector3(.14,.11,.12),"ad9170")
 					m.box(plate+Vector3.UP*.117,Vector3(.17,.021,.15),"436260")
 				m.box(Vector3(0,1.19,wall),Vector3(1.12,.082,.45),"503221")
-			var count=2+h.lot%4
+			var count=2+look.means
+			var timber=["564339","684630","693324"][look.means]
+			if look.wear>=2:timber="514439"
+			if look.exit=="packed":count=1
 			var x0=-.45 if h.lot%2 else .45
 			var y=1.93+.13*(h.lot%3)
-			m.box(Vector3(x0,y,wall),Vector3(.98,.065,.21),"684630")
+			m.box(Vector3(x0,y,wall),Vector3(.98,.065,.21),timber)
+			if look.means==2:
+				m.box(Vector3(x0,y-.015,wall-.114),Vector3(.95,.015,.017),"ba8c4e")
+			if look.exit=="packed":
+				m.box(Vector3(x0+.17,y+.112,wall),Vector3(.39,.16,.18),"877353")
+				for x in [.08,.25]:m.box(Vector3(x0+x,y+.115,wall),Vector3(.022,.17,.2),"43342b")
+			if look.wear>0:
+				for i in look.wear:
+					m.box(Vector3(x0-.26+i*.19,y-.04,wall-.112),Vector3(.096,.022,.014),"312921")
 			for j in count:
 				var x=x0+(j-float(count-1)/2.)*.163
+				if look.exit=="packed":x=x0-.32
+				if look.exit=="hurried" and j==0:
+					m.box(Vector3(x0-.33,.219,wall-.18),Vector3(.18,.07,.115),"93734c",.09)
+					continue
 				if dyes.has(kind):
 					var length=.48+.073*((h.lot+j)%5)
 					m.box(Vector3(x,y-length*.5,wall-.09),Vector3(.119,length,.037),dyes[kind])
@@ -207,3 +233,11 @@ func room_identity(m,h,kind:String):
 					var height=.117+.044*((j+h.lot)%4)
 					m.box(Vector3(x,y+.034+height*.5,wall),Vector3(.139,height,.128),["925940","5d4431","887753"][j%3])
 					m.box(Vector3(x,y+.044+height,wall),Vector3(.098,.04,.095),"472919")
+
+# Staging hints do not grant evidence or imply a new story state.
+const HOUSEHOLD_OVERRIDES={11:[1,"hurried"],13:[0,"packed"],40:[2,"interrupted"]}
+static func household(lot:int,wear:int)->Dictionary:
+	var slot=((lot-(3 if lot>30 else 2))*17)%45
+	if wear<0:wear=0 if slot<9 else (1 if slot<27 else (2 if slot<41 else 3))
+	var choice=HOUSEHOLD_OVERRIDES.get(lot,[lot%3,["packed","hurried","interrupted"][floori(lot/3.)%3]])
+	return {"means":choice[0],"exit":choice[1],"wear":wear}

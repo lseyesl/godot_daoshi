@@ -102,3 +102,7 @@ ffmpeg -framerate 18 -i /tmp/lamp-frames/%03d.png -frames:v 72 -c:v libx264 -crf
 ### 全镇巡查
 
 `godot --resolution 768x480 --fixed-fps 60 --audio-driver Dummy --script tools/art_validation/town/review.gd -- /tmp/review` 拍 41 组昼夜图。目录后加 `signs` 追加四处地标的三个角度，或给出空格分隔的机位名进行局部复拍。views.json 依次记录相机变换、视场角、时间、雨量、曝光、绘制调用、角色位置、水平角、俯仰角和灯火时间。室内采用测试开门，不能代替实走。
+
+以 `rain_` 为机位名前缀可录制饱和湿度的雨天。记录末尾为帧绘制图元数，含多次渲染，不能视为模型独立三角形或帧耗。两批完整巡查用 `python3 tools/art_validation/town/review_metrics.py /tmp/base/views.json /tmp/review/views.json /tmp/views.csv`，相机、时间、雨量或曝光变化达到 0.001 的行单列。门扇姿态与加载状态仍需查图。
+
+后院转身和镇口短途行走可用 `godot --resolution 576x360 --fixed-fps 12 --audio-driver Dummy --script tools/art_validation/town/route_reel.gd -- /tmp/route` 录制 72 帧。两个镜头各 3 秒，固定采样不能用于测试帧率。另跑 `godot --headless --fixed-fps 60 --script tests/runtime/yard_camera.gd` 检查两轮实走的取信转身。

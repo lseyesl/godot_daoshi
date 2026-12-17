@@ -1,6 +1,6 @@
 # 归灯镇正式场景技术美术整改计划
 
-状态为待实施。依据版本 `2a59950`、[技术美术巡查报告](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/town-ta-review-2a59950/README.md) 和 [41 组机位记录](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/town-ta-review-2a59950/views.json)。下文数值除实测基线外均为建议目标。
+六阶段实施与待验证项见[复验记录](town-ta-results.md)。依据版本 `2a59950`、[技术美术巡查报告](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/town-ta-review-2a59950/README.md) 和 [41 组机位记录](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/town-ta-review-2a59950/views.json)。下文数值除实测基线外均为建议目标。
 
 ## 目标与范围
 

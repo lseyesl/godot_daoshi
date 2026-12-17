@@ -18,6 +18,7 @@ func run():
 	var p=scene.player
 	p.playback_enabled=false
 	for layer in scene.find_children("*","CanvasLayer",true,false): layer.visible=false
+	if scene.tree_lod:scene.tree_lod.set_process(false)
 	scene.sky.frozen=true
 	scene.sky.reset_phase()
 	scene.ambience_driver.elapsed=4.2
@@ -38,7 +39,7 @@ func run():
 		VIEWS[spec[0]]=[at,Vector3(spec[3],at.y+1.46,spec[4])]
 	var keys="gate market inn desk paper alley bridge dock stage mortuary mill bamboo niche falls upper farbank grave ascent temple court drum hall altar archive pass bend back high well north east water end dye creek shop inside3 inside11 clanentry inside7 inside15".split(" ")
 	VIEWS["shop"]=[Vector3(-7.25,0,2.3),Vector3(-7.25,.52,-1.45)]
-	for lot in [3,11,7,15,31,5]:
+	for lot in [3,11,7,15,31,5,13,40]:
 		var h=scene.dwellings.homes[lot]
 		VIEWS["inside"+str(lot)]=[h.to_global(Vector3(h.entry,.18,1.15)),h.to_global(Vector3(h.entry+.76,.29,3))]
 		if lot==7: VIEWS["clanentry"]=[h.to_global(Vector3(h.entry,.05,-1.8)),h.to_global(Vector3(h.entry,.66,2))]
@@ -56,7 +57,7 @@ func run():
 		scene.sky.rain=1. if sample.begins_with("rain_") else 0.
 		scene.ambience_driver.water=scene.sky.rain
 		if key.begins_with("inside") and not opened:
-			for lot in [3,11,7,15,5,31]:scene.dwellings.homes[lot].set_open(true,true)
+			for lot in [3,11,7,15,5,31,13,40]:scene.dwellings.homes[lot].set_open(true,true)
 			opened=true
 			await physics_frame
 			await physics_frame
@@ -68,6 +69,9 @@ func run():
 		p.velocity=Vector3.ZERO
 		if opened or key=="shop":scene.dwellings.advance(scene)
 		for i in 110: p.update_camera()
+		# Teleporting through many cells can outrun the normal 160 ms LOD poll.
+		# Update once per viewpoint and keep its geometry fixed for both exposures.
+		if scene.tree_lod:scene.tree_lod.update_view(p.camera.global_position)
 		for period in ["day","night"]:
 			scene.clock.hour=12. if period=="day" else 0.
 			scene.set_apparitions_night(scene.clock.is_night())
@@ -77,7 +81,7 @@ func run():
 			if root.get_texture().get_image().save_png(folder.path_join(id+".png"))!=OK:
 				quit(1)
 				return
-			rows[id]=[str(p.camera.global_transform),p.camera.fov,scene.clock.hour,scene.sky.effective_rain,scene.sky.atmosphere.tonemap_exposure,RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),str(p.position),p.orbit_yaw,p.orbit_pitch,scene.ambience_driver.elapsed]
+			rows[id]=[str(p.camera.global_transform),p.camera.fov,scene.clock.hour,scene.sky.effective_rain,scene.sky.atmosphere.tonemap_exposure,RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),str(p.position),p.orbit_yaw,p.orbit_pitch,scene.ambience_driver.elapsed,RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)]
 			print(id," ",rows[id])
 	FileAccess.open(folder.path_join("views.json"),FileAccess.WRITE).store_string(JSON.stringify(rows,"  "))
 	quit()

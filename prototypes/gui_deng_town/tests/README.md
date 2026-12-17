@@ -112,3 +112,8 @@ godot --headless --fixed-fps 60 --script tests/red_walk.gd -- reverse
 ### 手绘样板
 - `godot --headless --script tests/materials/art_style.gd` 检查单独换肤和材质共享。
 - `godot --headless --fixed-fps 60 --script tests/materials/painted_samples.gd` 顺序检查入口、客栈、老槐、返回入口与空格还原。
+
+### 正式小镇技术美术回归
+
+- `godot --headless --fixed-fps 60 --script tests/validation/town_review.gd` 校验地标匾座、四个支路标识、观瀑台投影、双肩巷口视线和静态批次距离。
+- `godot --headless --fixed-fps 60 --script tests/runtime/yard_camera.gd` 继承两轮剧情实走，记录后院转身最小镜头距离。需配合 [巡查复拍](../tools/art_validation/README.md) 复查实际遮挡。

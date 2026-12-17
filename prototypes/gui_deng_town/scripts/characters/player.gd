@@ -155,19 +155,24 @@ func update_camera() -> void:
 	query.collision_mask=1 | (1<<19)
 	# Probe above the near obstruction before accepting a face-filling close-up.
 	var safe:=safe_boom(query,boom)
+	var elevated_view:=0.
 	var wanted:=0.
 	if safe*boom.length()<1.45 and not interior:
 		wanted=1.-smoothstep(.72,1.45,safe*boom.length())
 	lift=maxf(wanted,lerpf(lift,wanted,response))
 	if lift>.001:
-		var elevated:=boom.lerp(orbit*Vector3(model.settings.shoulder*shoulder,0.,.64)+Vector3.UP*1.08,lift)
+		var elevated:=boom.lerp(orbit*Vector3(model.settings.shoulder*shoulder,0.,.73)+Vector3.UP*.56,lift)
 		var high:=safe_boom(query,elevated)
 		if elevated.length()*high>boom.length()*safe:
+			elevated_view=lift
 			boom=elevated
 			safe=high
 	clearance=minf(safe,lerpf(clearance,safe,response))
 	camera.global_position=pivot+boom*clearance
-	camera.look_at(pivot+orbit*Vector3(model.settings.shoulder*(.47/.57)*shoulder,-.45*lift,-1.3),Vector3.UP)
+	# Preserve the player's forward sightline when the boom folds above a wall.
+	var aim:=pivot+orbit*Vector3(model.settings.shoulder*(.47/.57)*shoulder,0,-1.3)
+	var ahead:=pivot+orbit*Vector3(.12*shoulder,.14,-1.3)
+	camera.look_at(aim.lerp(ahead,elevated_view),Vector3.UP)
 
 func safe_boom(query:PhysicsShapeQueryParameters3D,motion:Vector3)->float:
 	query.motion=motion

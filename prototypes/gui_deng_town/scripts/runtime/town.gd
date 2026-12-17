@@ -127,6 +127,7 @@ func _ready() -> void:
 	weather.build_inn($Town/Architecture)
 	weather.preset(1)
 	batch_static_visuals()
+	preload("res://scripts/runtime/town_visibility.gd").bind(self)
 	if painted_trees:
 		tree_lod = preload("res://scripts/world/town_trees.gd").install(self)
 		director.wind_sources.append(tree_lod)

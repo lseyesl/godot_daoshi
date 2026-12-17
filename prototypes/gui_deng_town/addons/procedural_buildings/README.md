@@ -1,4 +1,4 @@
-# ProceduralBuilding 2.3.0
+# ProceduralBuilding 2.4.0
 
 把目录放到 Godot 4.7.2 工程的 addons，在插件页启用 Procedural Building。添加 ProceduralBuilding，原点为首层地坪中心，正面朝 +Z。Style 控制建筑构件。选择类型后按 Apply dimensions 套用推荐尺寸，可继续手调。按钮会覆盖已有尺寸。
 
@@ -20,3 +20,12 @@
 2.2 提供独立于散布净空的墙脚和遮雨轮廓，自动跳过正门。
 
 Mid Poly 默认关闭。开启后在每层正面按开间增加柱箍、叠托、滴水线和窗下压条，首层追加三级柱脚。Stone Base 可指定柱脚材质。饰件不生成碰撞，保留原门洞与自定义窗模块。屋顶需独立勾选 Mid Poly。
+
+## 2.4 木构立面
+
+勾选 Crafted Facade 即可启用，默认关闭，可和 Mid Poly 分开使用。原场景不会自动升级。Timber 控制主体木色，Trim 用于细木作和深色压条，Window Paper 用于窗纸和格扇。未指定时使用独立的默认材质。
+
+- Lattice 支持自动、直棂、菱花、回纹、下挡板窗。Door Style 支持自动、板门、格扇、门钉门。自动模式下，民居按种子选窗，客栈加挑廊和菱花，商铺加垂帘、柜台饰板和挡窗，祠堂用回纹，殿堂用菱花。祠堂、殿堂均增加柱箍和三层简化斗拱。
+- 固定 Seed Value 逐步调高 Decay 可在原缺损位置继续增加破纸、断棂、斜封板和露砖。Stone Base 同时用于墙脚露砖。缺瓦需要另装 Procedural Roof 并开启 Auto Fit。
+- 首层正中 Open Door 为静态内开双扇，关闭时补门和碰撞。Exterior Only 始终封闭。自定义 Window Module 优先于自动窗，保留普通关闭房屋的自定义中央窗。挑廊、门扇、斗拱为视觉构件，挑廊不可行走。破窗仍挡人。只在近景重点房屋启用，建议保留 Batch Geometry。
+- 完整示例工程 F6 运行 examples/architecture/timber_study.tscn。1～5 切换房型，6、7 查看窗、门，空格对照旧版，W 增加破败程度并循环。单独安装建筑插件无需示例依赖。

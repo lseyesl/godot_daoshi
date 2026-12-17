@@ -100,6 +100,32 @@ var _boxes := []
 		stone_base = value
 		_schedule()
 
+@export_group("Timber facade")
+@export var crafted_facade := false:
+	set(value):
+		crafted_facade = value
+		_schedule()
+
+enum Lattice { AUTO, STRAIGHT, DIAMOND, RETURN_PATTERN, SHUTTER }
+enum DoorStyle { AUTO, PLANK, GLAZED, STUDDED }
+@export var lattice: Lattice = Lattice.AUTO:
+	set(value):
+		lattice = value
+		_schedule()
+@export var door_style: DoorStyle = DoorStyle.AUTO:
+	set(value):
+		door_style = value
+		_schedule()
+@export var trim: Material:
+	set(value):
+		trim = value
+		_schedule()
+@export var window_paper: Material:
+	set(value):
+		window_paper = value
+		_schedule()
+
+var _details := {}
 var _output: Node3D
 var _pending := false
 
@@ -128,9 +154,11 @@ func rebuild() -> void:
 	_output = Node3D.new()
 	add_child(_output, false, Node.INTERNAL_MODE_BACK)
 	_boxes.clear()
+	_details.clear()
 	_generate()
 	if batch_geometry:
 		_batch()
+	_details.clear()
 	_boxes.clear()
 	if Engine.is_editor_hint():
 		update_configuration_warnings()
@@ -159,6 +187,14 @@ func _box(label: String, p: Vector3, size: Vector3, mat: Material, solid := fals
 		body.add_child(shape)
 		piece.add_child(body)
 
+func _detail(label:String,tr:Transform3D,size:Vector3,mat:Material):
+	if batch_geometry:
+		if not _details.has(mat): _details[mat]=[]
+		_details[mat].append(tr.scaled_local(size))
+	else:
+		_box(label,tr.origin,size,mat)
+		_boxes.back().transform=tr
+
 func _generate() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -172,6 +208,7 @@ func _generate() -> void:
 	if not wall:
 		wall = StandardMaterial3D.new()
 		wall.albedo_color = Color("b8a78d")
+	var facade = preload("facade.gd").new(self,frame) if crafted_facade else null
 	var plinth := stone_base
 	if mid_poly and not plinth:
 		plinth = StandardMaterial3D.new()
@@ -180,6 +217,7 @@ func _generate() -> void:
 	var z := depth / 2.0
 	for level in floors:
 		var y := level * storey
+		if facade: facade.framing(w,y,z)
 		if not exterior_only:
 			_interior(level,w,y,frame,wall)
 		if style == Style.INN or style == Style.SHOP:
@@ -212,12 +250,18 @@ func _generate() -> void:
 				continue
 			x += bay_width/2
 			var entrance := level == 0 and i == floori(bays/2.0) and open_door and not exterior_only
-			var lintel := 2.25 if entrance else 2.1
+			var has_gate:bool = facade != null and level==0 and i==floori(bays/2.) and (entrance or exterior_only or not window_module)
+			var lintel := 2.25 if entrance or has_gate else 2.1
 			_box("Lintel", Vector3(x,y+(storey+lintel)/2,z), Vector3(bay_width,storey-lintel,0.14), wall, true)
 			if mid_poly:
 				_box("DripRail",Vector3(x,y+lintel+.072,z+.107),Vector3(bay_width-.22,.115,.147),frame)
-				if not entrance and not window_module:
+				if not entrance and not window_module and not has_gate:
 					_box("Apron",Vector3(x,y+.79,z+.11),Vector3(bay_width-.22,.095,.12),frame)
+			if has_gate:
+				facade.doorway(Vector3(x,y,z),entrance)
+				if not entrance:
+					_box("Closed",Vector3(x,y+1.125,z-.011),Vector3(bay_width-.22,2.25,.107),frame,true)
+				continue
 			if entrance:
 				continue
 			_box("Sill", Vector3(x,y+0.45,z), Vector3(bay_width,0.9,0.14), wall, true)
@@ -231,6 +275,18 @@ func _generate() -> void:
 					_output.add_child(module)
 					continue
 				module.free()
+			if facade:
+				facade.fenestration(Vector3(x,y+1.5,z),i,level)
+				if collision:
+					var pane:=StaticBody3D.new()
+					var hit:=CollisionShape3D.new()
+					var glass:=BoxShape3D.new()
+					glass.size=Vector3(bay_width,1.2,.06)
+					hit.shape=glass
+					pane.add_child(hit)
+					pane.position=Vector3(x,y+1.5,z)
+					_output.add_child(pane)
+				continue
 			_box("Paper", Vector3(x,y+1.5,z), Vector3(bay_width,1.2,0.06), paper, true)
 			for bar in range(-3,4):
 				if rng.randf() < decay*0.42:
@@ -304,7 +360,7 @@ func _interior(level: int,w: float,y: float,frame: Material,wall: Material) -> v
 
 ## Only generated boxes enter the batch. Keep the original collider transforms.
 func _batch() -> void:
-	var groups := {}
+	var groups := _details
 	for piece in _boxes:
 		var mat = piece.mesh.material
 		if not groups.has(mat):

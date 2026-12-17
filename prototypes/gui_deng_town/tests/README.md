@@ -5,6 +5,7 @@
 
 ## 常用入口
 - 中模生成器与手绘院落用 `godot --headless --script tests/architecture/mid_poly.gd` 和 `godot --headless --script tests/architecture/mid_court.gd`。单包验证可在独立工程复制前一个测试脚本，在 -- 后指定 buildings、roofs、paths、rocks、scatter 或 paint。
+- 木构立面、碰撞、自定义窗与存取回归用 `godot --headless --script tests/architecture/timber_facade.gd`。可单独复制建筑插件和该测试运行。
 
 ```bash
 # 剧情回归，包含两条实走分支。可在命令尾追加日志目录

@@ -44,8 +44,11 @@ func animate(h,i,t,f):
 	var lift:=sin(PI*fly)
 	var spread:=smoothstep(.04,.23,u)*(1.-smoothstep(4.83,5.18,u))
 	var p:Vector3=h.homes[i]+h.route*lift+Vector3(sin(fly*TAU)*1.6,lift*(2.6+.12*sin(t*10.+f)),0)
+	if h.reaction=="reverse":
+		p=h.homes[i]-h.route*lift+Vector3(-sin(fly*TAU)*1.6,lift*3.,0)
 	var yaw:=sin(f)*.87
 	if lift>.01:yaw=atan2(1.6*cos(fly*TAU)*2.+h.route.x*cos(fly*PI),h.route.z*cos(fly*PI))
+	if h.reaction=="reverse" and lift>.01:yaw+=PI
 	var scale_b:float=(.37 if small else 1.)*(.96+.05*sin(f))
 	var crouch:=.041*(smoothstep(0.,.11,u)-smoothstep(.11,.23,u))
 	var tr=h.frame(p,yaw,scale_b)

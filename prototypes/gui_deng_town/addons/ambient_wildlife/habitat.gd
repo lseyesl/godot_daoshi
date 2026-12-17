@@ -107,7 +107,7 @@ func active_now()->bool:
 	match species:
 		"sparrow","dragonfly":return not night and rain<.62
 		"bat","firefly":return night and rain<.66
-		"moth":return night and lit and rain<.83
+		"moth":return night and (lit or reaction=="linger") and rain<.83
 		"rat":return night
 		"snake":return not night and rain<.76
 	return true
@@ -159,6 +159,11 @@ func coarse():
 			_:p.y+=.06
 		put("distant",i,frame(p,yaw,scale_by))
 
+func respond(mode:String):
+	reaction=mode
+	if mode in ["scatter","reverse"]:fright=0.
+	if mode=="watch":fright=99.
+
 func call_at(id:String):
 	if Engine.is_editor_hint() or quiet or speaker.playing:return
 	var clip=call_sound
@@ -195,10 +200,10 @@ func advance(dt:float,observer:Vector3):
 	if not changed and pending<[0.,.09,.2][level]:return
 	step=pending
 	pending=0.
-	elapsed+=step
-	fright+=step
+	if reaction!="freeze":elapsed+=step
+	if reaction!="freeze":fright+=step
 	call_in-=step
-	if distance<alert_radius and not near:
+	if distance<alert_radius and not near and reaction not in ["watch","freeze","reverse"]:
 		fright=0.
 		near=true
 		if species in ["crow","sparrow","bat"]:call_at("flutter")

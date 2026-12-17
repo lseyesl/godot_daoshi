@@ -39,6 +39,7 @@ func animate(h,i,t,f):
 		var p:Vector3=base+h.route*u
 		p.y+=absf(sin(t*24.))*.014*sin(PI*u)
 		var tr=h.frame(p,b+PI*smoothstep(3.7,4.,a)-PI*smoothstep(6.,6.4,a)+.13*sin(t*7.+f))
+		h.ground_shadow(i,p,b)
 		h.put("body",i,tr)
 		h.put("tail",i,tr,Vector3(0,.028,-.09),Basis(Vector3.UP,.21*sin(t*9.+f)))
 	elif h.species=="moth":

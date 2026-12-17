@@ -120,3 +120,13 @@ godot --headless --fixed-fps 60 --script tests/red_walk.gd -- reverse
 
 - `godot --headless --fixed-fps 60 --script tests/validation/town_review.gd` 校验地标匾座、四个支路标识、观瀑台投影、双肩巷口视线和静态批次距离。
 - `godot --headless --fixed-fps 60 --script tests/runtime/yard_camera.gd` 继承两轮剧情实走，记录后院转身最小镜头距离。需配合 [巡查复拍](../tools/art_validation/README.md) 复查实际遮挡。
+
+### 环境生物
+
+在工程目录执行。第一项需要图形设备，其余两项支持无窗口运行。
+
+```bash
+godot --audio-driver Dummy --script addons/ambient_wildlife/check.gd
+godot --headless --fixed-fps 60 --script tests/environment/wildlife_events.gd
+godot --headless --fixed-fps 60 --script tests/environment/town_wildlife.gd
+```

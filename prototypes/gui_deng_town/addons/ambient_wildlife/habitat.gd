@@ -35,6 +35,7 @@ var eye:=Vector3.ZERO
 var step:=0.
 var detail:=0
 var actor
+var contact:MultiMeshInstance3D
 var signature:=""
 
 func _ready():
@@ -53,6 +54,7 @@ func rebuild():
 	homes.clear()
 	phases.clear()
 	actor=null
+	contact=null
 	elapsed=0.
 	fright=99.
 	near=false
@@ -66,18 +68,26 @@ func rebuild():
 		var angle=i*2.39996+rng.randf_range(-.21,.21)
 		homes.append(Vector3(cos(angle),0,sin(angle))*radius*sqrt(float(i)/count))
 		phases.append(rng.randf_range(0,TAU))
-	# BUILD
 	if species=="cat":actor=preload("cat.gd").new()
 	if species in ["frog","fish","bat","dragonfly","spider","snake"]:actor=preload("bank.gd").new()
 	if species in ["rat","moth","firefly"]:actor=preload("small.gd").new()
 	if species in ["crow","sparrow"]:actor=preload("birds.gd").new()
-	if actor:
-		actor.build(self)
-	else:
-		var marker=Shape.new()
-		marker.blob(Vector3.UP*.12,Vector3(.08,.12,.17),"815638")
-		part("body",marker)
+	assert(actor!=null,"Unknown wildlife species")
+	actor.build(self)
 	build_lod()
+	if species in ["cat","rat","sparrow","crow"]:
+		contact=MultiMeshInstance3D.new()
+		var plane=PlaneMesh.new()
+		plane.size=Vector2(.48,.69)*{"cat":1.1,"crow":.75,"sparrow":.32,"rat":.51}[species]
+		var mat=ShaderMaterial.new()
+		mat.shader=preload("contact.gdshader")
+		plane.material=mat
+		contact.multimesh=MultiMesh.new()
+		contact.multimesh.transform_format=MultiMesh.TRANSFORM_3D
+		contact.multimesh.mesh=plane
+		contact.multimesh.instance_count=homes.size()
+		contact.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(contact)
 	pose()
 
 func part(id:String,shape):
@@ -93,13 +103,16 @@ func part(id:String,shape):
 func put(id:String,i:int,tr:Transform3D,p:=Vector3.ZERO,b:=Basis.IDENTITY):
 	parts[id].multimesh.set_instance_transform(i,tr*Transform3D(b,p))
 
+func ground_shadow(i:int,pos:Vector3,yaw:float,weight:=1.):
+	if contact:
+		contact.multimesh.set_instance_transform(i,frame(pos+Vector3.UP*.008,yaw,maxf(weight,.001)))
+
 func frame(p:Vector3,yaw:=0.,scale_by:=1.)->Transform3D:
 	return Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3.ONE*size_factor*scale_by),p)
 
 func pose():
 	for i in homes.size():
-		if actor:actor.animate(self,i,elapsed,phases[i])
-		else:put("body",i,frame(homes[i]))
+		actor.animate(self,i,elapsed,phases[i])
 
 func active_now()->bool:
 	if showcase:return true
@@ -141,11 +154,13 @@ func coarse():
 		var f=phases[i]
 		var scale_by:=1.
 		var yaw:=0.
+		var span:=1.
 		match species:
 			"crow","sparrow":
 				scale_by=.37 if species=="sparrow" else 1.
-				p.y=.18*scale_by
+				p.y+=.18*scale_by
 				var a=clampf((fright-i*.062-.16)/4.8,0.,1.)
+				span=.29+.71*smoothstep(.0,.13,sin(a*PI))
 				p+=route*sin(a*PI)+Vector3(1.6*sin(a*TAU),2.6*sin(a*PI),0.)
 			"bat":
 				var w=elapsed*1.9+f
@@ -157,7 +172,7 @@ func coarse():
 				yaw=actor.yaw
 			"fish":p+=route*.55*sin(elapsed+f*.24)
 			_:p.y+=.06
-		put("distant",i,frame(p,yaw,scale_by))
+		put("distant",i,frame(p,yaw,scale_by),Vector3.ZERO,Basis.from_scale(Vector3(span,1,1)))
 
 func respond(mode:String):
 	reaction=mode
@@ -194,6 +209,7 @@ func advance(dt:float,observer:Vector3):
 	var changed=detail!=level
 	if changed:
 		for id in parts:parts[id].visible=(id=="distant")==(level>0)
+		if contact:contact.visible=level==0
 		if species=="cat":actor.rig.visible=level==0
 	detail=level
 	pending+=dt
@@ -215,6 +231,6 @@ func advance(dt:float,observer:Vector3):
 
 func _process(dt):
 	if Engine.is_editor_hint() and signature!=config():rebuild()
-	if not automatic or homes.is_empty():return
+	if homes.is_empty() or (not automatic and not Engine.is_editor_hint()):return
 	var target=listener if is_instance_valid(listener) else get_viewport().get_camera_3d()
 	advance(dt,target.global_position if target else to_global(Vector3(0,0,-7)))

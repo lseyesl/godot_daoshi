@@ -66,6 +66,35 @@ func build(h):
 		m.rod(Vector3.ZERO,Vector3.FORWARD*.065,.026-.0017*j,.025-.0017*j,"282733" if j<6 else "3b3844")
 		joint("tail"+str(j),"" if not j else "tail"+str(j-1),Vector3(0,.294,-.206) if not j else Vector3.FORWARD*.059,m)
 
+	# Rigidly weight each facet to one bone, with one shared draw surface.
+	var surface=SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for attachment in rig.get_children():
+		var index=attachment.get_bone_idx()
+		var rest=rig.get_bone_global_rest(index)
+		var mesh=attachment.get_child(0).mesh
+		var arrays=mesh.surface_get_arrays(0)
+		var order=arrays[Mesh.ARRAY_INDEX]
+		if order==null:order=range(arrays[Mesh.ARRAY_VERTEX].size())
+		for k in order:
+			surface.set_bones(PackedInt32Array([index,0,0,0]))
+			surface.set_weights(PackedFloat32Array([1,0,0,0]))
+			surface.set_color(arrays[Mesh.ARRAY_COLOR][k])
+			surface.set_normal(arrays[Mesh.ARRAY_NORMAL][k])
+			surface.add_vertex(rest*arrays[Mesh.ARRAY_VERTEX][k])
+		attachment.free()
+	surface.index()
+	var mat=StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo=true
+	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	mat.roughness=.93
+	surface.set_material(mat)
+	var body=MeshInstance3D.new()
+	body.mesh=surface.commit()
+	body.skin=rig.create_skin_from_rest_transforms()
+	rig.add_child(body)
+	body.skeleton=NodePath("..")
+
 func turn(id:String,x:float,y:=0.,z:=0.):
 	rig.set_bone_pose_rotation(joints[id],Quaternion.from_euler(Vector3(x,y,z)))
 
@@ -87,6 +116,7 @@ func animate(h,_i,t,_f):
 	if target<old:facing+=PI
 	yaw=lerp_angle(yaw,facing,clampf(dt*12.,0.,1.))
 	rig.transform=h.frame(move,yaw)
+	h.ground_shadow(0,move,yaw)
 	var look:Vector3=rig.transform.affine_inverse()*h.eye
 	if h.reaction=="stare":look.x+=1.6
 	gaze=lerp_angle(gaze,clampf(atan2(look.x,look.z),-1.12,1.12),minf(1.,dt*6.))

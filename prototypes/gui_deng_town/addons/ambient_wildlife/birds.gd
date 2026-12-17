@@ -52,6 +52,7 @@ func animate(h,i,t,f):
 	var scale_b:float=(.37 if small else 1.)*(.96+.05*sin(f))
 	var crouch:=.041*(smoothstep(0.,.11,u)-smoothstep(.11,.23,u))
 	var tr=h.frame(p,yaw,scale_b)
+	h.ground_shadow(i,h.homes[i],yaw,1.-smoothstep(0.,.12,lift))
 	h.put("feet",i,tr,Vector3.UP*.111*spread)
 	var body:Transform3D=tr.translated_local(Vector3.UP*(.179-crouch+.003*sin(4*t+f)))
 	h.put("body",i,body)

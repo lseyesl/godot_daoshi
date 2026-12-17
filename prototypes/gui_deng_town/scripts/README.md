@@ -80,3 +80,5 @@
 - [assemble_east_bank.gd](assembly/assemble_east_bank.gd) — 东岸建筑
 - [assemble_night_quarter.gd](assembly/assemble_night_quarter.gd) — 夜间街区
 - [assemble_ruined_temple.gd](assembly/assemble_ruined_temple.gd) — 旧寺部件与场景
+
+环境生物由 runtime/town_wildlife.gd 绑定栖地、时钟和玩家，runtime/wildlife_events.gd 只读前轮调查记录。物种、声音与动画在 addons/ambient_wildlife。

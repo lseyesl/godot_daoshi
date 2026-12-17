@@ -8,6 +8,7 @@ var focus := ""
 
 func reset(town) -> void:
 	town.discovery.reset(town)
+	town.wildlife.reset()
 	rite.reset(town)
 	bridge.clear(town)
 	bridge.spent = false

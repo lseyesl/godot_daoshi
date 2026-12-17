@@ -29,6 +29,7 @@ var regions:={}
 var anchors := preload("res://addons/story_runtime/anchors.gd").new()
 var episodes=preload("res://scripts/episodes.gd").new()
 @onready var dwellings=preload("res://scripts/dwellings.gd").new()
+@onready var wildlife=preload("res://scripts/runtime/town_wildlife.gd").new()
 var passage=preload("res://scripts/episodes/prologue/return_memory.gd").new()
 var state := preload("res://addons/story_runtime/state.gd").new()
 var found:Dictionary:
@@ -164,6 +165,9 @@ func _ready() -> void:
 	discovery.bind(self)
 	dwellings.bind(self,quarter.homes)
 	episodes.bind(self)
+	wildlife.name="Wildlife"
+	add_child(wildlife)
+	wildlife.bind(self)
 	if get_tree().has_meta("town_reset_cue"):
 		get_tree().remove_meta("town_reset_cue")
 		soundscape.play_feedback(AUDIO.RESET)
@@ -526,6 +530,7 @@ func _physics_process(delta: float) -> void:
 	refresh_clock(delta)
 	update_hillside_lighting()
 	discovery.advance(self,delta)
+	wildlife.advance(delta)
 	soundscape.mixer.advance(player.global_position + Vector3.UP * 1.4, float(not clock.is_night()), delta, float(dwellings.inside!=0))
 	var choice:=candidate()
 	target=choice.selected

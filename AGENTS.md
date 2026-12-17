@@ -33,6 +33,7 @@
 
 ## 插件与资产边界
 
+- 环境生物见 `addons/ambient_wildlife/README.md`。插件只负责局部活动，主镇栖点和轮回异常在 `scripts/runtime/town_wildlife.gd` 与 `wildlife_events.gd`。修改后运行独立图形检查和两个 environment 专项测试，复拍时区分主镇与演示。
 - 工程示例按用途归类，新增或移动时同步维护 [示例索引](prototypes/gui_deng_town/examples/README.md)、脚本、测试和复拍命令。插件自带示例留在插件内，正式游戏不得依赖 `res://examples/`。
 - 独立材质库见 `addons/material_library/`，只改选中表面或生成器公开槽，仅在 `examples/materials/material_courtyard.tscn` 演示环境联动。保留旧 `environment_materials`、原镇和人工资产。复测 `tests/material_library.gd`、`tests/material_library_integration.gd`，有图形环境时按 `tools/art_validation/material_library.md` 复拍。
 - [中模与手绘方案](docs/art/stylized-mid-poly.md) 通过五个生成器的 mid_poly 显式启用。材质由 art_style/painted.gd 的 mid_palette() 独立提供。不要批量重写现有地图与手工组件。验证 tests/architecture/{mid_poly,mid_court}.gd，预览 examples/architecture/mid_court.tscn。

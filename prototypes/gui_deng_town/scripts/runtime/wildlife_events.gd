@@ -82,7 +82,7 @@ func advance(dt:float,night:bool,hour:float,blocked:bool,p:Vector3,groups:Array)
 		return
 
 func cat_plan(town)->Dictionary:
-	var plan={"at":Vector3(-2.15,.04,8.4),"route":Vector3(-1.,0,1.5),"mode":""}
+	var plan={"at":Vector3(2.52,.05,16.15),"route":Vector3(-.86,0,-1.62),"mode":""}
 	if town.cycle==1:plan.mode="wait"
 	elif town.cycle==2:
 		plan.mode="wait"

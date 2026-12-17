@@ -147,6 +147,12 @@ func begin_greeting():
 		"facing":player.model.rotation.y,"hour":clock.hour,"hill":exploration.rite.hill}
 	encounter.begin(self)
 
+func greeting_lines() -> Array[Dictionary]:
+	if not passage.previous(self).is_empty():
+		if cycle>=2 and not chapter.familiar_dialogue.is_empty():return chapter.familiar_dialogue
+		if not chapter.return_dialogue.is_empty():return chapter.return_dialogue
+	return chapter.dusk_dialogue
+
 func advance_time(delta:float):
 	umbrella.advance(delta)
 	if hook_time>0.:
@@ -177,7 +183,7 @@ func advance_time(delta:float):
 		state.run.greeted=true
 		echo_time=0.
 		echoes=0
-		if exchange.start(chapter.dusk_dialogue):
+		if exchange.start(greeting_lines()):
 			exchange.paused=true
 	if exchange.active:
 		exchange.paused=echo_time>=0.

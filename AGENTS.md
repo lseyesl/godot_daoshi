@@ -27,6 +27,7 @@
 - **场景与恢复** 主镇实例为 `scenes/world/town/inn_quarter.tscn`。交互地点使用唯一的 `anchor_id`，跨父节点放置时转换坐标。搬客栈同步移动 `inn.room`，改桥检查桥面采样和 `bridge.hook`。剧情封路时更新 `Valley.checkpoints.exclusions` 或恢复阶段，复测落水和回门。
 - **演出与声音** 台词、音源、事件和节拍在 `story/presentation.tres`。钟鼓交互窗口由 `phase_lock` 和 `dawn_lock` 控制。调整演出后检查离场、天亮和重试，确保字幕、灯光和道具恢复，奖励只发一次。
 - **轮回与存档** 区分临时、本轮、跨轮记忆和永久状态。主场景通过 `save_game(path)`、`load_game(path)` 显式存读，见 `story/save.gd`。读档恢复已提交的进度，从入口继续，不还原精确站位或演出瞬间。尚无存档菜单和自动存档。变更格式时检查版本和迁移策略，拒绝不兼容数据时保留当前进度。
+- **归门后的环境** 只有牵内绳才调用 `scripts/episodes/prologue/return_memory.gd` 记录上一轮。普通晨钟、预览重置与读档不能生成经历。门扇以本轮明确操作优先，住户木牌不算调查进度。两轮路线及读档回归见 `tests/story/return_memory.gd` 和 `tests/story_suite.sh`。
 
 - **单元故事** 在编辑器顶部「单元故事」编排住宅调查，见 `addons/episode_editor/README.md`。篇目和启用开关在 `story/episodes.tres`，校验见 `story/episodes.gd`，游戏接入见 `scripts/interaction/episodes.gd`。默认关闭《一线还家》。首次事件与普通复查互斥，按本轮进度去重。改住户资产时同步复核关联步骤，运行 `godot --headless --fixed-fps 60 --script tests/episodes.gd`。
 

@@ -28,6 +28,9 @@ func open(town,preferred:String):
 	for id in ids:
 		var page:Dictionary=town.chapter.pages[id].duplicate()
 		page.id=id
+		if id=="ledger" and not town.passage.previous(town).is_empty():
+			page.source="柜台  /  末页夹着上回的流水"
+			page.slip=town.passage.account(town).replace("，","\n")+ "\n"+town.passage.margin(town).replace("。","\n").strip_edges()
 		if id=="memory":page.body=town.cues.line("memory",town.inner.memory)
 		if id=="scorch" and town.found.has("old_lantern"):
 			page.remark=page.get("comparison",page.remark)
@@ -87,6 +90,16 @@ func _draw():
 	for line in page.body.split("\n"):
 		ink(line,260,y,26)
 		y+=52
+	if page.has("slip"):
+		draw_rect(Rect2(807,164,234,165),Color(0.17,0.12,0.04,0.21))
+		draw_rect(Rect2(803,160,234,165),Color("ebd7ae"))
+		draw_rect(Rect2(811,168,218,149),Color("ac764e"),false,1.)
+		ink("沈 照　／　续 住",828,196,19,RED)
+		draw_line(Vector2(825,204),Vector2(1014,204),Color("ac764e"),1.)
+		var baseline=230
+		for line in page.slip.split("\n"):
+			ink(line,829,baseline,19)
+			baseline+=26
 	if page.id=="ledger":
 		for i in 17:
 			var x:=260+i%9*47

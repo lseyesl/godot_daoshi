@@ -64,6 +64,7 @@ func advance(town):
 			h.content=resources[ROOM].instantiate()
 			h.add_child(h.content)
 			h.content.furnish(h,RECORDS.row(h.lot))
+			town.passage.dress(town,h)
 			if h.content.slip:h.content.slip.visible=not recorded(town)
 			h.content.illuminate(not town.state.run.get("houses",{}).get(h.lot,{}).get("dark",false))
 		var p:Vector3=h.to_local(at)
@@ -128,11 +129,15 @@ func use(town,id:String)->bool:
 			seen|=2 if night else 1
 			reading=h.lot
 			read_time=6.
-			town.captions.show("resident",h.content.resident[3 if night else 2],12)
+			var text:String=h.content.resident[3 if night else 2]
+			var note:String=town.passage.recollection(town,h.lot)
+			if not note.is_empty():text+="\n"+note
+			town.captions.show("resident",text,12)
 		"door":
 			if h.obstructed(p,town.player.capsule.radius):return false
 			if hall:leave(town)
 			h.set_open(not h.opened)
+			if h.opened and h.lot!=SHOP:town.state.run.last_door=h.lot
 		"window":h.set_window(not h.vented)
 		"lamp":
 			h.content.illuminate(not h.content.flame.visible)
@@ -199,7 +204,8 @@ func restore(town):
 	var data=town.state.run.get("houses",{})
 	for h in homes.values():
 		var row=data.get(h.lot,{})
-		h.set_open(row.get("opened",false),true)
+		h.set_open(row.get("opened",town.passage.open_door(town,h.lot)),true)
+		town.passage.dress(town,h)
 		h.set_window(row.get("vented",false),true)
 		if h.content:h.content.illuminate(not row.get("dark",false))
 		if h.content and h.content.slip:h.content.slip.visible=not recorded(town)

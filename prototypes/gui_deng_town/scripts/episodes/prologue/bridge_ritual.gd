@@ -224,7 +224,9 @@ func advance(town, delta: float) -> void:
 		prints[i].transparency = smoothstep(3.7,5.8,elapsed)
 	grip(town,smoothstep(0.,.35,elapsed)*(1.-smoothstep(.55,1.75,elapsed)))
 	keeper.set_manifestation(1.-smoothstep(3.,5.55,elapsed))
-	if "speak" in due:say(town,town.cues.line("keeper"))
+	if "speak" in due:
+		var version:String="" if town.passage.previous(town).is_empty() else town.inner.memory
+		say(town,town.cues.line("keeper",version))
 	if "drop" in due:drop_time=town.cues.tracks.hill[1].at
 	if drop_time>=0.:
 		token.show()

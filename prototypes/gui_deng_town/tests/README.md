@@ -4,6 +4,7 @@
 在 [Godot 工程根目录](../README.md) 运行。新检出先安装 [Terrain3D](../terrain/README.md)，再执行 `godot --headless --import`。用 Godot 4.7.2 按固定 60 FPS 运行，检查退出码及日志中的脚本错误。
 
 ## 常用入口
+- 归门记忆、住户木牌、账簿夹签和存档兼容使用 `godot --headless --fixed-fps 60 --script tests/story/return_memory.gd`。图形复拍用 `godot --resolution 1024x640 --script tests/story/return_memory.gd -- /tmp/return-views`。
 - 探索声源与剧情让位用 `godot --headless --fixed-fps 60 --script tests/story/discovery_audio.gd`。
 - 夜间异常与中断用 `godot --headless --fixed-fps 60 --script tests/story/house_anomalies.gd`，图形模式复拍用 `godot --resolution 768x480 --script tests/story/house_anomalies.gd -- /tmp/house-views`。
 - 灯影巷五机位昼夜一致性、阴天光照、灯笼摆动与雾区复现、石阶上行与下行使用 `godot --headless --fixed-fps 60 --script tests/architecture/lantern_lane.gd`。

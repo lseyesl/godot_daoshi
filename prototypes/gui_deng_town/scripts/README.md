@@ -47,6 +47,7 @@
 - [ruined_temple_preview.gd](temple/ruined_temple_preview.gd) — 独立寺院预览
 
 ## 序章 · episodes/prologue
+- [return_memory.gd](episodes/prologue/return_memory.gd) — 上轮流水、旧门和住户留牌，见[轮回环境](../../../docs/design/return-memory.md)
 
 - [exploration_director.gd](episodes/prologue/exploration_director.gd) — 探索节奏与事件触发
 - [bridge_echo.gd](episodes/prologue/bridge_echo.gd) — 桥面脚印与回声

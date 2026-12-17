@@ -136,7 +136,10 @@ func advance(town,dt:float):
 	veil.color.a=smoothstep(.08,1.15,age)*(1.-smoothstep(1.48,2.62,age))
 	if armed:
 		cord.position.y=EAST.y-.28*smoothstep(0.,.48,age)
-		if age>=1.22:return_to_gate(town)
+		if age>=1.22:
+			# Loading a save also uses return_to_gate. Only the cord commits a passage.
+			town.passage.record(town)
+			return_to_gate(town)
 	if age>=2.65:
 		age=-1.
 		veil.hide()

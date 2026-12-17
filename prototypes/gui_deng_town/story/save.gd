@@ -21,6 +21,7 @@ static func valid(town,save:State) -> bool:
 		if not flag is bool:return false
 	var cycle=save.memory.get("cycle",0)
 	if not cycle is int or cycle<0:return false
+	if not town.passage.valid(town,save):return false
 	if save.memory.get("imprint","") not in ["","names","words"] or data.rub not in ["","names","words"]:return false
 	var items=save.run.get("items",{})
 	if not items is Dictionary or not town.item_nodes.has_all(items.keys()):return false

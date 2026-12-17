@@ -29,6 +29,7 @@ var regions:={}
 var anchors := preload("res://addons/story_runtime/anchors.gd").new()
 var episodes=preload("res://scripts/episodes.gd").new()
 @onready var dwellings=preload("res://scripts/dwellings.gd").new()
+var passage=preload("res://scripts/episodes/prologue/return_memory.gd").new()
 var state := preload("res://addons/story_runtime/state.gd").new()
 var found:Dictionary:
 	get:
@@ -479,7 +480,9 @@ func interact(key: String) -> void:
 		item.hide()
 		if key=="ledger":
 			echo_time=0.
-			captions.show("ledger",cues.line("ledger","again" if cycle>0 else ""),30)
+			var line=cues.line("ledger","again" if cycle>0 else "")
+			if not passage.previous(self).is_empty():line+="　"+passage.account(self)
+			captions.show("ledger",line,30)
 	elif key=="hook" and quest.can_start("lamp",facts()) and not ritual_done:
 		mount_lamp()
 		soundscape.play_prop(hanging_lantern.global_position, AUDIO.HANG, -8.)

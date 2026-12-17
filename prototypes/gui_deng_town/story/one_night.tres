@@ -20,3 +20,17 @@ dusk_dialogue = Array[Dictionary]([
 {"at":8.6,"event":"掌柜　这半枚钱，退房再给。"},
 {"at":11.6,"event":""}
 ])
+return_dialogue = Array[Dictionary]([
+{"at":0.0,"event":"掌柜　沈照！还是那间房？"},
+{"at":3.0,"event":"沈照　我没说过要住哪间。"},
+{"at":5.3,"event":"掌柜　昨儿您自己挑的。"},
+{"at":8.6,"event":"掌柜　枕头底下那半枚钱，没动。"},
+{"at":11.6,"event":""}
+])
+familiar_dialogue = Array[Dictionary]([
+{"at":0.0,"event":"掌柜　沈照！阿照，怎么才回来？"},
+{"at":3.0,"event":"沈照　谁准你这么叫我？"},
+{"at":5.3,"event":"掌柜　街坊都这么叫。"},
+{"at":8.6,"event":"掌柜　你还没走，哪来的退房钱？"},
+{"at":11.6,"event":""}
+])

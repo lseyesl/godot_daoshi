@@ -408,7 +408,8 @@ func hillside_markers(land):
 		var h=1.24+.21*(j%4)
 		block(at-Vector3.UP*.23,Vector3(.84,1.19,.82),"535346",yaw)
 		block(at+Vector3.UP*h*.5,Vector3(.59,h,.2),"68695f",yaw)
-		block(at+Vector3.UP*h,Vector3(.69,.12,.3),"56564c",yaw)
+		block(at+Vector3.UP*h,Vector3(.69,.12,.3),"82847b",yaw)
+		block(at+Vector3.UP*(h+.074),Vector3(.55,.056,.235),"a4a498",yaw)
 		var mark=at+Vector3.UP*(h*.67)-Basis(Vector3.UP,yaw).z*.107
 		block(mark,Vector3(.08,.38,.017),"42443d",yaw)
 

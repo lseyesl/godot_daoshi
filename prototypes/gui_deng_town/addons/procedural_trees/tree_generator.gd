@@ -18,6 +18,7 @@ var bark: Color
 var leaf: Color
 var species: int
 var simple: bool
+var compact_ridge:=false
 # Run the same shape and pigment streams for both meshes. Only omit microgeometry.
 var reduce_detail := false
 var omit_tuft := false
@@ -224,6 +225,8 @@ func grow_ridge_pine() -> void:
 		var centre := joint + dir*radius*.17
 		crown(centre,radius,radius*.93,height*fullness,tint)
 		var tip := joint+dir*radius*shape.randf_range(.87,1.21)+Vector3.UP*.18
-		limb(joint-Vector3.UP*.45,tip,.115,.044,4,bark)
+		if compact_ridge:
+			tip=joint.lerp(tip,.74)
+		limb(joint-Vector3.UP*.45,tip,.152 if compact_ridge else .115,.063 if compact_ridge else .044,4,bark)
 		crown(tip,radius*.73,radius*.64,radius*.54,shade(tint,1.06))
 	crown(top,width*.54,width*.56,height*fullness,green)

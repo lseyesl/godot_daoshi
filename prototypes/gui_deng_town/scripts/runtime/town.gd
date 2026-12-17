@@ -253,6 +253,11 @@ func light_town() -> void:
 	sky_light.directional_shadow_max_distance=36.
 	sky_light.directional_shadow_fade_start=.79
 	var porch:=point_light(Vector3.ZERO,Color("#ffc272"),1.9,5.5)
+	# A narrow cool return on the upper drum rim. The story pulse remains separate.
+	var rim=point_light(clock.get_node("DrumPavilion/Drum/FrontRim").global_position+Vector3(.48,.56,.68),Color("a5c1ca"),.58,1.92)
+	rim.distance_fade_enabled=true
+	rim.distance_fade_begin=15.
+	rim.distance_fade_length=5.
 	ambience_driver.bind(self,town.get_node("Terraces"),porch)
 	regions.inn.follow(porch,Transform3D(Basis.IDENTITY,Vector3(2.63,2.125,0)))
 	desk_light=point_light(Vector3.ZERO,Color("#e49856"),1.1,5)

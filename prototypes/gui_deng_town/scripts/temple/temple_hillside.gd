@@ -168,6 +168,7 @@ func grove_mesh(land,index,pool,far):
 		var kind=TREE.Species.LOCUST if j==3 else TREE.Species.PINE
 		var tree=TREE.new()
 		tree.reduce_detail=far
+		tree.compact_ridge=true
 		var mesh=tree.build(kind,873+index*11+j,357,j!=1)
 		if j==0:
 			var mat=mesh.surface_get_material(0)
@@ -337,7 +338,10 @@ func overlook_deck(p:Vector3,key:String):
 	mat.albedo_texture=preload("res://addons/environment_materials/textures/rough_wood.jpg")
 	mat.roughness=.79
 	mat.vertex_color_use_as_albedo=true
-	mat.uv1_scale=Vector3(.62,.74,1.)
+	mat.uv1_world_triplanar=true
+	mat.uv1_triplanar=true
+	mat.uv1_scale=Vector3(.57,.88,.88)
+	mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	var board=BoxMesh.new()
 	board.size=Vector3(6.6,.55,.323)
 	board.material=mat
@@ -432,7 +436,14 @@ func ascent():
 			roof.position=p+Vector3.UP*3.26-roof.scale*roof.get_node("Visual").get_aabb().get_center()*Vector3(1,0,1)
 		else:
 			block(p+Vector3(0,.83,-3.18),Vector3(6.5,.12,.12),"533824")
-			for dx in [-3,0,3]:block(p+Vector3(dx,.4,-3.18),Vector3(.14,.86,.14),"533824")
+			for dx in [-3.14,0,3.14]:
+				block(p+Vector3(dx,.15,-3.18),Vector3(.17,1.64,.17),"533824")
+				block(p+Vector3(dx,1.,-3.18),Vector3(.23,.085,.23),"846746")
+			for side in [-1,1]:
+				block(p+Vector3(side*3.14,.83,-2.08),Vector3(.12,.12,2.2),"533824")
+				block(p+Vector3(side*3.14,.12,-1.),Vector3(.17,1.58,.17),"533824")
+				block(p+Vector3(side*3.14,.95,-1.),Vector3(.21,.076,.21),"846746")
+				block(p+Vector3(0,-.67,side*2.),Vector3(6.58,.31,.32),"4a3931")
 	# Temple plinth and apron at the new ground level.
 	block(Vector3(129,31.74,-27),Vector3(58,.50,46),"756c5f",0,true)
 	for j in 7:
@@ -507,9 +518,13 @@ func grove():
 		else:
 			var id=i%9
 			if not pines.has(id):
-				pines[id]=TREE.new().build(TREE.Species.PINE,921+id,212,true)
+				var builder=TREE.new()
+				builder.compact_ridge=true
+				pines[id]=builder.build(TREE.Species.PINE,921+id,212,true)
 				pines[id].surface_set_material(0,wind.material("pine"))
 			var size=rng.randf_range(.73,1.39)
+			# Preserve all other seeds while reserving the grave turn camera sweep.
+			if pos.distance_to(Vector2(72.6,-19.3))<3.45:continue
 			if z< -62 and x>62 and x<106:
 				# Consume size first so culling a duplicate leaves every other tree unchanged.
 				if ridge_sites.any(func(q):return Vector2(q.x,q.z).distance_to(pos)<1.65):continue

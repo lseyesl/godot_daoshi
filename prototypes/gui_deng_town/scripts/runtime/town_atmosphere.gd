@@ -74,7 +74,7 @@ func bind(host,quarter,porch):
 	bank(group,"Bamboo",Vector3(54,12.84,-46),Vector3(22,3.7,13),.067,"537d77",Vector2(.26,-.11))
 	bank(group,"Ravine",Vector3(72,14,-55),Vector3(39,7.2,17),.039,"577181",Vector2(.43,.13))
 	bank(group,"HighCloud",Vector3(89,24,-62),Vector3(52,6.7,14),.046,"657f91",Vector2(.61,.04))
-	bank(group,"Graves",Vector3(74.2,20.23,-23.75),Vector3(12,1.63,10),.116,"687e99",Vector2(-.13,.04))
+	bank(group,"Graves",Vector3(74.2,20.23,-23.75),Vector3(12,1.63,10),.071,"576c82",Vector2(-.13,.04))
 	bank(group,"Steps",Vector3(97,31.63,-27),Vector3(9,2.6,13),.064,"5e738b",Vector2(.06,-.29))
 	bank(group,"Court",Vector3(122,32.56,-28),Vector3(19,1.3,17),.06,"647883",Vector2(-.14,.06))
 	for lamp in host.walk.embers: register_flame(lamp)

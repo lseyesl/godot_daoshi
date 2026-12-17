@@ -48,8 +48,8 @@ void fragment(){
 			ripple=pow(.5+.5*cos(21.*d),6.)*smoothstep(-1.,-.36,d)*(1.-smoothstep(.0,.16,d));
 			ripple*=1.-smoothstep(1.4,2.5,beat);
 		}
-		ALBEDO=mix(ALBEDO,vec3(.083,.118,.139)+coarse*.062,mask*.85);
-		ROUGHNESS=mix(ROUGHNESS,.22,mask);
-		EMISSION=vec3(.45,.63,.67)*mask*ripple*.57;
+		ALBEDO=mix(ALBEDO,vec3(.083,.118,.139)+coarse*.062,mask*(.27+.24*dampness));
+		ROUGHNESS=mix(ROUGHNESS,.36,mask*.74);
+		EMISSION=vec3(.013,.022,.03)*mask+vec3(.45,.63,.67)*mask*ripple*.57;
 	}
 }

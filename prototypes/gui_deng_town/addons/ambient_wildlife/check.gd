@@ -18,6 +18,14 @@ func run():
 	assert(copy.get_child_count()==1 and copy.homes==positions)
 	copy.free()
 	# CHECKS
+	for kind in ["crow","sparrow"]:
+		h.species=kind
+		h.rebuild()
+		h.advance(.1,Vector3.ZERO)
+		h.advance(1.,Vector3.ZERO)
+		assert(h.parts.body.multimesh.get_instance_transform(0).origin.y>1.)
+		h.advance(5.,Vector3.ZERO)
+		assert(h.parts.body.multimesh.get_instance_transform(0).origin.y<.22)
 	h.free()
 	print("PASS wildlife")
 	quit()

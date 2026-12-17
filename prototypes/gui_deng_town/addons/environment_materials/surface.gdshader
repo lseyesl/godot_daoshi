@@ -119,6 +119,9 @@ void fragment(){
 	if(overcast_finish && (family==0 || family==2)){
 		float colony=clouds(plane*.58+vec2(.79,4.));
 		float band=1.-smoothstep(.10,.67,height+(.5-colony)*.89);
+		float seep=band*influence.a*smoothstep(.18,.77,colony+.17*grain);
+		base*=1.-seep*(.12+.21*dew);
+		r=mix(r,.54,seep*dew);
 		moss=max(moss,band*influence.a*smoothstep(.27,.59,noise+.19*(grain-.5)));
 	}
 	base=mix(base,vec3(.115,.156,.075)*(.58+grain),moss*.83);

@@ -51,7 +51,10 @@ func run():
 	scene.dwellings.resources[scene.dwellings.ROOM]=load(scene.dwellings.ROOM)
 	print("Lane markers ",scene.get_node("Town/Terraces").waymarks)
 	var opened=false
-	for key in keys:
+	for sample in keys:
+		var key=sample.trim_prefix("rain_")
+		scene.sky.rain=1. if sample.begins_with("rain_") else 0.
+		scene.ambience_driver.water=scene.sky.rain
 		if key.begins_with("inside") and not opened:
 			for lot in [3,11,7,15,5,31]:scene.dwellings.homes[lot].set_open(true,true)
 			opened=true
@@ -70,7 +73,7 @@ func run():
 			scene.set_apparitions_night(scene.clock.is_night())
 			scene.update_hillside_lighting()
 			await RenderingServer.frame_post_draw
-			var id=key+"-"+period
+			var id=sample+"-"+period
 			if root.get_texture().get_image().save_png(folder.path_join(id+".png"))!=OK:
 				quit(1)
 				return

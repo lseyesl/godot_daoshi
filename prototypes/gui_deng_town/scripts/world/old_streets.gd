@@ -589,6 +589,14 @@ func detail():
 								fabric.rag(cloth,Vector3(x,h+.118,-.308),.54,1.33-.28*k,k!=1)
 							collect_part(cloth.finish(),Transform3D(Basis(Vector3.UP,PI*.5),base),false)
 							dye_wall=true
+						# Thin shards and fallen leaves follow the base of the boundary wall.
+						for n in 13:
+							var offset=sin(n*53.2+base.z)*(.55 if dye else 1.32)
+							var pt=p+dir*offset+face*(.23+.09*cos(n*2.3))*side
+							if dye:pt.y+=.94
+							var y=PROFILE.ground(pt,land)
+							if not is_finite(y):continue
+							block(Vector3(pt.x,y+.012,pt.y),Vector3(.065+.034*sin(n),.031,.045),["665745","433f34","7a5032"][n%3],yaw+n)
 						for s in [-1,1]:
 							var post=base+Vector3(dir.x,0,dir.y)*s*(.65 if dye else 1.5)
 							block(post+Vector3.UP*(h*.5-.4),Vector3(.23,h+1.,.39),"50483f",yaw)

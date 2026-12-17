@@ -26,6 +26,7 @@ var ground := SurfaceTool.new()
 const RIVER = preload("res://addons/river_water/river.gd")
 var main_river: RIVER
 var tributary: RIVER
+var stone_finish=preload("res://terrain/stone/wet.gd").make(false,Color("968d79"))
 var path := SurfaceTool.new()
 var stone := SurfaceTool.new()
 var checkpoints:=preload("res://addons/story_runtime/checkpoints.gd").new()
@@ -91,6 +92,7 @@ func finish(surface: SurfaceTool, title: String, solid: bool) -> void:
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.roughness = .96
 	if title == "Gorge":material=preload("res://terrain/soil/maps.gd").fallback()
+	if title == "Waystones":material=stone_finish
 	if title == "PilgrimRoad":
 		material=preload("res://terrain/stone/wet.gd").make(true,Color("988e7c"))
 	surface.set_material(material)
@@ -204,6 +206,10 @@ func point(z: float, side: float, y: float) -> Vector3:
 	return Vector3(lane(z)+side,grade(z)+y,z)
 
 func build_road() -> void:
+	# A separate seed keeps all pre-existing terrain and forest instances stable.
+	var litter=preload("res://scenes/parts/joinery/timber.gd").new()
+	var edge_rng=RandomNumberGenerator.new()
+	edge_rng.seed=20511
 	for z in range(15,115):
 		# The town ribbon now owns the first nine metres. Preserve planting RNG.
 		if z<24:
@@ -214,12 +220,31 @@ func build_road() -> void:
 		var w := ROAD_WIDTH*.5
 		quad(path,point(z,-w,.043),point(z,w,.043),point(z+1,w,.043),point(z+1,-w,.043),Color("655944"))
 		for side: int in [-1,1]:
+			for j in 12:
+				var t=z+edge_rng.randf()
+				var offset=side*edge_rng.randf_range(1.57,2.38)
+				var loc=point(t,offset,.0)
+				loc.y=height(loc.x,loc.z)
+				if absf(offset)<w:loc.y=maxf(loc.y,grade(t)+.047)
+				if not is_finite(loc.y):continue
+				var size=edge_rng.randf_range(.034,.14)
+				var rot=Basis(Vector3.UP,edge_rng.randf()*TAU)
+				var a=rot.x*size
+				var b=rot.z*size*.46
+				var color=["645445","746249","514537","885c31","646047"][edge_rng.randi_range(0,4)]
+				litter.quad(loc-a,loc+b,loc+a,loc-b,color)
+				litter.quad(loc-a,loc+Vector3.UP*size*.29,loc+a,loc+b,color)
 			var edge := side * rng.randf_range(1.35,1.65)
 			quad(stone,point(z,edge,.056),point(z,edge+.21,.056),
 				point(z+.92,edge+.21,.056),point(z+.92,edge,.056),Color("58564b"))
+	var flecks=MeshInstance3D.new()
+	flecks.mesh=litter.finish()
+	flecks.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(flecks)
 	for z in [22, 43, 62, 83, 101]:
 		var side := 2.24 if z%2 else -2.24
 		var pos := point(z,side,0)
+		block(pos+Vector3.UP*.04,Vector3(.71,.24,.71))
 		block(pos+Vector3.UP*.32, Vector3(.52,.72,.52))
 		block(pos+Vector3.UP*.75, Vector3(.68,.14,.68))
 		place(LAMP,pos+Vector3.UP*1.13)
@@ -248,9 +273,7 @@ func build_road() -> void:
 func block(at: Vector3, size: Vector3) -> void:
 	var mesh := BoxMesh.new()
 	mesh.size = size
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("736f61")
-	mesh.material = material
+	mesh.material = stone_finish
 	var body := MeshInstance3D.new()
 	body.mesh = mesh
 	add_child(body)
@@ -323,6 +346,7 @@ func plant() -> void:
 			trunk.add_child(collider)
 			var model := MeshInstance3D.new()
 			model.mesh = preload("res://scripts/world/town_trees.gd").build(kind,hash([forest_seed,station,side]),colour_seed)
+			model.position.y=-.12
 			trunk.add_child(model)
 	replace_town_trees()
 

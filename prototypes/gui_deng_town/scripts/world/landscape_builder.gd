@@ -86,6 +86,8 @@ func lantern(p):
 	lamp.position=p
 	var light=OmniLight3D.new()
 	add_child(light)
+	lamp.set_meta("swinging",true)
+	light.set_meta("hanger",lamp)
 	light.position=p-Vector3.UP*.25
 	light.light_color=Color("ffa457")
 	light.light_energy=.92

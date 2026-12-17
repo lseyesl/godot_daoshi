@@ -105,7 +105,7 @@ func _ready() -> void:
 	director.wind_sources=[quarter.wind,walk.wind,hillside.wind]
 	# Centre, half extent, blend distance, local colour, haze and exposure ratios.
 	director.zones=[
-		[Vector3(-3,1,10),Vector3(4,2,3),6.,Color("6c5949"),.95,1.04],
+		[Vector3(-3,1,10),Vector3(4,2,3),6.,Color("302b2c"),.95,1.04],
 		[Vector3(-3,1,-8.5),Vector3(2.4,2,2),1.7,Color("946141"),.44,1.1],
 		[Vector3(-7,1,-1.45),Vector3(2,2,1.7),1.7,Color("a3a18c"),.62,1.05],
 		[Vector3(10,0,-30),Vector3(4,3,4),6.,Color("17383e"),1.32,.98],
@@ -235,11 +235,14 @@ func batch_static_visuals() -> void:
 		batches.add_child(drawing)
 		for i in range(visuals.size()):
 			multi.set_instance_transform(i,batches.global_transform.affine_inverse()*visuals[i].global_transform)
+			if visuals[i].get_parent().has_meta("swinging"):
+				ambience_driver.register_batch(visuals[i],drawing,i)
 			visuals[i].hide()
 
 func light_town() -> void:
 	sky.autonomous = false
 	sky.quality = 2
+	ambience_driver.setup_sky(sky)
 	add_child(sky)
 	town_environment = sky.atmosphere
 	sky_light = sky.key
@@ -280,7 +283,7 @@ func update_hillside_lighting() -> void:
 	var morning:=1.-smoothstep(.1,1.8,absf(clock.hour-4.8))
 	walk.set_lamps(maxf(day,morning*.65),float(player.unease))
 	var ridge := smoothstep(6.,22.,player.global_position.y)
-	sky.apply_at(clock.hour,hillside_blend,valley,ridge)
+	ambience_driver.relight(self,day,hillside_blend,valley,ridge)
 	ambience_driver.update(self,day)
 	director.apply(town_environment,player.global_position,clock.hour,day,cycle,tension)
 

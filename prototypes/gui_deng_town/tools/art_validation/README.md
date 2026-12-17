@@ -18,6 +18,7 @@ python3 tools/art_validation/compare.py "$out/base" "$out/after" "$out/diff"
 
 ## 主镇与路线
 
+- [town_overcast](environment/town_overcast.gd) — 正式主场景六处玩家视角正午与午夜，输出 12 张 PNG 及 views.json。运行 `godot --resolution 1280x800 --fixed-fps 60 --audio-driver Dummy --script tools/art_validation/environment/town_overcast.gd -- /tmp/town-after`。
 - [capture](town/capture.gd) — 主镇定点与几何报告。目录后接机位名、day-night 或 four-times，可加 profile。review= 留空生成新基准，等号后传基准目录执行验收
 - [route](town/route.gd) — 固定路线回放与 views.json，仅传输出目录
 

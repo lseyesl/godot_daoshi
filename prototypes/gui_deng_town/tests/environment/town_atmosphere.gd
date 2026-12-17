@@ -16,6 +16,19 @@ func run():
 	check(not driver.fixtures.has(town.desk_light) and not driver.fixtures.back().shadow_enabled,"story isolation")
 	town.clock.hour=0.
 	town.update_hillside_lighting()
+	var inn=town.walk.inn_lamp
+	check(town.walk.shades.size()==town.walk.embers.size(),"isolated route lanterns")
+	var shade=town.walk.shades[inn]
+	var lit=shade.emission_energy_multiplier
+	var power=inn.light_energy
+	var hanger=inn.get_meta("hanger")
+	var pose=hanger.transform
+	town.player.unease=true
+	town.update_hillside_lighting()
+	check(is_equal_approx(power*.06,inn.light_energy) and is_equal_approx(lit*.06,shade.emission_energy_multiplier),"inn story blackout")
+	town.player.unease=false
+	town.update_hillside_lighting()
+	check(is_equal_approx(power,inn.light_energy),"inn recovery")
 	var houses=town.get_node("Town/Terraces")
 	check(houses.lamp_groups.min()>0 and driver.papers.size()==3,"three lantern groups")
 	var glass=houses.paper_light
@@ -31,6 +44,7 @@ func run():
 	check(powers.size()==houses.lamp_groups.reduce(func(a,b):return a+b),"all lamps bound")
 	town.clock.hour=12.
 	town.update_hillside_lighting()
+	check(shade.emission_energy_multiplier<lit*.1 and town.sky.coverage>.8,"overcast and dim paper")
 	check(not glass.visible,"no midday glow")
 	for role in 3:check(driver.papers[role].emission_energy_multiplier<night[role],"day paper")
 	for light in powers:check(light.light_energy<powers[light]*.2,"day light")
@@ -48,6 +62,13 @@ func run():
 	town.update_hillside_lighting()
 	driver.advance(7.,town.sky.effective_rain)
 	town.update_hillside_lighting()
+	check(not pose.is_equal_approx(hanger.transform),"hanging lantern moves")
+	var storm_energy=town.sky.key.light_energy
+	town.sky.lightning=true
+	town.sky.strike()
+	town.update_hillside_lighting()
+	check(town.sky.key.light_energy>storm_energy,"lightning retained")
+	town.sky.lightning=false
 	check(not is_equal_approx(base,lamp.light_energy),"flicker")
 	check(driver.mineral[1].get_shader_parameter("wet")>dry and driver.banks[0].rain==1.,"rain wet")
 	check(driver.mineral[1].get_shader_parameter("wet")<=.45,"keep stair edges readable")

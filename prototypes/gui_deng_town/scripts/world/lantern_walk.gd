@@ -7,6 +7,7 @@ const TREE_BASE = Vector3(-3.75, .84, 7.45)
 var embers: Array[OmniLight3D]=[]
 var roof_mesh:Mesh
 var inn_lamp: OmniLight3D
+var shades:Dictionary={}
 
 func _ready():
 	rng.seed=1707
@@ -38,6 +39,14 @@ func timber(a:Vector3,b:Vector3,width:float,tint:String):
 func amber(p:Vector3):
 	lantern(p)
 	var light=get_child(-1) as OmniLight3D
+	# Isolate the five route shades before static batching, including the inn blackout.
+	var visual:MeshInstance3D=light.get_meta("hanger").get_node("Visual")
+	for slot in visual.mesh.get_surface_count():
+		var mat=visual.mesh.surface_get_material(slot)
+		if mat is StandardMaterial3D and mat.emission_enabled:
+			shades[light]=mat.duplicate()
+			visual.set_surface_override_material(slot,shades[light])
+			break
 	embers.append(light)
 	return light
 

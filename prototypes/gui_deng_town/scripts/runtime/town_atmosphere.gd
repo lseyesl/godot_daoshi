@@ -18,6 +18,35 @@ var enabled:=true:
 		enabled=value
 		last_state=Vector3(-1,-1,-1)
 
+## Host palette only. The sky still owns the clock, clouds, weather and lightning.
+func setup_sky(sky):
+	sky.day_sky=Color("859091")
+	sky.night_sky=Color("0c1625")
+	sky.day_fog=Color("7b8382")
+	sky.night_fog=Color("121e2c")
+	sky.day_ambient=Color("a1abae")
+	sky.night_ambient=Color("73889f")
+	sky.sun_energy=.265
+	sky.moon_energy=.119
+	sky.cloud_color=Color("a5afae")
+	sky.softness=.26
+	sky.density=1.08
+
+func relight(host,day:float,highland:float,valley:float,ridge:float):
+	var sky=host.sky
+	# Only the base cover varies here. Sky applies actual rain and the phase of the moon.
+	sky.coverage=lerpf(.48,.84,day)
+	sky.apply_at(host.clock.hour,highland,valley,ridge)
+	var env:Environment=sky.atmosphere
+	var key:DirectionalLight3D=sky.key
+	key.shadow_opacity=lerpf(.72,.22,day)
+	key.light_specular=lerpf(.55,.21,day)
+	# The plugin resets these every call. Leave additive lightning and dusk hues intact.
+	key.light_color=key.light_color.lerp(Color("c7d1d4"),day*.83)
+	env.ambient_light_energy-=lerpf(.035,.025,day)*(1.-.18*sky.effective_rain)
+	env.fog_density+=lerpf(.003,.008,day)
+	env.fog_light_color=env.fog_light_color.darkened(.33*highland*(1.-day))
+
 func bank(parent:Node3D,title:String,p:Vector3,size:Vector3,density:float,color:String,wind:Vector2):
 	var mist=Bank.new()
 	mist.name=title
@@ -25,7 +54,9 @@ func bank(parent:Node3D,title:String,p:Vector3,size:Vector3,density:float,color:
 	mist.position=p
 	mist.size=size
 	mist.density=density
-	mist.night_color=Color(color)
+	mist.night_color=Color(color).darkened(.31)
+	mist.day_color=Color("969f9f")
+	mist.day_amount=.50
 	mist.wind=wind
 	mist.noise_seed=348+27*banks.size()
 	mist.scale_m=clampf(size.x*.27,2.,9.)
@@ -38,19 +69,22 @@ func bind(host,quarter,porch):
 	group.name="LocalMist"
 	host.add_child(group)
 	bank(group,"Pass",Vector3(1,.64,22),Vector3(24,2.25,12),.039,"607588",Vector2(.39,.09))
-	bank(group,"Lane",Vector3(-1,1.36,10),Vector3(7,1.4,14),.042,"526478",Vector2(.11,.05))
+	bank(group,"Lane",Vector3(-1,1.36,10),Vector3(7,1.4,14),.069,"526478",Vector2(.11,.05))
 	bank(group,"Canal",Vector3(6,.76,-24),Vector3(8,2.4,16),.062,"577c84",Vector2(.08,-.24))
 	bank(group,"Bamboo",Vector3(54,12.84,-46),Vector3(22,3.7,13),.067,"537d77",Vector2(.26,-.11))
 	bank(group,"Ravine",Vector3(72,14,-55),Vector3(39,7.2,17),.039,"577181",Vector2(.43,.13))
 	bank(group,"HighCloud",Vector3(89,24,-62),Vector3(52,6.7,14),.046,"657f91",Vector2(.61,.04))
 	bank(group,"Graves",Vector3(74.2,20.23,-23.75),Vector3(12,1.63,10),.116,"687e99",Vector2(-.13,.04))
 	bank(group,"Steps",Vector3(97,31.63,-27),Vector3(9,2.6,13),.064,"5e738b",Vector2(.06,-.29))
-	bank(group,"Court",Vector3(122,32.56,-28),Vector3(19,1.3,17),.039,"647883",Vector2(-.14,.06))
+	bank(group,"Court",Vector3(122,32.56,-28),Vector3(19,1.3,17),.06,"647883",Vector2(-.14,.06))
+	for lamp in host.walk.embers: register_flame(lamp)
+	for mat in host.weather.materials.values(): mat.set_shader_parameter("overcast_finish",true)
 	papers=quarter.paper_glows
 	window_light=quarter.paper_light
 	for parent in [quarter,host.get_node("Valley")]:
 		for child in parent.get_children():
 			if child is OmniLight3D and child.has_meta("ambient_flame"):
+				register_flame(child)
 				fixtures.append(child)
 				powers.append(child.light_energy)
 	fixtures.append(porch)
@@ -73,7 +107,7 @@ func update(host,day:float):
 	var state=Vector3(day,rain,water)
 	if not last_state.is_equal_approx(state):
 		last_state=state
-		var moisture=clampf(.07+.18*(1.-day)+water*.72,0.,1.)
+		var moisture=clampf(.19+.18*(1.-day)+water*.63,0.,1.)
 		for mist in banks:
 			mist.enabled=enabled
 			mist.apply_weather(day,rain)
@@ -83,12 +117,12 @@ func update(host,day:float):
 		for mat in host.weather.materials.values():mat.set_shader_parameter("dew",moisture)
 		# Change lantern paper with the matching pool. Never touch global exposure.
 		for role in papers:
-			papers[role].emission_energy_multiplier=lerpf([1.05,.61,.235][role],.078,day)
+			papers[role].emission_energy_multiplier=lerpf([.81,.45,.17][role],.026,day)
 		var dusk=1.-smoothstep(.02,.44,day)
 		window_light.visible=dusk>0.
 		window_light.multimesh.mesh.material.set_shader_parameter("dusk",dusk)
 	if window_light.visible:
-		window_light.multimesh.mesh.material.set_shader_parameter("pulse",flicker(37))
+		window_light.multimesh.mesh.material.set_shader_parameter("pulse",.74*flicker(37))
 	var focus=1.-.14*clampf(host.tension,0.,1.)
 	for i in fixtures.size():
 		var lamp=fixtures[i]
@@ -98,11 +132,52 @@ func update(host,day:float):
 			strength=lerpf(1.,.09,day)
 			# Small cooling embers breathe slowly. Leave guide lamps steady.
 			if role==2:strength*=.8+.15*sin(elapsed*1.63+i*2.09)
-		lamp.light_energy=powers[i]*strength*flicker(i)*focus
+		var pulse:=flicker(i)
+		if lamp.get_meta("lane_pool",-1)==0: pulse=lerpf(1.,pulse,.36)
+		lamp.light_energy=powers[i]*strength*pulse*focus*.83
+		swing(lamp,i,rain)
 	for i in host.walk.embers.size():
 		# set_lamps restores the day and scripted blackout envelope before this pass.
-		host.walk.embers[i].light_energy*=flicker(i+16)
+		var lamp=host.walk.embers[i]
+		lamp.light_energy*=flicker(i+16)*.76
+		if host.walk.shades.has(lamp):
+			host.walk.shades[lamp].emission_energy_multiplier=lamp.light_energy*lerpf(.48,.08,day)
+		swing(lamp,i+16,rain)
 
-func flicker(index:int):
-	var t=elapsed+index*1.673
-	return 1.+intensity*(.041*sin(t*3.4)+.022*sin(t*8.1+.91)+.014*sin(t*13.2))
+## Only explicitly paired hanging fixtures swing. Standing stone lanterns stay fixed.
+var hangers:Dictionary={}
+var batches:Dictionary={}
+
+func register_batch(visual:MeshInstance3D,batch:MultiMeshInstance3D,index:int):
+	batches[visual]=[batch,index]
+
+func register_flame(lamp:OmniLight3D):
+	if not lamp.has_meta("hanger"): return
+	var fixture:Node3D=lamp.get_meta("hanger")
+	var visual:MeshInstance3D=fixture.get_node("Visual")
+	hangers[lamp]=[fixture,fixture.transform,lamp.position,visual]
+
+func swing(lamp:OmniLight3D,i:int,wet:float):
+	if not hangers.has(lamp): return
+	var data:Array=hangers[lamp]
+	var fixture:Node3D=data[0]
+	var rest:Transform3D=data[1]
+	var origin:Vector3=data[2]
+	var t:=elapsed*(1.+.013*(i%6))+i*4.61
+	var wind:=elapsed+.095*origin.z
+	var gust:=pow(maxf(0.,sin(1.36*wind+.7)),4.)
+	var roll:=(.103+.12*gust+.032*wet)*sin(t*3.82)+.039*sin(1.54*wind)
+	var turn:=Basis.from_euler(Vector3(.074*sin(2.91*t+.8),0.,roll)*intensity)
+	var pivot:=rest.origin+Vector3.UP*.15
+	fixture.transform=Transform3D(turn*rest.basis,pivot+turn*(rest.origin-pivot))
+	lamp.position=pivot+turn*(origin-pivot)+Vector3(.039*sin(7.3*t),.031*sin(6.*t),.023*cos(5.*t))*intensity
+	var visual:MeshInstance3D=data[3]
+	if batches.has(visual):
+		var slot:Array=batches[visual]
+		var drawing:MultiMeshInstance3D=slot[0]
+		drawing.multimesh.set_instance_transform(slot[1],drawing.global_transform.affine_inverse()*visual.global_transform)
+
+func flicker(index:int) -> float:
+	var t=elapsed*(1.+.013*(index%6))+index*4.61
+	var dip:=pow(maxf(0.,sin(t*1.06)),10.)
+	return 1.+intensity*(.098*sin(t*4.23)+.059*sin(t*8.11+.13)+.028*sin(t*16.4)-.26*dip)

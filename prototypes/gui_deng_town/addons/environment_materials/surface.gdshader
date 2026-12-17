@@ -11,6 +11,7 @@ uniform float fade;
 uniform bool street_wall = false;
 uniform float night;
 uniform float dew=0.;
+uniform bool overcast_finish=false;
 uniform int mode;
 uniform int family;
 uniform float metres;
@@ -115,6 +116,11 @@ void fragment(){
 	}
 	base=mix(base,vec3(dot(base,vec3(.299,.587,.114))),fade*.35);
 	base*=1.-condition.w*(.7-noise)*.4;
+	if(overcast_finish && (family==0 || family==2)){
+		float colony=clouds(plane*.58+vec2(.79,4.));
+		float band=1.-smoothstep(.10,.67,height+(.5-colony)*.89);
+		moss=max(moss,band*influence.a*smoothstep(.27,.59,noise+.19*(grain-.5)));
+	}
 	base=mix(base,vec3(.115,.156,.075)*(.58+grain),moss*.83);
 	if(family!=5){
 		float exposure=influence.a*(family==4?1.:max(contact,max(axis.y,0.)));
@@ -125,6 +131,15 @@ void fragment(){
 	ALBEDO=base*occlusion;
 	EMISSION=glow;
 	ROUGHNESS=clamp(mix(.91,r,.66)-wet*.50,.19,1.);
+	if(overcast_finish && family==4 && top){
+		// Keep drained stones legible. Shelter and accumulated rain control wet patches.
+		float basin=clouds(pos.xz*vec2(.71,.51)+4.2);
+		float pool=smoothstep(.46,.62,basin*.67+noise*.33)*influence.a*min(1.,.32+dew);
+		float grazing=1.-abs(dot(normalize(VIEW),NORMAL));
+		ALBEDO*=1.-.27*pool;
+		ROUGHNESS=mix(ROUGHNESS,.23,pool);
+		EMISSION+=mix(vec3(.24,.28,.29),vec3(.029,.052,.083),night)*pool*(.09+.45*grazing*grazing);
+	}
 	// Derivative basis also works on the indexed town kit without UV tangents.
 	if(family!=5 && family!=3){
 		vec3 dx=dFdx(VERTEX),dy=dFdy(VERTEX);

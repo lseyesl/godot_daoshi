@@ -18,6 +18,13 @@ func run():
 	assert(copy.get_child_count()==1 and copy.homes==positions)
 	copy.free()
 	# CHECKS
+	for kind in ["frog","fish","bat","dragonfly","spider","snake"]:
+		h.species=kind
+		h.rebuild()
+		h.advance(.1,Vector3.ZERO)
+		h.advance(.3,Vector3.ZERO)
+		assert(h.actor and h.parts.body.multimesh.get_instance_transform(0).is_finite())
+		if kind=="frog":assert(h.parts.body.multimesh.get_instance_transform(0).origin.y>.25)
 	for kind in ["rat","moth","firefly"]:
 		h.species=kind
 		h.rebuild()

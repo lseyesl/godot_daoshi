@@ -26,7 +26,7 @@ func _ready():
 	panel.add_theme_stylebox_override("panel",style)
 	panel.add_child(tools)
 	var title=Label.new()
-	title.text="归灯   /   DIRECTOR     ·     01"
+	title.text="拍摄   /   DIRECTOR     ·     01"
 	title.add_theme_color_override("font_color",Color("eac78e"))
 	tools.add_child(title)
 	tools.add_child(sections)
@@ -80,10 +80,14 @@ func _exit_tree():
 func build_tools():
 	camera_tools()
 	climate_tools()
+	cast_tools()
 func prepare_stage():pass
 func stage_ready():
 	bind_camera()
 	overrides.clear()
+	directions.clear()
+	actors.clear()
+	cast_picker.clear()
 
 var lens=Camera3D.new()
 var subject:Node3D
@@ -213,3 +217,76 @@ func apply_control(key,value):
 
 func event(key):
 	if stage.has_method("director_event"):stage.director_event(key)
+
+var actors={}
+var directions={}
+var cast_picker=OptionButton.new()
+var action_picker=OptionButton.new()
+var marks=[]
+var shown=CheckBox.new()
+var action_ids=["hold","idle","walk","run","jump","scatter","watch","freeze","guide","rest"]
+
+func cast_tools():
+	var box=tab("演员")
+	box.add_child(cast_picker)
+	cast_picker.item_selected.connect(read_mark)
+	for axis in ["X","Y","Z","朝向 °"]:
+		marks.append(number(box,axis,-5000.,5000.,.05,0.,func(_x):pass))
+	shown.text="入镜"
+	box.add_child(shown)
+	for label in ["定点","待机","行走","跑步","跳跃","惊散","注视","静止","引路","休息"]:action_picker.add_item(label)
+	box.add_child(action_picker)
+	var row=line(box)
+	button(row,"调度",func():
+		if cast_picker.selected>=0:
+			direct(cast_picker.get_item_text(cast_picker.selected),Vector3(marks[0].value,marks[1].value,marks[2].value),marks[3].value,shown.button_pressed,action_ids[action_picker.selected]))
+	button(row,"读取站位",func():read_mark(cast_picker.selected))
+	button(row,"解除",func():
+		if cast_picker.selected>=0:release_actor(cast_picker.get_item_text(cast_picker.selected)))
+
+func register_actor(id,node):
+	actors[id]=node
+	cast_picker.add_item(id)
+	if actors.size()==1:read_mark(0)
+
+func read_mark(index):
+	if index<0:return
+	var actor=actors[cast_picker.get_item_text(index)]
+	for i in 3:marks[i].value=actor.global_position[i]
+	marks[3].value=actor.global_rotation_degrees.y
+	shown.button_pressed=actor.visible
+	action_picker.select(0)
+
+func direct(id,point,yaw,visible_now,action):
+	if not actors.has(id):return
+	var actor=actors[id]
+	if not directions.has(id):
+		directions[id]={"original":actor.global_transform,"visible":actor.visible}
+	var cue=directions[id]
+	cue.point=point
+	cue.yaw=yaw
+	cue.shown=visible_now
+	cue.action=action
+	apply_mark(id)
+	perform(actor,action)
+
+func apply_mark(id):
+	var cue=directions[id]
+	var actor=actors[id]
+	actor.global_position=cue.point
+	actor.global_rotation_degrees.y=cue.yaw
+	actor.visible=cue.shown
+
+func perform(actor,action):
+	if actor.has_method("director_action"):actor.director_action(action)
+
+func release_actor(id):
+	if not directions.has(id):return
+	var actor=actors[id]
+	actor.global_transform=directions[id].original
+	actor.visible=directions[id].visible
+	directions.erase(id)
+	perform(actor,"release")
+
+func _physics_process(_dt):
+	for id in directions:apply_mark(id)

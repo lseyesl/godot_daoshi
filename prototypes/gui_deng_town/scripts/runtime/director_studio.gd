@@ -21,6 +21,11 @@ func stage_ready():
 	fields.fog.set_value_no_signal(stage.town_environment.fog_density)
 	fields.light.set_value_no_signal(1.)
 	fields.sound.set_value_no_signal(0.)
+	register_actor("沈照",subject)
+	register_actor("掌柜",stage.innkeeper)
+	for ghost in stage.apparitions.get_children():
+		if ghost.has_method("apply_visibility"):register_actor(str(ghost.name),ghost)
+	for group in stage.wildlife.habitats:register_actor(str(group.name),group)
 
 var rain
 var base_light:=0.
@@ -52,9 +57,32 @@ func grade():
 		stage.sky_light.light_energy=graded_light
 
 func _physics_process(_dt):
+	super._physics_process(_dt)
 	if not stage:return
 	if overrides.has("hour"):stage.clock.hour=overrides.hour
 	grade()
 
 func event(key):
 	if key=="flash":stage.sky.strike()
+
+func apply_mark(id):
+	super.apply_mark(id)
+	var actor=actors[id]
+	if actor.has_method("apply_visibility"):
+		actor.apply_visibility(directions[id].shown)
+		actor.figure.transform=actor.initial_transform
+
+func perform(actor,action):
+	var release=action=="release"
+	if actor==subject:
+		actor.set_physics_process(release and mode!=0)
+		if release:actor.idle()
+		else:actor.model.play_action("idle" if action=="hold" else action,0.,1.,true)
+	elif actor.has_method("apply_visibility"):
+		if release:
+			actor.night_active=not stage.clock.is_night()
+			actor.set_night_active(stage.clock.is_night())
+		elif actor.visual:actor.visual.play_action("idle" if action=="hold" else action,0.,1.,true)
+	elif actor.has_method("respond"):
+		actor.behavior=action if action in ["rest","guide"] else ""
+		actor.respond(action if action in ["watch","scatter","freeze"] else "")

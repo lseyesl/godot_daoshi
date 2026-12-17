@@ -14,6 +14,7 @@
 - [town.gd](runtime/town.gd) — 主场景生命周期与系统协调
 - [town_clock.gd](runtime/town_clock.gd) — 昼夜时钟和报时
 - [town_audio.gd](runtime/town_audio.gd) — 环境与交互声源
+- [arrival_atmosphere.gd](runtime/arrival_atmosphere.gd) — 正式镇山口至客栈的声音、檐帘、客位与黄昏节奏，见[路线规范](../../../docs/design/atmosphere-route.md)
 - [discovery_audio.gd](runtime/discovery_audio.gd) — 探索声源、字幕与演出避让，见[试听及触发说明](../assets/foley/town/README.md)
 - [house_anomalies.gd](runtime/house_anomalies.gd) — 夜间住户异常，触发条件与复拍见[说明](../../../docs/design/house-anomalies.md)
 - [town_atmosphere.gd](runtime/town_atmosphere.gd) — 灯光、潮湿与局部雾

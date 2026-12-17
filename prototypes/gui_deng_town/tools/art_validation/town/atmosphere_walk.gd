@@ -1,6 +1,7 @@
 extends "res://tests/runtime/story_walk.gd"
 ## Continuous control, no time or quest overrides. Optional on-demand viewport captures.
 var out=""
+var phases:Array[bool]=[]
 func see(id,yaw,pitch=-.14):
 	p.orbit_yaw=yaw
 	p.orbit_pitch=pitch
@@ -13,6 +14,11 @@ func see(id,yaw,pitch=-.14):
 
 func run():
 	var args=OS.get_cmdline_user_args()
+	var linger="linger" in args
+	args.erase("linger")
+	if "walk" in args:
+		physics_frame.connect(func():Input.action_release("run"))
+		args.erase("walk")
 	if args:
 		out=args[0]
 		DirAccess.make_dir_recursive_absolute(out)
@@ -20,6 +26,7 @@ func run():
 	town.capture_mouse=false
 	root.add_child(town)
 	p=town.player
+	town.clock.phase_changed.connect(func(night):phases.append(night))
 	if out:
 		for layer in town.find_children("*","CanvasLayer",true,false):layer.hide()
 	await see("01-pass",0.)
@@ -46,15 +53,16 @@ func run():
 	await see("08-desk",PI*.5,-.32)
 	if town.clock.is_night() or town.soundscape.mixer.shelter<.95:fail("lost twilight or shelter")
 	await see("08-place",2.7,-.39)
-	if town.arrival_air.glow.light_energy<.5:fail("missing window light")
+	if town.arrival_air.glow.light_energy<=0.:fail("missing window light")
 	if not town.arrival_air.tea.steam.visible:fail("cold tea on arrival")
-	await action("ledger")
+	if not linger:await action("ledger")
 	await see("09-room",2.7,-.19)
 	await see("10-seat",.36,-.2)
 	for i in 4800:
 		if town.clock.is_night() and town.clock.cue_remaining<=0.:break
 		await physics_frame
-	if not town.clock.is_night():fail("night")
+	if not town.clock.is_night() or phases!=[true] or town.clock.cue_remaining>0.:fail("dusk cue")
+	if town.found.has("ledger")==linger:fail("ledger state")
 	await see("11-seat",.36,-.2)
 	await see("11-place",2.7,-.39)
 	if town.arrival_air.glow.visible or town.arrival_air.lining.emission_energy_multiplier>.001:fail("warmth persisted")
@@ -68,6 +76,11 @@ func run():
 	await walk([road[2],road[1]])
 	await see("16-turn",.84)
 	if town.soundscape.mixer.shelter>.05:fail("indoor mix stuck")
+	if linger:
+		await walk(road.slice(2,5)+[[2,-4.3],road[5],[.65,-8.5],[-2.8,-8.45]])
+		await see("17-revisit",2.7,-.39)
+		if town.arrival_air.tea.steam.visible or town.arrival_air.glow.visible:fail("reheated on return")
+		await action("ledger")
 	town.queue_free()
 	await process_frame
 	OS.delay_msec(300)

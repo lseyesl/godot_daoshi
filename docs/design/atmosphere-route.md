@@ -29,3 +29,39 @@
 ## 成本与验收边界
 
 本轮不添加支线、鬼怪、玩法插件或强制演出，不重建地图。可量化验证动线、时间、声级变化、物件与光源状态，不能用截图和自动化代替玩家对恐惧、悲凉或声音方位的反馈。
+
+## 正式镇首轮实装
+
+入口为 `scenes/main.tscn`。单元独立入口、导演会话、地图资源和碰撞保持原状。由 `scripts/runtime/arrival_atmosphere.gd` 读取镇时钟、声场、既有灯光与风的时间。摊帘随老槐树旁摊棚布置，茶盘跟随 Props/table，内格栅跟随 Architecture 下的 wall_window3、4、5。修改这些节点的命名、桌面尺寸或摊棚位置后须复拍。新物件没有拾取提示。
+
+- 山道保留脚步和风。到牌楼，鸟声从常态 −17 dB 渐退至 −33 dB，进巷再回升。在牌楼与摊棚之间，沿用探索声源队列，允许一声短竹响，已被剧情占用就让位。檐下隔着分帘和竹格只见一线暖色。入夜后留风动，摊灯退去。
+- 原先跑至客栈门口约 18:22。现在已入镇、尚未拿账簿、在入口一带（|x| < 10，−12 ≤ z ≤ 19）时，17:30 至 18:00 的时钟速度为通常的 15%。按默认日长计算，这半小时最多用 50 秒。离开范围或取账即恢复。进镇前原有的 17:30 等待规则保留。报时和显鬼仍由同一个时钟驱动。
+- 用客栈现有桌凳作为客位。茶盘、折布分列账簿两侧，留出调查位置。临暮鼓撤去窗边补光，保留门灯与原剧情灯的闪暗。入夜茶汽消失，碗筷不动。鸟虫与树叶声在暮鼓前退后，夜里街上虫声回到 −24 dB。声级指混音器各声道的增益，不代表玩家耳边的实测响度。
+- 回程再看门灯、空桌与摊棚。沿河路和街角能辨认，不强制停留、回头或回店。实际是否令人感到被窥视或悲凉，需要未读过剧本的玩家试听并自由试玩。
+
+## 复走方法
+
+在 `prototypes/gui_deng_town` 下使用 Godot 4.7.2。无头三次分别为奔跑、普通步行、不取账等到夜里再出门折返。截屏使用游戏摄像机，隐藏 HUD，按检查点转动视角。全程输入移动与交互，不写入角色位置、时刻或任务状态。
+
+```bash
+route=tools/art_validation/town/atmosphere_walk.gd
+godot --headless --fixed-fps 60 --script "$route"
+godot --headless --fixed-fps 60 --script "$route" -- walk
+godot --headless --fixed-fps 60 --script "$route" -- linger
+godot --disable-render-loop --audio-driver Dummy --resolution 960x540 --fixed-fps 60 --script "$route" -- /tmp/arrival
+bash tests/story_suite.sh
+```
+
+## 首轮验收记录
+
+| 复走 | 结果 |
+|---|---|
+| 奔跑 | 17:39 到账桌，取账时仍有热茶，暮鼓后回街。进门的室内混音权重从室外 0 经过门槛 0.64 到达桌旁 1，出门恢复 0 |
+| 普通步行 | 17:51 到账桌，仍在日间。回到摊棚时已入夜 |
+| 延迟调查 | 不取账自然入夜，离开后原路回店，约 20:18 仍可取账，窗边补光和茶汽没有复现 |
+
+三次均只收到一次入夜切换。剧情套件 23 项通过，包括正式镇与《住一宿》各两次轮回。另跑《多一步》、探索音频、《借伞》交错与实走、轮回记忆、导演、局部雾和镇氛围共 8 项，均通过。末轮针对出门时两侧内窗缺格栅做了补齐，将格栅、分帘和竹格批量绘制，随后重新渲染并复走三条路线。未做真人盲测或耳机方位验收。
+
+[进镇与回望](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/atmosphere-route-v1/preview.jpg) · [修改前后](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/atmosphere-route-v1/before-after.jpg) · [原始截图与渲染日志](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/atmosphere-route-v1/route.zip)
+
+Compatibility 软件渲染，实际视口 864×540。压缩包内 atm0 为原版 15 张，atm5 为本轮 18 张。进出使用相同目标点与视角，实际行走落点有少量偏移。前后两版按自然时间推进，入店时间不同，不能据此单独判断材质或照明的改进幅度。

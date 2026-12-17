@@ -8,7 +8,8 @@ var bird_night:float
 var leaf_night:float
 var glow:=OmniLight3D.new()
 var tea:=preload("res://scripts/inn_tea.gd").new()
-var blind:=Node3D.new()
+const Batch=preload("res://scripts/world/landscape_builder.gd")
+var blind:=Batch.new()
 var lining:=StandardMaterial3D.new()
 
 func bind(town):
@@ -19,7 +20,8 @@ func bind(town):
 	leaf_day=leaves.day_db
 	bird_night=birds.night_db
 	leaf_night=leaves.night_db
-	fit_window(town.town.get_node("Architecture/wall_window5"))
+	for id in [3,4,5]:
+		fit_window(town.town.get_node("Architecture/wall_window%d"%id),id==5)
 	dress_stall(town.walk)
 	serve(town.town.get_node("Props/table"))
 
@@ -63,11 +65,12 @@ func dress_stall(walk):
 	for i in 6:
 		var x=(i-2.5)*.51
 		var h=[1.17,1.08,.64,.72,1.12,1.28][i]
-		var panel=part(blind,Vector3(x,-h*.5,0),Vector3(.5,h,.038),"354341" if i%2 else "424f4a")
-		panel.rotation.y=.08 if i%2 else -.08
+		var angle=.08 if i%2 else -.08
+		blind.block(Vector3(x,-h*.5,0),Vector3(.5,h,.038),"354341" if i%2 else "424f4a",angle)
 		for y in [.06,.105]:
-			part(panel,Vector3(0,y-h*.5,.021),Vector3(.5,.019,.009),"ab926f")
-		part(panel,Vector3(0,-h*.5,0),Vector3(.51,.032,.05),"654834")
+			blind.block(Vector3(x,y-h,.022),Vector3(.5,.019,.009),"ab926f",angle)
+		blind.block(Vector3(x,-h,0),Vector3(.51,.032,.05),"654834",angle)
+	blind.finish()
 	# A recessed slit between the bamboo uprights.
 	lining.albedo_color=Color("a68352")
 	lining.emission_enabled=true
@@ -75,8 +78,12 @@ func dress_stall(walk):
 	lining.emission=Color("ed9955")
 	var paper=part(walk,Vector3(.5,2.28,11.03),Vector3(2.69,1.,.05),"806849")
 	paper.material_override=lining
+	var screen=Batch.new()
+	walk.add_child(screen)
 	for i in 15:
-		part(walk,Vector3(.5+(i-7)*.18,2.28,11.08),Vector3(.087,1.,.05),"412a1c")
+		screen.block(Vector3(.5+(i-7)*.18,2.28,11.08),Vector3(.087,1.,.05),"412a1c")
+
+	screen.finish()
 
 func listen(town,audio):
 	if town.clock.is_night() or audio.listener.z<14.:return
@@ -102,12 +109,16 @@ func serve(table:Node3D):
 	for z in [.095,.133]:
 		part(tray,Vector3(.06,.056,z),Vector3(.39,.015,.015),"bb884a")
 
-func fit_window(frame:Node3D):
+func fit_window(frame:Node3D,lit:bool):
+	var bars=Batch.new()
+	frame.add_child(bars)
 	# Inner muntins on the blank back of the paper, aligned to the outer lattice.
 	for i in range(-3,4):
-		part(frame,Vector3(1.5+.16125*i,1.615,-.072),Vector3(.029,1.16,.045),"422c20")
+		bars.block(Vector3(1.5+.16125*i,1.615,-.072),Vector3(.029,1.16,.045),"422c20")
 	for y in [1.21,1.63,2.02]:
-		part(frame,Vector3(1.5,y,-.081),Vector3(1.32,.033,.048),"452d21")
+		bars.block(Vector3(1.5,y,-.081),Vector3(1.32,.033,.048),"452d21")
+	bars.finish()
+	if not lit:return
 	frame.add_child(glow)
 	glow.position=Vector3(1.5,1.66,-.52)
 	glow.light_color=Color("ffd59a")

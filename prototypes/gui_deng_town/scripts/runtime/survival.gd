@@ -66,7 +66,7 @@ func advance(town,dt:float)->bool:
 	var active=night and not busy and not inside
 	var source=call_at(town) if active and not quiet and fires.count>0 else ""
 	if fires.answer(source,down,dt):
-		fx.lost(fires.count,town.player.model.settings.interaction_height)
+		fx.lost(fires.count,town.player.model.settings.camera_height)
 		tell(["三火已灭，快走！","右肩也凉了。它跟上来了。","左肩一冷。回客栈能复火。"][fires.count])
 	var touching=false
 	if active and fires.count<=1:
@@ -79,7 +79,7 @@ func advance(town,dt:float)->bool:
 			hint="按住 "+key+" 回应"+Calls[source]+" · "+("将灭最后一火，可能身亡" if fires.count==1 else "会熄一盏阳火")
 			if fires.held>0.:hint+="  %.1f 秒  松开取消"%(Fires.HOLD-fires.held)
 		if active and fires.count==0:
-			hint="三火已灭 · "+("快跑，离它远些！" if touching else "离开身后的影子，奔向客栈")
+			hint="三火已灭 · "+("快跑，离它远些！" if touching else "甩开余影，奔向客栈")
 		if active and fires.count<3 and fires.charm and fires.held==0.:hint+="  "+ward+" 燃符自救"
 	return fires.danger(active,touching,dt)
 

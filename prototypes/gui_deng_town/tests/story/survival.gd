@@ -41,6 +41,12 @@ func run():
 	town.set_physics_process(false)
 	town.player.global_position=Vector3(2,.05,24)
 	town.clock.hour=20.
+	town.set_apparitions_night(true)
+	town.player.global_position=Vector3(-6,.4,6)
+	assert(survival.call_at(town)=="tree")
+	town.player.global_position=Vector3(2,.04,-21)
+	assert(survival.call_at(town)=="ghost")
+	town.player.global_position=Vector3(2,.05,24)
 	assert(survival.call_at(town)=="gate")
 	survival.advance(town,.1)
 	Input.action_press("answer_echo")
@@ -66,6 +72,20 @@ func run():
 	assert(save.save_game(path)==OK and not town.load_game(path) and survival.fires.count==2)
 	save.run.erase("survival")
 	assert(save.save_game(path)==OK and town.load_game(path) and survival.fires.count==3)
+	town.inner.memory="names"
+	town.state.memory.imprint="names"
+	survival.perish(town)
+	assert(town.inner.memory=="names" and town.state.memory.imprint=="names")
+	assert(town.save_game(path)==OK and town.load_game(path) and survival.ash.visible)
+	survival.fires.cancel(false)
+	assert(survival.fires.answer("tree",true,2.2))
+	town.on_phase_changed(false)
+	assert(survival.fires.count==3 and survival.fires.charm)
+	survival.fires.cancel(false)
+	assert(survival.fires.answer("gate",true,2.2))
+	town.exploration.rite.stage=town.exploration.rite.Stage.RELEASED
+	survival.advance(town,.1)
+	assert(survival.fires.count==3)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	town.queue_free()
 	await process_frame

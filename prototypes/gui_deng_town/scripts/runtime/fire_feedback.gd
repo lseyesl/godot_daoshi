@@ -35,8 +35,8 @@ func bind(host:Node,body:Node3D):
 	breath.stream=sample(true)
 	breath.volume_db=-7.
 	var mesh=SphereMesh.new()
-	mesh.radius=.045
-	mesh.height=.19
+	mesh.radius=.033
+	mesh.height=.145
 	var mat=StandardMaterial3D.new()
 	mat.albedo_color=Color("ffb348")
 	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -50,7 +50,7 @@ func bind(host:Node,body:Node3D):
 func lost(left:int,height:float):
 	life=.85
 	beat=.6
-	ember.position=Vector3([0.,.26,-.26][left],height*(1.32 if left==0 else 1.06),0)
+	ember.position=Vector3([0.,-.247,.247][left],height*(1.24 if left==0 else .94),0)
 	ember.show()
 	breath.play()
 
@@ -69,7 +69,7 @@ func advance(dt:float,left:int,quiet:bool):
 		life=maxf(0.,life-dt)
 		ember.position.y+=dt*.23
 		ember.visible=life>.01
-		ember.scale=Vector3.ONE*maxf(.01,life*1.25)
+		ember.scale=Vector3(1.,1.+.32*sin(37.*life),1.)*maxf(.01,life*1.25)
 	beat-=dt
 	if beat<=0.:
 		beat=[.63,1.05,3.1][left]

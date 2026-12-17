@@ -59,6 +59,7 @@ godot --headless --fixed-fps 60 --script tests/red_walk.gd -- reverse
 - [material_library_integration](materials/material_library_integration.gd) — 双院联动与重复构建
 
 ## 剧情运行时
+- [三盏阳火](story/survival.gd) — 正式镇禁忌、声画与存档。连续实走见[存续验收](../../../docs/design/player-survival-v1.md)。
 
 - [story_edges](runtime/story_edges.gd) — 流程边界
 - [story_quests](runtime/story_quests.gd) — 任务依赖

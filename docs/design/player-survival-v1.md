@@ -13,3 +13,35 @@
 | P6 整合 | 正式镇启用，导演和独立章节隔离。验证主线、单元交错、步行与延迟取账、风险路线、脱险、失败和跨轮恢复，实拍夜间威胁。记录真实验证边界 |
 
 三次明知风险的选择才会失去全部庇护。无需触禁即可完成主线与单元。在任意地点可查看状态，危险时短提示告知退路。开发顺序按表执行，规则、表现、追踪、解法和存档分别验证，最终在正式镇合并验收。
+
+## 1.0 落地与复验
+
+正式镇的手记中可查火数与符，常态不显示数值。F / Y 回应，G / 十字键上燃符，客栈柜前 F / Y 上香。只有在提示出现时才可主动回应。牌楼使用《多一步》的活动区域，演出期间让位。无需先看完该演出。老槐与可见亡魂要求五米内且无遮挡。同一处可重复回应，每一次都要松开重按。剩余两火、单火、零火的双拍心音间隔分别为 3.1、1.05、0.63 秒。手记可随时暂停查看。
+
+零火后有六秒追赶宽限，之后需在 1.25 米内持续接触 2.5 秒才失败。余影沿地面滑行，近身速度 1.15 米每秒。它只追踪可直达的位置，失去视线后退场，稍后在合适的落脚点重现，不做全镇导航。脱险方式为跑离、燃符、在客栈停留五秒、柜台上香、完成超度或等到天明。普通休息不补符。失去庇护后需自救，离开触发点不会自动解除牵连。
+
+读档恢复阳火、符、牵连来源和最近死亡点。读档时不继承追击瞬间、长按计时和已接触时长。零火读档重新给予宽限。旧档缺字段时默认三火一符。失败重启本轮，不登记新的剧情选择，不清除之前完成的答卷。掉落的是焦纸痕迹，不能拾取。
+
+### 命令
+
+在 prototypes/gui_deng_town 下运行。下列脚本使用实际角色移动与交互输入走完路线。截图只在传递输出路径时启用，手记截图额外使用暂停输入。
+
+```bash
+godot --headless --import
+godot --headless --script addons/player_survival/test.gd
+godot --headless --fixed-fps 60 --script tests/story/survival.gd
+route=tools/art_validation/town/survival_walk.gd
+godot --headless --fixed-fps 60 --script "$route"
+GUI_DENG_ESCAPE_TEST=1 godot --headless --fixed-fps 60 --script "$route"
+godot --disable-render-loop --audio-driver Dummy --resolution 960x540 --fixed-fps 60 --script "$route" -- /tmp/survival-frames
+bash tests/story_suite.sh
+```
+
+### 结果
+
+- 规则复制到空工程通过。专项检查覆盖中断、连续按住、白天恢复、超度、三类地点识别、剧情优先、护符、存读、坏档、旧档、记忆和死亡痕迹。
+- 正式镇实走从山口经客栈回到夜间牌楼，三火完整。松开取消后仍三火。三次明确回应使余火按 2、1、0 变化。站定被追上后回山口，本轮账簿重置。另一趟零火时燃符，再次主动耗尽三火，跑回客栈歇息、上香补符并离店。
+- 普通步行、延迟取账通过。剧情套件 23 项通过，含正式镇及《住一宿》双轮回。《多一步》、线索声音、《借伞》交错和实走、回忆、导演、《红线》实走共 7 项通过。
+- Compatibility 软件渲染，截图实际视口 864×540。未使用实体手柄或耳机试听，未做真人恐惧感测评。预览只代表当前机位。护身与失败使用同一段路线的两次实走。
+
+[实拍](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/player-survival-v1/preview.jpg) · [行路手记](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/player-survival-v1/00-guide.png) · [测试记录](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/player-survival-v1/tests.txt)

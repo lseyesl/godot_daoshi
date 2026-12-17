@@ -135,6 +135,12 @@ func guide():
 		ink("遇险",438,420,23,VERMILION)
 		ink("绕到墙后甩开追赶。近身时面向掌柜，",438,457,19,INK)
 		ink("按 "+("X" if pad else "E")+" 贴符。被抓后保留证物。",438,489,19,INK)
+	if town.survival and town.survival.fires.enabled:
+		var fire=town.survival.fires
+		ink("阳火  %d / 3    ·    护身符  %s"%[fire.count,"有" if fire.charm else "已用"],438,397,21,VERMILION)
+		ink("夜里长按 %s 回应会灭火，松开可取消。"%("Y" if pad else "F"),438,429,18,INK)
+		ink("剩一火有影跟随，火尽被追上会失去本轮进度。",438,461,18,INK)
+		ink("%s 燃符保命。客栈歇息复火，柜前上香补符。"%("十字键上" if pad else "G"),438,493,18,INK)
 	draw_line(Vector2(44,528),Vector2(968,528),Color("96754a"))
 	ink("游戏已暂停",48,563,18,INK)
 	ink("Start 或 B  返回" if pad else "F1 或 Esc  返回",782,563,18,INK)
@@ -216,6 +222,11 @@ func _draw():
 		draw_rect(Rect2(26,size.y-60,width,42),DARK)
 		key("Start" if pad else "F1",32,size.y-55,60)
 		ink(tip,104,size.y-32,16,IVORY)
+	if town.survival and town.survival.hint!="" and town.prompt.visible:
+		var line:String=town.survival.hint.strip_edges()
+		var w=font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x+40
+		draw_rect(Rect2((size.x-w)*.5,97,w,41),DARK)
+		ink(line,(size.x-w)*.5,125,20,GOLD,w)
 	if town.prompt.visible:
 		marker()
 		prompt_bar()

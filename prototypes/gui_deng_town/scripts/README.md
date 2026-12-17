@@ -10,6 +10,7 @@
 - 复测见[测试索引](../tests/README.md)与[复拍索引](../tools/art_validation/README.md)。从工程目录运行 `bash tests/story_suite.sh`。改《红线》另跑 `godot --headless --fixed-fps 60 --script tests/red_walk.gd`，再分别追加 `-- reverse` 和 `-- early`。
 
 ## 主镇运行 · runtime
+- [survival.gd](runtime/survival.gd) — [三盏阳火](../addons/player_survival/README.md)、声画、追踪、避难及余烬记忆
 
 - [town.gd](runtime/town.gd) — 主场景生命周期与系统协调
 - [town_clock.gd](runtime/town_clock.gd) — 昼夜时钟和报时

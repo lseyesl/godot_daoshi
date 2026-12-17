@@ -36,6 +36,7 @@
 
 ## 插件与资产边界
 
+- [Player Survival System 1.0](prototypes/gui_deng_town/addons/player_survival/README.md) 仅启用在正式镇自由探索。夜间主动长按 F 或 Y 回应才可失火。正常移动、回头与调查永远安全。改动复测[存续路线](docs/design/player-survival-v1.md)，保留不触禁、燃符、逃回客栈与失败轮回路径。
 - Horror Event System 1.0 见 `addons/horror_event_system/README.md`。正式主镇牌楼《多一步》由 `scripts/episodes/prologue/one_more_step.gd` 接入，探索调度器仲裁。白天仅脚步，夜间视线外换位，入镜用独立投影，不移动桥头本体。完成标记只写 state.run，不能推进任务或持有玩家输入。
 
 - 导演拍摄 1.1 的姿态、演员显隐和声音轨见 `addons/director_system/README.md`。只从 `scenes/systems/director.tscn` 独立启动。新增存档入口要识别 director_session 元数据，单元与演员绑定放在 scripts/runtime/director_studio.gd。复测 tests/story/director_studio.gd。

@@ -121,6 +121,8 @@ func guide():
 	ink("归 灯 镇    /    "+("手柄" if pad else "键盘与鼠标"),742,70,19,VERMILION)
 	draw_line(Vector2(44,106),Vector2(968,106),Color("96754a"))
 	var rows=[["WASD","左摇杆","移动"],["鼠标","右摇杆","环顾"],["Shift","LB","奔跑"],["Q","RB","换肩"],["Space","A","跳跃"],["E","X","调查与交互"],["←  →","十字键","转灯"],["R","View","重置场景"]]
+	if town.player.allow_views:
+		rows.append(["V","按右杆","切换视角"])
 	if chapter:
 		rows[6][2]="转灯与翻页"
 		rows.insert(7,["J","Y","翻阅与收起信物"])

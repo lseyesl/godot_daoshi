@@ -168,6 +168,9 @@ func _ready() -> void:
 	add_child(soundscape)
 	discovery.bind(self)
 	if scene_file_path=="res://scenes/main.tscn" and not has_meta("director_session"):
+		Interaction.bind("toggle_pov",KEY_V,JOY_BUTTON_RIGHT_STICK)
+		player.allow_views=true
+		player.set_first_person("--first-person" in OS.get_cmdline_user_args())
 		extra_step=preload("res://scripts/episodes/prologue/one_more_step.gd").new()
 		extra_step.bind(self)
 		arrival_air=preload("res://scripts/runtime/arrival_atmosphere.gd").new()

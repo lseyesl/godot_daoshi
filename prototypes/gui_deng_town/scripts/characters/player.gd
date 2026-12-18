@@ -47,6 +47,23 @@ const STICK_LOOK_SPEED := Vector2(2.8, 2.1)
 var room
 var in_dwelling:=false
 var camera := Camera3D.new()
+var allow_views:=false
+var first_person:=false
+var shoulder_fov:=64.
+var previous_visibility:=true
+
+func set_first_person(enabled:bool):
+	if not allow_views or first_person==enabled:return
+	if enabled:
+		shoulder_fov=camera.fov
+		previous_visibility=model.visible
+	first_person=enabled
+	model.visible=false if enabled else previous_visibility
+	camera.fov=76. if enabled else shoulder_fov
+	if not enabled:orbit_pitch=clampf(orbit_pitch,-.83,.38)
+	update_camera()
+	camera.reset_physics_interpolation()
+
 var orbit_yaw := 0.0
 var orbit_pitch := -0.16
 var model := Visual.new()
@@ -115,14 +132,17 @@ func idle() -> void:
 	model.play_action("idle",0.,1.,true)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if allow_views and event.is_action_pressed("toggle_pov"):
+		set_first_person(not first_person)
+		return
 	if (event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_Q) or (event is InputEventJoypadButton and event.pressed and event.button_index==JOY_BUTTON_RIGHT_SHOULDER):
-		shoulder_target*=-1.
+		if not first_person:shoulder_target*=-1.
 	if event is InputEventMouseMotion and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
 		rotate_camera(event.relative * MOUSE_LOOK_SENSITIVITY)
 
 func rotate_camera(motion: Vector2) -> void:
 	orbit_yaw = wrapf(orbit_yaw - motion.x, -PI, PI)
-	orbit_pitch = clampf(orbit_pitch - motion.y, -.83, .38)
+	orbit_pitch = clampf(orbit_pitch - motion.y, -1.42 if first_person else -.83, 1.42 if first_person else .38)
 
 var unease:=false
 var shoulder:=1.
@@ -132,6 +152,10 @@ var clearance:=1.
 var lift:=0.
 
 func update_camera() -> void:
+	if first_person:
+		var eye:=global_position+Vector3.UP*minf(capsule.height-.065,model.settings.camera_height+.08)
+		camera.global_transform=Transform3D(Basis(Vector3.UP,orbit_yaw)*Basis(Vector3.RIGHT,orbit_pitch),eye)
+		return
 	var interior=room.contains(global_position) if room else AUDIO.INN_ROOM.has_point(global_position)
 	interior=interior or in_dwelling
 	var lane=global_position.z<15 and global_position.z>-22 and absf(global_position.x)<9

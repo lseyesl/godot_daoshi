@@ -171,7 +171,7 @@ func use(town,id:String)->bool:
 func shift(town,offset:Vector3):
 	homes[SHOP].global_position+=offset
 	town.player.global_position+=offset
-	town.player.camera.global_position+=offset
+	if not town.player.xr:town.player.camera.global_position+=offset
 	town.player.reset_physics_interpolation()
 	town.player.camera.reset_physics_interpolation()
 

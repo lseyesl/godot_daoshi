@@ -199,6 +199,9 @@ func _ready() -> void:
 	refresh_clock(0.0)
 	update_hillside_lighting()
 	refresh_journal()
+	var args=OS.get_cmdline_user_args()
+	if player.allow_views and ("--pcvr" in args or "--xr-sim" in args):
+		preload("pcvr.gd").new().attach(self,"--xr-sim" in args)
 	if capture_mouse and DisplayServer.get_name()!="headless":
 		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 

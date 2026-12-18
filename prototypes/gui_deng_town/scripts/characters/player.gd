@@ -47,6 +47,7 @@ const STICK_LOOK_SPEED := Vector2(2.8, 2.1)
 var room
 var in_dwelling:=false
 var camera := Camera3D.new()
+var xr
 var allow_views:=false
 var first_person:=false
 var shoulder_fov:=64.
@@ -132,6 +133,7 @@ func idle() -> void:
 	model.play_action("idle",0.,1.,true)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if xr and not xr.simulated:return
 	if allow_views and event.is_action_pressed("toggle_pov"):
 		set_first_person(not first_person)
 		return
@@ -152,6 +154,7 @@ var clearance:=1.
 var lift:=0.
 
 func update_camera() -> void:
+	if xr:return
 	if first_person:
 		var eye:=global_position+Vector3.UP*minf(capsule.height-.065,model.settings.camera_height+.08)
 		camera.global_transform=Transform3D(Basis(Vector3.UP,orbit_yaw)*Basis(Vector3.RIGHT,orbit_pitch),eye)
@@ -222,7 +225,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	# A gentle response near the centre leaves full speed at the edge of the stick.
-	rotate_camera(look * look.length() * STICK_LOOK_SPEED * delta)
+	if xr and not xr.simulated:orbit_yaw=xr.heading()
+	else:rotate_camera(look * look.length() * STICK_LOOK_SPEED * delta)
 	var axes := Input.get_vector("strafe_left", "strafe_right", "move_forward", "move_back")
 	var moving := not axes.is_zero_approx()
 	var direction:=Basis(Vector3.UP,orbit_yaw)*Vector3(axes.x,0,axes.y)

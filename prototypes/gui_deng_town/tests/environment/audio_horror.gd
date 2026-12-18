@@ -44,6 +44,8 @@ func run():
 	s.advance(2.1,Vector3.ZERO,-back,"house",false)
 	assert(s.available("above") and not s.history.has("above"))
 	s.free()
+	# Let the audio thread release its last playback before shutting the engine down.
+	await create_timer(.3).timeout
 	assert(AudioServer.bus_count==buses)
 	print("PASS spatial, wall, look, cooldown, priority, reset and bus cleanup")
 	quit()

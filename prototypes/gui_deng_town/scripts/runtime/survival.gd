@@ -64,6 +64,9 @@ func advance(town,dt:float)->bool:
 	var down=Input.is_action_pressed("answer_echo")
 	var key="Y" if town.using_gamepad else "F"
 	var ward="十字键上" if town.using_gamepad else "G"
+	if town.player.xr:
+		key="左扳机"
+		ward="左握"
 	if town.exploration.rite.released() and not released:
 		released=true
 		fires.cleanse()

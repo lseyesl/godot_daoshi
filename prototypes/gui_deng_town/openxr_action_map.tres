@@ -616,6 +616,26 @@ binding_path = "/user/hand/right/input/grasp_ext/value"
 interaction_profile_path = "/interaction_profiles/ext/hand_interaction_ext"
 bindings = [SubResource("OpenXRIPBinding_xg4iq"), SubResource("OpenXRIPBinding_krrx3"), SubResource("OpenXRIPBinding_wf8sx"), SubResource("OpenXRIPBinding_rqm41"), SubResource("OpenXRIPBinding_ddxm4"), SubResource("OpenXRIPBinding_qhyr8"), SubResource("OpenXRIPBinding_shgd3"), SubResource("OpenXRIPBinding_j1pxm"), SubResource("OpenXRIPBinding_8mnu6"), SubResource("OpenXRIPBinding_vjuto"), SubResource("OpenXRIPBinding_j5dd8"), SubResource("OpenXRIPBinding_vkybb"), SubResource("OpenXRIPBinding_51r7w"), SubResource("OpenXRIPBinding_q81bv"), SubResource("OpenXRIPBinding_rv1bw"), SubResource("OpenXRIPBinding_6txim")]
 
+[sub_resource type="OpenXRIPBinding" id="OpenXRIPBinding_slsyxindex"]
+action = SubResource("OpenXRAction_5nvya")
+binding_path = "/user/hand/left/input/a/click"
+
+[sub_resource type="OpenXRIPBinding" id="OpenXRIPBinding_jhu16index"]
+action = SubResource("OpenXRAction_elylo")
+binding_path = "/user/hand/left/input/a/touch"
+
+[sub_resource type="OpenXRIPBinding" id="OpenXRIPBinding_gooc5index"]
+action = SubResource("OpenXRAction_iqkec")
+binding_path = "/user/hand/left/input/b/click"
+
+[sub_resource type="OpenXRIPBinding" id="OpenXRIPBinding_ye5fyindex"]
+action = SubResource("OpenXRAction_d7ram")
+binding_path = "/user/hand/left/input/b/touch"
+
+[sub_resource type="OpenXRInteractionProfile" id="OpenXRInteractionProfile_index"]
+interaction_profile_path = "/interaction_profiles/valve/index_controller"
+bindings = [SubResource("OpenXRIPBinding_lladk"), SubResource("OpenXRIPBinding_cvilj"), SubResource("OpenXRIPBinding_k1jbp"), SubResource("OpenXRIPBinding_mam4v"), SubResource("OpenXRIPBinding_051r1"), SubResource("OpenXRIPBinding_5yomf"), SubResource("OpenXRIPBinding_slsyxindex"), SubResource("OpenXRIPBinding_buk01"), SubResource("OpenXRIPBinding_jhu16index"), SubResource("OpenXRIPBinding_qrwvo"), SubResource("OpenXRIPBinding_gooc5index"), SubResource("OpenXRIPBinding_pmd6d"), SubResource("OpenXRIPBinding_ye5fyindex"), SubResource("OpenXRIPBinding_u52bf"), SubResource("OpenXRIPBinding_tqrdo"), SubResource("OpenXRIPBinding_r53df"), SubResource("OpenXRIPBinding_l5p0r"), SubResource("OpenXRIPBinding_helru"), SubResource("OpenXRIPBinding_lx6f1"), SubResource("OpenXRIPBinding_32bk1"), SubResource("OpenXRIPBinding_ffml1"), SubResource("OpenXRIPBinding_vihwd"), SubResource("OpenXRIPBinding_7ru6l"), SubResource("OpenXRIPBinding_351n6"), SubResource("OpenXRIPBinding_w25m3"), SubResource("OpenXRIPBinding_pdls4"), SubResource("OpenXRIPBinding_cnbji"), SubResource("OpenXRIPBinding_b2js1"), SubResource("OpenXRIPBinding_yva60"), SubResource("OpenXRIPBinding_lyheu"), SubResource("OpenXRIPBinding_1ds1p"), SubResource("OpenXRIPBinding_2eebo")]
+
 [resource]
 action_sets = [SubResource("OpenXRActionSet_qcthh")]
-interaction_profiles = [SubResource("OpenXRInteractionProfile_183xo"), SubResource("OpenXRInteractionProfile_tggrc"), SubResource("OpenXRInteractionProfile_ygbj1"), SubResource("OpenXRInteractionProfile_yudp6")]
+interaction_profiles = [SubResource("OpenXRInteractionProfile_index"), SubResource("OpenXRInteractionProfile_183xo"), SubResource("OpenXRInteractionProfile_tggrc"), SubResource("OpenXRInteractionProfile_ygbj1"), SubResource("OpenXRInteractionProfile_yudp6")]

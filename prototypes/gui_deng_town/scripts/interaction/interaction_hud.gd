@@ -28,13 +28,21 @@ func setup(host):
 	for label in [town.prompt,town.controls,town.journal,town.clock_label]:
 		label.self_modulate.a=0.
 
+func toggle_book():
+	if not is_visible_in_tree() or (not opened and get_tree().paused):return
+	opened=not opened
+	get_tree().paused=opened
+	town.echo_caption.visible=not opened
+	queue_redraw()
+
+func vr()->bool:
+	return town.player.xr!=null
+
 func _input(event):
 	if not is_visible_in_tree():return
 	if event.is_action_pressed("field_guide") and (opened or not get_tree().paused):
 		town.set_using_gamepad(event is InputEventJoypadButton)
-		opened=not opened
-		get_tree().paused=opened
-		town.echo_caption.visible=not opened
+		toggle_book()
 	elif opened:
 		if event is InputEventKey and event.pressed:town.set_using_gamepad(false)
 		if event is InputEventJoypadButton and event.pressed:town.set_using_gamepad(true)
@@ -118,7 +126,7 @@ func guide():
 	draw_rect(Rect2(44,38,48,48),VERMILION)
 	ink("行",44,74,30,IVORY,48)
 	ink("行路手记",112,74,34,INK)
-	ink("归 灯 镇    /    "+("手柄" if pad else "键盘与鼠标"),742,70,19,VERMILION)
+	ink("归 灯 镇    /    "+("PCVR" if vr() else "手柄" if pad else "键盘与鼠标"),742,70,19,VERMILION)
 	draw_line(Vector2(44,106),Vector2(968,106),Color("96754a"))
 	var rows=[["WASD","左摇杆","移动"],["鼠标","右摇杆","环顾"],["Shift","LB","奔跑"],["Q","RB","换肩"],["Space","A","跳跃"],["E","X","调查与交互"],["←  →","十字键","转灯"],["R","View","重置场景"]]
 	if town.player.allow_views:
@@ -127,9 +135,11 @@ func guide():
 		rows[6][2]="转灯与翻页"
 		rows.insert(7,["J","Y","翻阅与收起信物"])
 	elif not show_lantern_controls:rows.remove_at(6)
+	if vr():
+		rows=[["左摇杆","移动"],["右杆左右","转身 30°"],["右杆前推","松开短移，侧拨取消"],["按右杆","校准坐姿与站姿"],["右扳机","调查、开门、摇铃"],["右握","指向线索并拿取"],["A / B","转灯到山路或桥面"],["左扳机","回应、上香"],["左腕","查看阳火"]]
 	for i in rows.size():
-		key(rows[i][int(pad)],48,128+43*i,100,true)
-		ink(rows[i][2],171,151+43*i,20,INK)
+		key(rows[i][0 if vr() else int(pad)],48,128+43*i,100,true)
+		ink(rows[i][-1],171,151+43*i,20,INK)
 	draw_line(Vector2(400,130),Vector2(400,500),Color("ae936b"))
 	ink("此刻",438,156,23,VERMILION)
 	var lines:PackedStringArray=town.journal.text.split("\n")
@@ -155,14 +165,15 @@ func guide():
 			ink("墙后敲了四下。桥头掌柜知道些什么？",438,373,18,INK)
 		var fire=town.survival.fires
 		ink("阳火  %d / 3    ·    护身符  %s"%[fire.count,"有" if fire.charm else "已用"],438,404,21,VERMILION)
-		ink("长按 %s 回应，松开取消。青焰借出，%s 收回。"%["Y" if pad else "F","十字下" if pad else "H"],438,429,18,INK)
+		ink("长按 %s 回应，松开取消。青焰借出，%s 收回。"%["左扳机" if vr() else "Y" if pad else "F","X" if vr() else "十字下" if pad else "H"],438,429,18,INK)
 		ink("剩一火有影跟随，火尽被追上会失去本轮进度。",438,461,18,INK)
-		ink("%s 燃符或回店补熄火，借火天明归还。"%("十字键上" if pad else "G"),438,493,18,INK)
+		ink("%s 燃符或回店补熄火，借火天明归还。"%("左握" if vr() else "十字键上" if pad else "G"),438,493,18,INK)
 	draw_line(Vector2(44,528),Vector2(968,528),Color("96754a"))
 	ink("游戏已暂停",48,563,18,INK)
-	ink("Start 或 B  返回" if pad else "F1 或 Esc  返回",782,563,18,INK)
+	ink("Y  返回" if vr() else "Start 或 B  返回" if pad else "F1 或 Esc  返回",782,563,18,INK)
 
 func marker():
+	if vr():return
 	var id:String=town.target
 	var point:Vector3
 	if town.item_nodes.has(id):point=town.item_nodes[id].global_position
@@ -201,6 +212,9 @@ func prompt_bar():
 	elif s.left(1) in ["J","Y","E","X"] and s.substr(1,1)==" ":
 		button=s.left(1)
 		s=s.substr(1).strip_edges()
+	if vr() and button!="":
+		button=""
+		s="右扳机  "+s.replace("十字键左右","A / B").replace("←  →","A / B")
 	if pad:s=s.replace("← 山墙　→ 河岸","十字键左右转灯")
 	var w:=font.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,22).x+64.+(48. if button!="" else 0.)
 	var f:=minf(1.,(size.x-36.)/w)
@@ -234,12 +248,12 @@ func _draw():
 	if town.controls.visible:
 		var tip:="手记"
 		if intro>0.:
-			tip+="   ·   "+("左摇杆移动   右摇杆环顾" if pad else "WASD 移动   鼠标环顾")
+			tip+="   ·   "+("左杆移动   右杆转身" if vr() else "左摇杆移动   右摇杆环顾" if pad else "WASD 移动   鼠标环顾")
 		var width:=font.get_string_size(tip,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+102.
 		draw_rect(Rect2(26,size.y-60,width,42),DARK)
-		key("Start" if pad else "F1",32,size.y-55,60)
+		key("Y" if vr() else "Start" if pad else "F1",32,size.y-55,60)
 		ink(tip,104,size.y-32,16,IVORY)
-	if town.survival and town.survival.fires.enabled and town.prompt.visible:draw_fires(town.survival.fires)
+	if not vr() and town.survival and town.survival.fires.enabled and town.prompt.visible:draw_fires(town.survival.fires)
 	if town.survival and town.survival.hint!="" and town.prompt.visible:
 		var line:String=town.survival.hint.strip_edges()
 		var w=font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x+40

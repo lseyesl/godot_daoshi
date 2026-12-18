@@ -78,9 +78,9 @@ func advance(town):
 		if read_time<=0 or inside!=reading:
 			town.captions.clear("resident")
 			reading=0
-	town.player.in_dwelling=inside!=0
+	town.player.in_dwelling=inside!=0 or town.in_guest_room()
 	rain.target_rain=town.sky.effective_rain
-	rain.covered=inside!=0 or town.regions.inn.contains(at) or town.regions.shop.contains(at) or town.regions.hall.contains(at)
+	rain.covered=inside!=0 or town.in_guest_room() or town.regions.inn.contains(at) or town.regions.shop.contains(at) or town.regions.hall.contains(at)
 	if rain.target_rain>0 or rain.intensity>0:rain.advance(town.get_physics_process_delta_time())
 
 func offer(town,choice,button):

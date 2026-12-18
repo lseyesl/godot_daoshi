@@ -87,9 +87,50 @@ func update(town,dt:float):
 	if knocks==4:town.survival.tell("墙后敲了四下。桥头掌柜知道墙后住着谁吗？")
 
 func reset():
+	if guest:guest.hide()
 	inside=false
 	knocks=0
 	delay=0.
 	knock.stop()
 	seam.hide()
 	door.hide()
+
+var guest:Node3D
+var back:Vector3
+const GUEST=preload("res://scenes/episodes/fourth_room/guest.tscn")
+
+func offer(town,choice,button):
+	if inside:
+		choice.offer("fourth/leave",button+"回到客栈",50)
+		return
+	if door.visible and town.clock.is_night() and not town.survival.blocked(town) \
+		and town.regions.inn.contains(town.player.global_position) and town.visible_from_player(frame.to_global(Vector3(0,1.25,.25))):
+		choice.offer("fourth/enter",button+"推开肆号房门",5)
+
+func shift(town,pos:Vector3,yaw:float):
+	var p=town.player
+	p.reset_at(pos)
+	p.orbit_yaw=yaw
+	p.orbit_pitch=-.15
+	p.model.rotation.y=yaw+PI
+	p.in_dwelling=inside
+	p.update_camera()
+	town.soundscape.play_prop(pos,town.AUDIO.CREAK,-12.)
+
+func use(town,id:String)->bool:
+	if id=="fourth/enter" and not inside:
+		if not guest:
+			guest=GUEST.instantiate()
+			guest.position=Vector3(0,96.,0)
+			town.regions.inn.anchor.add_child(guest)
+		back=frame.to_local(town.player.global_position)
+		inside=true
+		guest.show()
+		shift(town,guest.to_global(Vector3(0,.06,2.52)),0.)
+		return true
+	if id=="fourth/leave" and inside:
+		inside=false
+		guest.hide()
+		shift(town,frame.to_global(back),PI)
+		return true
+	return false

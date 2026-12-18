@@ -441,9 +441,15 @@ func visible_from_player(at: Vector3) -> bool:
 func choose_target() -> String:
 	return candidate().selected
 
+func in_guest_room()->bool:
+	return survival!=null and survival.room!=null and survival.room.inside
+
 func candidate() -> Interaction:
 	var choice:=Interaction.new()
 	var button := "X  " if using_gamepad else "E  "
+	if survival and survival.room:
+		survival.room.offer(self,choice,button)
+		if in_guest_room():return choice
 	var action:String=inner.target(self)
 	if action!="":choice.offer(action,button+inner.ACTIONS[action],40)
 	for key:String in item_nodes:
@@ -470,6 +476,7 @@ func candidate() -> Interaction:
 
 func request_interaction(id:String) -> bool:
 	if id=="" or id!=choose_target() or inner.age>=0.:return false
+	if id.begins_with("fourth/"):return survival.room.use(self,id)
 	if id.begins_with("home/"):return dwellings.use(self,id)
 	var before:=facts()
 	interact(id)
@@ -531,7 +538,7 @@ func _physics_process(delta: float) -> void:
 	for region in regions.values():region.refresh()
 	$Valley.phase="released" if exploration.rite.released() else ("town" if arrived else "approach")
 	dwellings.advance(self)
-	if dwellings.inside==0:$Valley.check_bounds(player)
+	if dwellings.inside==0 and not in_guest_room():$Valley.check_bounds(player)
 	if not arrived and regions.entry.contains(player.global_position):
 		arrived = true
 		refresh_journal()
@@ -543,7 +550,7 @@ func _physics_process(delta: float) -> void:
 	discovery.advance(self,delta)
 	wildlife.advance(delta)
 	if arrival_air:arrival_air.advance(self)
-	soundscape.mixer.advance(player.global_position + Vector3.UP * 1.4, float(not clock.is_night()), delta, float(dwellings.inside!=0))
+	soundscape.mixer.advance(player.global_position + Vector3.UP * 1.4, float(not clock.is_night()), delta, float(dwellings.inside!=0 or in_guest_room()))
 	if survival and survival.advance(self,delta):
 		survival.perish(self)
 		return

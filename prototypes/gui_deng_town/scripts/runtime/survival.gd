@@ -70,7 +70,7 @@ func advance(town,dt:float)->bool:
 		elif near:hint=key+" 上香 · 复火补符"
 		elif inside and fires.count<3:hint="灯下歇息片刻可复火"
 	else:refuge.rest=0.
-	var active=night and not busy and not inside
+	var active=night and not busy and not inside and not town.in_guest_room()
 	var source=call_at(town) if active and not quiet and fires.count>0 else ""
 	if room and active and not quiet and fires.count>0:source=room.source(town,source)
 	if fires.answer(source,down,dt):
@@ -81,7 +81,7 @@ func advance(town,dt:float)->bool:
 	if active and fires.count<=1:
 		touching=shadow.advance(town,fires.count==0,dt)
 	else:shadow.clear()
-	fx.advance(dt,fires.count,quiet or inside)
+	fx.advance(dt,fires.count,quiet or inside or town.in_guest_room())
 	if not busy:
 		if remaining>0. and fires.held==0.:hint=message
 		elif source!="":

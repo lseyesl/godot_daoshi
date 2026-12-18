@@ -18,6 +18,13 @@ func run():
 	room.answered(town,"pane")
 	room.update(town,.1)
 	assert(room.door.visible)
+	town.player.position=Vector3(-4.52,.01,-10.)
+	assert(town.request_interaction("fourth/enter"))
+	assert(town.in_guest_room())
+	town.clock.hour=7.
+	room.update(town,.1)
+	assert(town.request_interaction("fourth/leave"))
+	assert(not town.in_guest_room() and not room.door.visible)
 	town.queue_free()
 	await process_frame
 	OS.delay_msec(300)

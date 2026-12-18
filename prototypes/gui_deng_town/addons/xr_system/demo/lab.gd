@@ -15,6 +15,7 @@ func _ready():
 	player.add_child(shape)
 	player.add_child(rig)
 	if not rig.start(not "--pcvr" in OS.get_cmdline_user_args()):rig.start(true)
+	if rig.simulated:$Legend.text+="  /  G   Grab and release"
 	motion=rig.providers(player,shape)
 	pickup=load("res://addons/godot-xr-tools/functions/function_pickup.tscn").instantiate()
 	pickup.grab_collision_mask=4
@@ -37,7 +38,7 @@ func _ready():
 	visual.material_override.albedo_color=Color("9e4021")
 	prop.add_child(visual)
 	add_child(prop)
-	prop.position=Vector3(.2,1.34,-.62)
+	prop.position=Vector3(.22,1.395,-.436)
 	var plugin=ConfigFile.new()
 	if plugin.load("res://addons/godot-xr-tools/plugin.cfg")!=OK or plugin.get_value("plugin","version")!="4.5.2":
 		push_error("XR Tools version mismatch")
@@ -55,3 +56,7 @@ func _physics_process(dt):
 	if motion.aiming:axis=Vector2.ZERO
 	player.velocity=Basis(Vector3.UP,rig.heading())*Vector3(axis.x*2.,-1.,axis.y*2.)
 	player.move_and_slide()
+
+func _input(event):
+	if rig.simulated and event is InputEventKey and event.keycode==KEY_G and not event.echo:
+		rig.mock_trackers[1].set_input("grip",1.0 if event.pressed else 0.0)

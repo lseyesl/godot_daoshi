@@ -228,13 +228,14 @@ func _physics_process(delta: float) -> void:
 	if xr and not xr.simulated:orbit_yaw=xr.heading()
 	else:rotate_camera(look * look.length() * STICK_LOOK_SPEED * delta)
 	var axes := Input.get_vector("strafe_left", "strafe_right", "move_forward", "move_back")
+	if xr and not xr.simulated:axes=xr.axis
 	var moving := not axes.is_zero_approx()
 	var direction:=Basis(Vector3.UP,orbit_yaw)*Vector3(axes.x,0,axes.y)
-	var running:=Input.is_action_pressed("run")
+	var running:bool=Input.is_action_pressed("run") and (not xr or xr.simulated)
 	var on_ground:=is_on_floor()
 	var angle_before := model.rotation.y
 	gear_cooldown = maxf(gear_cooldown - delta, 0.)
-	if Input.is_action_just_pressed("jump") and on_ground and jump_time<0 and model.actions.has("jump"):
+	if (not xr or xr.simulated) and Input.is_action_just_pressed("jump") and on_ground and jump_time<0 and model.actions.has("jump"):
 		jump_time=0
 		launched=false
 		landed=false

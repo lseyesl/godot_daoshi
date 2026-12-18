@@ -9,6 +9,8 @@
 
 两个既有入口只继承主场景并指定剧本脚本。保留路径，供测试和复拍使用。
 
+[第四间客房](fourth_room/guest.tscn)是正式镇中的可选异空间，入口与退路由[房间控制脚本](../../scripts/episodes/fourth_room/room.gd)管理。
+
 ## 新增单元
 
 1. 用同一个英文篇名创建 `scenes/episodes/<篇名>/` 与 `scripts/episodes/<篇名>/`。只需住宅调查配置的单元，优先用「单元故事」编辑器维护 [episodes.tres](../../story/episodes.tres)。

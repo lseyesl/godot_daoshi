@@ -597,7 +597,7 @@ func advance_time(delta:float):
 		clock.advance(delta*arrival_air.pace(self) if arrival_air else delta)
 
 func discovery_reserved() -> bool:
-	return false
+	return survival!=null and survival.room!=null and survival.room.reserved(self)
 
 func ledger_whisper() -> String:
 	return "客栈里，有人在翻账。"

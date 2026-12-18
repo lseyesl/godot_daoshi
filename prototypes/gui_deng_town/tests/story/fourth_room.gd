@@ -29,6 +29,17 @@ func run():
 	assert(town.request_interaction("fourth/leave"))
 	assert(not town.in_guest_room() and not room.door.visible)
 	var path="user://fourth-check.bin"
+	town.clock.hour=21.
+	room.update(town,.01)
+	assert(town.request_interaction("fourth/enter"))
+	assert(town.save_game(path)==OK)
+	assert(town.load_game(path) and not room.inside and not room.guest.visible)
+	assert(town.player.position.distance_to(town.player.spawn)<.1)
+	var invalid=preload("res://addons/story_runtime/state.gd").new()
+	assert(invalid.load_game(path))
+	invalid.memory.fourth_room=12
+	assert(invalid.save_game(path)==OK)
+	assert(not town.load_game(path) and room.stage(town)==3)
 	assert(town.save_game(path)==OK)
 	room.answered(town,"promise")
 	assert(room.stage(town)==4)

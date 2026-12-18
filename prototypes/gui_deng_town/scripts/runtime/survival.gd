@@ -73,6 +73,7 @@ func advance(town,dt:float)->bool:
 	var active=night and not busy and not inside and not town.in_guest_room()
 	var source=call_at(town) if active and not quiet and fires.count>0 else ""
 	if room and active and not quiet and fires.count>0:source=room.source(town,source)
+	if room:room.offered=Room.NAMES.has(source)
 	if fires.answer(source,down,dt):
 		fx.lost(fires.count,town.player.model.settings.camera_height)
 		tell(["三火已灭，快走！","右肩也凉了。它跟上来了。","左肩一冷。回客栈能复火。"][fires.count])

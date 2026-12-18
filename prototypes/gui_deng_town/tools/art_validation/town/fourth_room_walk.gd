@@ -1,0 +1,94 @@
+extends "res://tools/art_validation/town/atmosphere_walk.gd"
+## Continuous input, natural clock. Detour at the inn before rejoining the street.
+var room
+var bridge=[[.9,-13.9],[-4.8,-16],[-2,-19],[2.3,-22.5]]
+
+func answer(id:String,expected:int):
+	var s=town.survival
+	for i in 640:
+		if s.hint.contains(room.NAMES[id]):break
+		await physics_frame
+	print(id," prompt ",s.hint)
+	if not s.hint.contains(room.NAMES[id]):
+		fail("missing warning "+id)
+		return
+	Input.action_press("answer_echo")
+	for i in 126:
+		await physics_frame
+	Input.action_release("answer_echo")
+	for i in 4:await physics_frame
+	print(id," reward ",s.hint," / ",room.stage(town))
+	if room.stage(town)!=expected:fail("reward "+id)
+
+func see(id,yaw,pitch=-.14):
+	var folder=out
+	out=""
+	await super.see(id,yaw,pitch)
+	out=folder
+	if id=="11-seat" and not failed:
+		await walk([[-4.48,-9.32],[-4.55,-10.]])
+		await super.see("00-original",.26)
+		await walk([[-4.48,-9.32],[-2.8,-8.45]])
+	if id!="13-back" or failed:return
+	room=town.survival.room
+	if out:
+		for layer in town.find_children("*","CanvasLayer",true,false):layer.show()
+	if room.stage(town)!=0 or town.survival.fires.count!=3:fail("forced risk")
+	await walk([[2,-8.5],[2,-12]]+bridge)
+	await super.see("01-keeper",.25)
+	Input.action_press("answer_echo")
+	for i in 32:await physics_frame
+	Input.action_release("answer_echo")
+	for i in 3:await physics_frame
+	if town.survival.fires.count!=3:fail("cancelled answer")
+	await answer("keeper",1)
+	if failed:return
+	await super.see("02-reply",.25)
+	var reverse=bridge.duplicate()
+	reverse.reverse()
+	reverse.pop_front()
+	await walk(reverse+[[2,-11.5]])
+	await walk([[2,-8.5],[.65,-8.5],[-2.8,-8.45],[-4.48,-9.32],[-4.55,-10.]])
+	await super.see("02-seam",.26)
+	if town.choose_target()=="fourth/enter":fail("seam opened too early")
+	await walk([[-4.48,-9.32],[-2.8,-8.45],[.65,-8.5],[2,-8.5],[2,-11.5]])
+	await super.see("03-window",PI*.5)
+	await answer("pane",2)
+	if failed:return
+	await walk([[2,-8.5],[.65,-8.5],[-2.8,-8.45],[-4.48,-9.32],[-4.55,-10.]])
+	await super.see("04-door",.26)
+	await action("fourth/enter")
+	if failed:return
+	await super.see("05-room",.08,-.19)
+	var desk=room.guest.to_global(Vector3(.54,0,-1.48))
+	await walk([[desk.x,desk.z]])
+	await action("fourth/book")
+	await super.see("06-book",-.17,-.28)
+	await action("fourth/leave")
+	if failed:return
+	await walk([[-4.48,-9.32],[-2.8,-8.45]])
+	for i in 320:await physics_frame
+	if town.survival.fires.count!=3 or room.stage(town)!=3:fail("recovery erased memory")
+	await walk([[.65,-8.5],[2,-8.5],[2,-12]]+bridge)
+	await answer("promise",4)
+	if failed:return
+	await super.see("07-last",.25)
+	if out:
+		for show in [true,false]:
+			var event=InputEventAction.new()
+			event.action="field_guide"
+			event.pressed=true
+			Input.parse_input_event(event)
+			for j in 3:await process_frame
+			event=event.duplicate()
+			event.pressed=false
+			Input.parse_input_event(event)
+			if town.field_guide.opened!=show:
+				paused=false
+				fail("guide")
+				return
+			if show:
+				RenderingServer.force_draw(false)
+				if root.get_texture().get_image().save_png(out+"/08-memory.png")!=OK:fail("guide capture")
+	await walk(reverse+[[2,-12],[2,-8.5],[2,-4.3]])
+	if town.found.keys()!=["ledger"] or town.ritual_done or town.cycle!=0:fail("quest changed")

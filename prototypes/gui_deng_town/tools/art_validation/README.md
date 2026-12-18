@@ -23,6 +23,7 @@ python3 tools/art_validation/compare.py "$out/base" "$out/after" "$out/diff"
 - [route](town/route.gd) — 固定路线回放与 views.json，仅传输出目录
 - [atmosphere_walk](town/atmosphere_walk.gd) — 正式镇连续进店与夜返。默认奔跑，walk 步行，linger 留下账簿再回店。命令和对照见[路线规范](../../../../docs/design/atmosphere-route.md)。
 - [survival_walk](town/survival_walk.gd) — 继承正式镇路线，夜返牌楼后分为失败和自救。命令见[存续验收](../../../../docs/design/player-survival-v1.md)。
+- [fourth_room_walk](town/fourth_room_walk.gd) — 山口到桥头两次应答、客栈门前对照、查账与回街。命令见[需求文档](../../../../docs/design/fourth-room.md)。
 
 ## 建筑与室内
 

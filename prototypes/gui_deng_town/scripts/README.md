@@ -57,6 +57,10 @@
 - [court_echo.gd](episodes/prologue/court_echo.gd) — 寺院回声
 - [inner_bell.gd](episodes/prologue/inner_bell.gd) — 内绳、拓印与轮回
 
+## 第四间客房 · episodes/fourth_room
+
+- [隐门、进出与回应](episodes/fourth_room/room.gd) · [跨轮记忆](episodes/fourth_room/memory.gd) · [验收](../../../docs/design/fourth-room.md)
+
 ## 住一宿 · episodes/one_night
 
 - [one_night.gd](episodes/one_night/one_night.gd) — 单元入口与流程

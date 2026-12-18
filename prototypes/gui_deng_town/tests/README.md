@@ -72,6 +72,7 @@ godot --headless --fixed-fps 60 --script tests/red_walk.gd -- reverse
 - [story_walk](runtime/story_walk.gd) — 实走序章，传 chapter 走《住一宿》两轮，分别从账簿与桥钩开始
 
 ## 单元剧与交互
+- 第四间客房 — [阶段约束](story/fourth_memory.gd)、[进出与存档](story/fourth_room.gd)和[正式路线](../tools/art_validation/town/fourth_room_walk.gd)。
 
 - [bridge_ritual](story/bridge_ritual.gd) — 桥头仪式与重试
 - [court_echo](story/court_echo.gd) — 庭院回声

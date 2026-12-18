@@ -21,3 +21,33 @@
 5. **P4 验收**。真实角色从山口到客栈、桥头再折返。检查取消、获知、进门、查账、撤回、复火、天明、存档与轮回。用主线两轮、独立章节、原存续路线证明可完全忽略。拍摄门前变化、客房、手记。自动化只验证可达与状态，不能证明玩家好奇或恐惧。
 
 不新增主线前置、箭头、强制转镜、资源掉落或常驻数值条。行走、回头、读账和开门不耗火。保留禁忌的燃符、客栈庇护与暮鼓优先规则。项目开关关闭、导演拍摄与独立章节不接入。
+
+## 体验指南与验收记录
+
+F5 进入正式镇。三次回应都是可选操作，按住 F 或手柄 Y 两秒，每次一火。松开取消。读账、进门、出门使用 E 或 X。F1 或 Start 查看已得旧忆。
+
+1. 从山口下行进客栈，观察柜旁三块牌。可以不接这条线。夜间在桥头掌柜身边回应「还住第四间？」。掌柜被主线送走后，本轮不再强行召回他。
+2. 回客栈看沈照牌下的门缝，或直接到门外临河的窗前，回应第四声。已发现的门每晚都会出现，允许回店复火后再进，不收重复开门代价。用过的阳火决定即时危险，已经取得的知识决定之后能否辨认异象。
+3. 到沈照的名牌前推门。走近桌边翻旧账。想放弃时离开桌边即可用交互键回客栈，不必读账。离开后在客栈停留五秒可复火。在房内天亮可正常返回，入口白天隐去。
+4. 读过旧账之后，夜里可再次回应桥头掌柜，听到最后一句话。允许先恢复再问。记忆只记录一次。既有存档机制需主动存档，关闭程序不会自动保存。
+
+### 复验
+
+在 prototypes/gui_deng_town 运行。专项测试可设置时间和位置，连续路线通过游戏输入移动、自然入夜和真实交互进入客房，不写任务进度。
+
+```bash
+godot --headless --import
+godot --headless --script tests/story/fourth_memory.gd
+godot --headless --fixed-fps 60 --script tests/story/fourth_room.gd
+route=tools/art_validation/town/fourth_room_walk.gd
+godot --headless --fixed-fps 60 --script "$route"
+godot --disable-render-loop --audio-driver Dummy --resolution 960x540 --fixed-fps 60 --script "$route" -- /tmp/fourth-room
+bash tests/story_suite.sh
+```
+
+- 首次实走发现河灯异象会中断刚开始的长按。现在对已显示的应答、长按过程和五秒答话保留演出时间。主线与钟鼓仍优先。手记重新分配了旧忆与阳火说明的高度。
+- 最终实走完成取消、两次回应、入房、取阅旧账、离开、复火、再问掌柜与回街。原有任务只记录玩家自己取走的账簿。普通步行、延迟取账与原阳火失败路线均通过。
+- 剧情套件 23 项通过，含正式镇、独立《住一宿》各两轮。另测三火、《多一步》、《借伞》实走、轮回记忆、导演、《红线》实走、探索调度与声音。专项验证天明退出、房内存档、损坏记忆拒绝、失败和牵绳回门。
+- 本次采用 Godot 4.7.2 Compatibility 软件渲染，实际画面 864×540。门前使用同视角、同目标点，入夜时间与步行落点略有差异。无实体手柄与耳机试听、无真人盲测。掌柜台词以文字呈现，使用现有拟音，无新增配音。
+
+[原墙至隐门](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/fourth-room-v1/door.jpg) · [客房实拍](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/fourth-room-v1/05-room.png) · [含剧透的完整路线](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/fourth-room-v1/route.jpg) · [日志](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/fourth-room-v1/tests.txt)

@@ -91,7 +91,7 @@ func advance(town, delta: float) -> void:
 	rite.advance(town,delta)
 	var crossing := rite.active()
 	if clock.is_night() and not returning:
-		_sightings(town,delta,free_slot and not crossing)
+		_sightings(town,delta,free_slot and not crossing and not (town.survival and town.survival.room and town.survival.room.reserved(town)))
 	focus = ""
 	if reserved: focus = "ritual"
 	elif ledger: focus = "ledger"

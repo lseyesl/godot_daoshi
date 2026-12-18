@@ -8,6 +8,10 @@ var frame:Node3D
 var seam:Node3D
 var door:Node3D
 var knock:AudioStreamPlayer3D
+var reply_time:=0.
+var offered:=false
+var window:AudioStreamPlayer3D
+var at_window:=false
 var knocks:=0
 var delay:=0.
 var inside:=false
@@ -28,6 +32,9 @@ func bind(town):
 	knock=town.AUDIO.emitter(frame,"BehindRentSlips",Vector3.UP*1.5,8.,3.)
 	knock.stream=preload("res://assets/foley/wood-step-2.ogg")
 	knock.volume_db=-6.
+	window=town.AUDIO.emitter(town.regions.inn.anchor,"AnswerAtPane",PANE,6.,2.)
+	window.stream=preload("res://assets/foley/town/shutter.wav")
+	window.volume_db=-10.
 	seam=Batch.new()
 	frame.add_child(seam)
 	for side in [-1.,1.]:
@@ -35,6 +42,12 @@ func bind(town):
 	seam.block(Vector3(0,2.42,0),Vector3(1.18,.045,.07),"211615")
 	seam.block(Vector3(0,.035,0),Vector3(1.12,.06,.07),"edbe79")
 	seam.finish()
+	var spill=OmniLight3D.new()
+	spill.position=Vector3(0,1.82,.65)
+	spill.light_color=Color("ffb05d")
+	spill.omni_range=1.7
+	spill.light_energy=.55
+	seam.add_child(spill)
 	seam.hide()
 	door=Batch.new()
 	frame.add_child(door)
@@ -45,10 +58,12 @@ func bind(town):
 	door.block(Vector3(0,1.65,.13),Vector3(.38,.93,.06),"a6733c")
 	door.block(Vector3(.37,1.15,.145),Vector3(.12,.16,.06),"c49751")
 	door.finish()
+	door.scale.x=.82
+	seam.scale.x=.82
 	var label=Label3D.new()
 	label.text="肆\n號"
-	label.modulate=Color("321813")
-	label.pixel_size=.004
+	label.modulate=Color("1d1109")
+	label.pixel_size=.0035
 	label.outline_size=0
 	label.font_size=76
 	label.position=Vector3(0,1.65,.17)
@@ -74,13 +89,19 @@ func answered(town,id:String):
 	var line={"keeper":"掌柜　沈照牌后是你的房。回客栈，答临河窗里那声敲门。","pane":"窗里落下一道门闩。柜旁的沈照牌，换成了肆号。","promise":"掌柜　你说，若再见着自己，千万别给他开门。"}
 	town.survival.tell(line[id])
 	town.survival.remaining=5.
+	reply_time=5.
 	town.soundscape.play_prop(town.player.global_position,town.AUDIO.LETTER,-8.)
 
 func update(town,dt:float):
+	reply_time=maxf(0.,reply_time-dt)
 	var known=stage(town)
 	seam.visible=town.clock.is_night() and known>=Memory.INVITED
 	door.visible=seam.visible and known>=Memory.DOOR
 	var quiet=town.survival.blocked(town) or town.discovery.line>0. or town.soundscape.prop.playing
+	var by_pane=known==Memory.INVITED and seam.visible and not quiet and source(town,"")=="pane"
+	if by_pane and not at_window:window.play()
+	if not by_pane and window.playing:window.stop()
+	at_window=by_pane
 	if known!=Memory.UNKNOWN or not town.regions.inn.contains(town.player.global_position) or quiet:
 		if knock.playing:knock.stop()
 		return
@@ -94,6 +115,10 @@ func update(town,dt:float):
 	if knocks==4:town.survival.tell("墙后敲了四下。桥头掌柜知道墙后住着谁吗？")
 
 func reset():
+	window.stop()
+	at_window=false
+	offered=false
+	reply_time=0.
 	if guest:guest.hide()
 	inside=false
 	knocks=0
@@ -151,3 +176,9 @@ func use(town,id:String)->bool:
 		shift(town,frame.to_global(back),PI)
 		return true
 	return false
+
+func reserved(town)->bool:
+	if inside or reply_time>0. or NAMES.has(town.survival.fires.pending):return true
+	# Sightings are scheduled before the hold timer starts. Respect the visible
+	# offer on this input frame too, including a second attempt after cancelling.
+	return offered and Input.is_action_pressed("answer_echo")

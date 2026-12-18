@@ -55,11 +55,12 @@ func _ready():
 	prop(preload("res://scenes/parts/props/ledger.tscn"),BOOK,-.13)
 	prop(preload("res://scenes/parts/props/prop_oil_lamp.tscn"),Vector3(1.18,.8,-2.8))
 	prop(preload("res://scenes/parts/props/prop_wash_basin.tscn"),Vector3(-2.33,0,1.5))
-	light(Vector3(1.18,1.38,-2.8),"ffa354",2.1,4.9)
+	light(Vector3(1.18,1.38,-2.8),"ffa354",1.44,4.55)
 	light(Vector3(-.8,2.15,2.38),"ed9d5e",.81,4.6)
 	for i in 3:
 		var x=.17+i*.52
-		block(Vector3(x,1.87,3.87*-1),Vector3(.39,1.53,.045),"ba9762")
+		block(Vector3(x,1.87,-3.91),Vector3(.46,1.66,.045),"38201c")
+		block(Vector3(x,1.87,-3.87),Vector3(.39,1.53,.045),"ba9762")
 		var nameplate=Label3D.new()
 		nameplate.text="沈\n照"
 		nameplate.modulate=Color("381f14")

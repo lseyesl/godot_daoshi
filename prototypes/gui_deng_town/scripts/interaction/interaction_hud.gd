@@ -127,8 +127,10 @@ func guide():
 	ink("此刻",438,156,23,VERMILION)
 	var lines:PackedStringArray=town.journal.text.split("\n")
 	if chapter and town.encounter.active:lines=PackedStringArray(["","街上传来了喊声。"])
+	var notes=town.survival.room if town.survival and town.survival.fires.enabled else null
+	var writing=notes and notes.stage(town)>0
 	for i in range(1,lines.size()):
-		ink(lines[i],438,165+i*35,19,INK)
+		ink(lines[i],438,160+i*22 if writing else 165+i*35,18 if writing else 19,INK)
 	if chapter:
 		var note:String=town.umbrella.note()
 		if note!="":ink(note,438,388,18,VERMILION)
@@ -136,11 +138,11 @@ func guide():
 		ink("绕到墙后甩开追赶。近身时面向掌柜，",438,457,19,INK)
 		ink("按 "+("X" if pad else "E")+" 贴符。被抓后保留证物。",438,489,19,INK)
 	if town.survival and town.survival.fires.enabled:
-		var room=town.survival.room
-		if room and room.stage(town)>0:
-			ink("肆号房 · 旧忆",438,310,19,VERMILION)
-			for i in room.stage(town):
-				ink(room.NOTES[i],438,332+i*18,16,INK)
+		if writing:
+			draw_rect(Rect2(426,272,542,111),Color("e6d1a9dc"))
+			ink("肆号房 · 旧忆",438,291,19,VERMILION)
+			for i in notes.stage(town):
+				ink(notes.NOTES[i],438,313+i*21,18,INK)
 		var fire=town.survival.fires
 		ink("阳火  %d / 3    ·    护身符  %s"%[fire.count,"有" if fire.charm else "已用"],438,404,21,VERMILION)
 		ink("夜里长按 %s 回应会灭火，松开可取消。"%("Y" if pad else "F"),438,429,18,INK)

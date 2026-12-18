@@ -28,7 +28,10 @@ const NOTES=[
 	"掌柜说，我曾嘱他，见到自己也别开门。"
 ]
 
+var threshold=preload("threshold.gd").new()
+
 func bind(town):
+	threshold.bind(town)
 	town.innkeeper.figure.add_child(warmth)
 	warmth.position=Vector3(0,1.28,.43)
 	warmth.light_color=Color("ffa858")
@@ -112,6 +115,7 @@ func answered(town,id:String):
 
 func update(town,dt:float):
 	reply_time=maxf(0.,reply_time-dt)
+	threshold.show_room(inside and town.player.desktop_eye())
 	var known=stage(town)
 	var loans=town.survival.fires.loans
 	rhythm=fmod(rhythm+dt,4.8)
@@ -127,6 +131,7 @@ func update(town,dt:float):
 	door.visible=seam.visible and known>=Memory.DOOR
 	var quiet=town.survival.blocked(town) or town.discovery.line>0. or town.soundscape.prop.playing
 	var by_pane=known==Memory.INVITED and seam.visible and not quiet and source(town,"")=="pane"
+	threshold.paper.visible=town.player.desktop_eye() and glint.visible and known==Memory.INVITED and rhythm>=2.53 and rhythm<3.14
 	if by_pane and not at_window:window.play()
 	if not by_pane and window.playing:window.stop()
 	at_window=by_pane
@@ -143,6 +148,7 @@ func update(town,dt:float):
 	if knocks==4:town.survival.tell("墙后敲了四下。桥头掌柜知道墙后住着谁吗？")
 
 func reset():
+	threshold.paper.hide()
 	warmth.hide()
 	glint.hide()
 	rhythm=0.
@@ -200,6 +206,7 @@ func use(town,id:String)->bool:
 			guest=GUEST.instantiate()
 			guest.position=Vector3(0,96.,0)
 			town.regions.inn.anchor.add_child(guest)
+			threshold.furnish(guest)
 			outside=town.AUDIO.emitter(guest,"Outside",Vector3(0,1.4,3.72),12.,3.)
 			outside.stream=knock.stream
 			outside.pitch_scale=.65
@@ -207,6 +214,7 @@ func use(town,id:String)->bool:
 		read_this_visit=false
 		inside=true
 		guest.show()
+		threshold.show_room(town.player.desktop_eye())
 		shift(town,guest.to_global(Vector3(0,.06,2.52)),0.)
 		return true
 	if id=="fourth/leave" and inside:

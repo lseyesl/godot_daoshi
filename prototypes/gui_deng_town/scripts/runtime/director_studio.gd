@@ -1,5 +1,7 @@
 extends "res://addons/director_system/studio.gd"
 
+var fire_preview
+var appearance
 func prepare_stage():
 	stage.capture_mouse=false
 
@@ -8,6 +10,9 @@ func stage_ready():
 	subject=stage.player
 	view=stage.player.camera
 	figure=stage.player.model
+	appearance=preload("fire_appearance.gd").new()
+	appearance.bind(figure)
+	appearance.advance(int(fire_preview.value),3.)
 	mixer=stage.player.animation
 	var rigs=figure.find_children("*","Skeleton3D",true,false)
 	if rigs:rig=rigs[0]
@@ -62,6 +67,7 @@ func grade():
 
 func _physics_process(_dt):
 	super._physics_process(_dt)
+	if stage and appearance:appearance.advance(int(fire_preview.value),_dt)
 	if not stage:return
 	if overrides.has("hour"):stage.clock.hour=overrides.hour
 	grade()
@@ -105,6 +111,7 @@ func build_tools():
 	button(box,"装载选定阶段",func():select_beat(beat_picker.selected))
 	button(box,"触发现场事件",cue_beat)
 	seed_field=number(box,"重置种子",1,999999,1,session_seed,func(x):session_seed=int(x))
+	fire_preview=number(box,"阳火外观",0,3,1,3,func(_v):pass)
 
 func select_beat(index):
 	seed_field.set_value_no_signal(session_seed)

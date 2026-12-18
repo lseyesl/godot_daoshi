@@ -4,6 +4,7 @@ const Keys=preload("res://addons/story_runtime/interaction.gd")
 const Calls={"gate":"门外的脚步","tree":"槐上的纸响","ghost":"亡魂的召唤"}
 const Room=preload("res://scripts/episodes/fourth_room/room.gd")
 var room
+var appearance=preload("fire_appearance.gd").new()
 var fires=Fires.new()
 var refuge=preload("fire_refuge.gd").new()
 var shadow=preload("fire_shadow.gd").new()
@@ -21,6 +22,7 @@ func bind(town):
 	fires.enabled=ProjectSettings.get_setting("guideng/survival/enabled",true)
 
 	if fires.enabled:
+		appearance.bind(town.player.model)
 		room=Room.new()
 		room.bind(town)
 
@@ -51,6 +53,7 @@ func blocked(town)->bool:
 func advance(town,dt:float)->bool:
 	hint=""
 	if not fires.enabled:return false
+	appearance.advance(fires.count,dt)
 	remaining=maxf(0.,remaining-dt)
 	if room:room.update(town,dt)
 	var night:bool=town.clock.is_night()

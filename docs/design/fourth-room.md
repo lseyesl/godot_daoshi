@@ -30,7 +30,7 @@ F5 进入正式镇。三次回应都是可选操作，按住 F 或手柄 Y 两�
 
 1. 从山口下行进客栈，观察柜旁三块牌。可以不接这条线。夜间在桥头掌柜身边回应「还住第四间？」。掌柜被主线送走后，本轮不再强行召回他。
 2. 回客栈看沈照牌下的门缝，或直接到门外临河的窗前，回应第四声。已发现的门每晚都会出现，允许回店复火后再进，不收重复开门代价。用过的阳火决定即时危险，已经取得的知识决定之后能否辨认异象。
-3. 到沈照的名牌前推门。走近桌边翻旧账。想放弃时离开桌边即可用交互键回客栈，不必读账。离开后在客栈停留五秒可复火。在房内天亮可正常返回，入口白天隐去。
+3. 到沈照的名牌前推门。走近桌边翻旧账。可以不读账。桌面第一人称需走近房门并面向它再按交互键。第三人称与 PCVR 沿用原有退房规则。离开后在客栈停留五秒可复火。在房内天亮可正常返回，入口白天隐去。
 4. 读过旧账之后，夜里可再次回应桥头掌柜，听到最后一句话。允许先恢复再问。记忆只记录一次。既有存档机制需主动存档，关闭程序不会自动保存。
 
 ### 复验
@@ -53,3 +53,22 @@ bash tests/story_suite.sh
 - 本次采用 Godot 4.7.2 Compatibility 软件渲染，实际画面 864×540。门前使用同视角、同目标点，入夜时间与步行落点略有差异。无实体手柄与耳机试听、无真人盲测。掌柜台词以文字呈现，使用现有拟音，无新增配音。
 
 [原墙至隐门](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/fourth-room-v1/door.jpg) · [客房实拍](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/fourth-room-v1/05-room.png) · [含剧透的完整路线](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/fourth-room-v1/route.jpg) · [日志](https://huggingface.co/buckets/lseyesl/mv_assets/resolve/godot_daoshi/fourth-room-v1/tests.txt)
+
+## 桌面第一人称复验
+
+正式镇按 V 切换。第一人称靠近账簿、字条、旧灯笼或肆号门时，目标进入视轴 35° 内才可调查，已选中目标在 45° 内保持。仍需通过原有距离、视野与遮挡检查。听到身后动静时无需瞄准声源即可回应。
+
+- 先从桥头数米外看掌柜，走到 2.7 米内再留意借火提示。转身时检查河灯是否打断已显示的邀请。松手仍能取消。
+- 观察临河窗第四拍的局部暗影。入房后先退回门边一次，确认不翻书也能离开。重新进入，读账后连按 E 不得直接回店。约 1.29 秒后，留意背后门响。回头检查门框、门闩和光缝。
+- 靠近出口约 1.5 米并面向门，按 E 或手柄 X 回客栈。若被卡住，打开手记，松开交互键后再按住两秒脱困。此操作不会自动回应、借火或清除借火记录。
+- 切换第三人称应恢复原灯光、门板和操作方式。模拟 XR 继续验证控制器交互，头显佩戴体验另行实测。
+
+在工程目录运行以下测试。两条桌面路线分别在回桥后和房内完成最后一次回应。
+
+```bash
+godot --headless --fixed-fps 60 --script tests/story/desktop_focus.gd
+route=tools/art_validation/town/fourth_room_walk.gd
+godot --headless --fixed-fps 60 --script "$route" -- --first-person
+FIRE_VOICE=1 godot --disable-render-loop --audio-driver Dummy --resolution 960x600 --fixed-fps 60 --script "$route" -- --first-person /tmp/first-person-room
+FIRE_VOICE=1 godot --headless --fixed-fps 60 --script "$route" -- --xr-sim
+```

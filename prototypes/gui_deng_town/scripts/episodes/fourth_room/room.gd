@@ -223,12 +223,21 @@ var guest:Node3D
 var back:Vector3
 const GUEST=preload("res://scenes/episodes/fourth_room/guest.tscn")
 
+func facing_exit(town)->bool:
+	var p=town.player
+	if not p.desktop_eye():return true
+	var eye=guest.to_local(p.camera.global_position)
+	if eye.distance_to(Vector3(0,1.4,3.75))>1.5:return false
+	# At arm's length the latch falls below the viewport. Use the nearest
+	# central panel at eye height, just in front of the back-wall collision.
+	var panel=Vector3(clampf(eye.x,-.37,.37),clampf(eye.y,.85,1.85),3.99)
+	return town.can_inspect("fourth/leave",guest.to_global(panel))
+
 func offer(town,choice,button):
 	if inside:
 		if not read_this_visit and town.can_inspect("fourth/book",guest.to_global(guest.BOOK+Vector3.UP*.12)):
 			choice.offer("fourth/book",button+"翻看床边旧账",60)
-		var handle=guest.to_global(Vector3(0,1.4,3.75))
-		if not town.player.desktop_eye() or (town.player.camera.global_position.distance_to(handle)<=1.5 and town.can_inspect("fourth/leave",handle)):
+		if facing_exit(town):
 			choice.offer("fourth/leave",button+"回到客栈",50)
 		return
 	if door.visible and town.clock.is_night() and not town.survival.blocked(town) \

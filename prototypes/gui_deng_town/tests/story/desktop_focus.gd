@@ -50,6 +50,21 @@ func run():
 	p.orbit_yaw=.26
 	p.update_camera()
 	assert(t.request_interaction("fourth/enter"))
+	assert(t.choose_target()!="fourth/leave")
+	assert(room.threshold.joinery.visible)
+	p.set_first_person(false)
+	room.update(t,.02)
+	assert(not room.threshold.joinery.visible and t.choose_target()=="fourth/leave")
+	p.set_first_person(true)
+	room.update(t,.02)
+	assert(room.threshold.joinery.visible)
+	p.reset_at(room.guest.to_global(Vector3(0,.04,3.65)))
+	p.orbit_yaw=PI
+	p.update_camera()
+	assert(t.request_interaction("fourth/leave") and room.stage(t)==2)
+	p.orbit_yaw=.26
+	p.update_camera()
+	assert(t.request_interaction("fourth/enter"))
 	p.reset_at(room.guest.to_global(Vector3(.54,.04,-1.48)))
 	p.orbit_yaw=PI
 	p.update_camera()
@@ -79,5 +94,5 @@ func run():
 	t.queue_free()
 	await process_frame
 	OS.delay_msec(350)
-	print("PASS first person cone, retention, reverse rejection and shoulder fallback")
+	print("PASS gaze, keeper reservation, view switch, unread return, book, knock and rescue")
 	quit()

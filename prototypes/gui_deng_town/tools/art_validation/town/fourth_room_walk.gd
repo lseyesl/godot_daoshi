@@ -23,7 +23,9 @@ func answer(id:String,expected:int):
 
 func see(id,yaw,pitch=-.14):
 	var folder=out
-	out=""
+	if p.desktop_eye() and out and id in ["01-pass","06-inn","07-door","08-place","11-seat","14-lane"]:
+		for layer in town.find_children("*","CanvasLayer",true,false):layer.show()
+	else:out=""
 	await super.see(id,yaw,pitch)
 	out=folder
 	if id=="11-seat" and not failed:
@@ -35,7 +37,12 @@ func see(id,yaw,pitch=-.14):
 	if out:
 		for layer in town.find_children("*","CanvasLayer",true,false):layer.show()
 	if room.stage(town)!=0 or town.survival.fires.count!=3:fail("forced risk")
-	await walk([[2,-8.5],[2,-12]]+bridge)
+	if p.desktop_eye():
+		await walk([[2,-8.5],[2,-12]]+bridge.slice(0,3)+[[-.15,-21.]])
+		await super.see("01-approach",-.78)
+		if town.survival.hint.contains(room.NAMES.keeper):fail("early keeper invitation")
+		await walk([bridge.back()])
+	else:await walk([[2,-8.5],[2,-12]]+bridge)
 	await super.see("01-keeper",.25)
 	fire_input("answer_echo",true)
 	for i in 32:await physics_frame
@@ -54,6 +61,12 @@ func see(id,yaw,pitch=-.14):
 	if town.choose_target()=="fourth/enter":fail("seam opened too early")
 	await walk([[-4.48,-9.32],[-2.8,-8.45],[.65,-8.5],[2,-8.5],[2,-11.5]])
 	await super.see("03-window",PI*.5)
+	if p.desktop_eye():
+		for i in 320:
+			if room.threshold.paper.visible:break
+			await physics_frame
+		if not room.threshold.paper.visible:fail("missing fourth beat")
+		await super.see("03-beat",PI*.5)
 	await answer("pane",2)
 	if failed:return
 	await walk([[2,-8.5],[.65,-8.5],[-2.8,-8.45],[-4.48,-9.32],[-4.55,-10.]])
@@ -66,6 +79,13 @@ func see(id,yaw,pitch=-.14):
 	if p.desktop_eye():await super.see("05-desk",-.17,-.42)
 	await action("fourth/book")
 	await super.see("06-book",-.17,-.28)
+	if p.desktop_eye():
+		if town.choose_target()!="":fail("desk interaction leaked")
+		for j in 90:
+			if room.vibration>0.:break
+			await physics_frame
+		if room.vibration<=0.:fail("missing knock")
+		await super.see("06-listen",PI)
 	var voice=OS.has_environment("FIRE_VOICE")
 	if voice:
 		await answer("promise",4)

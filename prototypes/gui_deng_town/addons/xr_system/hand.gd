@@ -28,7 +28,7 @@ func build(right:bool):
 		beam.hide()
 	else:
 		for i in 3:
-			var wick=block(Vector3(.023*(i-1),.033,.061),Vector3(.011,.019,.011),Color("febe55"),true)
+			var wick=block(Vector3(.03+.019*(i-1),.001,.152),Vector3(.009,.015,.01),Color("febe55"),true)
 			wick.rotation.z=PI/4.
 			flames.append(wick)
 

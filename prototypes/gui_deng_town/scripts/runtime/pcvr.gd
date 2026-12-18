@@ -40,6 +40,7 @@ func _physics_process(_dt):
 	if not head:return
 	if book.close.visible!=town.field_guide.opened:book.set_open(town.field_guide.opened)
 	if not refresh_focus():
+		book.armed=false
 		release_actions()
 		ready_hands.fill(false)
 		blocked=true

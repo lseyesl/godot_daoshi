@@ -64,8 +64,11 @@ func run():
 		assert(p.xr.pointed=="ledger")
 		p.xr.apply_buttons({"grab":true})
 		assert(t.found.has("ledger") and p.xr.right_hand.held.get_child_count()>0)
+		for j in 4:await physics_frame
+		assert(p.xr.right_hand.held.is_picked_up() and p.xr.right_hand.pickup.picked_up_object==p.xr.right_hand.held)
 		p.xr.apply_buttons({})
 		assert(not p.xr.right_hand.held)
+		assert(not p.xr.right_hand.pickup.picked_up_object)
 		for i in 150:await physics_frame
 	else:
 		assert(not p.xr and p.first_person and p.camera.current and not root.use_xr)

@@ -90,11 +90,13 @@ func see(id,yaw,pitch=-.14):
 	if voice:
 		await answer("promise",4)
 		if town.survival.fires.count!=0:fail("last loan")
+		await check_wrist(0)
 		await super.see("07-voice",PI)
 		fire_input("recall_fire",true)
 		for j in 3:await physics_frame
 		fire_input("recall_fire",false)
 		if town.survival.fires.count!=3:fail("recall")
+		await check_wrist(3)
 	if p.desktop_eye():
 		if town.request_interaction("fourth/leave"):fail("remote exit")
 		await super.see("08-turn",PI)
@@ -138,6 +140,13 @@ func see(id,yaw,pitch=-.14):
 	if town.found.keys()!=["ledger"] or town.ritual_done or town.cycle!=0:fail("quest changed")
 
 func fire_input(key:String,down:bool):
-	if p.xr:p.xr.apply_buttons({key:true} if down else {})
+	if p.xr:mock_button(0,"trigger_click" if key=="answer_echo" else "ax_button",down)
 	elif down:Input.action_press(key)
 	else:Input.action_release(key)
+
+func check_wrist(count:int):
+	if not p.xr:return
+	await physics_frame
+	for i in 3:
+		if p.xr.left_hand.flames[i].visible!=(i<count):fail("wrist fire count")
+	print("XR wrist ",count)

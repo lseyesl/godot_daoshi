@@ -54,7 +54,7 @@ func start(mock:bool,scale_factor:=.9)->bool:
 
 func pose_mock_hands():
 	for i in 2:
-		var pose=head.transform*Transform3D(Basis.IDENTITY,Vector3((i*2-1)*.20,-.22,-.4))
+		var pose=head.transform*Transform3D(Basis.IDENTITY,Vector3((i*2-1)*.26,-.155,-.46))
 		mock_trackers[i].set_pose(&"aim",pose,Vector3.ZERO,Vector3.ZERO, XRPose.XR_TRACKING_CONFIDENCE_HIGH)
 		hands[i].transform=pose
 

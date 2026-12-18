@@ -29,6 +29,13 @@ func walk(points:Array):
 	Input.action_release("run")
 	for i in 24:await physics_frame
 
+func mock_button(side:int,key:String,down:bool):
+	var rig=p.xr
+	assert(rig.simulated)
+	rig.read_buttons()
+	rig.mock_trackers[side].set_input(key,down)
+	rig.apply_buttons(rig.read_buttons())
+
 func action(id:String,wait:=12):
 	if failed:return
 	for i in wait:
@@ -39,11 +46,11 @@ func action(id:String,wait:=12):
 		return
 	if p.xr:
 		if id=="ring":
-			p.xr.apply_buttons({"hill":true})
-			p.xr.apply_buttons({})
-		p.xr.apply_buttons({"use":true})
+			mock_button(1,"ax_button",true)
+			mock_button(1,"ax_button",false)
+		mock_button(1,"trigger_click",true)
 		await physics_frame
-		p.xr.apply_buttons({})
+		mock_button(1,"trigger_click",false)
 		await physics_frame
 		print("XR reached ",id)
 		return

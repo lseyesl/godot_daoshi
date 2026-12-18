@@ -50,7 +50,7 @@ def save(key, length, hits, kind='', notes=()):
             y += .55*air(t, 48, 230)*np.exp(-abs(t-1.5)*1.6)
     for a, f, duration in notes:
         x = np.clip(t-a, 0, duration)
-        env = sin(np.pi*x/duration)**1.45
+        env = np.maximum(0, sin(np.pi*x/duration))**1.45
         pitch = f*(1+.009*sin(tau*5.2*x)+.036*sin(np.pi*x/duration))
         if kind == 'animal':
             pitch *= 1.27-.55*x/duration

@@ -4,6 +4,9 @@ const Batch=preload("res://scripts/world/landscape_builder.gd")
 const FRAME=Vector3(-3.14,-.035,-2.69)
 const PANE=Vector3(1.85,1.36,-3.)
 const NAMES={"keeper":"掌柜「还住第四间？」","pane":"窗内第四声","promise":"掌柜「真要听完？」"}
+var warmth:=OmniLight3D.new()
+var glint:=OmniLight3D.new()
+var rhythm:=0.
 var frame:Node3D
 var seam:Node3D
 var door:Node3D
@@ -24,6 +27,16 @@ const NOTES=[
 ]
 
 func bind(town):
+	town.innkeeper.figure.add_child(warmth)
+	warmth.position=Vector3(0,1.28,.43)
+	warmth.light_color=Color("ffa858")
+	warmth.omni_range=1.32
+	warmth.hide()
+	town.regions.inn.anchor.add_child(glint)
+	glint.position=PANE+Vector3(.49,.1,0)
+	glint.light_color=Color("65ddcc")
+	glint.omni_range=2.45
+	glint.hide()
 	frame=Node3D.new()
 	frame.name="FourthDoor"
 	frame.set_meta("story_dynamic",true)
@@ -95,6 +108,16 @@ func answered(town,id:String):
 func update(town,dt:float):
 	reply_time=maxf(0.,reply_time-dt)
 	var known=stage(town)
+	var loans=town.survival.fires.loans
+	rhythm=fmod(rhythm+dt,4.8)
+	warmth.visible=town.clock.is_night() and loans.has("keeper")
+	warmth.light_energy=1.42+.18*sin(rhythm*TAU/2.4)
+	glint.visible=town.clock.is_night() and ((known==Memory.INVITED and warmth.visible) or loans.has("pane"))
+	# Three short pulses, followed by a delayed fourth.
+	var pulse=0.
+	for beat in [.3,.74,1.18,2.53]:
+		pulse=maxf(pulse,1.-absf(rhythm-beat)*5.)
+	glint.light_energy=.92 if loans.has("pane") else .3+2.8*pulse
 	seam.visible=town.clock.is_night() and known>=Memory.INVITED
 	door.visible=seam.visible and known>=Memory.DOOR
 	var quiet=town.survival.blocked(town) or town.discovery.line>0. or town.soundscape.prop.playing
@@ -115,6 +138,9 @@ func update(town,dt:float):
 	if knocks==4:town.survival.tell("墙后敲了四下。桥头掌柜知道墙后住着谁吗？")
 
 func reset():
+	warmth.hide()
+	glint.hide()
+	rhythm=0.
 	window.stop()
 	at_window=false
 	offered=false

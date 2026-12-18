@@ -120,13 +120,12 @@ func offer(id:String,at:Vector3,to:Vector3,forward:Vector3,db:float,pre:=1.35,tu
 	trace=0.
 	fade=0.
 	blocked=false
-	history[id]=time+64.
 	return true
 
 func finish():
 	voice.stop()
 	active=""
-	cooldown=12.
+	cooldown=12. if started else 2.
 
 func advance(dt:float,ear:Vector3,forward:Vector3,room:String,priority:bool,exclude:Array[RID]=[]):
 	time+=dt
@@ -145,7 +144,6 @@ func advance(dt:float,ear:Vector3,forward:Vector3,room:String,priority:bool,excl
 			return
 		active=follow
 		follow=""
-		history[active]=time+64.
 		lead=.32
 		elapsed=0.
 		started=false
@@ -173,4 +171,5 @@ func advance(dt:float,ear:Vector3,forward:Vector3,room:String,priority:bool,excl
 		voice.pitch_scale=pitch
 		voice.play()
 		started=true
+		history[active]=time+64.
 		sounded.emit(active,voice.global_position)

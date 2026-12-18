@@ -9,6 +9,7 @@ var focus := ""
 func reset(town) -> void:
 	if town.extra_step:town.extra_step.restart()
 	town.discovery.reset(town)
+	if town.horror_audio:town.horror_audio.reset(town)
 	town.wildlife.reset()
 	rite.reset(town)
 	bridge.clear(town)

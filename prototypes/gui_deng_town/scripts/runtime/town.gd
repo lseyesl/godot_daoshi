@@ -24,6 +24,7 @@ var tree_lod
 var innkeeper
 var extra_step
 var arrival_air
+var horror_audio
 var survival
 var player: CharacterBody3D
 var item_nodes: Dictionary = {}
@@ -173,6 +174,9 @@ func _ready() -> void:
 		arrival_air.bind(self)
 		survival=preload("res://scripts/runtime/survival.gd").new()
 		survival.bind(self)
+		if ProjectSettings.get_setting("guideng/audio_horror/enabled",true):
+			horror_audio=preload("town_horror_audio.gd").new()
+			horror_audio.bind(self)
 	dwellings.bind(self,quarter.homes)
 	episodes.bind(self)
 	wildlife.name="Wildlife"
@@ -550,6 +554,7 @@ func _physics_process(delta: float) -> void:
 	discovery.advance(self,delta)
 	wildlife.advance(delta)
 	if arrival_air:arrival_air.advance(self)
+	if horror_audio:horror_audio.advance(self,delta)
 	soundscape.mixer.advance(player.global_position + Vector3.UP * 1.4, float(not clock.is_night()), delta, float(dwellings.inside!=0 or in_guest_room()))
 	if survival and survival.advance(self,delta):
 		survival.perish(self)

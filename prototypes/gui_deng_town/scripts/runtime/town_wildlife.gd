@@ -100,5 +100,5 @@ func advance(dt:float):
 			h.lit=lamp.visible and lamp.light_energy>.16
 	events.advance(dt,town.clock.is_night(),town.clock.hour,blocked,p,habitats)
 	for h in habitats:
-		h.quiet=blocked or events.active!=""
+		h.quiet=blocked or events.active!="" or (town.horror_audio!=null and town.horror_audio.sound.hush>.35)
 		h.advance(dt,p)

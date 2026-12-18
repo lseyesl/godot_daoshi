@@ -8,6 +8,24 @@ const DARK:=Color("101818da")
 var town
 var font:=SystemFont.new()
 var opened:=false
+var rescue_time:=0.
+var rescue_ready:=false
+
+func can_rescue()->bool:
+	return town.player.desktop_eye() and town.in_guest_room()
+
+func rescue(dt:float):
+	if not can_rescue():return
+	if not Input.is_action_pressed("interact"):
+		rescue_ready=true
+		rescue_time=0.
+	elif rescue_ready:
+		rescue_time+=dt
+		if rescue_time>=2.:
+			toggle_book()
+			town.survival.room.use(town,"fourth/leave")
+	queue_redraw()
+
 var objective:=""
 var remaining:=0.
 var intro:=8.
@@ -30,6 +48,8 @@ func setup(host):
 
 func toggle_book():
 	if not is_visible_in_tree() or (not opened and get_tree().paused):return
+	rescue_time=0.
+	rescue_ready=false
 	opened=not opened
 	get_tree().paused=opened
 	town.echo_caption.visible=not opened
@@ -66,7 +86,9 @@ func _process(delta):
 		smoke=maxf(0.,smoke-delta)
 		if town.survival.fires.count<last_fire:smoke=1.
 		last_fire=town.survival.fires.count
-	if opened:return
+	if opened:
+		rescue(delta)
+		return
 	var next:String=town.journal.text
 	if chapter:
 		var local:String=town.umbrella.focus()
@@ -170,6 +192,9 @@ func guide():
 		ink("%s 燃符或回店补熄火，借火天明归还。"%("左握" if vr() else "十字键上" if pad else "G"),438,493,18,INK)
 	draw_line(Vector2(44,528),Vector2(968,528),Color("96754a"))
 	ink("游戏已暂停",48,563,18,INK)
+	if can_rescue():
+		ink("受困时长按 %s 两秒返回客栈"%("X" if pad else "E"),290,563,18,VERMILION)
+		draw_rect(Rect2(290,570,260*rescue_time/2.,3),VERMILION)
 	ink("Y  返回" if vr() else "Start 或 B  返回" if pad else "F1 或 Esc  返回",782,563,18,INK)
 
 func marker():

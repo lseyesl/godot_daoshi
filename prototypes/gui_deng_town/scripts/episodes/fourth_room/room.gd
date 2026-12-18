@@ -166,12 +166,14 @@ const GUEST=preload("res://scenes/episodes/fourth_room/guest.tscn")
 
 func offer(town,choice,button):
 	if inside:
-		if not read_this_visit and town.visible_from_player(guest.to_global(guest.BOOK+Vector3.UP*.12)):
+		if not read_this_visit and town.can_inspect("fourth/book",guest.to_global(guest.BOOK+Vector3.UP*.12)):
 			choice.offer("fourth/book",button+"翻看床边旧账",60)
-		choice.offer("fourth/leave",button+"回到客栈",50)
+		var handle=guest.to_global(Vector3(0,1.4,3.75))
+		if not town.player.desktop_eye() or (town.player.camera.global_position.distance_to(handle)<=1.5 and town.can_inspect("fourth/leave",handle)):
+			choice.offer("fourth/leave",button+"回到客栈",50)
 		return
 	if door.visible and town.clock.is_night() and not town.survival.blocked(town) \
-		and town.regions.inn.contains(town.player.global_position) and town.visible_from_player(frame.to_global(Vector3(0,1.25,.25))):
+		and town.regions.inn.contains(town.player.global_position) and town.can_inspect("fourth/enter",frame.to_global(Vector3(0,1.25,.25))):
 		choice.offer("fourth/enter",button+"推开肆号房门",5)
 
 func shift(town,pos:Vector3,yaw:float):

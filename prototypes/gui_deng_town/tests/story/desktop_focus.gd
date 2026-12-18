@@ -19,6 +19,42 @@ func run():
 	assert(not t.request_interaction("ledger"))
 	p.set_first_person(false)
 	assert(t.choose_target()=="ledger")
+	p.set_first_person(true)
+	var room=t.survival.room
+	t.clock.hour=21.
+	t.set_apparitions_night(true)
+	room.answered(t,"keeper")
+	room.answered(t,"pane")
+	room.update(t,.1)
+	p.reset_at(Vector3(-4.52,.01,-10.))
+	p.orbit_pitch=-.15
+	p.orbit_yaw=PI
+	p.update_camera()
+	assert(not t.request_interaction("fourth/enter"))
+	p.orbit_yaw=.26
+	p.update_camera()
+	assert(t.request_interaction("fourth/enter"))
+	p.reset_at(room.guest.to_global(Vector3(.54,.04,-1.48)))
+	p.orbit_yaw=PI
+	p.update_camera()
+	assert(not t.request_interaction("fourth/book") and not t.request_interaction("fourth/leave"))
+	p.orbit_yaw=0.
+	p.orbit_pitch=-.42
+	p.update_camera()
+	assert(t.request_interaction("fourth/book") and not t.request_interaction("fourth/leave"))
+	var hud=t.field_guide
+	Input.action_press("interact")
+	hud.toggle_book()
+	hud.rescue(3.)
+	assert(room.inside)
+	Input.action_release("interact")
+	hud.rescue(.02)
+	Input.action_press("interact")
+	hud.rescue(1.)
+	assert(room.inside)
+	hud.rescue(1.1)
+	Input.action_release("interact")
+	assert(not paused and not room.inside)
 	t.queue_free()
 	await process_frame
 	OS.delay_msec(350)

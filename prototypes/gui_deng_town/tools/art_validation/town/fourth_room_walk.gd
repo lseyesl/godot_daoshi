@@ -63,6 +63,7 @@ func see(id,yaw,pitch=-.14):
 	await super.see("05-room",.08,-.19)
 	var desk=room.guest.to_global(Vector3(.54,0,-1.48))
 	await walk([[desk.x,desk.z]])
+	if p.desktop_eye():await super.see("05-desk",-.17,-.42)
 	await action("fourth/book")
 	await super.see("06-book",-.17,-.28)
 	var voice=OS.has_environment("FIRE_VOICE")
@@ -74,6 +75,12 @@ func see(id,yaw,pitch=-.14):
 		for j in 3:await physics_frame
 		fire_input("recall_fire",false)
 		if town.survival.fires.count!=3:fail("recall")
+	if p.desktop_eye():
+		if town.request_interaction("fourth/leave"):fail("remote exit")
+		await super.see("08-turn",PI)
+		var exit_point=room.guest.to_global(Vector3(0,0,2.72))
+		await walk([[exit_point.x,exit_point.z]])
+		await super.see("09-handle",PI)
 	await action("fourth/leave")
 	if failed:return
 	await walk([[-4.48,-9.32],[-2.8,-8.45]])

@@ -13,6 +13,7 @@ static func write(town,path:String) -> Error:
 	return save.save_game(path)
 
 static func valid(town,save:State) -> bool:
+	if not preload("res://scripts/episodes/fourth_room/memory.gd").valid(save.memory):return false
 	if not preload("res://scripts/runtime/survival.gd").valid(save):return false
 	for key in ["extra_step_day","extra_step_night"]:
 		if save.run.has(key) and (not save.run[key] is bool or not save.run[key]):return false

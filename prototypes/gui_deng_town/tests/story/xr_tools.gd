@@ -15,6 +15,16 @@ func run():
 		var tree=rig.gloves[i].get_node("AnimationTree")
 		assert(is_equal_approx(tree.get("parameters/Grip/blend_amount"),.8))
 		assert(is_equal_approx(tree.get("parameters/Trigger/blend_amount"),.65))
+	for j in 6:await process_frame
+	assert(lab.prop.is_picked_up())
+	var at=lab.prop.global_position
+	rig.hands[1].position.x+=.24
+	for j in 10:await physics_frame
+	assert(lab.prop.global_position.distance_to(at)>.12)
+	rig.mock_trackers[1].set_input("grip",0.)
+	for j in 60:await physics_frame
+	assert(not lab.prop.is_picked_up() and lab.prop.global_position.y<.2)
+	rig.pose_mock_hands()
 	var move=lab.motion
 	assert(move.get_child_count()==0 and not move.is_physics_processing())
 	rig.mock_trackers[0].set_input("primary",Vector2(0,1))

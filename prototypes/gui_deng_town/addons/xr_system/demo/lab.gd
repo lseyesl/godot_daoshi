@@ -1,5 +1,7 @@
 extends Node3D
 var rig=preload("../rig.gd").new()
+var pickup
+var prop
 var motion
 var player=CharacterBody3D.new()
 func _ready():
@@ -14,6 +16,28 @@ func _ready():
 	player.add_child(rig)
 	if not rig.start(not "--pcvr" in OS.get_cmdline_user_args()):rig.start(true)
 	motion=rig.providers(player,shape)
+	pickup=load("res://addons/godot-xr-tools/functions/function_pickup.tscn").instantiate()
+	pickup.grab_collision_mask=4
+	pickup.ranged_collision_mask=4
+	rig.hands[1].add_child(pickup)
+	prop=load("res://addons/godot-xr-tools/objects/pickable.gd").new()
+	prop.name="TestBlock"
+	prop.collision_layer=4
+	prop.collision_mask=1
+	prop.freeze=true
+	prop.release_mode=prop.ReleaseMode.UNFROZEN
+	var collider=CollisionShape3D.new()
+	collider.shape=BoxShape3D.new()
+	collider.shape.size=Vector3.ONE*.13
+	prop.add_child(collider)
+	var visual=MeshInstance3D.new()
+	visual.mesh=BoxMesh.new()
+	visual.mesh.size=collider.shape.size
+	visual.material_override=StandardMaterial3D.new()
+	visual.material_override.albedo_color=Color("9e4021")
+	prop.add_child(visual)
+	add_child(prop)
+	prop.position=Vector3(.2,1.34,-.62)
 	var plugin=ConfigFile.new()
 	if plugin.load("res://addons/godot-xr-tools/plugin.cfg")!=OK or plugin.get_value("plugin","version")!="4.5.2":
 		push_error("XR Tools version mismatch")

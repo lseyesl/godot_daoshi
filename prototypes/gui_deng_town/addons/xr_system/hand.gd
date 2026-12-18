@@ -3,6 +3,7 @@ extends Node3D
 var beam:MeshInstance3D
 var flames:Array[MeshInstance3D]=[]
 var held:Node3D
+var pickup
 
 func block(at:Vector3,dimensions:Vector3,color:Color,glow:=false)->MeshInstance3D:
 	var node=MeshInstance3D.new()
@@ -20,6 +21,9 @@ func block(at:Vector3,dimensions:Vector3,color:Color,glow:=false)->MeshInstance3
 
 func build(right:bool):
 	if right:
+		pickup=load("res://addons/xr_system/grab.gd").new()
+		pickup.configure_quest()
+		get_parent().add_child(pickup)
 		beam=block(Vector3.ZERO,Vector3(.0015,.0015,1.),Color("ddca9c"),true)
 		beam.hide()
 	else:
@@ -30,19 +34,12 @@ func build(right:bool):
 
 func grip(down:bool):
 	if not down and held:
+		pickup.drop_object()
 		held.queue_free()
 		held=null
 
 func carry(source:Node3D):
-	held=Node3D.new()
-	add_child(held)
-	held.position=Vector3(0,.045,-.16)
-	for piece in source.find_children("*","MeshInstance3D",true,false):
-		var replica=MeshInstance3D.new()
-		replica.mesh=piece.mesh
-		replica.material_override=piece.material_override
-		replica.transform=source.global_transform.affine_inverse()*piece.global_transform
-		held.add_child(replica)
+	held=pickup.present(source)
 
 func aim(body:CharacterBody3D,point:Vector3)->bool:
 	var origin=global_position

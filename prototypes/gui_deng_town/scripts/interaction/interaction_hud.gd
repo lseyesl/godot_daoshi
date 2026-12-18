@@ -136,8 +136,13 @@ func guide():
 		ink("绕到墙后甩开追赶。近身时面向掌柜，",438,457,19,INK)
 		ink("按 "+("X" if pad else "E")+" 贴符。被抓后保留证物。",438,489,19,INK)
 	if town.survival and town.survival.fires.enabled:
+		var room=town.survival.room
+		if room and room.stage(town)>0:
+			ink("肆号房 · 旧忆",438,310,19,VERMILION)
+			for i in room.stage(town):
+				ink(room.NOTES[i],438,332+i*18,16,INK)
 		var fire=town.survival.fires
-		ink("阳火  %d / 3    ·    护身符  %s"%[fire.count,"有" if fire.charm else "已用"],438,397,21,VERMILION)
+		ink("阳火  %d / 3    ·    护身符  %s"%[fire.count,"有" if fire.charm else "已用"],438,404,21,VERMILION)
 		ink("夜里长按 %s 回应会灭火，松开可取消。"%("Y" if pad else "F"),438,429,18,INK)
 		ink("剩一火有影跟随，火尽被追上会失去本轮进度。",438,461,18,INK)
 		ink("%s 燃符保命。客栈歇息复火，柜前上香补符。"%("十字键上" if pad else "G"),438,493,18,INK)

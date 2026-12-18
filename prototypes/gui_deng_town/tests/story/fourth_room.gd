@@ -21,10 +21,24 @@ func run():
 	town.player.position=Vector3(-4.52,.01,-10.)
 	assert(town.request_interaction("fourth/enter"))
 	assert(town.in_guest_room())
+	town.player.global_position=room.guest.to_global(Vector3(.5,.02,-1.5))
+	assert(town.request_interaction("fourth/book") and room.stage(town)==3)
+	assert(not town.request_interaction("fourth/book"))
 	town.clock.hour=7.
 	room.update(town,.1)
 	assert(town.request_interaction("fourth/leave"))
 	assert(not town.in_guest_room() and not room.door.visible)
+	var path="user://fourth-check.bin"
+	assert(town.save_game(path)==OK)
+	room.answered(town,"promise")
+	assert(room.stage(town)==4)
+	s.perish(town)
+	assert(room.stage(town)==4 and town.inner.memory=="")
+	assert(town.load_game(path) and room.stage(town)==3)
+	town.inner.imprint="names"
+	town.inner.return_to_gate(town)
+	assert(room.stage(town)==3 and town.inner.memory=="names")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	town.queue_free()
 	await process_frame
 	OS.delay_msec(300)

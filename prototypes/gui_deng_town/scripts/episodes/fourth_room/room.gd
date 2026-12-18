@@ -11,6 +11,13 @@ var knock:AudioStreamPlayer3D
 var knocks:=0
 var delay:=0.
 var inside:=false
+var read_this_visit:=false
+const NOTES=[
+	"桥头掌柜认得我。客栈临河窗外，有人敲门。",
+	"沈照的名牌下，竟有第四间客房。",
+	"房中旧账写着「勿应门」。是我的字。",
+	"掌柜说，我曾嘱他，见到自己也别开门。"
+]
 
 func bind(town):
 	frame=Node3D.new()
@@ -101,6 +108,8 @@ const GUEST=preload("res://scenes/episodes/fourth_room/guest.tscn")
 
 func offer(town,choice,button):
 	if inside:
+		if not read_this_visit and town.visible_from_player(guest.to_global(guest.BOOK+Vector3.UP*.12)):
+			choice.offer("fourth/book",button+"翻看床边旧账",60)
 		choice.offer("fourth/leave",button+"回到客栈",50)
 		return
 	if door.visible and town.clock.is_night() and not town.survival.blocked(town) \
@@ -118,12 +127,20 @@ func shift(town,pos:Vector3,yaw:float):
 	town.soundscape.play_prop(pos,town.AUDIO.CREAK,-12.)
 
 func use(town,id:String)->bool:
+	if id=="fourth/book" and inside:
+		read_this_visit=true
+		Memory.learn(town.state.memory,"book")
+		town.survival.tell("「若我回来，勿应门。」是我的字。桥头掌柜还记得吗？")
+		town.survival.remaining=6.
+		town.soundscape.play_prop(guest.to_global(guest.BOOK),town.AUDIO.LEDGER,-9.)
+		return true
 	if id=="fourth/enter" and not inside:
 		if not guest:
 			guest=GUEST.instantiate()
 			guest.position=Vector3(0,96.,0)
 			town.regions.inn.anchor.add_child(guest)
 		back=frame.to_local(town.player.global_position)
+		read_this_visit=false
 		inside=true
 		guest.show()
 		shift(town,guest.to_global(Vector3(0,.06,2.52)),0.)

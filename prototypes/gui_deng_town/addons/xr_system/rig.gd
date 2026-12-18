@@ -2,6 +2,8 @@ extends XROrigin3D
 ## Optional OpenXR origin. The host supplies a physics body as parent.
 var head:Camera3D
 var hands:Array[Node3D]=[]
+var mock_trackers:Array[XRControllerTracker]=[]
+var gloves:Array[Node3D]=[]
 var simulated:=false
 var runtime:OpenXRInterface
 var old_vsync:int
@@ -30,15 +32,31 @@ func start(mock:bool,scale_factor:=.9)->bool:
 	if simulated:head.position.y=height
 	head.make_current()
 	for side in ["left_hand","right_hand"]:
-		var hand:Node3D=Node3D.new() if simulated else XRController3D.new()
+		var hand=XRController3D.new()
 		hand.name=side
-		if not simulated:
-			hand.tracker=side
-			hand.pose=&"aim"
+		if simulated:
+			var mock_hand=XRControllerTracker.new()
+			mock_hand.name="guideng_%s_%s"%[side,get_instance_id()]
+			mock_hand.hand=XRPositionalTracker.TRACKER_HAND_LEFT if side=="left_hand" else XRPositionalTracker.TRACKER_HAND_RIGHT
+			mock_trackers.append(mock_hand)
+			XRServer.add_tracker(mock_hand)
+			hand.tracker=mock_hand.name
+		else:hand.tracker=side
+		hand.pose=&"aim"
 		add_child(hand)
 		hands.append(hand)
+		var glove=load("res://addons/godot-xr-tools/hands/scenes/lowpoly/%s_tac_glove_low.tscn"%side.get_slice("_",0)).instantiate()
+		hand.add_child(glove)
+		gloves.append(glove)
+	if simulated:pose_mock_hands()
 	set_current(true)
 	return true
+
+func pose_mock_hands():
+	for i in 2:
+		var pose=head.transform*Transform3D(Basis.IDENTITY,Vector3((i*2-1)*.20,-.22,-.4))
+		mock_trackers[i].set_pose(&"aim",pose,Vector3.ZERO,Vector3.ZERO, XRPose.XR_TRACKING_CONFIDENCE_HIGH)
+		hands[i].transform=pose
 
 func refresh_focus()->bool:
 	focused=simulated or runtime.get_session_state()==OpenXRInterface.SESSION_STATE_FOCUSED
@@ -60,6 +78,7 @@ func heading()->float:
 	return atan2(z.x,z.z)
 
 func _exit_tree():
+	for tracker in mock_trackers:XRServer.remove_tracker(tracker)
 	if not simulated and head:
 		get_viewport().use_xr=false
 		DisplayServer.window_set_vsync_mode(old_vsync)

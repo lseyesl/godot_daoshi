@@ -1,7 +1,6 @@
 extends Node3D
 ## Aim-space visual proxy. No collision body and no ownership of quest objects.
 var beam:MeshInstance3D
-var fingers:Array[MeshInstance3D]=[]
 var flames:Array[MeshInstance3D]=[]
 var held:Node3D
 
@@ -20,14 +19,6 @@ func block(at:Vector3,dimensions:Vector3,color:Color,glow:=false)->MeshInstance3
 	return node
 
 func build(right:bool):
-	var side=-1 if right else 1
-	block(Vector3(0,-.02,.074),Vector3(.098,.081,.09),Color("354642"))
-	block(Vector3(0,-.02,.036),Vector3(.10,.083,.015),Color("94663e"))
-	block(Vector3(0,-.015,0),Vector3(.079,.05,.085),Color("583f32"))
-	block(Vector3(.04*side,0,-.025),Vector3(.024,.025,.06),Color("795843")).rotation.y=side*.25
-	for i in 4:
-		var length=[.055,.061,.053,.043][i]
-		fingers.append(block(Vector3(side*(.028-i*.019),-.012,-.038-length*.5),Vector3(.017,.026,length),Color("70503c")))
 	if right:
 		beam=block(Vector3.ZERO,Vector3(.0015,.0015,1.),Color("ddca9c"),true)
 		beam.hide()
@@ -38,7 +29,6 @@ func build(right:bool):
 			flames.append(wick)
 
 func grip(down:bool):
-	for finger in fingers:finger.rotation.x=-.98 if down else 0.
 	if not down and held:
 		held.queue_free()
 		held=null

@@ -61,9 +61,7 @@ func _physics_process(_dt):
 	if not simulated:locomotion(_dt)
 	if simulated:
 		head.rotation=Vector3(town.player.orbit_pitch,town.player.orbit_yaw,0.)
-		for i in 2:
-			hands[i].transform=head.transform*Transform3D(Basis.IDENTITY,Vector3((i*2-1)*.2,-.22,-.36))
-
+		pose_mock_hands()
 		update_hands()
 
 func setup_display():
@@ -229,6 +227,7 @@ func apply_buttons(state:Dictionary):
 			if state.has(key) and not old.has(key):town.exploration.rite.turn(key=="hill")
 
 func update_hands():
+	for i in 2:gloves[i].visible=tracked(hands[i])
 	left_hand.visible=tracked(hands[0])
 	right_hand.visible=tracked(hands[1])
 	var fires=town.survival.fires

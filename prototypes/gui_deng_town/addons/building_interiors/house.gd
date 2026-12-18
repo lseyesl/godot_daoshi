@@ -1,5 +1,6 @@
 extends Node3D
 ## Runtime shell. Origin is the front wall, +Z goes into the building.
+var loft
 var lot:int
 var width:float
 var depth:float
@@ -22,7 +23,7 @@ func solid(center:Vector3,size:Vector3)->CollisionShape3D:
 	shell.add_child(shape)
 	return shape
 
-func build(id:int,w:float,d:float,x:float,meshes:Array,small_props:=false):
+func build(id:int,w:float,d:float,x:float,meshes:Array,small_props:=false,loft_timber=null):
 	name="Dwelling%d"%id
 	lot=id
 	width=w
@@ -35,7 +36,19 @@ func build(id:int,w:float,d:float,x:float,meshes:Array,small_props:=false):
 	add_child(floor_body)
 	var slab:=solid(Vector3(0,-.32,d*.5),Vector3(w,1.,d))
 	slab.reparent(floor_body,false)
-	solid(Vector3(0,2.91,d*.5),Vector3(w,.18,d))
+	if loft_timber:
+		loft=preload("loft.gd").new()
+		add_child(loft)
+		loft.position.y=.18
+		loft.build(loft_timber,w,d)
+		loft.furnish(loft_timber,-w*.5,id)
+		var visual=MeshInstance3D.new()
+		visual.mesh=loft_timber.finish()
+		loft.add_child(visual)
+		for side in [-1,1]:
+			solid(Vector3(side*(w*.5-.09),4.5,d*.5),Vector3(.18,3.,d))
+			solid(Vector3(0,4.5,d*.5+side*(d*.5-.09)),Vector3(w,3.,.18))
+	solid(Vector3(0,5.91 if loft else 2.91,d*.5),Vector3(w,.18,d))
 	rear=solid(Vector3(0,1.5,d-.09),Vector3(w,3.,.18))
 	solid(Vector3(-w*.5+.65,.55,d-.71),Vector3(.77,.82,.91))
 	if small_props:solid(Vector3(w*.5-.51,.42,d-.83),Vector3(.53,.5,.91))
@@ -82,7 +95,7 @@ func _physics_process(delta):
 	if fraction==float(opened):set_physics_process(false)
 
 func contains(p:Vector3)->bool:
-	return absf(p.x)<width*.5 and p.z>.06 and p.z<depth and p.y>-.25 and p.y<2.9
+	return absf(p.x)<width*.5 and p.z>.06 and p.z<depth and p.y>-.25 and p.y<(5.9 if loft else 2.9)
 
 func at_door(p:Vector3)->bool:
 	return absf(p.x-entry)<.87 and p.z> -1.66 and p.z<1.42 and absf(p.y)<1.15

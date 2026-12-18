@@ -15,12 +15,14 @@ var voice:=AudioStreamPlayer3D.new()
 var rain:=preload("res://addons/weather_system/weather.gd").new()
 var resources:={}
 var waiting:={}
+var inn_upper:Node3D
 var reading:=0
 var read_time:=0.
 
 
 func bind(town,buildings):
 	homes=buildings
+	inn_upper=town.get_node_or_null("Town/Architecture/Loft")
 	town.add_child(voice)
 	voice.stream=preload("res://assets/foley/creak.ogg")
 	voice.volume_db=-13.
@@ -78,9 +80,13 @@ func advance(town):
 		if read_time<=0 or inside!=reading:
 			town.captions.clear("resident")
 			reading=0
-	town.player.in_dwelling=inside!=0 or town.in_guest_room()
+	var upstairs=false
+	if inn_upper:
+		var q=inn_upper.to_local(at)
+		upstairs=q.y>.25 and q.y<5.95 and q.x> -4.5 and q.x<1.5 and q.z>0. and q.z<9.
+	town.player.in_dwelling=inside!=0 or town.in_guest_room() or upstairs
 	rain.target_rain=town.sky.effective_rain
-	rain.covered=inside!=0 or town.in_guest_room() or town.regions.inn.contains(at) or town.regions.shop.contains(at) or town.regions.hall.contains(at)
+	rain.covered=upstairs or inside!=0 or town.in_guest_room() or town.regions.inn.contains(at) or town.regions.shop.contains(at) or town.regions.hall.contains(at)
 	if rain.target_rain>0 or rain.intensity>0:rain.advance(town.get_physics_process_delta_time())
 
 func offer(town,choice,button):
@@ -95,7 +101,7 @@ func offer(town,choice,button):
 			if not clear:text="退开门扇再操作"
 			if not h.content:text="屋内尚未就绪"
 			choice.offer(prefix+"door",button+text,2,Vector2(p.x-h.entry,p.z).length())
-		if not h.content or not h.contains(p):continue
+		if not h.content or not h.contains(p) or p.y>.85:continue
 		if h.sash and p.x < -h.width*.5+1.37 and absf(p.z-h.depth*.5)<.67:
 			choice.offer(prefix+"window",button+("合窗" if h.vented else "支起窗扇"),3)
 		var lamp_dist:=Vector2(p.x-h.content.desk.x,p.z-h.content.desk.z).length()

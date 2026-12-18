@@ -131,6 +131,7 @@ func _ready() -> void:
 	threshold=AUDIO.emitter(self,"Threshold",Vector3(.24,.14,-8.5),9.,3.)
 	regions.inn.follow(threshold,Transform3D(Basis.IDENTITY,Vector3(1.92,.105,0)))
 	threshold.volume_db=-6.
+	install_inn_stair()
 	weather.build_inn($Town/Architecture)
 	weather.preset(1)
 	batch_static_visuals()
@@ -636,3 +637,24 @@ func discovery_offers(audio):
 
 func allow_anomalies() -> bool:
 	return true
+
+# Only replace the two upper panels over the west bay at runtime.
+func install_inn_stair():
+	var frame=$Town/Architecture
+	# Move only the original crate clear of the stair approach. Respect editor overrides.
+	var crate=$Town/Props/crate
+	if crate.position.is_equal_approx(Vector3(-4.65,0,-4.55)):
+		crate.position.x=-2.25
+	for tile in ["floor_3m12","floor_3m14"]:
+		var panel=frame.get_node(tile)
+		panel.get_node("Visual").hide()
+		panel.get_node("WorldCollision/CollisionShape3D").disabled=true
+	var flight=preload("res://addons/building_interiors/loft.gd").new()
+	frame.add_child(flight)
+	flight.transform=Transform3D(Basis(Vector3.UP,PI),Vector3(-4.5,0,-4))
+	var timber=preload("res://scenes/parts/joinery/timber.gd").new()
+	flight.build(timber,3.,6.)
+	flight.furnish(timber,-4.5,1)
+	var surface=MeshInstance3D.new()
+	surface.mesh=timber.finish()
+	flight.add_child(surface)

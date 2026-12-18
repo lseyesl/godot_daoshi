@@ -5,8 +5,8 @@ var weather
 var templates := {}
 var variants={}
 var foundation=BoxMesh.new()
-var door_styles=[0,0,0]
-var window_styles=[0,0,0,0]
+var door_styles=[0,0,0,0,0,0]
+var window_styles=[0,0,0,0,0,0,0]
 var aged={}
 var dye_wall=false
 var fronts=[]
@@ -70,6 +70,7 @@ func _ready():
 		var house_node=homes[front.id]
 		var rise=.18-front.floor_at(front.entrance,-.62,get_node("../../Valley"),paving).x
 		var run=clampf(rise*1.6+.25,.6,2.)
+		if front.id==41:run=2.45
 		if front.id==46:run=2.57 # Long stair on the steep return lane.
 		var ground=front.floor_at(front.entrance,-run,get_node("../../Valley"),paving).x
 		house_node.approach(run,ground)
@@ -132,6 +133,8 @@ func house(b):
 			var point=c+(Vector2(i-2,j-2)*Vector2(w-1.04,l-1.04)*.25).rotated(-yaw)
 			var y=PROFILE.ground(point,land)
 			if is_finite(y):h=maxf(h,y-.13)
+	# East terrace has a second hillside collision above the terrain grid.
+	if b.id==41:h=maxf(h,2.34)
 	var base=Vector3(c.x,h,c.y)
 	var slot=((b.id-(3 if b.id>30 else 2))*17)%45
 	var grade=0 if slot<9 else (1 if slot<27 else (2 if slot<41 else 3))
@@ -169,6 +172,8 @@ func house(b):
 			if face==0 and level==0:
 				if SIGNS.has(b.id):
 					openings=[[0.,door]]
+				elif floors==2:
+					openings=[[-span*.282,window],[.36,door]]
 				elif span>=5.15:
 					openings=[[-span*.32,window],[0.,door],[span*.32,window]]
 				else:
@@ -188,7 +193,15 @@ func house(b):
 			if grade>=2 and (b.id+face+level)%2==0:sash=window.Style.TORN
 			if grade==3 or kind==2 and face!=0:sash=window.Style.SHUTTER
 			if not SIGNS.has(b.id) and (grade==3 or b.id==3):entry=door.Style.SEALED
-			wall(frame,span,openings,kind==1 or grade>=2,entry,sash,homes[b.id] if face==1 and level==0 and b.id!=3 else null,level==0 and b.id!=3)
+			if entry!=door.Style.SEALED:
+				if b.id in [7,15,21,31,33]:entry=door.Style.STUDDED
+				elif front.kind==front.Type.SHOP or b.id in [9,37]:entry=door.Style.LATTICE
+				elif b.id in [5,12,16,19,25,28,41]:entry=door.Style.BRACED
+			if face==0 or level>0:
+				if entry==door.Style.LATTICE:sash=window.Style.SCREEN
+				elif entry==door.Style.STUDDED or b.id in [2,10,22,29,45]:sash=window.Style.MOON
+				elif entry==door.Style.BRACED:sash=window.Style.SLATS
+			wall(frame,span,openings,kind==1 or grade>=2,entry,sash,homes[b.id] if face==1 and level==0 and b.id!=3 else null,b.id!=3)
 			if face==0 and level==0:
 				var home=preload("res://addons/building_interiors/house.gd").new()
 				add_child(home)
@@ -201,11 +214,12 @@ func house(b):
 						variants[leaf_key]=door.piece(signum)
 					leaves.append(variants[leaf_key])
 				home.set_meta("wear_grade",grade)
-				home.build(b.id,width,depth,front.entrance,leaves,b.id==3)
+				var loft_timber=preload("res://scenes/parts/joinery/timber.gd").new() if floors==2 else null
+				home.build(b.id,width,depth,front.entrance,leaves,b.id==3,loft_timber)
 				homes[b.id]=home
 			# The first house is approached from the back. Only intact windows
 			# overlooking the route receive borrowed light.
-			if b.id in [2,9,17,25,33] and face==2 and level==floors-1 and sash in [window.Style.DIAMOND,window.Style.PAPER]:
+			if b.id in [2,9,17,25,33] and face==2 and level==floors-1 and sash in [window.Style.DIAMOND,window.Style.PAPER,window.Style.MOON,window.Style.SCREEN]:
 				pane_frames.append(frame.translated_local(Vector3(openings[0][0],1.55,.057)))
 	if SIGNS.has(b.id):dress_front(b.id,base,basis,width,depth)
 	if b.id%3==0 or b.id<7:

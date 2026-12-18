@@ -27,9 +27,10 @@ func furnish(h,preview_row:Array=[]):
 	var span:=w/boards
 	for i in boards:
 		m.box(Vector3((i+.5)*span-w*.5,.155,d*.5),Vector3(span-.003,.056,d),["694630","71513a","624430"][(i+h.lot)%3])
-	m.box(Vector3(0,2.9,d*.5),Vector3(w,.12,d),"38271e")
+	var top=3. if h.get("loft") else 0.
+	m.box(Vector3(0,top+2.9,d*.5),Vector3(w,.12,d),"38271e")
 	for i in 4:
-		m.box(Vector3(0,2.76,d*(i+.5)/4),Vector3(w,.17,.16),"513427")
+		m.box(Vector3(0,top+2.76,d*(i+.5)/4),Vector3(w,.17,.16),"513427")
 	for s in [-1,1]:
 		m.box(Vector3(s*(w*.5-.19),.37,d*.5),Vector3(.055,.37,d),"432b21")
 		for z in [.22,d-.22]:

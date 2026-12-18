@@ -100,7 +100,9 @@ func leave(id):
 	await walk([point(id,h.entry,-1.17)])
 func trace(id):
 	var h=t.dwellings.homes[id]
-	await walk([point(id,h.width*.5-1.38,h.depth-1.55)])
+	if h.loft:
+		await walk([point(id,h.width*.5-1.78,h.depth-1.)])
+	else:await walk([point(id,h.width*.5-1.38,h.depth-1.55)])
 	await face(id,.41 if id==9 else .68,-.31 if id==10 else -.14)
 	await use(id,"trace")
 	await wait_frames(82 if movie else 8)
@@ -113,7 +115,7 @@ func branch(id):
 	await trace(id)
 	if id==10:
 		await snap("cradle")
-		await walk([point(10,-.85,2.78)])
+		await walk([point(10,-.85,t.dwellings.homes[10].depth-1.42)])
 		await face(10,-.4,-.28)
 		await use(10,"lamp")
 		verify(t.bits&1,"darkness")

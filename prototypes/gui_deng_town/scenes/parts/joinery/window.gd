@@ -3,7 +3,7 @@ extends MeshInstance3D
 ## Paper and timber are separate layers behind a stepped frame.
 const W=1.22
 const H=1.26
-enum Style { PAPER, DIAMOND, TORN, SHUTTER }
+enum Style { PAPER, DIAMOND, TORN, SHUTTER, MOON, SCREEN, SLATS }
 @export var style:Style=Style.PAPER:
 	set(value):
 		style=value
@@ -47,6 +47,25 @@ func piece(part:int):
 			m.box(Vector3(.278*s,.63,.083),Vector3(.54,1.12,.04),"b8a583" if style==Style.PAPER else "a6997a")
 		m.box(Vector3(.541*s,.63,.007),Vector3(.048,1.14,.107),"765038")
 		if style==Style.SHUTTER:continue
+		if style==Style.MOON:
+			for j in 12:
+				var angle=PI*(j+.5)/12
+				m.box(Vector3(.422*sin(angle)*s,.63+.422*cos(angle),-.054),Vector3(.115,.051,.067),"61331f",-angle*s)
+			for dx in [.11,.24,.35]:
+				m.box(Vector3(dx*s,.63,.008),Vector3(.024,2.*sqrt(.178-dx*dx),.056),"4c3121")
+			for signum in [-1,1]:
+				m.box(Vector3(.412*s,.63+.386*signum,-.021),Vector3(.28,.044,.059),"533225")
+			continue
+		if style==Style.SCREEN:
+			for i in 4:
+				m.box(Vector3((.074+.132*i)*s,.63,-.009),Vector3(.027,1.14,.062),"4d2c1c")
+			for y in [.21,.37,.89,1.05]:
+				m.box(Vector3(.28*s,y,-.016),Vector3(.55,.029,.06),"603923")
+			continue
+		if style==Style.SLATS:
+			for i in 8:
+				m.box(Vector3(.279*s,.148+i*.137,-.019),Vector3(.524,.09,.103),"64442d" if i%2 else "553322")
+			continue
 		if style==Style.DIAMOND:
 			for a in [-1,1]:
 				for b in [-1,1]:

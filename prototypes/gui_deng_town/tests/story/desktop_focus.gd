@@ -58,6 +58,11 @@ func run():
 	p.orbit_pitch=-.42
 	p.update_camera()
 	assert(t.request_interaction("fourth/book") and not t.request_interaction("fourth/leave"))
+	assert(room.knock_wait>1.2 and not room.outside.playing)
+	room.update_door(t,1.)
+	assert(room.vibration==0. and room.knock_wait>0.)
+	for i in 20:room.update_door(t,.017)
+	assert(room.vibration>0. and room.outside.position.z>4.15)
 	var hud=t.field_guide
 	Input.action_press("interact")
 	hud.toggle_book()
@@ -70,7 +75,7 @@ func run():
 	assert(room.inside)
 	hud.rescue(1.1)
 	Input.action_release("interact")
-	assert(not paused and not room.inside)
+	assert(not paused and not room.inside and room.knock_wait<0. and room.vibration==0.)
 	t.queue_free()
 	await process_frame
 	OS.delay_msec(350)

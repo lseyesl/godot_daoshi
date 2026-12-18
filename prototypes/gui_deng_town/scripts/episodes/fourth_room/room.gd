@@ -113,7 +113,13 @@ func answered(town,id:String):
 	town.survival.tell(line[id])
 	town.survival.remaining=5.
 	reply_time=5.
-	town.soundscape.play_prop(town.player.global_position,town.AUDIO.LETTER,-8.)
+	var origin:Vector3=town.player.global_position
+	if town.player.desktop_eye():
+		if id=="pane":
+			town.soundscape.play_prop(window.global_position,town.AUDIO.CREAK,-10.)
+			return
+		origin=outside.global_position if inside else town.innkeeper.figure.global_position+Vector3.UP*1.18
+	town.soundscape.play_prop(origin,town.AUDIO.LETTER,-8.)
 
 var keeper_adjusted:=false
 var keeper_turn:=0.
@@ -139,9 +145,27 @@ func dress_keeper(town,dt:float):
 		warmth.position=Vector3(0,1.28,.43)
 		warmth.omni_range=1.32
 
+var knock_wait:=-1.
+var vibration:=0.
+
+func update_door(town,dt:float):
+	var enabled:bool=inside and town.player.desktop_eye()
+	if not enabled or not town.clock.is_night():
+		knock_wait=-1.
+		vibration=0.
+	elif knock_wait>=0.:
+		knock_wait-=dt
+		if knock_wait<=0.:
+			knock_wait=-1.
+			outside.play()
+			vibration=.48
+	vibration=maxf(0.,vibration-dt)
+	var shake=absf(sin(vibration*34.))*vibration/.48
+	threshold.show_room(enabled,shake)
+
 func update(town,dt:float):
 	reply_time=maxf(0.,reply_time-dt)
-	threshold.show_room(inside and town.player.desktop_eye())
+	update_door(town,dt)
 	var known=stage(town)
 	var loans=town.survival.fires.loans
 	rhythm=fmod(rhythm+dt,4.8)
@@ -175,6 +199,8 @@ func update(town,dt:float):
 	if knocks==4:town.survival.tell("墙后敲了四下。桥头掌柜知道墙后住着谁吗？")
 
 func reset():
+	knock_wait=-1.
+	vibration=0.
 	threshold.paper.hide()
 	warmth.hide()
 	glint.hide()
@@ -224,7 +250,13 @@ func use(town,id:String)->bool:
 		read_this_visit=true
 		Memory.learn(town.state.memory,"book")
 		town.survival.tell("「若我回来，勿应门。」是我的字。")
-		if stage(town)==Memory.ACCOUNT and town.clock.is_night():outside.play()
+		if stage(town)==Memory.ACCOUNT and town.clock.is_night():
+			if town.player.desktop_eye():
+				outside.position.z=4.24
+				knock_wait=town.AUDIO.LEDGER.get_length()+.76
+			else:
+				outside.position.z=3.72
+				outside.play()
 		town.survival.remaining=6.
 		town.soundscape.play_prop(guest.to_global(guest.BOOK),town.AUDIO.LEDGER,-9.)
 		return true
@@ -246,6 +278,8 @@ func use(town,id:String)->bool:
 		return true
 	if id=="fourth/leave" and inside:
 		inside=false
+		knock_wait=-1.
+		vibration=0.
 		outside.stop()
 		guest.hide()
 		shift(town,frame.to_global(back),PI)

@@ -82,3 +82,10 @@ func _exit_tree():
 	if not simulated and head:
 		get_viewport().use_xr=false
 		DisplayServer.window_set_vsync_mode(old_vsync)
+
+func providers(host:CharacterBody3D,shape:CollisionShape3D):
+	var endpoint=load("res://addons/xr_system/providers.gd").new()
+	endpoint.host=host
+	endpoint.shape=shape
+	add_child(endpoint)
+	return endpoint

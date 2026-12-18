@@ -1,21 +1,11 @@
 extends RefCounted
 ## Short blink over continuous walkable ground, with swept body clearance.
-var armed:=true
-var aiming:=false
-var landing:=Vector3.INF
-
-func turn(x:float)->float:
-	if absf(x)<.32:armed=true
-	if not armed or absf(x)<.72:return 0.
-	armed=false
-	return -signf(x)*PI/6.
-
-func destination(body:CharacterBody3D,shape:CollisionShape3D,aim:Transform3D)->Vector3:
+func destination(body:CharacterBody3D,shape:CollisionShape3D,target:Vector3)->Vector3:
 	var from=body.global_position
-	var ray=-aim.basis.z
-	var flat=Vector3(ray.x,0,ray.z)
-	if flat.length()<.2 or ray.y>.35:return Vector3.INF
-	var distance=clampf(3.8+ray.y*3.7,.85,3.8)
+	var flat=target-from
+	flat.y=0.
+	var distance=flat.length()
+	if distance<.45 or distance>3.8:return Vector3.INF
 	var steps=ceili(distance/.22)
 	var space=body.get_world_3d().direct_space_state
 	var pos=from
@@ -38,4 +28,5 @@ func destination(body:CharacterBody3D,shape:CollisionShape3D,aim:Transform3D)->V
 		query.transform.origin=next+offset+Vector3.UP*.055
 		if not space.intersect_shape(query,1).is_empty():return Vector3.INF
 		pos=next
+	if absf(pos.y-target.y)>.2:return Vector3.INF
 	return pos+Vector3.UP*.035

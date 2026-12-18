@@ -43,8 +43,7 @@ func _physics_process(_dt):
 		ready_hands.fill(false)
 		blocked=true
 		axis=Vector2.ZERO
-		comfort.aiming=false
-		pad.hide()
+		comfort.cancel()
 		return
 	if not simulated:
 		var buttons=read_buttons()
@@ -55,8 +54,7 @@ func _physics_process(_dt):
 		apply_buttons(buttons)
 	if get_tree().paused:
 		axis=Vector2.ZERO
-		comfort.aiming=false
-		pad.hide()
+		comfort.cancel()
 		return
 	if not simulated:locomotion(_dt)
 	if simulated:
@@ -82,25 +80,16 @@ func setup_display():
 	head.add_child(plane)
 	plane.position.z=-1.65
 
-var comfort=preload("res://addons/xr_system/comfort.gd").new()
-var pad:MeshInstance3D
+var comfort
 var dark:MeshInstance3D
 var calibrating:=false
 var blink:=0.
 
 func setup_comfort():
-	pad=MeshInstance3D.new()
+	comfort=providers(town.player,town.player.body)
 	dark=MeshInstance3D.new()
 	var mat=StandardMaterial3D.new()
 	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color=Color("8bdfc4")
-	var ring=TorusMesh.new()
-	ring.inner_radius=.19
-	ring.outer_radius=.218
-	ring.material=mat
-	pad.mesh=ring
-	add_child(pad)
-	pad.hide()
 	var screen=QuadMesh.new()
 	screen.size=Vector2.ONE
 	var black=mat.duplicate()
@@ -121,9 +110,8 @@ func stick(hand)->Vector2:
 func locomotion(dt:float):
 	var p=town.player
 	blink=maxf(0.,blink-dt)
-	var left=stick(hands[0])
 	var right=stick(hands[1])
-	axis=Vector2(left.x,-left.y)
+	axis=comfort.walk(dt) if ready_hands[0] else Vector2.ZERO
 	var calibrate:bool=ready_hands[1] and hands[1].is_button_pressed("primary_click")
 	if calibrate and not calibrating:recenter()
 	calibrating=calibrate
@@ -138,27 +126,18 @@ func locomotion(dt:float):
 	dark.visible=blink>0. or Vector2(gap.x,gap.z).length()>.22
 	if dark.visible:
 		axis=Vector2.ZERO
-		comfort.aiming=false
-		pad.hide()
+		comfort.cancel()
 		return
-	if right.y>.65 and absf(right.x)<.5 and p.is_on_floor():
-		comfort.aiming=true
+	if not ready_hands[1]:
+		comfort.cancel()
+		return
+	var target:Vector3=comfort.steer(dt,right,p.is_on_floor())
+	if comfort.aiming:axis=Vector2.ZERO
+	if target.is_finite():
+		p.reset_at(target)
+		blink=.12
+		dark.show()
 		axis=Vector2.ZERO
-		comfort.landing=comfort.destination(p,p.body,hands[1].global_transform)
-		pad.visible=comfort.landing.is_finite()
-		if pad.visible:pad.global_position=comfort.landing
-	elif comfort.aiming:
-		if right.length()<.32 and tracked(hands[1]) and pad.visible:
-			var target=comfort.destination(p,p.body,hands[1].global_transform)
-			if target.is_finite() and target.distance_to(comfort.landing)<.35:
-				p.reset_at(target)
-				blink=.12
-				dark.show()
-		comfort.aiming=false
-		pad.hide()
-	else:
-		var angle=comfort.turn(right.x)
-		if angle:snap(angle)
 
 var left_hand
 var right_hand

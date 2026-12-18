@@ -15,6 +15,21 @@ func run():
 		var tree=rig.gloves[i].get_node("AnimationTree")
 		assert(is_equal_approx(tree.get("parameters/Grip/blend_amount"),.8))
 		assert(is_equal_approx(tree.get("parameters/Trigger/blend_amount"),.65))
+	var move=lab.motion
+	assert(move.get_child_count()==0 and not move.is_physics_processing())
+	rig.mock_trackers[0].set_input("primary",Vector2(0,1))
+	assert(move.walk(.016).y<-.9)
+	rig.mock_trackers[1].set_input("primary",Vector2.RIGHT)
+	move.steer(.016,Vector2.RIGHT,true)
+	move.steer(.016,Vector2.RIGHT,true)
+	assert(is_equal_approx(rig.rotation.y,-PI/6.))
+	rig.snap(PI/6.)
+	rig.mock_trackers[1].set_input("primary",Vector2.ZERO)
+	move.steer(.016,Vector2.DOWN,true)
+	assert(move.aiming and move.landing.is_finite())
+	assert(move.steer(.016,Vector2.RIGHT,true)==Vector3.INF)
+	move.steer(.016,Vector2.DOWN,true)
+	assert(move.steer(.016,Vector2.ZERO,true).is_finite())
 	var tracker=rig.mock_trackers[0].name
 	lab.queue_free()
 	await process_frame

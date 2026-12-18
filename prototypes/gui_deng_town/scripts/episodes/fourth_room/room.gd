@@ -3,7 +3,9 @@ const Memory=preload("memory.gd")
 const Batch=preload("res://scripts/world/landscape_builder.gd")
 const FRAME=Vector3(-3.14,-.035,-2.69)
 const PANE=Vector3(1.85,1.36,-3.)
-const NAMES={"keeper":"掌柜「还住第四间？」","pane":"窗内第四声","promise":"掌柜「真要听完？」"}
+const NAMES={"keeper":"掌柜「还住第四间？借火认个字。」","pane":"窗内第四声「借火照门。」","promise":"掌柜「真要听完？」"}
+const VOICE="门外是我的声音「借个火吧。」"
+var outside:AudioStreamPlayer3D
 var warmth:=OmniLight3D.new()
 var glint:=OmniLight3D.new()
 var rhythm:=0.
@@ -92,6 +94,7 @@ func source(town,fallback:String)->String:
 		and town.player.global_position.distance_to(town.innkeeper.global_position)<5.:
 		if known==Memory.UNKNOWN:return "keeper"
 		if known==Memory.ACCOUNT:return "promise"
+		return ""
 	if known==Memory.INVITED:
 		var local=town.regions.inn.anchor.to_local(town.player.global_position)
 		if local.x>1.9 and local.distance_to(PANE)<3.35 and absf(local.z-PANE.z)<1.6:return "pane"
@@ -99,7 +102,9 @@ func source(town,fallback:String)->String:
 
 func answered(town,id:String):
 	if not Memory.learn(town.state.memory,id):return
-	var line={"keeper":"掌柜　沈照牌后是你的房。回客栈，答临河窗里那声敲门。","pane":"窗里落下一道门闩。柜旁的沈照牌，换成了肆号。","promise":"掌柜　你说，若再见着自己，千万别给他开门。"}
+	var line={"keeper":"掌柜　看清了，沈照。你那间，得从临河窗外应门。","pane":"窗里落下一道门闩。柜旁的沈照牌，换成了肆号。","promise":"掌柜　你说，若再见着自己，千万别给他开门。"}
+	if inside and id=="promise":
+		line[id]="门外的我　你嘱咐过掌柜，见到自己，千万别开门。"
 	town.survival.tell(line[id])
 	town.survival.remaining=5.
 	reply_time=5.
@@ -145,7 +150,9 @@ func reset():
 	at_window=false
 	offered=false
 	reply_time=0.
-	if guest:guest.hide()
+	if guest:
+		outside.stop()
+		guest.hide()
 	inside=false
 	knocks=0
 	delay=0.
@@ -181,7 +188,8 @@ func use(town,id:String)->bool:
 	if id=="fourth/book" and inside:
 		read_this_visit=true
 		Memory.learn(town.state.memory,"book")
-		town.survival.tell("「若我回来，勿应门。」是我的字。桥头掌柜还记得吗？")
+		town.survival.tell("「若我回来，勿应门。」是我的字。")
+		if stage(town)==Memory.ACCOUNT and town.clock.is_night():outside.play()
 		town.survival.remaining=6.
 		town.soundscape.play_prop(guest.to_global(guest.BOOK),town.AUDIO.LEDGER,-9.)
 		return true
@@ -190,6 +198,9 @@ func use(town,id:String)->bool:
 			guest=GUEST.instantiate()
 			guest.position=Vector3(0,96.,0)
 			town.regions.inn.anchor.add_child(guest)
+			outside=town.AUDIO.emitter(guest,"Outside",Vector3(0,1.4,3.72),12.,3.)
+			outside.stream=knock.stream
+			outside.pitch_scale=.65
 		back=frame.to_local(town.player.global_position)
 		read_this_visit=false
 		inside=true
@@ -198,6 +209,7 @@ func use(town,id:String)->bool:
 		return true
 	if id=="fourth/leave" and inside:
 		inside=false
+		outside.stop()
 		guest.hide()
 		shift(town,frame.to_global(back),PI)
 		return true

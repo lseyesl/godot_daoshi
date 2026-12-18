@@ -5,11 +5,12 @@ var bridge=[[.9,-13.9],[-4.8,-16],[-2,-19],[2.3,-22.5]]
 
 func answer(id:String,expected:int):
 	var s=town.survival
+	var nameplate=room.VOICE if room.inside else room.NAMES[id]
 	for i in 640:
-		if s.hint.contains(room.NAMES[id]):break
+		if s.hint.contains(nameplate):break
 		await physics_frame
 	print(id," prompt ",s.hint)
-	if not s.hint.contains(room.NAMES[id]):
+	if not s.hint.contains(nameplate):
 		fail("missing warning "+id)
 		return
 	Input.action_press("answer_echo")
@@ -64,15 +65,31 @@ func see(id,yaw,pitch=-.14):
 	await walk([[desk.x,desk.z]])
 	await action("fourth/book")
 	await super.see("06-book",-.17,-.28)
+	var voice=OS.has_environment("FIRE_VOICE")
+	if voice:
+		await answer("promise",4)
+		if town.survival.fires.count!=0:fail("last loan")
+		await super.see("07-voice",PI)
+		Input.action_press("recall_fire")
+		for j in 3:await physics_frame
+		Input.action_release("recall_fire")
+		if town.survival.fires.count!=3:fail("recall")
 	await action("fourth/leave")
 	if failed:return
 	await walk([[-4.48,-9.32],[-2.8,-8.45]])
 	for i in 320:await physics_frame
-	if town.survival.fires.count!=3 or room.stage(town)!=3:fail("recovery erased memory")
+	if voice:
+		await walk([[.65,-8.5],[2,-8.5],[2,-4.3]])
+		return
+	if town.survival.fires.count!=1 or room.stage(town)!=3:fail("rest cleared loans")
 	await walk([[.65,-8.5],[2,-8.5],[2,-12]]+bridge)
 	await answer("promise",4)
 	if failed:return
 	await super.see("07-last",.25)
+	Input.action_press("recall_fire")
+	for j in 3:await physics_frame
+	Input.action_release("recall_fire")
+	if town.survival.fires.count!=3:fail("outdoor recall")
 	if out:
 		for show in [true,false]:
 			var event=InputEventAction.new()

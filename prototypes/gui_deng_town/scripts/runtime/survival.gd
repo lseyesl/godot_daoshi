@@ -80,12 +80,19 @@ func advance(town,dt:float)->bool:
 	var active=night and not busy and not inside and not town.in_guest_room()
 	var source=call_at(town) if active and not quiet and fires.count>0 else ""
 	if room and active and not quiet and fires.count>0:source=room.source(town,source)
-	if room:room.offered=Room.NAMES.has(source)
+	var voice=room.inside and room.read_this_visit and room.stage(town)==Room.Memory.ACCOUNT
+	if voice and night and not quiet and fires.count>0:source="promise"
+	if source=="tree" and town.state.run.get("tree_reply",false):source=""
+	if Room.NAMES.has(source) and remaining>0.:source=""
+	room.offered=Room.NAMES.has(source)
 	var lend=Room.NAMES.has(source)
 	if fires.answer(source,down,dt,lend):
 		fx.lost(fires.count,town.player.model.settings.camera_height)
 		tell(["三火已灭，快走！","右肩也凉了。它跟上来了。","左肩一冷。回客栈能复火。"][fires.count])
 		if lend:room.answered(town,source)
+		elif source=="tree":
+			town.state.run.tree_reply=true
+			tell("纸背透出两个字，沈照。和客栈账上的笔迹一样。")
 	var touching=false
 	if active and fires.count<=1:
 		touching=shadow.advance(town,fires.count==0,dt)
@@ -96,15 +103,17 @@ func advance(town,dt:float)->bool:
 		elif source!="":
 			var cost="借出一盏，客栈不补" if lend else "会熄一盏阳火"
 			if fires.count==1:cost=("借出" if lend else "将灭")+"最后一火，可能身亡"
-			hint="按住 "+key+" 回应"+Room.NAMES.get(source,Calls.get(source,""))+" · "+cost
+			var who=Room.VOICE if voice else Room.NAMES.get(source,Calls.get(source,""))
+			hint="按住 "+key+" 回应"+who+" · "+cost
 			if fires.held>0.:hint+="  %.1f 秒  松开取消"%maxf(.1,Fires.HOLD-fires.held)
-		if active and fires.count==0:
+		if active and fires.count==0 and not (remaining>0. and fires.bond=="promise"):
 			hint="阳火已尽 · "+("快跑，离它远些！" if touching else "甩开余影，奔向客栈")
 		if active and fires.missing()>0 and fires.charm and fires.held==0.:hint+="  "+ward+" 燃符自救"
 	return fires.danger(active,touching,dt)
 
 var ash:Node3D
 static func valid(save)->bool:
+	if save.run.has("tree_reply") and save.run.tree_reply!=true:return false
 	if save.run.has("survival"):
 		var data=save.run.survival
 		if not Fires.valid(data) or (data.bond!="" and not Calls.has(data.bond) and not Room.NAMES.has(data.bond)):return false

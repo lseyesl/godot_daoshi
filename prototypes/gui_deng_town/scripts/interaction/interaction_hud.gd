@@ -148,6 +148,9 @@ func guide():
 			ink("肆号房 · 旧忆",438,291,19,VERMILION)
 			for i in notes.stage(town):
 				ink(notes.NOTES[i],438,313+i*21,18,INK)
+			if notes.stage(town)==3:ink("夜里再问桥头掌柜，或听听门外。",438,376,17,INK)
+		elif notes.knocks==4:
+			ink("墙后敲了四下。桥头掌柜知道些什么？",438,373,18,INK)
 		var fire=town.survival.fires
 		ink("阳火  %d / 3    ·    护身符  %s"%[fire.count,"有" if fire.charm else "已用"],438,404,21,VERMILION)
 		ink("长按 %s 回应，松开取消。青焰借出，%s 收回。"%["Y" if pad else "F","十字下" if pad else "H"],438,429,18,INK)

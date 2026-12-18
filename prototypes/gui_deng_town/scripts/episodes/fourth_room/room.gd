@@ -1,0 +1,95 @@
+extends RefCounted
+const Memory=preload("memory.gd")
+const Batch=preload("res://scripts/world/landscape_builder.gd")
+const FRAME=Vector3(-3.14,-.035,-2.69)
+const PANE=Vector3(1.85,1.36,-3.)
+const NAMES={"keeper":"掌柜「还住第四间？」","pane":"窗内第四声","promise":"掌柜「真要听完？」"}
+var frame:Node3D
+var seam:Node3D
+var door:Node3D
+var knock:AudioStreamPlayer3D
+var knocks:=0
+var delay:=0.
+var inside:=false
+
+func bind(town):
+	frame=Node3D.new()
+	frame.name="FourthDoor"
+	frame.set_meta("story_dynamic",true)
+	town.regions.inn.anchor.add_child(frame)
+	frame.position=FRAME
+	knock=town.AUDIO.emitter(frame,"BehindRentSlips",Vector3.UP*1.5,8.,3.)
+	knock.stream=preload("res://assets/foley/wood-step-2.ogg")
+	knock.volume_db=-6.
+	seam=Batch.new()
+	frame.add_child(seam)
+	for side in [-1.,1.]:
+		seam.block(Vector3(side*.57,1.2,0),Vector3(.048,2.42,.07),"241918")
+	seam.block(Vector3(0,2.42,0),Vector3(1.18,.045,.07),"211615")
+	seam.block(Vector3(0,.035,0),Vector3(1.12,.06,.07),"edbe79")
+	seam.finish()
+	seam.hide()
+	door=Batch.new()
+	frame.add_child(door)
+	for i in 8:
+		door.block(Vector3((i-3.5)*.136,1.19,.07),Vector3(.132,2.38,.065),["342321","452520","502e23"][i%3])
+	for y in [.22,1.03,2.22]:
+		door.block(Vector3(0,y,.113),Vector3(1.08,.08,.06),"251916")
+	door.block(Vector3(0,1.65,.13),Vector3(.38,.93,.06),"a6733c")
+	door.block(Vector3(.37,1.15,.145),Vector3(.12,.16,.06),"c49751")
+	door.finish()
+	var label=Label3D.new()
+	label.text="肆\n號"
+	label.modulate=Color("321813")
+	label.pixel_size=.004
+	label.outline_size=0
+	label.font_size=76
+	label.position=Vector3(0,1.65,.17)
+	door.add_child(label)
+	door.hide()
+
+func stage(town)->int:
+	return Memory.stage(town.state.memory)
+
+func source(town,fallback:String)->String:
+	var known=stage(town)
+	if fallback=="ghost" and town.innkeeper.night_active and town.innkeeper.figure.is_visible_in_tree() \
+		and town.player.global_position.distance_to(town.innkeeper.global_position)<5.:
+		if known==Memory.UNKNOWN:return "keeper"
+		if known==Memory.ACCOUNT:return "promise"
+	if known==Memory.INVITED:
+		var local=town.regions.inn.anchor.to_local(town.player.global_position)
+		if local.x>1.9 and local.distance_to(PANE)<3.35 and absf(local.z-PANE.z)<1.6:return "pane"
+	return fallback
+
+func answered(town,id:String):
+	if not Memory.learn(town.state.memory,id):return
+	var line={"keeper":"掌柜　沈照牌后是你的房。回客栈，答临河窗里那声敲门。","pane":"窗里落下一道门闩。柜旁的沈照牌，换成了肆号。","promise":"掌柜　你说，若再见着自己，千万别给他开门。"}
+	town.survival.tell(line[id])
+	town.survival.remaining=5.
+	town.soundscape.play_prop(town.player.global_position,town.AUDIO.LETTER,-8.)
+
+func update(town,dt:float):
+	var known=stage(town)
+	seam.visible=town.clock.is_night() and known>=Memory.INVITED
+	door.visible=seam.visible and known>=Memory.DOOR
+	var quiet=town.survival.blocked(town) or town.discovery.line>0. or town.soundscape.prop.playing
+	if known!=Memory.UNKNOWN or not town.regions.inn.contains(town.player.global_position) or quiet:
+		if knock.playing:knock.stop()
+		return
+	if knocks>=4:return
+	delay-=dt
+	if delay>0.:return
+	knock.pitch_scale=.63 if knocks==3 else .87
+	knock.play()
+	knocks+=1
+	delay=1.35 if knocks==3 else .44
+	if knocks==4:town.survival.tell("墙后敲了四下。桥头掌柜知道墙后住着谁吗？")
+
+func reset():
+	inside=false
+	knocks=0
+	delay=0.
+	knock.stop()
+	seam.hide()
+	door.hide()

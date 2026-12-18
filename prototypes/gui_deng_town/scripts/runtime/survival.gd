@@ -2,6 +2,8 @@ extends RefCounted
 const Fires=preload("res://addons/player_survival/fires.gd")
 const Keys=preload("res://addons/story_runtime/interaction.gd")
 const Calls={"gate":"门外的脚步","tree":"槐上的纸响","ghost":"亡魂的召唤"}
+const Room=preload("res://scripts/episodes/fourth_room/room.gd")
+var room
 var fires=Fires.new()
 var refuge=preload("fire_refuge.gd").new()
 var shadow=preload("fire_shadow.gd").new()
@@ -17,6 +19,10 @@ func bind(town):
 	refuge.bind(town)
 	fx.bind(town.soundscape,town.player.model)
 	fires.enabled=ProjectSettings.get_setting("guideng/survival/enabled",true)
+
+	if fires.enabled:
+		room=Room.new()
+		room.bind(town)
 
 func tell(text:String):
 	message=text
@@ -46,6 +52,7 @@ func advance(town,dt:float)->bool:
 	hint=""
 	if not fires.enabled:return false
 	remaining=maxf(0.,remaining-dt)
+	if room:room.update(town,dt)
 	var night:bool=town.clock.is_night()
 	var inside:bool=town.regions.inn.contains(town.player.global_position)
 	var busy=blocked(town)
@@ -65,9 +72,11 @@ func advance(town,dt:float)->bool:
 	else:refuge.rest=0.
 	var active=night and not busy and not inside
 	var source=call_at(town) if active and not quiet and fires.count>0 else ""
+	if room and active and not quiet and fires.count>0:source=room.source(town,source)
 	if fires.answer(source,down,dt):
 		fx.lost(fires.count,town.player.model.settings.camera_height)
 		tell(["三火已灭，快走！","右肩也凉了。它跟上来了。","左肩一冷。回客栈能复火。"][fires.count])
+		if room:room.answered(town,source)
 	var touching=false
 	if active and fires.count<=1:
 		touching=shadow.advance(town,fires.count==0,dt)
@@ -76,7 +85,7 @@ func advance(town,dt:float)->bool:
 	if not busy:
 		if remaining>0. and fires.held==0.:hint=message
 		elif source!="":
-			hint="按住 "+key+" 回应"+Calls[source]+" · "+("将灭最后一火，可能身亡" if fires.count==1 else "会熄一盏阳火")
+			hint="按住 "+key+" 回应"+Room.NAMES.get(source,Calls.get(source,""))+" · "+("将灭最后一火，可能身亡" if fires.count==1 else "会熄一盏阳火")
 			if fires.held>0.:hint+="  %.1f 秒  松开取消"%(Fires.HOLD-fires.held)
 		if active and fires.count==0:
 			hint="三火已灭 · "+("快跑，离它远些！" if touching else "甩开余影，奔向客栈")
@@ -87,13 +96,14 @@ var ash:Node3D
 static func valid(save)->bool:
 	if save.run.has("survival"):
 		var data=save.run.survival
-		if not Fires.valid(data) or (data.bond!="" and not Calls.has(data.bond)):return false
+		if not Fires.valid(data) or (data.bond!="" and not Calls.has(data.bond) and not Room.NAMES.has(data.bond)):return false
 	if save.memory.has("lost_at"):
 		var point=save.memory.lost_at
 		if not point is Vector3 or not point.is_finite() or point.length()>500.:return false
 	return true
 
 func restore(town):
+	if room:room.reset()
 	fires.restore(town.state.run.get("survival",Fires.new().snapshot()))
 	town.state.run.erase("survival")
 	released=town.exploration.rite.released()

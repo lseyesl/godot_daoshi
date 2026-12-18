@@ -37,6 +37,16 @@ func action(id:String,wait:=12):
 	if town.choose_target()!=id:
 		fail("Unreachable "+id)
 		return
+	if p.xr:
+		if id=="ring":
+			p.xr.apply_buttons({"hill":true})
+			p.xr.apply_buttons({})
+		p.xr.apply_buttons({"use":true})
+		await physics_frame
+		p.xr.apply_buttons({})
+		await physics_frame
+		print("XR reached ",id)
+		return
 	if id=="ring":
 		var key:=InputEventKey.new()
 		key.keycode=KEY_LEFT

@@ -14,6 +14,8 @@ func see(id,yaw,pitch=-.14):
 
 func run():
 	var args=OS.get_cmdline_user_args()
+	args.erase("--first-person")
+	args.erase("--xr-sim")
 	var linger="linger" in args
 	args.erase("linger")
 	if "walk" in args:

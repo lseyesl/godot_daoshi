@@ -2,7 +2,18 @@ extends SceneTree
 func _initialize():call_deferred("run")
 func run():
 	var action_map=load("res://openxr_action_map.tres")
-	assert(action_map.get_interaction_profile_count()>=3)
+	var profiles=[]
+	for profile in action_map.interaction_profiles:
+		var path=profile.interaction_profile_path
+		if not path.get_file() in ["touch_controller","pico4_controller","index_controller"]:continue
+		profiles.append(path)
+		for side in ["left","right"]:
+			var actions=[]
+			for binding in profile.bindings:
+				if binding.binding_path.begins_with("/user/hand/"+side+"/"):actions.append(binding.action.resource_name)
+			for key in ["primary","primary_click","aim_pose","ax_button","by_button","trigger","grip","haptic"]:
+				assert(key in actions,path+" "+side+" "+key)
+	assert(profiles.size()==3)
 	var t=preload("res://scenes/main.tscn").instantiate()
 	root.add_child(t)
 	for i in 10:await physics_frame

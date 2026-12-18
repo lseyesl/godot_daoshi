@@ -30,10 +30,17 @@ func attach(host,simulation:bool):
 	process_physics_priority=-40
 	process_mode=Node.PROCESS_MODE_ALWAYS
 
+func _input(event):
+	# A SubViewport without a container does not receive desktop events.
+	if simulated and head and event.is_action_pressed("field_guide"):
+		town.field_guide.toggle_book()
+		get_viewport().set_input_as_handled()
+
 func _physics_process(_dt):
 	if not head:return
 	if not refresh_focus():
 		release_actions()
+		ready_hands.fill(false)
 		blocked=true
 		axis=Vector2.ZERO
 		comfort.aiming=false
@@ -109,7 +116,7 @@ func setup_comfort():
 	dark.hide()
 
 func stick(hand)->Vector2:
-	if not tracked(hand):return Vector2.ZERO
+	if not tracked(hand) or not ready_hands[hands.find(hand)]:return Vector2.ZERO
 	var raw:Vector2=hand.get_vector2("primary")
 	return raw.normalized()*clampf((raw.length()-.21)/.79,0.,1.)
 
@@ -119,7 +126,7 @@ func locomotion(dt:float):
 	var left=stick(hands[0])
 	var right=stick(hands[1])
 	axis=Vector2(left.x,-left.y)
-	var calibrate:bool=hands[1].is_button_pressed("primary_click")
+	var calibrate:bool=ready_hands[1] and hands[1].is_button_pressed("primary_click")
 	if calibrate and not calibrating:recenter()
 	calibrating=calibrate
 	# Move the capsule with physical steps. Never steer the tracked head.
@@ -161,6 +168,7 @@ var previous:Dictionary={}
 var injected:Dictionary={}
 var pointed:=""
 var blocked:=true
+var ready_hands:=[false,false]
 
 func tracked(hand)->bool:
 	return simulated or (hand.get_is_active() and hand.get_has_tracking_data())
@@ -169,7 +177,16 @@ func read_buttons()->Dictionary:
 	var state={}
 	for i in 2:
 		var h=hands[i]
-		if not tracked(h):continue
+		if not tracked(h):
+			ready_hands[i]=false
+			continue
+		# Reconnect only at neutral to avoid involuntary movement or borrowing.
+		if not ready_hands[i]:
+			if h.get_vector2("primary").length()>.21 or h.is_button_pressed("primary_click"):continue
+			if h.get_float("trigger")>.2 or h.get_float("grip")>.2:continue
+			if h.is_button_pressed("ax_button") or h.is_button_pressed("by_button"):continue
+			if h.is_button_pressed("trigger_click") or h.is_button_pressed("grip_click"):continue
+			ready_hands[i]=true
 		var names=["answer_echo","burn_ward","recall_fire","guide"] if i==0 else ["use","grab","hill","bridge"]
 		for j in 4:
 			var key=["trigger_click","grip_click","ax_button","by_button"][j]
@@ -200,6 +217,7 @@ func apply_buttons(state:Dictionary):
 		elif not state.has(key) and injected.erase(key):Input.action_release(key)
 	left_hand.grip(state.has("burn_ward"))
 	right_hand.grip(state.has("grab"))
+	if not (state.has("grab") or state.has("use") or state.has("hill") or state.has("bridge")):return
 	var id:String=town.choose_target()
 	var grab=state.has("grab") and not old.has("grab") and pointed==id and id!=""
 	if grab or (state.has("use") and not old.has("use")):

@@ -13,10 +13,10 @@ func answer(id:String,expected:int):
 	if not s.hint.contains(nameplate):
 		fail("missing warning "+id)
 		return
-	Input.action_press("answer_echo")
+	fire_input("answer_echo",true)
 	for i in 126:
 		await physics_frame
-	Input.action_release("answer_echo")
+	fire_input("answer_echo",false)
 	for i in 4:await physics_frame
 	print(id," reward ",s.hint," / ",room.stage(town))
 	if room.stage(town)!=expected:fail("reward "+id)
@@ -37,9 +37,9 @@ func see(id,yaw,pitch=-.14):
 	if room.stage(town)!=0 or town.survival.fires.count!=3:fail("forced risk")
 	await walk([[2,-8.5],[2,-12]]+bridge)
 	await super.see("01-keeper",.25)
-	Input.action_press("answer_echo")
+	fire_input("answer_echo",true)
 	for i in 32:await physics_frame
-	Input.action_release("answer_echo")
+	fire_input("answer_echo",false)
 	for i in 3:await physics_frame
 	if town.survival.fires.count!=3:fail("cancelled answer")
 	await answer("keeper",1)
@@ -70,9 +70,9 @@ func see(id,yaw,pitch=-.14):
 		await answer("promise",4)
 		if town.survival.fires.count!=0:fail("last loan")
 		await super.see("07-voice",PI)
-		Input.action_press("recall_fire")
+		fire_input("recall_fire",true)
 		for j in 3:await physics_frame
-		Input.action_release("recall_fire")
+		fire_input("recall_fire",false)
 		if town.survival.fires.count!=3:fail("recall")
 	await action("fourth/leave")
 	if failed:return
@@ -86,9 +86,9 @@ func see(id,yaw,pitch=-.14):
 	await answer("promise",4)
 	if failed:return
 	await super.see("07-last",.25)
-	Input.action_press("recall_fire")
+	fire_input("recall_fire",true)
 	for j in 3:await physics_frame
-	Input.action_release("recall_fire")
+	fire_input("recall_fire",false)
 	if town.survival.fires.count!=3:fail("outdoor recall")
 	if out:
 		for show in [true,false]:
@@ -109,3 +109,8 @@ func see(id,yaw,pitch=-.14):
 				if root.get_texture().get_image().save_png(out+"/08-memory.png")!=OK:fail("guide capture")
 	await walk(reverse+[[2,-12],[2,-8.5],[2,-4.3]])
 	if town.found.keys()!=["ledger"] or town.ritual_done or town.cycle!=0:fail("quest changed")
+
+func fire_input(key:String,down:bool):
+	if p.xr:p.xr.apply_buttons({key:true} if down else {})
+	elif down:Input.action_press(key)
+	else:Input.action_release(key)

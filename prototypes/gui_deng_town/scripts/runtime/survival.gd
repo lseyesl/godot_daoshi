@@ -16,6 +16,7 @@ var released:=false
 
 func bind(town):
 	Keys.bind("answer_echo",KEY_F,JOY_BUTTON_Y)
+	Keys.bind("recall_fire",KEY_H,JOY_BUTTON_DPAD_DOWN)
 	Keys.bind("burn_ward",KEY_G,JOY_BUTTON_DPAD_UP)
 	refuge.bind(town)
 	fx.bind(town.soundscape,town.player.model)
@@ -66,21 +67,25 @@ func advance(town,dt:float)->bool:
 	if town.exploration.rite.released() and not released:
 		released=true
 		fires.cleanse()
-	if not busy and (fires.count<3 or not fires.charm):
+	if not fires.loans.is_empty() and Input.is_action_just_pressed("recall_fire"):
+		fires.recall()
+		tell("借火归身。旧事仍记在手记里。")
+	if not busy and (fires.missing()>0 or not fires.charm):
 		var near=inside and refuge.near(town)
 		var result=refuge.recover(fires,inside,near and Input.is_action_just_pressed("answer_echo"),Input.is_action_just_pressed("burn_ward"),dt)
 		if result!="":tell(result)
 		elif near:hint=key+" 上香 · 复火补符"
-		elif inside and fires.count<3:hint="灯下歇息片刻可复火"
+		elif inside and fires.missing()>0:hint="灯下歇息片刻可复火"
 	else:refuge.rest=0.
 	var active=night and not busy and not inside and not town.in_guest_room()
 	var source=call_at(town) if active and not quiet and fires.count>0 else ""
 	if room and active and not quiet and fires.count>0:source=room.source(town,source)
 	if room:room.offered=Room.NAMES.has(source)
-	if fires.answer(source,down,dt):
+	var lend=Room.NAMES.has(source)
+	if fires.answer(source,down,dt,lend):
 		fx.lost(fires.count,town.player.model.settings.camera_height)
 		tell(["三火已灭，快走！","右肩也凉了。它跟上来了。","左肩一冷。回客栈能复火。"][fires.count])
-		if room:room.answered(town,source)
+		if lend:room.answered(town,source)
 	var touching=false
 	if active and fires.count<=1:
 		touching=shadow.advance(town,fires.count==0,dt)
@@ -89,11 +94,13 @@ func advance(town,dt:float)->bool:
 	if not busy:
 		if remaining>0. and fires.held==0.:hint=message
 		elif source!="":
-			hint="按住 "+key+" 回应"+Room.NAMES.get(source,Calls.get(source,""))+" · "+("将灭最后一火，可能身亡" if fires.count==1 else "会熄一盏阳火")
-			if fires.held>0.:hint+="  %.1f 秒  松开取消"%(Fires.HOLD-fires.held)
+			var cost="借出一盏，客栈不补" if lend else "会熄一盏阳火"
+			if fires.count==1:cost=("借出" if lend else "将灭")+"最后一火，可能身亡"
+			hint="按住 "+key+" 回应"+Room.NAMES.get(source,Calls.get(source,""))+" · "+cost
+			if fires.held>0.:hint+="  %.1f 秒  松开取消"%maxf(.1,Fires.HOLD-fires.held)
 		if active and fires.count==0:
-			hint="三火已灭 · "+("快跑，离它远些！" if touching else "甩开余影，奔向客栈")
-		if active and fires.count<3 and fires.charm and fires.held==0.:hint+="  "+ward+" 燃符自救"
+			hint="阳火已尽 · "+("快跑，离它远些！" if touching else "甩开余影，奔向客栈")
+		if active and fires.missing()>0 and fires.charm and fires.held==0.:hint+="  "+ward+" 燃符自救"
 	return fires.danger(active,touching,dt)
 
 var ash:Node3D
@@ -101,6 +108,8 @@ static func valid(save)->bool:
 	if save.run.has("survival"):
 		var data=save.run.survival
 		if not Fires.valid(data) or (data.bond!="" and not Calls.has(data.bond) and not Room.NAMES.has(data.bond)):return false
+		for id in data.get("loans",[]):
+			if not Room.NAMES.has(id) or save.memory.get("fourth_room",0)<{"keeper":1,"pane":2,"promise":4}[id]:return false
 	if save.memory.has("lost_at"):
 		var point=save.memory.lost_at
 		if not point is Vector3 or not point.is_finite() or point.length()>500.:return false

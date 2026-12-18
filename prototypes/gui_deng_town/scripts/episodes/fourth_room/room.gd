@@ -95,6 +95,8 @@ func source(town,fallback:String)->String:
 	var known=stage(town)
 	if fallback=="ghost" and town.innkeeper.night_active and town.innkeeper.figure.is_visible_in_tree() \
 		and town.player.global_position.distance_to(town.innkeeper.global_position)<5.:
+		# Leave room to recognise the silhouette before showing its invitation.
+		if town.player.desktop_eye() and town.player.global_position.distance_to(town.innkeeper.global_position)>2.7:return ""
 		if known==Memory.UNKNOWN:return "keeper"
 		if known==Memory.ACCOUNT:return "promise"
 		return ""
@@ -113,6 +115,30 @@ func answered(town,id:String):
 	reply_time=5.
 	town.soundscape.play_prop(town.player.global_position,town.AUDIO.LETTER,-8.)
 
+var keeper_adjusted:=false
+var keeper_turn:=0.
+
+func dress_keeper(town,dt:float):
+	var actor=town.innkeeper
+	if town.player.desktop_eye() and actor.night_active and actor.figure.visible:
+		keeper_adjusted=true
+		var distance=town.player.global_position.distance_to(actor.global_position)
+		# The actor stays on the authored bridge mark. Preserve the river gaze.
+		var near=1.-smoothstep(1.45,3.6,distance)
+		keeper_turn=move_toward(keeper_turn,.25*near,.34*dt)
+		actor.figure.rotation.y=actor.initial_transform.basis.get_euler().y-keeper_turn
+		actor.accent.light_energy=actor.accent_energy*lerpf(.52,.18,near)
+		warmth.position=Vector3(.26,.88,.24)
+		warmth.omni_range=.72
+		warmth.light_energy=.62+.08*sin(rhythm*TAU/2.4)
+	elif keeper_adjusted:
+		keeper_adjusted=false
+		keeper_turn=0.
+		actor.figure.transform=actor.initial_transform
+		actor.accent.light_energy=actor.accent_energy*actor.manifestation
+		warmth.position=Vector3(0,1.28,.43)
+		warmth.omni_range=1.32
+
 func update(town,dt:float):
 	reply_time=maxf(0.,reply_time-dt)
 	threshold.show_room(inside and town.player.desktop_eye())
@@ -121,6 +147,7 @@ func update(town,dt:float):
 	rhythm=fmod(rhythm+dt,4.8)
 	warmth.visible=town.clock.is_night() and loans.has("keeper")
 	warmth.light_energy=1.42+.18*sin(rhythm*TAU/2.4)
+	dress_keeper(town,dt)
 	glint.visible=town.clock.is_night() and ((known==Memory.INVITED and warmth.visible) or loans.has("pane"))
 	# Three short pulses, followed by a delayed fourth.
 	var pulse=0.
@@ -229,4 +256,4 @@ func reserved(town)->bool:
 	if inside or reply_time>0. or NAMES.has(town.survival.fires.pending):return true
 	# Sightings are scheduled before the hold timer starts. Respect the visible
 	# offer on this input frame too, including a second attempt after cancelling.
-	return offered and Input.is_action_pressed("answer_echo")
+	return offered and (town.player.desktop_eye() or Input.is_action_pressed("answer_echo"))

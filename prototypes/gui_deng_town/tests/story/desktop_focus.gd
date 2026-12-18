@@ -23,6 +23,22 @@ func run():
 	var room=t.survival.room
 	t.clock.hour=21.
 	t.set_apparitions_night(true)
+	p.reset_at(Vector3(-.15,.03,-21.))
+	assert(room.source(t,"ghost")=="")
+	p.reset_at(Vector3(2.44,.03,-22.57))
+	assert(room.source(t,"ghost")=="keeper")
+	room.offered=true
+	assert(room.reserved(t))
+	t.exploration.advance(t,.15)
+	assert(t.exploration.active_ghost==null)
+	room.update(t,1.)
+	assert(t.innkeeper.accent.light_energy<t.innkeeper.accent_energy*.3)
+	p.set_first_person(false)
+	room.update(t,.2)
+	assert(not room.reserved(t))
+	assert(t.innkeeper.figure.transform.is_equal_approx(t.innkeeper.initial_transform))
+	assert(is_equal_approx(t.innkeeper.accent.light_energy,t.innkeeper.accent_energy))
+	p.set_first_person(true)
 	room.answered(t,"keeper")
 	room.answered(t,"pane")
 	room.update(t,.1)

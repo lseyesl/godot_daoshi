@@ -19,6 +19,7 @@
 - 《住一宿》用 F6 运行继承场景 `scenes/one_night.tscn`。证物和对话见 `story/one_night.tres`，候暮与演出见 `scripts/episodes/one_night/one_night.gd`，翻阅见 `scripts/episodes/one_night/evidence_book.gd`。J 或手柄 Y 翻阅，取齐后在门槛或桥钩按 E 或手柄 X 候暮。茶碗和试灯见 `scripts/episodes/one_night/inn_tea.gd`、`scripts/episodes/one_night/yard_lamp.gd`，追近、贴符、遮挡与重试见 `scripts/episodes/one_night/keeper_encounter.gd` 和 `scripts/episodes/one_night/one_night.gd`。改街巷时复验掌柜路线，搬灯时复验两侧投影。保持默认场景的独立时钟，回归同时覆盖两个入口。
 - 《借伞》与《住一宿》共用 F6 入口，逻辑见 `scripts/episodes/borrowed_umbrella/umbrella.gd`，布景在 `scenes/episodes/borrowed_umbrella/`。老槐候暮不启动掌柜，持伞和敲门结果在 run，读纸与送别在 memory。改动时运行 `tests/story/umbrella.gd` 与 `tests/story/umbrella_walk.gd`，保留两种完成顺序和单独探索。
 - 《红线》用 F6 运行 `scenes/red_thread.tscn`。需求见 `docs/design/red-thread.md`。事件、线索和声源分别在 `scripts/episodes/red_thread/red_thread.gd`、`scripts/episodes/red_thread/red_cord.gd`、`scripts/episodes/red_thread/red_sounds.gd`。改药铺 9、织户 22、摇篮 10 或线轴 12 的房屋和巷道时，实走 `godot --headless --fixed-fps 60 --script tests/red_walk.gd`，再分别追加 `-- reverse`、`-- early`。保留自由回望和错过窗影后仍可通关的路径。
+- [XR System 1.0](prototypes/gui_deng_town/addons/xr_system/README.md) 只在正式主镇接入。默认第三人称，V 或按右摇杆切换第一人称，PCVR 通过工程目录 pcvr.cmd 单独启动。保留导演和独立章节相机，不全局开启 XR。修改视角或输入时复测桌面切换、模拟、无设备回退、第四间客房、导演及两轮回门。
 - 两个入口共用 `scripts/interaction/interaction_hud.gd`。F1 或手柄 Start 打开行路手记。保持与信物页互斥，提示和目标使用当前交互判定，复拍用 `tools/art_validation/interaction_hud.gd`。
 - `scripts/runtime/town.gd` 协调场景，`scripts/world/old_streets.gd` 与 `terrain/` 负责街区及地形，`scripts/temple/temple_hillside.gd` 负责山路场景。修改前查调用点，保留人工编辑内容，避免用旧导出流程覆盖现有布局。
 

@@ -37,7 +37,7 @@
 ## 插件与资产边界
 
 - 《第四间客房》是[正式镇可选冒险收益路线](docs/design/fourth-room.md)。夜间在桥头回应掌柜，再去客栈临河窗，显形后在沈照牌处进房。知识在 memory.fourth_room，不能作为主线前置。保留客栈复火与天亮退出，改动后实走 tools/art_validation/town/fourth_room_walk.gd。
-- [Player Survival System 1.0](prototypes/gui_deng_town/addons/player_survival/README.md) 仅启用在正式镇自由探索。夜间主动长按 F 或 Y 回应才可失火。正常移动、回头与调查永远安全。改动复测[存续路线](docs/design/player-survival-v1.md)，保留不触禁、燃符、逃回客栈与失败轮回路径。
+- [Player Survival System 2.0](prototypes/gui_deng_town/addons/player_survival/README.md) 仅启用在正式镇自由探索。夜间主动长按 F 或 Y 回应才可失火。正常移动、回头与调查永远安全。按[阳火与借火](docs/design/player-survival-v2.md)区分外借与熄灭，H / 十字键下收回。导演只预览外观。改动后跑 tests/story/fire_{loans,appearance,restore}.gd，客房实走另加 FIRE_VOICE=1 验证门外分支。改动复测[存续路线](docs/design/player-survival-v1.md)，保留不触禁、燃符、逃回客栈与失败轮回路径。
 - Horror Event System 1.0 见 `addons/horror_event_system/README.md`。正式主镇牌楼《多一步》由 `scripts/episodes/prologue/one_more_step.gd` 接入，探索调度器仲裁。白天仅脚步，夜间视线外换位，入镜用独立投影，不移动桥头本体。完成标记只写 state.run，不能推进任务或持有玩家输入。
 
 - 导演拍摄 1.1 的姿态、演员显隐和声音轨见 `addons/director_system/README.md`。只从 `scenes/systems/director.tscn` 独立启动。新增存档入口要识别 director_session 元数据，单元与演员绑定放在 scripts/runtime/director_studio.gd。复测 tests/story/director_studio.gd。

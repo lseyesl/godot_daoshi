@@ -16,3 +16,21 @@
 - P7 开发与回归后启动独立盲测。不给路线或奖励说明。分别记录看到邀请、拒绝、收回、连续冒险和错过，注明声音、样本和时长限制。
 
 判断标准是玩家能预判代价，主动追问，随时能走。一次盲测不能证明普遍接受度。后续比较明确线索下两火降一火的选择，不能把没有看到邀请计作拒绝。
+
+## 接入与复验
+
+插件 API 见 `prototypes/gui_deng_town/addons/player_survival/README.md`。原存档在 run.survival 追加可选 loans，读取时按旧忆校验来源。普通回应不会登记借据。最后一问由门外或掌柜共用同一笔 promise。室内不追击，零火带到室外才推进宽限。借火特效归还后消失，旧忆解锁的门仍可使用。无新配音，门外使用门响与文字。发色按已有材质逐面渐变，未划分发根 UV。换成其他资产时若没有匹配的独立发材质，保留其原色。
+
+在工程目录运行以下检查。客房两条路线从山口连续移动，先验证取消，再检查客栈不能补借火，门外分支用环境变量切换。去掉 --headless 改用 --disable-render-loop --audio-driver Dummy，并在命令末尾追加 -- /tmp/fire-render 可保存实拍。
+
+```bash
+godot --headless --import
+for t in fire_loans fire_appearance fire_restore survival fourth_memory fourth_room director_studio; do
+  godot --headless --fixed-fps 60 --script tests/story/$t.gd
+done
+route=tools/art_validation/town/fourth_room_walk.gd
+godot --headless --fixed-fps 60 --script "$route"
+FIRE_VOICE=1 godot --headless --fixed-fps 60 --script "$route"
+godot --disable-render-loop --audio-driver Dummy --script tools/art_validation/town/fire_portrait.gd -- /tmp/fire-portraits
+bash tests/story_suite.sh
+```

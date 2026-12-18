@@ -38,6 +38,7 @@ func _input(event):
 
 func _physics_process(_dt):
 	if not head:return
+	if book.close.visible!=town.field_guide.opened:book.set_open(town.field_guide.opened)
 	if not refresh_focus():
 		release_actions()
 		ready_hands.fill(false)
@@ -62,23 +63,20 @@ func _physics_process(_dt):
 		pose_mock_hands()
 		update_hands()
 
+var book
+var wait_trigger:=false
+
 func setup_display():
-	var display=SubViewport.new()
-	display.size=Vector2i(1280,800)
-	display.transparent_bg=true
-	display.disable_3d=true
-	display.render_target_update_mode=SubViewport.UPDATE_ALWAYS
-	add_child(display)
-	var hud:CanvasLayer=town.field_guide.get_parent()
-	hud.reparent(display,false)
-	var plane=Sprite3D.new()
-	plane.texture=display.get_texture()
-	plane.pixel_size=.00155
-	plane.no_depth_test=true
-	plane.render_priority=110
-	plane.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	head.add_child(plane)
-	plane.position.z=-1.65
+	book=load("res://addons/xr_system/panel.gd").new()
+	add_child(book)
+	book.install(self,town.field_guide.get_parent())
+	book.dismiss.connect(close_book)
+
+func close_book():
+	if town.field_guide.opened and focused:
+		wait_trigger=true
+		town.field_guide.toggle_book()
+		book.set_open(false)
 
 var comfort
 var dark:MeshInstance3D
@@ -178,10 +176,15 @@ func release_actions():
 	left_hand.grip(false)
 
 func apply_buttons(state:Dictionary):
+	if wait_trigger:
+		wait_trigger=state.has("use")
+		state=state.duplicate()
+		state.erase("use")
 	var old=previous
 	previous=state.duplicate()
 	if state.has("guide") and not old.has("guide"):
 		town.field_guide.toggle_book()
+		book.set_open(town.field_guide.opened)
 		release_actions()
 		return
 	if get_tree().paused or dark.visible or comfort.aiming:

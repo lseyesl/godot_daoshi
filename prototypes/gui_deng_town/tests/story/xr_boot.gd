@@ -36,6 +36,20 @@ func run():
 		p.xr.apply_buttons({})
 		p.xr.apply_buttons({"guide":true})
 		assert(not paused and not t.field_guide.opened)
+		p.xr.apply_buttons({})
+		p.xr.apply_buttons({"guide":true})
+		p.xr.apply_buttons({})
+		var book=p.xr.book
+		assert(paused and book.pointer.enabled and book.close.visible)
+		var aim=p.xr.head.to_global(Vector3(0,-.442,-1.65))
+		p.xr.hands[1].look_at(aim)
+		for j in 8:await process_frame
+		assert(book.pointer.get_node("RayCast").is_colliding())
+		p.xr.mock_trackers[1].set_input("trigger_click",true)
+		for j in 4:await process_frame
+		p.xr.mock_trackers[1].set_input("trigger_click",false)
+		for j in 4:await process_frame
+		assert(not paused and not book.pointer.enabled and not book.pointer.visible and not book.close.visible)
 		p.xr.apply_buttons({"burn_ward":true})
 		assert(Input.is_action_pressed("burn_ward"))
 		p.xr.release_actions()

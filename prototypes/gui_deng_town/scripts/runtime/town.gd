@@ -448,6 +448,9 @@ func visible_from_player(at: Vector3) -> bool:
 	var hit:=get_world_3d().direct_space_state.intersect_ray(ray)
 	return hit.is_empty() or hit.position.distance_to(at)<.12
 
+func can_inspect(id:String,at:Vector3)->bool:
+	return player.looking_at_item(at,id==target) and visible_from_player(at)
+
 func choose_target() -> String:
 	return candidate().selected
 
@@ -466,7 +469,7 @@ func candidate() -> Interaction:
 		if found.has(key):continue
 		var at:Vector3=item_nodes[key].global_position+Vector3.UP*.09
 		var distance:=player.global_position.distance_to(at)
-		if distance<2. and visible_from_player(at):
+		if distance<2. and can_inspect(key,at):
 			choice.offer(key,button+"调查"+ITEMS[key],10,distance)
 	var hook:=anchors.point("bridge.hook")
 	var rite=exploration.rite

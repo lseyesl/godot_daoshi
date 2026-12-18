@@ -53,6 +53,16 @@ var first_person:=false
 var shoulder_fov:=64.
 var previous_visibility:=true
 
+func desktop_eye()->bool:
+	return allow_views and first_person and xr==null
+
+# Only physical inspection uses the cone. Voices can address a turned back.
+func looking_at_item(point:Vector3,retained:bool)->bool:
+	if not desktop_eye():return true
+	var offset=point-camera.global_position
+	var limit=45. if retained else 35.
+	return camera.is_position_in_frustum(point) and -camera.global_basis.z.dot(offset.normalized())>=cos(deg_to_rad(limit))
+
 func set_first_person(enabled:bool):
 	if not allow_views or first_person==enabled:return
 	if enabled:

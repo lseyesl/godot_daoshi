@@ -53,6 +53,11 @@ func _exit_tree():
 func _process(delta):
 	if not is_visible_in_tree():return
 	pad=town.using_gamepad
+	if town.survival:
+		fire_time+=delta
+		smoke=maxf(0.,smoke-delta)
+		if town.survival.fires.count<last_fire:smoke=1.
+		last_fire=town.survival.fires.count
 	if opened:return
 	var next:String=town.journal.text
 	if chapter:
@@ -145,9 +150,9 @@ func guide():
 				ink(notes.NOTES[i],438,313+i*21,18,INK)
 		var fire=town.survival.fires
 		ink("阳火  %d / 3    ·    护身符  %s"%[fire.count,"有" if fire.charm else "已用"],438,404,21,VERMILION)
-		ink("夜里长按 %s 回应会灭火，松开可取消。"%("Y" if pad else "F"),438,429,18,INK)
+		ink("长按 %s 回应，松开取消。青焰借出，%s 收回。"%["Y" if pad else "F","十字下" if pad else "H"],438,429,18,INK)
 		ink("剩一火有影跟随，火尽被追上会失去本轮进度。",438,461,18,INK)
-		ink("%s 燃符保命。客栈歇息复火，柜前上香补符。"%("十字键上" if pad else "G"),438,493,18,INK)
+		ink("%s 燃符或回店补熄火，借火天明归还。"%("十字键上" if pad else "G"),438,493,18,INK)
 	draw_line(Vector2(44,528),Vector2(968,528),Color("96754a"))
 	ink("游戏已暂停",48,563,18,INK)
 	ink("Start 或 B  返回" if pad else "F1 或 Esc  返回",782,563,18,INK)
@@ -229,6 +234,7 @@ func _draw():
 		draw_rect(Rect2(26,size.y-60,width,42),DARK)
 		key("Start" if pad else "F1",32,size.y-55,60)
 		ink(tip,104,size.y-32,16,IVORY)
+	if town.survival and town.survival.fires.enabled and town.prompt.visible:draw_fires(town.survival.fires)
 	if town.survival and town.survival.hint!="" and town.prompt.visible:
 		var line:String=town.survival.hint.strip_edges()
 		var w=font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x+40
@@ -237,3 +243,28 @@ func _draw():
 	if town.prompt.visible:
 		marker()
 		prompt_bar()
+
+var fire_time:=0.
+var smoke:=0.
+var last_fire:=3
+
+func draw_fires(f):
+	var borrowed:int=f.loans.size()
+	var y:=size.y-94.
+	draw_rect(Rect2(26,y-25,324 if borrowed else 175,48),DARK)
+	for i in 3:
+		var p:=Vector2(53+i*30,y+7)
+		var slot:int=[2,0,1][i]
+		draw_arc(p-Vector2(0,3),10,.22,PI-.22,15,GOLD,1.6,true)
+		if slot>=f.count+borrowed:continue
+		var lit:bool=slot<f.count
+		var color:=Color("ffad48") if lit else Color("59c6bf")
+		var wave:=sin(fire_time*(13. if f.count==1 else 4.)+i*2)
+		var tip:=Vector2(3*wave,-19-wave*(4 if f.count==1 else 2))
+		draw_circle(p+Vector2(0,-6),13,Color(color,.13))
+		draw_colored_polygon(PackedVector2Array([p+Vector2(-7,-5),p+Vector2(-4,-12),p+tip,p+Vector2(7,-6),p+Vector2(4,0),p+Vector2(-4,0)]),color)
+		draw_circle(p-Vector2(0,4),3,IVORY)
+	if smoke>0.:
+		draw_circle(Vector2(83,y-28+smoke*16),5-smoke*3,Color(IVORY,smoke*.6))
+	ink("阳火 %d/3"%f.count,132,y+6,17,GOLD)
+	if borrowed:ink("借出%d · %s 收回"%[borrowed,"十字下" if pad else "H"],210,y+6,16,IVORY)

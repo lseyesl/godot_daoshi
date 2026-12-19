@@ -217,6 +217,14 @@ func house(b):
 				var loft_timber=preload("res://scenes/parts/joinery/timber.gd").new() if floors==2 else null
 				home.build(b.id,width,depth,front.entrance,leaves,b.id==3,loft_timber)
 				homes[b.id]=home
+			# Interior finishes use the same openings as the shell, including custom entries.
+			if b.id in preload("res://scenes/interiors/room_lining.gd").SAMPLES:
+				var host=homes[b.id]
+				if not host.has_meta("room_faces"):host.set_meta("room_faces",[])
+				var bays=[]
+				for opening in openings:
+					bays.append([opening[0],opening[1]==door,opening[1].W,opening[1].H])
+				host.get_meta("room_faces").append([host.transform.affine_inverse()*frame,span,bays,face==1 and level==0])
 			# The first house is approached from the back. Only intact windows
 			# overlooking the route receive borrowed light.
 			if b.id in [2,9,17,25,33] and face==2 and level==floors-1 and sash in [window.Style.DIAMOND,window.Style.PAPER,window.Style.MOON,window.Style.SCREEN]:

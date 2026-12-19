@@ -24,3 +24,25 @@
 用工程中的 tools/art_validation/architecture/household_views.gd 复拍。远景机位为 sleep、dining、store，近景为 mend、supper、ledger，桌面细节为 book、bowl。
 
 第二版增设 wash、seat、desk 三个对照机位，另有 shoes 和 basin 两个细节机位。全部截自正式主镇，14 时，隐藏人物和界面，72 度视场角。
+
+## 第三版 · 室内装修与用材
+
+同一座镇子沿用相同的木作尺度，家境主要体现在用料、做工、维修方式和成套程度。
+
+| 地块 | 墙与地板 | 门窗 | 家具表面 |
+|---|---|---|---|
+| 21 育儿户 | 潮痕、露木条的旧灰泥，宽度约 33 厘米的杂色拼板，局部钉固 | 木横档拼板门，暗铁件，补过的窗纸 | 洗漱台用粗木，保留手巾和换洗布的原色 |
+| 19 两口之家 | 石灰墙配半高竖板墙裙，约 23 厘米的错缝木板 | 框板门、木窗台和疏格 | 桌凳留出可见木纹，常接触的部位沿用上一版磨痕 |
+| 25 药商 | 细灰墙，深漆镶边护墙，约 17 厘米窄板和边线 | 门心镶线、铜件、门楣、回纹窗格 | 账案和药柜用深色漆木，拉手与纸签单独处理 |
+
+### 实现和验证
+
+- `old_streets.gd` 把三户的实际墙面坐标和洞口尺寸传给室内，`room_lining.gd` 生成内墙面、墙裙、窗套和地板。二楼按楼梯井边界分别铺板。活动门扇和侧窗内饰随原枢轴运动，卸载房间时一并释放。初始化时提前异步请求共用房间资源，按原有距离加载各户实例。室内装修不改变外墙、碰撞、调查点、全局灯光和故事进度。
+- `room_finish.gdshader` 沿用 Art Style 的手绘灰泥与木纹贴图，使用局部坐标和静态材质标记。UV.x 的 0 至 5 分别表示原色、木作、墙面、地板、五金和窗纸。UV.y 给不同地板条错开纹理。家具只在选定表面使用木纹。三档木作基础粗糙度依次为 0.93、0.675、0.42，实际值随纹理变化。目录预览不创建独立的建筑墙体。
+- 复拍沿用第二版 13 个机位，增加 entry21、entry19、entry25 三个门内机位。对照来自正式主镇的第二版提交 8a1275d 与本版，前三个新增角度也在改动前拍摄。工程目录下先创建输出文件夹，再执行以下命令。
+
+```sh
+godot --disable-render-loop --audio-driver Dummy --resolution 896x560 --fixed-fps 60 --script tools/art_validation/architecture/household_views.gd -- /tmp/interiors entry21 entry19 entry25 shoes basin wash seat desk mend supper ledger book bowl sleep dining store
+```
+
+- 检查装修档位、门窗挂点、离开后卸载与重入时的通行用 `tests/architecture/household_layouts.gd`。另跑 `tests/interiors.gd`、`tests/architecture/lofts.gd`、`tests/resident_catalog.gd` 及 `tests/art_validation.gd`。样板仍是静态布置，没有新增时辰变化或轮回变化。

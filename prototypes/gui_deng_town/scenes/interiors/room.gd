@@ -24,10 +24,21 @@ func furnish(h,preview_row:Array=[]):
 	var w:float=h.width
 	var d:float=h.depth
 	var m=Timber.new()
-	var boards:=ceili(w/.24)
-	var span:=w/boards
-	for i in boards:
-		m.box(Vector3((i+.5)*span-w*.5,.155,d*.5),Vector3(span-.003,.056,d),["694630","71513a","624430"][(i+h.lot)%3])
+	if h.lot!=3:
+		resident=preview_row if not preview_row.is_empty() else preload("res://scenes/interiors/residents.tres").row(h.lot)
+	var lining
+	var sample=preload("room_lining.gd").SAMPLES.get(h.lot)
+	if sample and resident[0]==sample[0]:
+		# SurfaceTool requires the finish channel before the first vertex, even in catalog previews.
+		m.st.set_uv(Vector2.ZERO)
+		if h is Node and h.has_meta("room_faces"):
+			lining=preload("room_lining.gd").new(household(h.lot,-1).means)
+			lining.build(self,h,m)
+	if not lining:
+		var boards:=ceili(w/.24)
+		var span:=w/boards
+		for i in boards:
+			m.box(Vector3((i+.5)*span-w*.5,.155,d*.5),Vector3(span-.003,.056,d),["694630","71513a","624430"][(i+h.lot)%3])
 	var top=3. if h.get("loft") else 0.
 	m.box(Vector3(0,top+2.9,d*.5),Vector3(w,.12,d),"38271e")
 	for i in 4:
@@ -68,7 +79,6 @@ func furnish(h,preview_row:Array=[]):
 	var props=Front.new(Transform3D.IDENTITY,w,h.lot,0,false,false)
 	props.kit=m
 	if h.lot!=3:
-		resident=preview_row if not preview_row.is_empty() else preload("res://scenes/interiors/residents.tres").row(h.lot)
 		room_identity(m,h,resident[0])
 		var plan=preload("room_plan.gd").new()
 		zones=plan.build(self,h,m,props,resident[0],household(h.lot,h.get_meta("wear_grade",-1) if h is Node else -1))
@@ -119,6 +129,7 @@ func furnish(h,preview_row:Array=[]):
 		screen.box(Vector3(0,1.52,d-.226),Vector3(.21,.71,.03),"b4803b")
 		part(screen,panel)
 	var furniture=part(m)
+	if lining:furniture.material_override=lining.material
 	if bounce:furniture.layers |= 1<<16
 	set_process(false)
 

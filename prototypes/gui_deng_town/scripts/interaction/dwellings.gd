@@ -30,6 +30,9 @@ func bind(town,buildings):
 	rain.listener_path=NodePath("../Player")
 	town.add_child(rain)
 	rain.set_process(false)
+	# Start loading the shared room and finish resources before the first doorway.
+	# Individual interiors still stream only within the existing distance threshold.
+	request(ROOM)
 	advance(town)
 
 func request(path:String):

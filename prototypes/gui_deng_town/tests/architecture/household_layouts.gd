@@ -17,7 +17,10 @@ func run():
 		var room=h.content
 		check(room.zones.has("堂屋") and room.zones.size()>=2,"missing bay %d"%lot)
 		check(room.get_node("Partitions").get_child_count()>0,"missing contacts %d"%lot)
-		if lot in [19,21,25]:check_tableau(h,room)
+		if lot in [19,21,25]:
+			check_tableau(h,room)
+			check_lining(h)
+		else:check(not h.has_meta("room_faces"),"unrelated lining %d"%lot)
 		types[room.resident[0]]=true
 		for zone in room.zones:counts[zone]=counts.get(zone,0)+1
 		print("LAYOUT ",lot," ",room.resident[1]," ",",".join(room.zones))
@@ -53,6 +56,18 @@ func run():
 	await settle(5)
 	check(h.content.get_node("Partitions").get_parent()==h.content,"orphan partitions")
 	check(not homes.homes[35].content,"far room not released")
+	# Moving trims must leave with the room even though their parents stay in town.
+	for lot in [19,21,25]:
+		var home=homes.homes[lot]
+		p.reset_at(home.to_global(Vector3(0,.24,2.)))
+		homes.advance(town)
+		await settle(4)
+		check_lining(home)
+		p.reset_at(Vector3(120,2,120))
+		homes.advance(town)
+		await settle(5)
+		for pivot in home.wings+[home.sash]:
+			check(not pivot.has_node("InsideFinish"),"unreleased lining %d"%lot)
 	print(counts," types ",types.size())
 	for zone in ["厨房","卧室","储藏间","作坊","供具间"]:check(counts.has(zone),zone)
 	town.queue_free()
@@ -79,3 +94,19 @@ func check_tableau(h,room):
 			for v in child.mesh.get_faces():
 				if region.has_point(child.transform*v):count+=1
 	check(count>30,"missing or buried tabletop props %d"%h.lot)
+
+func check_lining(home):
+	var grade={21:0,19:1,25:2}[home.lot]
+	check(home.get_meta("room_faces",[]).size()==(8 if home.loft else 4),"wall count %d"%home.lot)
+	var was_open=home.opened
+	var was_vented=home.vented
+	home.set_open(true,true)
+	home.set_window(true,true)
+	for pivot in home.wings+[home.sash]:
+		var skin=pivot.get_node_or_null("InsideFinish")
+		check(skin!=null,"missing leaf or sash lining %d"%home.lot)
+		if skin:
+			check(skin.material_override.get_shader_parameter("grade")==grade,"finish grade %d"%home.lot)
+			check(skin.transform==Transform3D.IDENTITY,"trim detached %d"%home.lot)
+	home.set_open(was_open,true)
+	home.set_window(was_vented,true)

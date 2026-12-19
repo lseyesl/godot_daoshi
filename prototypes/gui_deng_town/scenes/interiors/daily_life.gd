@@ -128,6 +128,7 @@ func supper(p:Vector3):
 	for x in [-.24,-.221]:m.box(p+Vector3(x,-.114,-.377),Vector3(.01,.238,.006),"d4b985")
 
 func drawer(p:Vector3,row:int,column:int):
+	m.st.set_uv(Vector2(1,0))
 	var opened=row==2 and column==1
 	var locked=row==1 and column==2
 	var front=p+Vector3(0,0,.39 if opened else .21)
@@ -141,10 +142,13 @@ func drawer(p:Vector3,row:int,column:int):
 	m.box(front+Vector3.UP*.164,Vector3(.37,.311,.021),"783625")
 	for y in [.034,.297]:
 		m.box(front+Vector3(0,y,.014),Vector3(.326,.01,.005),"bd8a4c")
+	m.st.set_uv(Vector2.ZERO)
 	m.box(front+Vector3(0,.215,.012),Vector3(.126,.088,.014),"be5530" if locked else "d8bb83")
 	for j in 3:
 		m.box(front+Vector3((j-1)*.028,.212,.021),Vector3(.011,.032+.008*j,.006),"533427")
+	m.st.set_uv(Vector2(4,0))
 	m.box(front+Vector3(0,.119,.039),Vector3(.091,.023,.07),"cb9748")
+	m.st.set_uv(Vector2.ZERO)
 	if locked:
 		for x in [-.028,.028]:m.box(front+Vector3(x,.092,.062),Vector3(.012,.055,.016),"d9ae5d")
 		m.box(front+Vector3(0,.05,.061),Vector3(.112,.06,.056),"d6a34c")
@@ -191,11 +195,13 @@ func accounts(base:Vector3):
 func washstand(at:Vector3):
 	# Salvaged planks do double duty as a washstand and linen shelf.
 	plan.get_ref().solid(at+Vector3.UP*.277,Vector3(.57,.554,1.37))
+	m.st.set_uv(Vector2(1,0))
 	for s in [-1,1]:
 		for t in [-1,1]:
 			m.box(at+Vector3(s*.211,.244,t*.54),Vector3(.069,.488,.075),"564135")
 		m.box(at+Vector3(s*.14,.518,0),Vector3(.276,.072,1.37),"705543" if s>0 else "886346")
 	m.box(at+Vector3(0,.154,0),Vector3(.49,.036,1.17),"604634")
+	m.st.set_uv(Vector2.ZERO)
 	for j in 3:
 		m.box(at+Vector3(.017*j,.217+j*.086,.24),Vector3(.462,.086,.482-.022*j),["947051","6f4440","9c8767"][j])
 	var basin=at+Vector3(0,.554,-.248)
@@ -217,6 +223,7 @@ func washstand(at:Vector3):
 	finish.rub(at+Vector3(.71,0,.22),Vector3.BACK*.88,Vector3.LEFT*.415,"78543d",17)
 
 func dinner_seats(p:Vector3):
+	m.st.set_uv(Vector2(1,0))
 	var seat=p+Vector3(-.187,-.75,-.587)
 	plan.get_ref().solid(seat+Vector3.UP*.215,Vector3(.81,.43,.277))
 	for s in [-1,1]:
@@ -234,6 +241,7 @@ func dinner_seats(p:Vector3):
 	finish.ring(p+Vector3(-.397,0,.224),.091,"573521")
 	finish.ring(p+Vector3(.371,0,.204),.069,"5e3b28")
 	# The cook's apron hangs from a peg beside the bowls.
+	m.st.set_uv(Vector2.ZERO)
 	var peg=p+Vector3(-.181,1.144,.705)
 	m.box(peg+Vector3(0,0,.124),Vector3(.055,.057,.275),"60371f")
 	for side in [-1,1]:
@@ -245,6 +253,7 @@ func dinner_seats(p:Vector3):
 
 func counting_desk(base:Vector3,p:Vector3):
 	var top=p-Vector3.UP*.014
+	m.st.set_uv(Vector2(1,0))
 	var frame="46221d"
 	var gold="bd9050"
 	m.box(top-Vector3.UP*.029,Vector3(1.05,.058,1.31),frame)
@@ -263,6 +272,7 @@ func counting_desk(base:Vector3,p:Vector3):
 		finish.rub(handle+Vector3(.013,-.048,0),Vector3.FORWARD*.236,Vector3.UP*.056,"995b36",6)
 	finish.rub(top+Vector3(.416,0,.081),Vector3.BACK*.791,Vector3.LEFT*.083,"845038")
 	# A carved seal, inkstone and a celadon tea cup within reach of the ledger.
+	m.st.set_uv(Vector2.ZERO)
 	var ink=top+Vector3(-.351,.016,.223)
 	m.box(ink,Vector3(.145,.032,.226),"302b2a")
 	round_part(ink+Vector3.UP*.016,.061,.006,"17171b")

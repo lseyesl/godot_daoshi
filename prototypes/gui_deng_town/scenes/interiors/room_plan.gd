@@ -283,6 +283,7 @@ func side_counter(at:Vector3):
 	mesh.box(at+Vector3.UP*2.36,Vector3(.061,.071,.84),WOOD)
 
 func family_table(at:Vector3,places:int):
+	if vignette.profile=="supper":mesh.st.set_uv(Vector2(1,0))
 	solid(at+Vector3.UP*.374,Vector3(1.37,.748,.72))
 	for x in [-.58,.58]:
 		for z in [-.26,.26]:
@@ -291,6 +292,7 @@ func family_table(at:Vector3,places:int):
 	for j in 4:
 		mesh.box(at+Vector3(0,.712,(j-1.5)*.18),Vector3(1.37,.076,.177),timber)
 	if vignette.profile=="supper":
+		mesh.st.set_uv(Vector2.ZERO)
 		vignette.supper(at+Vector3.UP*.75)
 		return
 	for i in places:

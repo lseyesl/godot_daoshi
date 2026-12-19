@@ -31,6 +31,21 @@ func run():
 		if lot in [19,35]:
 			var right=await walk_to(h,h.width*.5-.99,2.98)
 			check(right.x>h.width*.5-1.15,"right bay %d %s"%[lot,right])
+		if lot==19:
+			var around=await walk_to(h,1.24,4.12)
+			check(around.z>3.96 and absf(around.x-1.24)<.16,"pass pulled stool %s"%around)
+	# Approach the new furniture through the upstairs doorway, then turn back.
+	for lot in [21,25]:
+		var home=homes.homes[lot]
+		var door_x=home.width*.5-home.loft.EDGE-.605
+		p.reset_at(home.loft.to_global(Vector3(door_x,3.1,5.16)))
+		homes.advance(town)
+		await settle(16)
+		var target=Vector2(-.344,1.43) if lot==21 else Vector2(-.48,3.14)
+		var reached=await walk_to(home.loft,target.x,target.y)
+		check(reached.y>2.94 and Vector2(reached.x,reached.z).distance_to(target)<.18,"upper sample %d %s"%[lot,reached])
+		var back=await walk_to(home.loft,door_x,5.16)
+		check(back.z>5. and back.y>2.94,"return past furniture %d"%lot)
 	# Layout is streamed with the room. Going back restores exactly one collision set.
 	var h=homes.homes[9]
 	p.reset_at(h.to_global(Vector3(0,.24,2.)))
@@ -54,10 +69,10 @@ func check_tableau(h,room):
 	match h.lot:
 		21: # Sleeves above the quilt, within the bed frame.
 			region=AABB(h.loft.transform*Vector3(-h.width*.5+.59,3.71,3.32),Vector3(.38,.079,.66))
-		25: # Open book on the higher trunk.
-			region=AABB(h.loft.transform*Vector3(-h.width*.5+.48,3.8,2.87),Vector3(.52,.068,.64))
+		25: # Open book on the lacquered desk.
+			region=AABB(h.loft.transform*Vector3(-h.width*.5+.57,3.87,2.87),Vector3(.52,.068,.64))
 		19: # Shared plate between the bowls.
-			region=AABB(Vector3(-.109,.945,h.depth-1.1),Vector3(.326,.11,.33))
+			region=AABB(Vector3(-.639,.945,h.depth-1.1),Vector3(.326,.11,.33))
 	var count=0
 	for child in room.get_children():
 		if child is MeshInstance3D and child.mesh:

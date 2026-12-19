@@ -83,6 +83,7 @@ func build(room,h,m,kit,kind:String,look:Dictionary):
 			rack(Vector3(half-.89,.184,.63),1.17,true)
 	# Woven runner in the empty central walking strip.
 	var length=clampf(deep-2.5,.48,2.45)
+	if vignette.profile=="supper":length=1.72
 	var x=.04 if not tall else -.21
 	var z=deep*.5
 	mesh.box(Vector3(x,.19,z),Vector3(1.15,.009,length),tint)
@@ -91,7 +92,7 @@ func build(room,h,m,kit,kind:String,look:Dictionary):
 		for margin in [.064,.1]:
 			mesh.box(Vector3(x,.197,z+side*(length*.5-margin)),Vector3(1.09,.006,.014),"cca477")
 	if kind=="meal" and wide:
-		family_table(Vector3(0,.182,deep-.97),1+look.means)
+		family_table(Vector3(-.53 if vignette.profile=="supper" else 0.,.182,deep-.97),1+look.means)
 	if tall:
 		upper(h,half)
 		if vignette.profile=="mend":vignette.mending(h.loft.transform*Vector3(-half+.78,3.69,3.28))
@@ -152,6 +153,9 @@ func upper(h,half:float):
 			mesh.box(center+Vector3(0,2.01,s*.955),Vector3(1.03,.104,.08),timber)
 		curtain(center+Vector3(0,1.97,-.955),.966,1.49)
 		curtain(center+Vector3(0,1.97,.955),.966,.26)
+		if vignette.profile=="mend":
+			vignette.washstand(Vector3(-half+.574,3.18,1.16))
+			return
 		# Low travelling chest beneath the front window.
 		var c=Vector3(-half+1.29,3.18,.66)
 		solid(c+Vector3.UP*.26,Vector3(1.23,.52,.61))

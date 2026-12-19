@@ -39,6 +39,11 @@ func run():
 	# Local poses are identical across revisions. Hide HUD and the player, keep town lighting.
 	var filter=OS.get_cmdline_user_args().slice(1)
 	for shot in [
+		[21,"shoes",Vector3(.49,4.39,3.93),Vector3(-.799,3.4,2.88)],
+		[21,"basin",Vector3(.017,4.46,1.48),Vector3(-1.53,3.74,1.18)],
+		[21,"wash",Vector3(.35,4.43,3.34),Vector3(-1.03,3.61,1.65)],
+		[19,"seat",Vector3(-1.51,1.62,2.58),Vector3(.12,.96,4.02)],
+		[25,"desk",Vector3(.59,4.56,4.07),Vector3(-1.25,3.84,2.34)],
 		[21,"mend",Vector3(-.46,4.36,3.13),Vector3(-system.homes[21].width*.5+.78,3.69,3.31)],
 		[19,"supper",Vector3(.38,1.54,2.48),Vector3(0,.91,system.homes[19].depth-.97)],
 		[25,"ledger",Vector3(-.21,4.47,3.46),Vector3(-system.homes[25].width*.5+1.14,3.85,1.62)],

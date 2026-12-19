@@ -6,11 +6,13 @@ var profile:=""
 var m
 var pots
 var plan:WeakRef
+var finish
 
 func _init(lot:int,kind:String,builder):
 	if SAMPLES.has(lot) and SAMPLES[lot][0]==kind:
 		profile=SAMPLES[lot][1]
 	m=builder.mesh
+	if profile!="":finish=preload("household_finishes.gd").new(m)
 	pots=builder.ceramics
 	plan=weakref(builder)
 
@@ -21,6 +23,24 @@ func round_part(p:Vector3,r:float,h:float,c:String):
 func mending(p:Vector3):
 	# The window is at -X. The hem falls over the edge facing the stairs.
 	# A slack line tied between the two far canopy posts.
+	var floor_at=p+Vector3(.928,-.69,-.135)
+	finish.weave(floor_at,Vector2(.64,1.25),false)
+	finish.slipper(floor_at+Vector3(-.037,.025,-.105),.12)
+	finish.slipper(floor_at+Vector3(.059,.025,.113),-.37)
+	finish.rub(p+Vector3(.525,-.321,-.261),Vector3.FORWARD*.85,Vector3.UP*.12,"ac7548")
+	# A blue work jacket on the accessible bedpost, opposite the drying line.
+	var hook=p+Vector3(.512,.94,-.955)
+	m.box(hook,Vector3(.186,.04,.042),"704333")
+	for side in [-1,1]:
+		var shoulder=hook+Vector3(.065,-.172,side*.142)
+		m.beam(hook+Vector3(.055,0,0),shoulder,.047,.066,"47565a")
+		m.box(shoulder+Vector3(0,-.255,side*.015),Vector3(.104,.546,.114),"465459")
+		m.box(shoulder+Vector3(.002,-.471,side*.015),Vector3(.108,.041,.119),"978367")
+		m.beam(hook+Vector3(.13,-.047,side*.038),hook+Vector3(.13,-.293,-side*.016),.021,.022,"a39877")
+	for i in 5:
+		var fold=hook+Vector3(.067+.011*(i%2),-.493,(i-2)*.051)
+		m.box(fold,Vector3(.087,.79+.045*cos(i),.059),"394749" if i%2 else "425053")
+		m.box(fold+Vector3(.046,-.345,0),Vector3(.01,.024,.056),"8c8772")
 	var mid=p+Vector3(-.475,1.12,0)
 	for side in [-1,1]:
 		m.beam(mid,mid+Vector3(0,.13,.955*side),.014,.014,"b99763")
@@ -76,7 +96,7 @@ func stool(p:Vector3):
 func supper(p:Vector3):
 	# A pair of strings of drying peppers on the shelf end.
 	for j in 2:
-		var hook=p+Vector3(.57+.152*j,1.288,.676)
+		var hook=p+Vector3(1.10+.152*j,1.288,.676)
 		m.box(hook+Vector3(0,0,.079),Vector3(.057,.06,.192),"633920")
 		m.box(hook-Vector3.UP*.286,Vector3(.015,.575,.016),"c9ac77")
 		for k in 10-3*j:
@@ -85,8 +105,7 @@ func supper(p:Vector3):
 			m.box(stem,Vector3(.044,.059,.042),"6c6731")
 			m.box(stem+Vector3(.021*sign_x,-.064,0),Vector3(.061,.135,.054),"a23a1d" if k%3 else "cb642b",sign_x*.34)
 			m.box(stem+Vector3(.05*sign_x,-.137,0),Vector3(.036,.064,.042),"812b19",sign_x*.52)
-	stool(p+Vector3(-.319,-.75,-.584))
-	stool(p+Vector3(.792,-.75,.093))
+	dinner_seats(p)
 	var rice=p+Vector3(-.32,0,-.172)
 	var empty=p+Vector3(.47,0,.076)
 	pots.bowl(rice)
@@ -141,7 +160,8 @@ func accounts(base:Vector3):
 		m.box(bundle+Vector3(.033,-.023,.194),Vector3(.072,.163,.01),"e7ce90",-.16)
 	for j in 2:
 		plan.get_ref().props.jar(shelf+Vector3(.351+.283*j,0,0),1.14-.23*j,"384947")
-	var p=base+Vector3(.059,.792,.605)
+	var p=base+Vector3(.145,.863,.605)
+	counting_desk(base,p)
 	m.box(p,Vector3(.492,.027,.596),"263c43")
 	for side in [-1,1]:
 		m.box(p+Vector3(0,.023,.137*side),Vector3(.47,.03,.266),"dbc18f")
@@ -167,3 +187,120 @@ func accounts(base:Vector3):
 		m.box(parcel,Vector3(.039,.125,.309),"80412a")
 		m.box(parcel,Vector3(.383,.129,.016),"543d29")
 	plan.get_ref().props.jar(base+Vector3(.168,.553,-.359),1.26,"446761")
+
+func washstand(at:Vector3):
+	# Salvaged planks do double duty as a washstand and linen shelf.
+	plan.get_ref().solid(at+Vector3.UP*.277,Vector3(.57,.554,1.37))
+	for s in [-1,1]:
+		for t in [-1,1]:
+			m.box(at+Vector3(s*.211,.244,t*.54),Vector3(.069,.488,.075),"564135")
+		m.box(at+Vector3(s*.14,.518,0),Vector3(.276,.072,1.37),"705543" if s>0 else "886346")
+	m.box(at+Vector3(0,.154,0),Vector3(.49,.036,1.17),"604634")
+	for j in 3:
+		m.box(at+Vector3(.017*j,.217+j*.086,.24),Vector3(.462,.086,.482-.022*j),["947051","6f4440","9c8767"][j])
+	var basin=at+Vector3(0,.554,-.248)
+	for j in 14:
+		var u=Vector3.RIGHT.rotated(Vector3.UP,j*TAU/14.)
+		var c=basin+u*.211+Vector3.UP*.105
+		var v=u.rotated(Vector3.UP,PI*.5)*.047
+		m.beam(c-v,c+v,.033,.211,"91603d" if j%2 else "785335")
+	for y in [.036,.166]:round_part(basin+Vector3.UP*y,.246,.019,"423934")
+	round_part(basin+Vector3.UP*.14,.202,.045,"626f69")
+	var towel=at+Vector3(.132,.568,.42)
+	m.box(towel,Vector3(.31,.028,.271),"c7ad8c")
+	m.box(towel+Vector3(.154,-.18,0),Vector3(.026,.381,.271),"b8a180")
+	for y in [-.338,-.302]:m.box(towel+Vector3(.17,y,0),Vector3(.008,.018,.272),"65504a")
+	var comb=at+Vector3(.096,.558,.105)
+	m.box(comb,Vector3(.207,.019,.038),"492c1c")
+	for j in 14:m.box(comb+Vector3((j-6.5)*.014,0,.044),Vector3(.009,.015,.068),"693e26")
+	finish.rub(at+Vector3(.235,.554,-.09),Vector3.BACK*.797,Vector3.LEFT*.089,"c19065")
+	finish.rub(at+Vector3(.71,0,.22),Vector3.BACK*.88,Vector3.LEFT*.415,"78543d",17)
+
+func dinner_seats(p:Vector3):
+	var seat=p+Vector3(-.187,-.75,-.587)
+	plan.get_ref().solid(seat+Vector3.UP*.215,Vector3(.81,.43,.277))
+	for s in [-1,1]:
+		m.box(seat+Vector3(s*.322,.184,0),Vector3(.073,.37,.223),"643d29")
+	m.box(seat+Vector3.UP*.165,Vector3(.717,.064,.06),"704531")
+	m.box(seat+Vector3.UP*.4,Vector3(.81,.06,.277),"956039")
+	finish.rub(seat+Vector3.UP*.43,Vector3.RIGHT*.9,Vector3.BACK*.213,"a57043",16)
+	var pulled=p+Vector3(.997,-.75,-.062)
+	stool(pulled)
+	finish.rub(pulled+Vector3.UP*.4355,Vector3.RIGHT*.37,Vector3.BACK*.29,"ae7241")
+	for s in [-1,1]:
+		finish.rub(pulled+Vector3(-.09,.002,s*.113),Vector3.RIGHT*.44,Vector3.BACK*.05,"875e40",6)
+	finish.rub(p+Vector3(.27,0,-.337),Vector3.RIGHT*.83,Vector3.BACK*.039,"ad7d54")
+	finish.rub(p+Vector3(.685,-.036,.025),Vector3.FORWARD*.69,Vector3.UP*.065,"b48558")
+	finish.ring(p+Vector3(-.397,0,.224),.091,"573521")
+	finish.ring(p+Vector3(.371,0,.204),.069,"5e3b28")
+	# The cook's apron hangs from a peg beside the bowls.
+	var peg=p+Vector3(-.181,1.144,.705)
+	m.box(peg+Vector3(0,0,.124),Vector3(.055,.057,.275),"60371f")
+	for side in [-1,1]:
+		m.beam(peg,peg+Vector3(side*.145,-.259,-.031),.023,.021,"92856a")
+	for i in 7:
+		var panel=peg+Vector3((i-3)*.057,-.598,-.035-.017*(i%2))
+		m.box(panel,Vector3(.063,.698+.025*cos(i),.022),"445956" if i%2 else "4b6460")
+		for y in [-.272,.243]:m.box(panel+Vector3(0,y,-.014),Vector3(.064,.021,.008),"bd9d6e")
+
+func counting_desk(base:Vector3,p:Vector3):
+	var top=p-Vector3.UP*.014
+	var frame="46221d"
+	var gold="bd9050"
+	m.box(top-Vector3.UP*.029,Vector3(1.05,.058,1.31),frame)
+	plan.get_ref().solid(top-Vector3.UP*.029,Vector3(1.05,.058,1.31))
+	for s in [-1,1]:
+		m.box(top+Vector3(s*.488,.002,0),Vector3(.014,.005,1.26),gold)
+		m.box(top+Vector3(0,.002,s*.61),Vector3(.966,.005,.014),gold)
+		for t in [-1,1]:
+			m.box(top+Vector3(s*.492,-.025,t*.612),Vector3(.078,.061,.098),gold)
+	# Carved front over the old storage chest, with an inset writing surface.
+	m.box(top+Vector3(.471,-.213,0),Vector3(.078,.32,1.19),frame)
+	for j in [-1,0,1]:
+		var handle=top+Vector3(.521,-.219,j*.38)
+		m.box(handle,Vector3(.026,.256,.348),"753d2a")
+		m.box(handle+Vector3.RIGHT*.023,Vector3(.032,.075,.081),gold)
+		finish.rub(handle+Vector3(.013,-.048,0),Vector3.FORWARD*.236,Vector3.UP*.056,"995b36",6)
+	finish.rub(top+Vector3(.416,0,.081),Vector3.BACK*.791,Vector3.LEFT*.083,"845038")
+	# A carved seal, inkstone and a celadon tea cup within reach of the ledger.
+	var ink=top+Vector3(-.351,.016,.223)
+	m.box(ink,Vector3(.145,.032,.226),"302b2a")
+	round_part(ink+Vector3.UP*.016,.061,.006,"17171b")
+	var seal=top+Vector3(-.36,.036,-.062)
+	m.box(seal,Vector3(.092,.072,.092),"994527")
+	round_part(seal+Vector3.UP*.036,.031,.055,gold)
+	var tea=top+Vector3(.232,0,-.433)
+	round_part(tea,.108,.021,"84a396")
+	round_part(tea+Vector3.UP*.021,.071,.113,"b3c6ab")
+	round_part(tea+Vector3.UP*.134,.062,.003,"77482b")
+	finish.ring(top+Vector3(.353,0,-.31),.072,"311716")
+	finish.weave(base+Vector3(1.16,0,.08),Vector2(.867,2.267),true)
+	# Padded seat pulled towards the supply end, away from the doorway.
+	var stool_at=base+Vector3(1.158,0,-.112)
+	plan.get_ref().solid(stool_at+Vector3.UP*.232,Vector3(.444,.464,.444))
+	for j in 4:
+		var leg=stool_at+Vector3.RIGHT.rotated(Vector3.UP,PI*.5*j+.785)*.166
+		m.box(leg+Vector3.UP*.195,Vector3(.067,.39,.067),frame)
+		m.box(leg+Vector3.UP*.037,Vector3(.079,.052,.079),gold)
+		m.beam(leg+Vector3.UP*.164,stool_at+Vector3.UP*.164,.034,.052,frame)
+	round_part(stool_at+Vector3.UP*.36,.239,.062,frame)
+	round_part(stool_at+Vector3.UP*.422,.23,.011,gold)
+	round_part(stool_at+Vector3.UP*.433,.219,.046,"72493d")
+	round_part(stool_at+Vector3.UP*.479,.193,.009,"855545")
+	finish.ring(stool_at+Vector3.UP*.488,.17,"bd8d54")
+	# A narrow fretwork panel at the back edge, against the side window.
+	var sill=top+Vector3(-.479,.006,0)
+	for z in [-.574,0,.574]:
+		m.box(sill+Vector3(0,.377,z),Vector3(.053,.754,.048),frame)
+	for y in [.026,.56,.744]:
+		m.box(sill+Vector3(0,y,0),Vector3(.046,.043,1.21),frame)
+	for j in [-1,1]:
+		var c=sill+Vector3(0,.289,j*.288)
+		for k in 4:
+			var u=Vector3.UP.rotated(Vector3.RIGHT,k*PI*.5)
+			m.beam(c+u*.246,c+u.rotated(Vector3.RIGHT,PI*.5)*.246,.034,.034,"845033")
+		for i in 6:
+			m.box(c+Vector3(0,.362,(i-2.5)*.088),Vector3(.028,.166,.026),"845033")
+		for bar in [-1,1]:m.box(c+Vector3(0,0,.04*bar),Vector3(.024,.403,.018),frame)
+		m.box(c,Vector3(.032,.107,.107),gold)
+		m.box(c+Vector3.RIGHT*.018,Vector3(.01,.073,.073),frame)

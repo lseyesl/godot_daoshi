@@ -17,12 +17,13 @@ var trade:String
 var timber:String
 var zones:Array[String]=["堂屋"]
 
-func solid(pos:Vector3,size:Vector3):
+func solid(pos:Vector3,size:Vector3,yaw:=0.):
 	if not contacts:return
 	var shape=CollisionShape3D.new()
 	shape.shape=BoxShape3D.new()
 	shape.shape.size=size
 	shape.position=pos
+	shape.rotation.y=yaw
 	contacts.add_child(shape)
 
 func build(room,h,m,kit,kind:String,look:Dictionary):

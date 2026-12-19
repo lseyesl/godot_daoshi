@@ -30,11 +30,8 @@ func repairs(half:float):
 		var pin=p+Vector3(.083,.008,.329*j)
 		m.box(pin,Vector3(.135,.034,.036),"ad8658")
 		if j==0:continue
-		for k in 6:
-			var cloth=pin+Vector3(.019*(k%2),-.213+(j*.036),.04*(k-2.5))
-			m.box(cloth,Vector3(.027,.461-j*.071+.014*sin(k),.044),"747e73" if j==1 else "c2b18e")
-			for y in [-.177,-.153]:
-				m.box(cloth+Vector3(.015,y+.035*j,0),Vector3(.006,.013,.041),"5a5042")
+		var linen=preload("soft_goods.gd").new(m)
+		linen.drape(pin,Vector3.RIGHT,.244,0.,.462-j*.061,"747e73" if j==1 else "c2b18e","5a5042",.19,.011*j)
 
 func family(w:float,d:float):
 	# Empty anchors inside the pale outline of an earlier shelf.

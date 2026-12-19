@@ -94,10 +94,25 @@ func check_tableau(h,room):
 		19: # Shared plate between the bowls.
 			region=AABB(Vector3(-.639,.945,h.depth-1.1),Vector3(.326,.11,.33))
 	var count=0
+	var volume=[]
+	if h.lot==19:
+		for part in room.get_node("Partitions").get_children():
+			if absf(part.rotation.y)>.1:volume.append(part)
+		check(volume.size()==2,"two independently turned seats")
+	var corners=[]
+	for part in volume:
+		for x in [-1,1]:
+			for z in [-1,1]:
+				corners.append(part.transform*(part.shape.size*Vector3(x,1,z)*.5))
 	for child in room.get_children():
 		if child is MeshInstance3D and child.mesh:
 			for v in child.mesh.get_faces():
-				if region.has_point(child.transform*v):count+=1
+				var point=child.transform*v
+				if region.has_point(point):count+=1
+				if point.y<.60 or point.y>.63:continue
+				for i in range(corners.size()-1,-1,-1):
+					if point.distance_to(corners[i])<.003:corners.remove_at(i)
+	check(corners.is_empty(),"seat collision diverges from visible corners")
 	check(count>30,"missing or buried tabletop props %d"%h.lot)
 
 func check_lining(home):

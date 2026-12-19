@@ -213,7 +213,8 @@ func room_identity(m,h,kind:String):
 						m.box(Vector3(.54*side,1.21,wall-.106),Vector3(.069,1.89,.086),"452b1e")
 						m.box(Vector3(.54*side,1.24,wall-.16),Vector3(.072,.044,.038),"b4945c")
 					m.box(Vector3(0,2.15,wall-.113),Vector3(1.23,.082,.126),"6a3624")
-				for j in total:
+				# The supper tableau supplies the usable bowls.
+				for j in (0 if h.lot==19 else total):
 					var plate=Vector3(-.31+.31*j,1.24,wall-.102)
 					m.box(plate,Vector3(.27,.012,.18),"896144")
 					m.box(plate+Vector3.UP*.06,Vector3(.14,.11,.12),"ad9170")

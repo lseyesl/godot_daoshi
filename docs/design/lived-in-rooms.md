@@ -1,4 +1,4 @@
-# 归灯镇 · 三户人家的日常
+# 归灯镇 · 从三户样板到全镇日常
 
 先做三间静止的屋子，留下能被下一次回访认出来的常态。这个版本不随进出、时辰或轮回换摆设。住户身份沿用居民表，家境是本次美术设定，不能从贫富推断善恶或整洁程度。
 
@@ -78,3 +78,25 @@ godot --disable-render-loop --audio-driver Dummy --resolution 896x560 --fixed-fp
 - `scenes/interiors/soft_goods.gd` 把织物、纸页、药包和倾转的木件合入已有房间网格。织物由支撑面、折边和下垂方向生成固定曲面。只在指定三户使用。没有布料模拟、运行时随机数或新交互。
 - `tests/architecture/household_layouts.gd` 除了实走检查，还将长凳与单凳碰撞体的八个上角逐一与最终网格顶点对齐检查，容差为 3 毫米。
 - 在第四版复拍命令后追加 `bed chairs stock packets`。本轮为 25 组同机位实拍，基线为 9053485，所有机位均在正式主镇 14 时拍摄。近景用于检查布料与家具的接触、遮挡、物件层次，远景用于确认通路和陈设整体关系。
+
+## 第六版 · 街坊里的 41 户
+
+住宅按距离加载时，结合本户身份、家境、收纳习惯和家具尺寸生成陈设。门牌与身份固定时，卸载重进、昼夜切换、读档和轮回都不重新抽签。玩家可以把一户的日常记在心里。故事需要的异常仍由剧情系统负责。
+
+- 19、21、25 沿用三套专属样板。客栈、封门铺、纸扎铺不参加分配。其余 41 户沿用原房间分区和职业，祠堂、戏台、义庄等特殊地点保留原供桌与后墙主题。
+- 身份取自 `residents.tres` 生效的调查物类型。改住户时优先使用编辑器「住户与物件」。渔户挂网晒鱼，药户晾草药、包药纸，磨户留量斗与谷物，织染户放线团和布匹。具体落点随房间能容纳的灶台、矮床、货架、工作案和楼上衣箱变化。
+- 家境沿用 `room.gd` 的 `household()`，0、1、2 对应粗木修补、普通木作与漆木镶边。单户例外用 `HOUSEHOLD_OVERRIDES`，第二项保留原离家状态。装修档位影响墙面、地板、门窗内侧和铺毯。三户样板专属的修缮与磨损图案不复制到别家。
+- `household_details.gd` 的 `ROUTINES` 每户只登记一次。`fold` 收拢整齐、按组捆扎，`stock` 多层叠放、留存备用，`working` 留下空位、斜叠衣料或搭在案边的巾布。例子是 35、23、8 号同为渔户且装修档位相同，分别对应三种习惯。局部随机数只改变配色、垂挂长度、存量和角度，不消耗游戏随机序列。
+- 细节合入室内网格，不新增阻挡、触发器、灯光或存档字段。不要移动灯桌、调查物、楼梯口与分隔碰撞。门窗内饰跟随原枢轴并在房间退出时释放。街屋脚本预载 `room_lining.gd`，避免快速传送时才首次加载装修资源。
+
+在 Godot 工程目录执行以下命令。全镇复拍采用正式主场景 14 时、72° 视野，按房屋深度及反向入口调整局部机位。可在 district 后追加 home08 home23 等参数只拍指定户。
+
+```sh
+godot --headless --fixed-fps 60 --script tests/architecture/household_layouts.gd
+godot --headless --fixed-fps 60 --script tests/interiors.gd
+godot --headless --fixed-fps 60 --script tests/architecture/lofts.gd
+mkdir -p /tmp/district
+godot --disable-render-loop --audio-driver Dummy --resolution 896x560 --fixed-fps 60 --script tools/art_validation/architecture/household_views.gd -- /tmp/district district
+```
+
+布局测试检查分配遗漏和重复、门窗内饰、卸载清理、重入时网格顶点与颜色、碰撞及调查点的一致性。通行测试覆盖各户门前到入室返回及阁楼上下楼。另复核住户试玩、单元故事、存读档和归门，以及《红线》的正常、反向和提前路径。

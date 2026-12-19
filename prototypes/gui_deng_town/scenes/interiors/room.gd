@@ -28,7 +28,7 @@ func furnish(h,preview_row:Array=[]):
 		resident=preview_row if not preview_row.is_empty() else preload("res://scenes/interiors/residents.tres").row(h.lot)
 	var lining
 	var sample=preload("room_lining.gd").SAMPLES.get(h.lot)
-	if sample and resident[0]==sample[0]:
+	if resident and (not sample or resident[0]==sample[0]):
 		# SurfaceTool requires the finish channel before the first vertex, even in catalog previews.
 		m.st.set_uv(Vector2.ZERO)
 		if h is Node and h.has_meta("room_faces"):

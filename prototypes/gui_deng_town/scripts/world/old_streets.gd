@@ -218,7 +218,7 @@ func house(b):
 				home.build(b.id,width,depth,front.entrance,leaves,b.id==3,loft_timber)
 				homes[b.id]=home
 			# Interior finishes use the same openings as the shell, including custom entries.
-			if b.id in preload("res://scenes/interiors/room_lining.gd").SAMPLES:
+			if preload("res://scenes/interiors/room_lining.gd").supports(b.id):
 				var host=homes[b.id]
 				if not host.has_meta("room_faces"):host.set_meta("room_faces",[])
 				var bays=[]

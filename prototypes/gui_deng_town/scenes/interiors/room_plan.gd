@@ -7,6 +7,7 @@ const BRASS="b59056"
 const COLORS={"watch":"62433b","herbs":"536454","net":"465f64","mill":"986e40",
 	"silk":"984533","dye":"344b68","cradle":"6b4547","meal":"625b39","paper":"a58256",
 	"stage":"852c29","shrine":"63291c","mortuary":"ada287"}
+var details
 var vignette
 var contacts:StaticBody3D
 var mesh
@@ -34,6 +35,9 @@ func build(room,h,m,kit,kind:String,look:Dictionary):
 	tint=COLORS.get(kind,"685139")
 	timber=["59402e","784930","6c3526"][look.means] if look.wear<2 else "594438"
 	vignette=preload("daily_life.gd").new(h.lot,kind,self)
+	if vignette.profile=="":
+		details=preload("household_details.gd").new(h.lot,look,self)
+		tint=details.dye
 	# The catalog previews a dictionary without a physics world.
 	if h is Node:
 		contacts=StaticBody3D.new()
@@ -87,11 +91,14 @@ func build(room,h,m,kit,kind:String,look:Dictionary):
 	if vignette.profile=="supper":length=1.72
 	var x=.04 if not tall else -.21
 	var z=deep*.5
-	mesh.box(Vector3(x,.19,z),Vector3(1.15,.009,length),tint)
-	for side in [-1,1]:
-		mesh.box(Vector3(x+side*.51,.197,z),Vector3(.019,.006,length-.04),"b48a60")
-		for margin in [.064,.1]:
-			mesh.box(Vector3(x,.197,z+side*(length*.5-margin)),Vector3(1.09,.006,.014),"cca477")
+	if details:
+		details.runner(Vector3(x,.19,z),length)
+	else:
+		mesh.box(Vector3(x,.19,z),Vector3(1.15,.009,length),tint)
+		for side in [-1,1]:
+			mesh.box(Vector3(x+side*.51,.197,z),Vector3(.019,.006,length-.04),"b48a60")
+			for margin in [.064,.1]:
+				mesh.box(Vector3(x,.197,z+side*(length*.5-margin)),Vector3(1.09,.006,.014),"cca477")
 	if kind=="meal" and wide:
 		family_table(Vector3(-.53 if vignette.profile=="supper" else 0.,.182,deep-.97),1+look.means)
 	if tall:
@@ -166,7 +173,10 @@ func upper(h,half:float):
 		mesh.box(c+Vector3.UP*.47,Vector3(1.23,.095,.61),WOOD)
 		for x in [-.48,.48]:mesh.box(c+Vector3(x,.26,0),Vector3(.036,.53,.62),BRASS)
 		mesh.box(c+Vector3(0,.37,.31),Vector3(.11,.14,.02),BRASS)
-		for i in 3:mesh.box(c+Vector3(.16,.57+.09*i,0),Vector3(.63-i*.06,.09,.43),tint if i%2 else "b39673")
+		if details:
+			details.chest(c+Vector3.UP*.518)
+		else:
+			for i in 3:mesh.box(c+Vector3(.16,.57+.09*i,0),Vector3(.63-i*.06,.09,.43),tint if i%2 else "b39673")
 	else:
 		rack(Vector3(-half+1.51,3.18,.69),1.68,true,true)
 
@@ -182,6 +192,9 @@ func cot(at:Vector3,rotate:=false):
 	mesh.box(at+Vector3.UP*.47,size+Vector3.UP*.083,"ae925f")
 	mesh.box(at+Vector3.UP*.56+along*.28,along*1.25+across*.861+Vector3.UP*.108,tint)
 	mesh.box(at+Vector3.UP*.58-along*.655,along*.29+across*.52+Vector3.UP*.153,"cfb893")
+	if details:
+		var edge=at+Vector3.UP*.618+across*.433+along*.36
+		details.cot(edge,across)
 	for i in [.75,.81,-.29]:
 		mesh.box(at+Vector3.UP*.617+along*i,along*.023+across*.86+Vector3.UP*.008,BRASS)
 
@@ -199,6 +212,7 @@ func rack(at:Vector3,width:float,high:bool,upstairs:=false):
 		var n=maxi(2,floori(width/.34))
 		for i in n:
 			var p=pos+Vector3((i+.5-n*.5)*(width-.08)/n,.027,0)
+			if details and details.shelf(p,level,i,n):continue
 			match trade:
 				"herbs":
 					if upstairs and vignette.profile=="ledger":
@@ -241,7 +255,9 @@ func stove(at:Vector3,width:float):
 	ceramics.drum(.201,.224,.045,"866342")
 	mesh.box(pot+Vector3.UP*.246,Vector3(.169,.057,.046),WOOD)
 	for side in [-1,1]:mesh.box(pot+Vector3(side*.246,.138,0),Vector3(.127,.051,.061),"292521")
-	if trade=="herbs":
+	if details:
+		details.kitchen(at,width)
+	elif trade=="herbs":
 		for i in 2:props.jar(at+Vector3(.19+.245*i,.85,-.08),.88,"545d49")
 	else:
 		ceramics.bowl(at+Vector3(.254,.85,.151))
@@ -313,9 +329,11 @@ func workbench(at:Vector3,width:float):
 			mesh.box(at+Vector3((width*.5-.08)*s,.39,z),Vector3(.075,.78,.07),WOOD)
 	mesh.box(at+Vector3.UP*.78,Vector3(width,.08,.56),timber)
 	mesh.box(at+Vector3.UP*.18,Vector3(width,.06,.48),WOOD)
+	if details and details.habit=="working":
+		details.goods.drape(at+Vector3(-width*.29,.82,.282),Vector3.BACK,.272,.055,.49,tint,details.trim)
 	for j in 3:
 		var stack=at+Vector3(.37*(j-1),.21,0)
-		for k in 4:
+		for k in (4 if not details or details.habit=="stock" else 1+(j%2)):
 			mesh.box(stack+Vector3(0,.035+k*.071,.018*sin(j+k)),Vector3(.337,.068,.41),tint if j!=1 else "b79868")
 	if trade=="paper":
 		for j in 2:

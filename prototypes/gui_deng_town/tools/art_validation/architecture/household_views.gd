@@ -38,7 +38,7 @@ func run():
 	system.resources[system.ROOM]=load(system.ROOM)
 	# Local poses are identical across revisions. Hide HUD and the player, keep town lighting.
 	var filter=OS.get_cmdline_user_args().slice(1)
-	for shot in [
+	var shots=[
 		[25,"stock",Vector3(.04,4.96,2.31),Vector3(-1.18,4.59,1.)],
 		[25,"packets",Vector3(-.46,4.6,2.72),Vector3(-1.7,3.96,1.97)],
 		[21,"bed",Vector3(.24,4.62,2.42),Vector3(-1.38,3.87,3.18)],
@@ -74,7 +74,16 @@ func run():
 		[22,"loom",Vector3(.16,1.57,2.76),Vector3(-1.71,1.4,.86)],
 		[9,"apothecary",Vector3(.03,1.61,3.87),Vector3(-1.31,1.31,.96)],
 		[35,"fisher",Vector3(.47,1.67,3.76),Vector3(-1.85,1.27,.79)],
-		[19,"dining",Vector3(-.43,1.65,.46),Vector3(.48,1.18,3.62)]]:
+		[19,"dining",Vector3(-.43,1.65,.46),Vector3(.48,1.18,3.62)]]
+	if "district" in filter:
+		shots=[]
+		filter.erase("district")
+		for lot in system.RECORDS.LOTS:
+			if lot in [19,21,25]:continue
+			var home=system.homes[lot]
+			var side=-1. if home.entry<-.1 else 1.
+			shots.append([lot,"home%02d"%lot,Vector3(.24*side,1.56,minf(3.15,home.depth-.54)),Vector3((-home.width*.5+1.31)*side,1.29,.77)])
+	for shot in shots:
 		if not filter.is_empty() and not shot[1] in filter:continue
 		var h=system.homes[shot[0]]
 		p.global_position=h.to_global(shot[2]-Vector3.UP*1.4)

@@ -17,6 +17,9 @@ var material=ShaderMaterial.new()
 var frame=Transform3D.IDENTITY
 var m
 
+static func supports(lot:int)->bool:
+	return lot in preload("res://scenes/interiors/residents.gd").LOTS
+
 func _init(index:int):
 	grade=index
 	rail=["584539","66381f","411d1a"][grade]
@@ -32,9 +35,9 @@ func block(x,y,z,w,h,d,color,finish:=WOOD):
 
 func build(room,home,mesh):
 	m=mesh
-	history=SAMPLES[home.lot][1]
+	history=SAMPLES.get(home.lot,["",""])[1]
 	# History follows the occupant's habits, independently of the price of the wood.
-	material.set_shader_parameter("history",{"mend":1,"supper":2,"ledger":3}[history])
+	material.set_shader_parameter("history",{"mend":1,"supper":2,"ledger":3}.get(history,0))
 	material.set_shader_parameter("half_width",home.width*.5)
 	material.set_shader_parameter("depth",home.depth)
 	flooring(-home.width*.5,home.width*.5,0.,home.depth,.183)

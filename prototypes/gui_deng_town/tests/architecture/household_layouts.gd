@@ -9,6 +9,13 @@ func run():
 	var homes=town.dwellings
 	homes.resources[homes.ROOM]=load(homes.ROOM)
 	var types={}
+	var signatures={}
+	var assigned={}
+	for routine in preload("res://scenes/interiors/household_details.gd").ROUTINES.values():
+		for id in routine:
+			check(id in homes.RECORDS.LOTS and not assigned.has(id) and id not in [19,21,25],"invalid routine %d"%id)
+			assigned[id]=true
+	check(assigned.size()==homes.RECORDS.LOTS.size()-3,"missing household routine")
 	var counts={}
 	for lot in homes.RECORDS.LOTS:
 		var h=homes.homes[lot]
@@ -19,8 +26,9 @@ func run():
 		check(room.get_node("Partitions").get_child_count()>0,"missing contacts %d"%lot)
 		if lot in [19,21,25]:
 			check_tableau(h,room)
-			check_lining(h)
-		else:check(not h.has_meta("room_faces"),"unrelated lining %d"%lot)
+		check_lining(h)
+		signatures[lot]=signature(room)
+		check(room.resident==homes.RECORDS.row(lot),"resident data %d"%lot)
 		types[room.resident[0]]=true
 		for zone in room.zones:counts[zone]=counts.get(zone,0)+1
 		print("LAYOUT ",lot," ",room.resident[1]," ",",".join(room.zones))
@@ -62,12 +70,13 @@ func run():
 	check(h.content.get_node("Partitions").get_parent()==h.content,"orphan partitions")
 	check(not homes.homes[35].content,"far room not released")
 	# Moving trims must leave with the room even though their parents stay in town.
-	for lot in [19,21,25]:
+	for lot in homes.RECORDS.LOTS:
 		var home=homes.homes[lot]
 		p.reset_at(home.to_global(Vector3(0,.24,2.)))
 		homes.advance(town)
 		await settle(4)
 		check_lining(home)
+		check(signature(home.content)==signatures[lot],"changed on return %d"%lot)
 		p.reset_at(Vector3(120,2,120))
 		homes.advance(town)
 		await settle(5)
@@ -116,7 +125,7 @@ func check_tableau(h,room):
 	check(count>30,"missing or buried tabletop props %d"%h.lot)
 
 func check_lining(home):
-	var grade={21:0,19:1,25:2}[home.lot]
+	var grade=home.content.household(home.lot,-1).means
 	check(home.get_meta("room_faces",[]).size()==(8 if home.loft else 4),"wall count %d"%home.lot)
 	var was_open=home.opened
 	var was_vented=home.vented
@@ -127,8 +136,21 @@ func check_lining(home):
 		check(skin!=null,"missing leaf or sash lining %d"%home.lot)
 		if skin:
 			check(skin.material_override.get_shader_parameter("grade")==grade,"finish grade %d"%home.lot)
-			var expected_history={21:1,19:2,25:3}[home.lot]
+			var expected_history={21:1,19:2,25:3}.get(home.lot,0)
 			check(skin.material_override.get_shader_parameter("history")==expected_history,"house history %d"%home.lot)
 			check(skin.transform==Transform3D.IDENTITY,"trim detached %d"%home.lot)
 	home.set_open(was_open,true)
 	home.set_window(was_vented,true)
+
+func signature(room):
+	var data=[room.trace,room.desk,room.resident]
+	for part in room.get_node("Partitions").get_children():
+		data.append([part.transform,part.shape.size])
+	var contacts=data.size()
+	for child in room.get_children():
+		if child is MeshInstance3D and child.material_override is ShaderMaterial:
+			var arrays=child.mesh.surface_get_arrays(0)
+			data.append(hash(arrays[Mesh.ARRAY_VERTEX]))
+			data.append(hash(arrays[Mesh.ARRAY_COLOR]))
+	check(data.size()==contacts+2,"expected one lined mesh")
+	return hash(data)

@@ -17,6 +17,7 @@ func run():
 		var room=h.content
 		check(room.zones.has("堂屋") and room.zones.size()>=2,"missing bay %d"%lot)
 		check(room.get_node("Partitions").get_child_count()>0,"missing contacts %d"%lot)
+		if lot in [19,21,25]:check_tableau(h,room)
 		types[room.resident[0]]=true
 		for zone in room.zones:counts[zone]=counts.get(zone,0)+1
 		print("LAYOUT ",lot," ",room.resident[1]," ",",".join(room.zones))
@@ -44,3 +45,22 @@ func run():
 	OS.delay_msec(350)
 	print("Household errors ",errors)
 	quit(int(errors>0))
+
+# Meshes are combined, so check the actual finished surface against the support.
+func check_tableau(h,room):
+	var grade={21:0,19:1,25:2}
+	check(room.household(h.lot,-1).means==grade[h.lot],"household grade %d"%h.lot)
+	var region:AABB
+	match h.lot:
+		21: # Sleeves above the quilt, within the bed frame.
+			region=AABB(h.loft.transform*Vector3(-h.width*.5+.59,3.71,3.32),Vector3(.38,.079,.66))
+		25: # Open book on the higher trunk.
+			region=AABB(h.loft.transform*Vector3(-h.width*.5+.48,3.8,2.87),Vector3(.52,.068,.64))
+		19: # Shared plate between the bowls.
+			region=AABB(Vector3(-.109,.945,h.depth-1.1),Vector3(.326,.11,.33))
+	var count=0
+	for child in room.get_children():
+		if child is MeshInstance3D and child.mesh:
+			for v in child.mesh.get_faces():
+				if region.has_point(child.transform*v):count+=1
+	check(count>30,"missing or buried tabletop props %d"%h.lot)

@@ -7,6 +7,7 @@ const BRASS="b59056"
 const COLORS={"watch":"62433b","herbs":"536454","net":"465f64","mill":"986e40",
 	"silk":"984533","dye":"344b68","cradle":"6b4547","meal":"625b39","paper":"a58256",
 	"stage":"852c29","shrine":"63291c","mortuary":"ada287"}
+var vignette
 var contacts:StaticBody3D
 var mesh
 var props
@@ -31,6 +32,7 @@ func build(room,h,m,kit,kind:String,look:Dictionary):
 	trade=kind
 	tint=COLORS.get(kind,"685139")
 	timber=["59402e","784930","6c3526"][look.means] if look.wear<2 else "594438"
+	vignette=preload("daily_life.gd").new(h.lot,kind,self)
 	# The catalog previews a dictionary without a physics world.
 	if h is Node:
 		contacts=StaticBody3D.new()
@@ -92,6 +94,8 @@ func build(room,h,m,kit,kind:String,look:Dictionary):
 		family_table(Vector3(0,.182,deep-.97),1+look.means)
 	if tall:
 		upper(h,half)
+		if vignette.profile=="mend":vignette.mending(h.loft.transform*Vector3(-half+.78,3.69,3.28))
+		if vignette.profile=="ledger":vignette.accounts(h.loft.transform*Vector3(-half+.68,3.,2.58))
 	return zones
 
 func header(start:Vector3,along:Vector3,width:float):
@@ -157,7 +161,7 @@ func upper(h,half:float):
 		mesh.box(c+Vector3(0,.37,.31),Vector3(.11,.14,.02),BRASS)
 		for i in 3:mesh.box(c+Vector3(.16,.57+.09*i,0),Vector3(.63-i*.06,.09,.43),tint if i%2 else "b39673")
 	else:
-		rack(Vector3(-half+1.51,3.18,.69),1.68,true)
+		rack(Vector3(-half+1.51,3.18,.69),1.68,true,true)
 
 func cot(at:Vector3,rotate:=false):
 	var along=Vector3.BACK if rotate else Vector3.RIGHT
@@ -174,7 +178,7 @@ func cot(at:Vector3,rotate:=false):
 	for i in [.75,.81,-.29]:
 		mesh.box(at+Vector3.UP*.617+along*i,along*.023+across*.86+Vector3.UP*.008,BRASS)
 
-func rack(at:Vector3,width:float,high:bool):
+func rack(at:Vector3,width:float,high:bool,upstairs:=false):
 	var tiers=4 if high else 2
 	var height=.25+tiers*.399
 	solid(at+Vector3.UP*height*.5,Vector3(width,height,.52))
@@ -190,6 +194,9 @@ func rack(at:Vector3,width:float,high:bool):
 			var p=pos+Vector3((i+.5-n*.5)*(width-.08)/n,.027,0)
 			match trade:
 				"herbs":
+					if upstairs and vignette.profile=="ledger":
+						vignette.drawer(p,level,i)
+						continue
 					var dx=(width-.11)/n
 					mesh.box(p+Vector3.UP*.164,Vector3(dx-.012,.318,.419),"794931")
 					mesh.box(p+Vector3(0,.196,.218),Vector3(.129,.069,.019),"d7b983")
@@ -279,6 +286,9 @@ func family_table(at:Vector3,places:int):
 	mesh.box(at+Vector3.UP*.607,Vector3(1.28,.13,.64),WOOD)
 	for j in 4:
 		mesh.box(at+Vector3(0,.712,(j-1.5)*.18),Vector3(1.37,.076,.177),timber)
+	if vignette.profile=="supper":
+		vignette.supper(at+Vector3.UP*.75)
+		return
 	for i in places:
 		var pos=at+Vector3(.43*(i-(places-1)*.5),.75,-.141)
 		ceramics.bowl(pos)

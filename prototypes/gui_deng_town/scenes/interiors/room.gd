@@ -239,7 +239,7 @@ func room_identity(m,h,kind:String):
 					m.box(Vector3(x,y+.044+height,wall),Vector3(.098,.04,.095),"472919")
 
 # Staging hints do not grant evidence or imply a new story state.
-const HOUSEHOLD_OVERRIDES={11:[1,"hurried"],13:[0,"packed"],40:[2,"interrupted"]}
+const HOUSEHOLD_OVERRIDES={19:[1,"interrupted"],25:[2,"interrupted"],11:[1,"hurried"],13:[0,"packed"],40:[2,"interrupted"]}
 static func household(lot:int,wear:int)->Dictionary:
 	var slot=((lot-(3 if lot>30 else 2))*17)%45
 	if wear<0:wear=0 if slot<9 else (1 if slot<27 else (2 if slot<41 else 3))

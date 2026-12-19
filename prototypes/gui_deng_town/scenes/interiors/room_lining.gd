@@ -9,6 +9,7 @@ const PLASTER=2
 const FLOOR=3
 const BRASS=4
 const PAPER=5
+var history:String
 var grade:int
 var rail:String
 var panel:String
@@ -31,6 +32,11 @@ func block(x,y,z,w,h,d,color,finish:=WOOD):
 
 func build(room,home,mesh):
 	m=mesh
+	history=SAMPLES[home.lot][1]
+	# History follows the occupant's habits, independently of the price of the wood.
+	material.set_shader_parameter("history",{"mend":1,"supper":2,"ledger":3}[history])
+	material.set_shader_parameter("half_width",home.width*.5)
+	material.set_shader_parameter("depth",home.depth)
 	flooring(-home.width*.5,home.width*.5,0.,home.depth,.183)
 	if home.loft:
 		var edge=home.width*.5-home.loft.EDGE
@@ -70,7 +76,13 @@ func flooring(left,right,start,end,y):
 		while a<end-.001:
 			var b=minf(end,a+([2.31,1.78,1.21][grade] if k else .62+.39*((3*j+1)%4)))
 			if end-b<.25:b=end
-			block(x,y-.006,(a+b)*.5,width-.003,.012,b-a-.004,palette[(j*7+k*3)%4],FLOOR)
+			var replacement=history=="mend" and y>3. and left<0 and j==5 and k==0
+			var stain="b38b56" if replacement else palette[(j*7+k*3)%4]
+			block(x,y-.006,(a+b)*.5,width-.003,.012,b-a-.004,stain,FLOOR)
+			if replacement:
+				for z in [a+.31,b-.069]:
+					for s in [-1,1]:block(x+s*.087,y+.001,z,.018,.003,.018,"392f26")
+				block(x,y+.001,b-.176,width*.94,.002,.035,"865b32")
 			if grade==0 and j%3==1:
 				for side in [-1,1]:block(x+side*.095,y+.001,a+.069,.018,.003,.018,"392f26")
 			a=b
@@ -138,7 +150,7 @@ func baseboard(a,b):
 			for s in [-1,1]:
 				block(x,.504+s*.197,.253,w-.135,.014,.011,"bb8851")
 				block(x+s*(w*.5-.071),.504,.253,.012,.406,.011,"bb8851")
-	if grade==0 and b-a>1.:
+	if grade==0 and b-a>1. and frame.origin.y<1.:
 		# Exposed timber laths caught in a patch of lost plaster.
 		for j in 5:
 			block(a+.54+.027*sin(j),.341+.053*j,.204,.591-.091*j,.037,.013,"7c6246" if j%2 else "865b38")
@@ -181,6 +193,10 @@ func leaf(s):
 				if grade==2:
 					block(x,y+a*.226,.118,.346,.012,.008,"c29452",BRASS)
 					block(x+a*.167,y,.118,.012,.451,.008,"c29452",BRASS)
+	if history=="mend" and s==1:
+		# One split lower plank was splinted with a short offcut.
+		block(x,.683,.107,.519,.142,.034,"967047")
+		for dx in [-.21,.207]:block(x+dx,.684,.13,.025,.023,.016,"463a30")
 	var latch= x+s*.183
 	block(latch,1.074,.137,.112,.159,.026,"b4894c" if grade==2 else "463732",BRASS)
 	block(latch,1.062,.169,.028,.106,.05,"b19a65" if grade else "5b4537",BRASS)

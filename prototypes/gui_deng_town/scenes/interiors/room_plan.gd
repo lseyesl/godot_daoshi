@@ -97,6 +97,8 @@ func build(room,h,m,kit,kind:String,look:Dictionary):
 		upper(h,half)
 		if vignette.profile=="mend":vignette.mending(h.loft.transform*Vector3(-half+.78,3.69,3.28))
 		if vignette.profile=="ledger":vignette.accounts(h.loft.transform*Vector3(-half+.68,3.,2.58))
+	if h is Node and vignette.profile!="":
+		preload("room_history.gd").new().dress(self,h,vignette.profile)
 	return zones
 
 func header(start:Vector3,along:Vector3,width:float):

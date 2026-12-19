@@ -47,6 +47,11 @@ func run():
 		var target=Vector2(-.344,1.43) if lot==21 else Vector2(-.48,3.14)
 		var reached=await walk_to(home.loft,target.x,target.y)
 		check(reached.y>2.94 and Vector2(reached.x,reached.z).distance_to(target)<.18,"upper sample %d %s"%[lot,reached])
+		if lot==25:
+			# Approach the half-screen, turn along it, then reach the open medicine drawer.
+			for point in [Vector2(.23,1.82),Vector2(-.42,1.57),Vector2(.14,2.83)]:
+				var step=await walk_to(home.loft,point.x,point.y)
+				check(step.y>2.94 and Vector2(step.x,step.z).distance_to(point)<.18,"screen route %s"%step)
 		var back=await walk_to(home.loft,door_x,5.16)
 		check(back.z>5. and back.y>2.94,"return past furniture %d"%lot)
 	# Layout is streamed with the room. Going back restores exactly one collision set.
@@ -107,6 +112,8 @@ func check_lining(home):
 		check(skin!=null,"missing leaf or sash lining %d"%home.lot)
 		if skin:
 			check(skin.material_override.get_shader_parameter("grade")==grade,"finish grade %d"%home.lot)
+			var expected_history={21:1,19:2,25:3}[home.lot]
+			check(skin.material_override.get_shader_parameter("history")==expected_history,"house history %d"%home.lot)
 			check(skin.transform==Transform3D.IDENTITY,"trim detached %d"%home.lot)
 	home.set_open(was_open,true)
 	home.set_window(was_vented,true)

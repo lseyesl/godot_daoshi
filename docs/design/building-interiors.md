@@ -60,6 +60,15 @@
 - 6 种门扇包括木板、镶板、封条、格扇、朱漆门钉、斜撑。7 种窗包括纸窗、菱花、破纸、封板、圆棂、密格和横栅。保留原枚举顺序与门扇转轴，按用途、房号与立面分配。
 - 在工程目录运行 `godot --headless --fixed-fps 60 --script tests/architecture/lofts.gd` 验证客栈与 12 栋楼的转身、登楼、楼上通行及下楼。配合 `tests/interiors.gd` 和 `tests/architecture/street_fit.gd` 验证门窗、住户物件与屋檐。
 
+### 住户分间与家具
+
+44 户普通街屋以堂屋为通行中心。客栈、纸扎铺和异常空间沿用专用布局。分间随室内内容加载和卸载，不新增存档字段、交互或任务条件。窄屋用格扇、帘和过梁划出侧间，宽屋可在另一侧加卧室或储藏间。二层保留楼梯口，依据 `loft.gd` 的床位规则分出寝间或库房。
+
+- `scenes/interiors/room_plan.gd` 根据住户类别、家境、磨损、门位、面宽和进深布置。渔户有鱼篓和网，药铺有药屉，染坊放蓝布，纸灯户设灯架。更换住户后重新加载房间生效。
+- 现有 12 类住户共 44 个堂屋、21 个厨房、10 个卧室、22 个储藏间、4 个供具间、4 个作坊。同一户可包含多个区域。家具以陈设为主，实体隔断与主要家具的碰撞由游戏内的 Partitions 管理，目录预览不创建碰撞。
+- 工程根目录运行 `godot --headless --fixed-fps 60 --script tests/architecture/household_layouts.gd` 检查分区、实走和卸载。另跑 `tests/interiors.gd` 检查入口与住户痕迹。
+- 先创建截图输出目录，再运行 `godot --disable-render-loop --audio-driver Dummy --resolution 896x560 --fixed-fps 60 --script tools/art_validation/architecture/household_views.gd -- /tmp/rooms`。可在路径后追加机位名，如 `dining hearth sleep store`，使用正式镇子 14 时光照并隐藏人物和界面。
+
 ### 住户痕迹
 
 进门后走到屋内深处，寻找油灯案几对面的陈设，在物件旁按 E 或手柄 X。出现“再看”时仍可重复阅读。白天和夜间各有一段观察，时辰改变后可再调查。文字显示约六秒，出门清除，主线字幕优先。白天的文字不出现鬼魂。可以从任一处开始，也可以忽略全部线索，仍能正常完成主线。

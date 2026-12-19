@@ -64,8 +64,11 @@ func build(m,w:float,d:float):
 		m.box(Vector3(lane,y,START),Vector3(1.24,.082,.09),"895732")
 
 # Place furniture on the wall opposite the stair, clear of the landing.
+static func has_bed(lot:int)->bool:
+	return lot in [1,2,9,13,21,29,45]
+
 func furnish(m,wall:float,lot:int):
-	var bed=lot in [1,2,9,13,21,29,45]
+	var bed=has_bed(lot)
 	var center=Vector3(wall+.78,3.,2.58 if lot%3 else 3.28)
 	var fabric=["4e5953","695042","424e53"][lot%3]
 	if bed:

@@ -8,6 +8,7 @@ var desk:Vector3
 var trace:Vector3
 var prop_height:=0.
 var resident:Array=[]
+var zones:Array[String]=[]
 var bounce:OmniLight3D
 var panel:Node3D
 var slip:MeshInstance3D
@@ -69,6 +70,8 @@ func furnish(h,preview_row:Array=[]):
 	if h.lot!=3:
 		resident=preview_row if not preview_row.is_empty() else preload("res://scenes/interiors/residents.tres").row(h.lot)
 		room_identity(m,h,resident[0])
+		var plan=preload("room_plan.gd").new()
+		zones=plan.build(self,h,m,props,resident[0],household(h.lot,h.get_meta("wear_grade",-1) if h is Node else -1))
 		if resident[0] in preload("res://scenes/interiors/residents.gd").PROPS:
 			trace=Vector3(w*.5-.76,.18,d-.81)
 			prop_height=preload("display_prop.gd").build(self,m,trace,resident[0])

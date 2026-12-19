@@ -268,7 +268,9 @@ func bridge():
 	var saved=rng.state
 	streamers(middle+Vector3(4.42,3.96,-1.22),middle+Vector3(4.42,3.96,1.22),9,false)
 	rng.state=saved
-	tree(Vector3(1.,-.12,-31),TREE.Species.WILLOW,1.28)
+	var willow=tree(Vector3(1.,-.12,-31),TREE.Species.WILLOW,1.28)
+	# Leave wind clearance between the hanging branches and the paper workshop.
+	willow.scale.z=minf(willow.scale.z,3.05/maxf(.01,-willow.mesh.get_aabb().position.z))
 	for j in 55:
 		var z=rng.randf_range(-42.,-26.)
 		var p=Vector3(FIELD.banks(z).x+rng.randf_range(.2,.83),-.98,z)

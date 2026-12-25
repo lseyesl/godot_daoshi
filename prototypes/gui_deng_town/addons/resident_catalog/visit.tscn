@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/resident_catalog/visit.gd" id="1"]
+
+[node name="Visit" type="Node"]
+script = ExtResource("1")

@@ -1,0 +1,413 @@
+{
+  "poses": {
+    "rest": {
+      "bones": [],
+      "max_motion_m": {
+        "Innkeeper | continuous full body": 0.0,
+        "Dark inset eye.R": 0.0,
+        "Dull pupil.R": 0.0,
+        "Raised brow.R": 0.0,
+        "Moustache.R": 0.0,
+        "Short grey sideburn.R": 0.0,
+        "Dark inset eye.L": 0.0,
+        "Blue reflection.L": 0.0,
+        "Raised brow.L": 0.0,
+        "Moustache.L": 0.0,
+        "Short grey sideburn.L": 0.0,
+        "Small pointed beard core": 0.0,
+        "Hair cap | swept into the knot": 0.0,
+        "Faceted topknot": 0.0,
+        "Copper-russet hair tie": 0.0,
+        "Hair tie tail 1": 0.0,
+        "Hair tie tail 2": 0.0,
+        "Wrapped upper robe": 0.0,
+        "Fitted inner tunic | underarm gussets": 0.0,
+        "Continuous crossed collar and nape": 0.0,
+        "Back collar wrapping seam": 0.0,
+        "Double waist wrap": 0.0,
+        "Inner long robe and wet torn hem": 0.0,
+        "Outer right front panel": 0.0,
+        "Outer left front panel": 0.0,
+        "Outer back drape": 0.0,
+        "Front sash knot": 0.0,
+        "Sash wide tail": 0.0,
+        "Sash long tapered tail": 0.0,
+        "Wide sleeve and rolled inner rim.R": 0.0,
+        "Ankle wrap from fitted calf.R": 0.0,
+        "Low cloth shoe and continuous sole.R": 0.0,
+        "Wide sleeve and rolled inner rim.L": 0.0,
+        "Ankle wrap from fitted calf.L": 0.0,
+        "Low cloth shoe and continuous sole.L": 0.0,
+        "Low translucent shard 1": 0.0,
+        "Low translucent shard 2": 0.0,
+        "Low translucent shard 3": 0.0,
+        "Low translucent shard 4": 0.0
+      }
+    },
+    "look": {
+      "bones": [
+        [
+          "Neck",
+          [
+            0,
+            0,
+            1
+          ],
+          7
+        ],
+        [
+          "Head",
+          [
+            0,
+            0,
+            1
+          ],
+          20
+        ],
+        [
+          "Head",
+          [
+            1,
+            0,
+            0
+          ],
+          -8
+        ]
+      ],
+      "max_motion_m": {
+        "Innkeeper | continuous full body": 0.06383145324972223,
+        "Dark inset eye.R": 0.04759137193710804,
+        "Dull pupil.R": 0.04813396696380949,
+        "Raised brow.R": 0.05077300870255825,
+        "Moustache.R": 0.05621173454472448,
+        "Short grey sideburn.R": 0.04017924310610253,
+        "Dark inset eye.L": 0.055255597436069726,
+        "Blue reflection.L": 0.05620567391158636,
+        "Raised brow.L": 0.05956742600185927,
+        "Moustache.L": 0.05654860378983315,
+        "Short grey sideburn.L": 0.055790699280254666,
+        "Small pointed beard core": 0.0490604422606299,
+        "Hair cap | swept into the knot": 0.06423859176534598,
+        "Faceted topknot": 0.09305058917304453,
+        "Copper-russet hair tie": 0.08862752876823653,
+        "Hair tie tail 1": 0.12568384732188956,
+        "Hair tie tail 2": 0.11297566152586903,
+        "Wrapped upper robe": 0.0,
+        "Fitted inner tunic | underarm gussets": 0.007605196606662959,
+        "Continuous crossed collar and nape": 0.0,
+        "Back collar wrapping seam": 0.0,
+        "Double waist wrap": 0.0,
+        "Inner long robe and wet torn hem": 0.0,
+        "Outer right front panel": 0.0,
+        "Outer left front panel": 0.0,
+        "Outer back drape": 0.0,
+        "Front sash knot": 0.0,
+        "Sash wide tail": 0.0,
+        "Sash long tapered tail": 0.0,
+        "Wide sleeve and rolled inner rim.R": 0.0,
+        "Ankle wrap from fitted calf.R": 0.0,
+        "Low cloth shoe and continuous sole.R": 0.0,
+        "Wide sleeve and rolled inner rim.L": 0.0,
+        "Ankle wrap from fitted calf.L": 0.0,
+        "Low cloth shoe and continuous sole.L": 0.0,
+        "Low translucent shard 1": 0.0,
+        "Low translucent shard 2": 0.0,
+        "Low translucent shard 3": 0.0,
+        "Low translucent shard 4": 0.0
+      }
+    },
+    "reach": {
+      "bones": [
+        [
+          "LeftUpperArm",
+          [
+            1,
+            0,
+            0
+          ],
+          -22
+        ],
+        [
+          "LeftLowerArm",
+          [
+            1,
+            0,
+            0
+          ],
+          -33
+        ],
+        [
+          "RightUpperArm",
+          [
+            0,
+            1,
+            0
+          ],
+          -7
+        ],
+        [
+          "RightLowerArm",
+          [
+            1,
+            0,
+            0
+          ],
+          -17
+        ],
+        [
+          "LeftIndexProximal",
+          [
+            0,
+            1,
+            0
+          ],
+          12
+        ],
+        [
+          "LeftIndexIntermediate",
+          [
+            0,
+            1,
+            0
+          ],
+          19
+        ],
+        [
+          "LeftIndexDistal",
+          [
+            0,
+            1,
+            0
+          ],
+          8
+        ],
+        [
+          "LeftMiddleProximal",
+          [
+            0,
+            1,
+            0
+          ],
+          12
+        ],
+        [
+          "LeftMiddleIntermediate",
+          [
+            0,
+            1,
+            0
+          ],
+          19
+        ],
+        [
+          "LeftMiddleDistal",
+          [
+            0,
+            1,
+            0
+          ],
+          8
+        ],
+        [
+          "LeftRingProximal",
+          [
+            0,
+            1,
+            0
+          ],
+          12
+        ],
+        [
+          "LeftRingIntermediate",
+          [
+            0,
+            1,
+            0
+          ],
+          19
+        ],
+        [
+          "LeftRingDistal",
+          [
+            0,
+            1,
+            0
+          ],
+          8
+        ],
+        [
+          "LeftLittleProximal",
+          [
+            0,
+            1,
+            0
+          ],
+          12
+        ],
+        [
+          "LeftLittleIntermediate",
+          [
+            0,
+            1,
+            0
+          ],
+          19
+        ],
+        [
+          "LeftLittleDistal",
+          [
+            0,
+            1,
+            0
+          ],
+          8
+        ]
+      ],
+      "max_motion_m": {
+        "Innkeeper | continuous full body": 0.44696586864237964,
+        "Dark inset eye.R": 0.0,
+        "Dull pupil.R": 0.0,
+        "Raised brow.R": 0.0,
+        "Moustache.R": 0.0,
+        "Short grey sideburn.R": 0.0,
+        "Dark inset eye.L": 0.0,
+        "Blue reflection.L": 0.0,
+        "Raised brow.L": 0.0,
+        "Moustache.L": 0.0,
+        "Short grey sideburn.L": 0.0,
+        "Small pointed beard core": 0.0,
+        "Hair cap | swept into the knot": 0.0,
+        "Faceted topknot": 0.0,
+        "Copper-russet hair tie": 0.0,
+        "Hair tie tail 1": 0.0,
+        "Hair tie tail 2": 0.0,
+        "Wrapped upper robe": 0.0,
+        "Fitted inner tunic | underarm gussets": 0.10113745036935372,
+        "Continuous crossed collar and nape": 0.0,
+        "Back collar wrapping seam": 0.0,
+        "Double waist wrap": 0.0,
+        "Inner long robe and wet torn hem": 0.0,
+        "Outer right front panel": 0.0,
+        "Outer left front panel": 0.0,
+        "Outer back drape": 0.0,
+        "Front sash knot": 0.0,
+        "Sash wide tail": 0.0,
+        "Sash long tapered tail": 0.0,
+        "Wide sleeve and rolled inner rim.R": 0.10276727824855478,
+        "Ankle wrap from fitted calf.R": 0.0,
+        "Low cloth shoe and continuous sole.R": 0.0,
+        "Wide sleeve and rolled inner rim.L": 0.3272976595476565,
+        "Ankle wrap from fitted calf.L": 0.0,
+        "Low cloth shoe and continuous sole.L": 0.0,
+        "Low translucent shard 1": 0.0,
+        "Low translucent shard 2": 0.0,
+        "Low translucent shard 3": 0.0,
+        "Low translucent shard 4": 0.0
+      }
+    },
+    "step": {
+      "bones": [
+        [
+          "RightUpperLeg",
+          [
+            1,
+            0,
+            0
+          ],
+          -15
+        ],
+        [
+          "RightLowerLeg",
+          [
+            1,
+            0,
+            0
+          ],
+          24
+        ],
+        [
+          "RightFoot",
+          [
+            1,
+            0,
+            0
+          ],
+          -13
+        ],
+        [
+          "Spine",
+          [
+            0,
+            0,
+            1
+          ],
+          6
+        ],
+        [
+          "RightUpperArm",
+          [
+            1,
+            0,
+            0
+          ],
+          9
+        ]
+      ],
+      "max_motion_m": {
+        "Innkeeper | continuous full body": 0.10154314355299546,
+        "Dark inset eye.R": 0.013560078331647093,
+        "Dull pupil.R": 0.013564040772490977,
+        "Raised brow.R": 0.014152056147672603,
+        "Moustache.R": 0.014545202242547852,
+        "Short grey sideburn.R": 0.01160105807695101,
+        "Dark inset eye.L": 0.013560052207275321,
+        "Blue reflection.L": 0.013909283050379065,
+        "Raised brow.L": 0.014152030923282249,
+        "Moustache.L": 0.01454657394642439,
+        "Short grey sideburn.L": 0.011601013076661566,
+        "Small pointed beard core": 0.012351299190505746,
+        "Hair cap | swept into the knot": 0.013502690775934797,
+        "Faceted topknot": 0.014444742048872309,
+        "Copper-russet hair tie": 0.013921382668000108,
+        "Hair tie tail 1": 0.026153802036020853,
+        "Hair tie tail 2": 0.02173119390180397,
+        "Wrapped upper robe": 0.021741091840888235,
+        "Fitted inner tunic | underarm gussets": 0.027268330064245675,
+        "Continuous crossed collar and nape": 0.018156554464307632,
+        "Back collar wrapping seam": 0.017280673769926765,
+        "Double waist wrap": 0.0,
+        "Inner long robe and wet torn hem": 0.0792557621095372,
+        "Outer right front panel": 0.07720232768415251,
+        "Outer left front panel": 0.052802492780187435,
+        "Outer back drape": 0.0797093167911473,
+        "Front sash knot": 0.0,
+        "Sash wide tail": 0.0,
+        "Sash long tapered tail": 0.0,
+        "Wide sleeve and rolled inner rim.R": 0.04842041416319184,
+        "Ankle wrap from fitted calf.R": 0.08045839091398214,
+        "Low cloth shoe and continuous sole.R": 0.07093160972423368,
+        "Wide sleeve and rolled inner rim.L": 0.05174862052278465,
+        "Ankle wrap from fitted calf.L": 0.0,
+        "Low cloth shoe and continuous sole.L": 0.0,
+        "Low translucent shard 1": 0.0,
+        "Low translucent shard 2": 0.0,
+        "Low translucent shard 3": 0.0,
+        "Low translucent shard 4": 0.0
+      }
+    }
+  },
+  "godot": {
+    "bone_count": 55,
+    "hand_motion_m": 0.1611487865448,
+    "max_weight_error": 4.58061695098877e-05,
+    "passed": true,
+    "skins": 39,
+    "weighted_vertices": 40062
+  },
+  "blender_reimport": {
+    "body_rest_max_delta_m": 4.1429515817981155e-07,
+    "posed_left_arm_max_delta_m": 0.2722293893612849,
+    "untouched_right_arm_max_delta_m": 0.0,
+    "bone_count": 55
+  }
+}

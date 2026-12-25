@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://examples/environment/waterfall/waterfall.gd" id="1"]
+[ext_resource type="Script" path="res://addons/procedural_waterfall/waterfall.gd" id="2"]
+[ext_resource type="Script" path="res://addons/weather_system/weather.gd" id="3"]
+[ext_resource type="Script" path="res://addons/procedural_rocks/rock.gd" id="4"]
+[ext_resource type="Script" path="res://addons/river_water/river.gd" id="5"]
+
+[sub_resource type="Environment" id="mist"]
+background_mode = 1
+background_color = Color(0.48,0.59,0.63,1)
+ambient_light_source = 2
+ambient_light_color = Color(0.68,0.82,0.93,1)
+ambient_light_energy = 0.42
+fog_enabled = true
+fog_light_color = Color(0.41,0.54,0.56,1)
+fog_density = 0.013
+
+[node name="Cascade" type="Node3D"]
+script = ExtResource("1")
+
+[node name="World" type="WorldEnvironment" parent="."]
+environment = SubResource("mist")
+
+[node name="Light" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-49,33,0)
+shadow_enabled = true
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(4,3,13)
+fov = 56
+
+[node name="Ledge" type="MeshInstance3D" parent="."]
+position = Vector3(-1.82,0.74,1.97)
+script = ExtResource("4")
+dimensions = Vector3(3.3,3.5,2.4)
+
+[node name="Pool" type="Path3D" parent="."]
+script = ExtResource("5")
+width = 12.0
+
+[node name="Falls" type="MeshInstance3D" parent="."]
+position = Vector3(0,8,0)
+script = ExtResource("2")
+obstacles = Array[NodePath]([NodePath("../Ledge")])
+base_flow = 0.36
+rain_gain = 0.64
+
+[node name="Weather" type="Node3D" parent="."]
+script = ExtResource("3")
+rivers = Array[NodePath]([NodePath("../Pool")])
+waterfalls = Array[NodePath]([NodePath("../Falls")])
+environment_path = NodePath("../World")
+transition_seconds = 2.0
+sound_enabled = false

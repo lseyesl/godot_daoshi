@@ -1,0 +1,1 @@
+extends "assembly/assemble.gd"

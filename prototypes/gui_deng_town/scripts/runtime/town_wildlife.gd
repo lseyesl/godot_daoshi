@@ -1,0 +1,111 @@
+extends Node3D
+const Habitat=preload("res://addons/ambient_wildlife/habitat.gd")
+var events=preload("wildlife_events.gd").new()
+var habitats:Array=[]
+var town
+var cat
+var reset_pending:=true
+var enabled:=true
+var generation:=-1
+
+# Metres at rest (including tails). Keep a common scale across habitats and poses.
+const SCALE={
+	"crow":.72, "sparrow":.69, "rat":.54, "cat":.94,
+	"moth":.29, "firefly":.18, "dragonfly":.43, "spider":.32,
+	"frog":.34, "fish":.72, "bat":.54, "snake":.95,
+}
+
+func habitat(kind:String,p:Vector3,n:int,r:float,route:=Vector3.FORWARD*2.):
+	var h=Habitat.new()
+	h.species=kind
+	h.name=kind.capitalize()+str(habitats.size())
+	h.seed_value=159+habitats.size()*431
+	h.automatic=false
+	h.hour=town.clock.hour
+	h.position=to_local(p)
+	h.count=n
+	h.radius=r
+	h.route=route
+	h.size_factor=SCALE[kind]
+	add_child(h)
+	h.set_physics_process(false)
+	habitats.append(h)
+	return h
+
+func bind(host):
+	town=host
+	events.bind(town)
+	var valley=town.get_node("Valley")
+	habitat("crow",valley.point(25.,-.43,.05),4,.94,Vector3(1.1,0,2.4))
+	habitat("sparrow",valley.point(42.,.15,.05),8,1.06,Vector3(-1.1,0,2.7))
+	habitat("crow",Vector3(1.36,.04,-30.5),3,.72,Vector3(1.9,0,-1.9))
+	habitat("rat",Vector3(1.31,.02,-9.68),3,.76,Vector3(.14,0,1.7))
+	for lamp in town.walk.embers:
+		var group=habitat("moth",lamp.global_position,7,.82,Vector3.ZERO)
+		group.set_meta("lamp",lamp)
+	habitat("firefly",town.walk.to_global(town.walk.TREE_BASE)+Vector3(1.49,.62,.11),30,1.94)
+	habitat("firefly",Vector3(48.,10.2,-34.),26,2.8)
+	habitat("fish",Vector3(6.,-.922,-18.9),8,.83,Vector3(.1,0,1.6))
+	habitat("dragonfly",Vector3(4.6,-.21,-18.4),4,.66)
+	habitat("frog",Vector3(4.73,-.875,-17.6),3,.54,Vector3(.66,-.11,0))
+	habitat("bat",Vector3(8.,6.4,-22.4),6,2.1)
+	habitat("bat",Vector3(133.,38.7,-22.),5,1.53)
+	habitat("spider",Vector3(.42,2.86,-6.6),1,0.,Vector3.ZERO)
+	habitat("snake",valley.point(50.,-1.44,.08),1,0.,Vector3(.71,0,-1.05))
+	cat=habitat("cat",Vector3.ZERO,1,0.,Vector3.FORWARD)
+	for h in habitats:h.root.hide()
+
+func ground(p:Vector3)->Vector3:
+	var ray=PhysicsRayQueryParameters3D.create(p+Vector3.UP*.54,p-Vector3.UP*1.25,1,[town.player.get_rid()])
+	var hit=get_world_3d().direct_space_state.intersect_ray(ray)
+	if not hit.is_empty() and hit.normal.y>.7:p.y=hit.position.y+.009
+	return p
+
+func reset():
+	events.reset()
+	reset_pending=true
+
+func refresh():
+	events.reset()
+	var plan=events.cat_plan(town)
+	cat.global_position=ground(plan.at)
+	cat.route=ground(cat.global_position+plan.route)-cat.global_position
+	cat.behavior=plan.mode
+	for h in habitats:
+		h.respond("")
+		h.near=false
+		h.fright=99.
+		h.speaker.stop()
+		if h==cat:
+			h.rebuild()
+		if generation<0 and h.species in ["rat","crow","sparrow","snake"]:
+			var pos=h.global_position
+			h.global_position=ground(pos)
+			if h.species in ["rat","snake"]:h.route=ground(pos+h.route)-h.global_position
+			for i in h.homes.size():
+				h.homes[i]=h.to_local(ground(h.to_global(h.homes[i])))
+		h.motion.reset(h)
+	generation=town.cycle
+	reset_pending=false
+
+func advance(dt:float):
+	if not enabled:
+		if visible:
+			hide()
+			events.clear()
+			for h in habitats:h.speaker.stop()
+		return
+	show()
+	if reset_pending or generation!=town.cycle:refresh()
+	var p:Vector3=town.player.global_position
+	var blocked:bool=not town.soundscape.mixer.events_enabled or town.dwellings.inside!=0 or not town.allow_anomalies()
+	for h in habitats:
+		h.hour=town.clock.hour
+		h.rain=town.sky.effective_rain
+		if h.has_meta("lamp"):
+			var lamp=h.get_meta("lamp")
+			h.lit=lamp.visible and lamp.light_energy>.16
+	events.advance(dt,town.clock.is_night(),town.clock.hour,blocked,p,habitats)
+	for h in habitats:
+		h.quiet=blocked or events.active!="" or (town.horror_audio!=null and town.horror_audio.sound.hush>.35)
+		h.advance(dt,p)

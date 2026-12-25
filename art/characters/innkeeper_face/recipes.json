@@ -1,0 +1,77 @@
+{
+  "eyes_closed_l": {
+    "eyes_closed_l": 1
+  },
+  "eyes_closed_r": {
+    "eyes_closed_r": 1
+  },
+  "upper_lid_raiser_l": {
+    "upper_lid_raiser_l": 1
+  },
+  "upper_lid_raiser_r": {
+    "upper_lid_raiser_r": 1
+  },
+  "lid_tightener_l": {
+    "lid_tightener_l": 1
+  },
+  "lid_tightener_r": {
+    "lid_tightener_r": 1
+  },
+  "brow_lowerer_l": {
+    "brow_lowerer_l": 1
+  },
+  "brow_lowerer_r": {
+    "brow_lowerer_r": 1
+  },
+  "inner_brow_raiser_l": {
+    "inner_brow_raiser_l": 1
+  },
+  "inner_brow_raiser_r": {
+    "inner_brow_raiser_r": 1
+  },
+  "outer_brow_raiser_l": {
+    "outer_brow_raiser_l": 1
+  },
+  "outer_brow_raiser_r": {
+    "outer_brow_raiser_r": 1
+  },
+  "lip_corner_puller_l": {
+    "lip_corner_puller_l": 1
+  },
+  "lip_corner_puller_r": {
+    "lip_corner_puller_r": 1
+  },
+  "lip_corner_depressor_l": {
+    "lip_corner_depressor_l": 1
+  },
+  "lip_corner_depressor_r": {
+    "lip_corner_depressor_r": 1
+  },
+  "cheek_raiser_l": {
+    "cheek_raiser_l": 1
+  },
+  "cheek_raiser_r": {
+    "cheek_raiser_r": 1
+  },
+  "nose_wrinkler_l": {
+    "nose_wrinkler_l": 1
+  },
+  "nose_wrinkler_r": {
+    "nose_wrinkler_r": 1
+  },
+  "jaw_drop": {
+    "jaw_drop": 1
+  },
+  "pucker": {
+    "lip_pucker_l": 1,
+    "lip_pucker_r": 1
+  },
+  "press": {
+    "lip_pressor_l": 1,
+    "lip_pressor_r": 1
+  },
+  "puff": {
+    "cheek_puff_l": 1,
+    "cheek_puff_r": 1
+  }
+}

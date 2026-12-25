@@ -1,0 +1,9 @@
+[gd_scene format=4]
+[ext_resource type="ArrayMesh" path="res://scenes/parts/props/prop_bamboo_fish_trap.res" id="carved"]
+
+
+[node name="prop_bamboo_fish_trap" type="Node3D" unique_id=79806960]
+metadata/module_id = "prop_bamboo_fish_trap"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1850666061]
+mesh = ExtResource("carved")

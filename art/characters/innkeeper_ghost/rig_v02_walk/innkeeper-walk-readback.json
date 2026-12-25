@@ -1,0 +1,22 @@
+{
+  "godot": {
+    "bake_endpoint_error_m": 2.23517417907715e-08,
+    "bone_count": 55,
+    "clip": "Walk-loop",
+    "duration_s": 1.89999997615814,
+    "left_foot_motion_m": 0.455756634473801,
+    "loop_mode": 1,
+    "passed": true,
+    "root_drift_m": 0.0
+  },
+  "blender": {
+    "samples": 229,
+    "range": [
+      0.0,
+      114.0
+    ],
+    "min_sole_height_m": 0.0006340548279695213,
+    "max_lower_sole_height_m": 0.0015353336930274963,
+    "bone_count": 55
+  }
+}

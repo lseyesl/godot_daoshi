@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1"]
+[ext_resource type="PackedScene" path="res://examples/architecture/abandoned_inn.tscn" id="2"]
+[ext_resource type="Script" path="res://examples/architecture/inn_walk.gd" id="3"]
+
+[ext_resource type="Script" path="res://addons/weather_system/weather.gd" id="4"]
+
+[node name="InnWalk" type="Node3D"]
+script = ExtResource("3")
+
+[node name="Sample" parent="." instance=ExtResource("2")]
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0,0.002,10)
+script = ExtResource("1")
+
+[node name="Weather" type="Node3D" parent="."]
+script = ExtResource("4")
+field_path = NodePath("../Sample/Influence")
+listener_path = NodePath("../Player")
+environment_path = NodePath("../Sample/Atmosphere")
+rivers = Array[NodePath]([NodePath("../Sample/Canal")])
+target_rain = 0.66
+initial_water = 0.45
+dry_seconds = 38.0

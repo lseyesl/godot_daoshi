@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://terrain/foothills.tscn" id="1"]
+[ext_resource type="Script" path="res://terrain/study.gd" id="2"]
+[ext_resource type="Script" path="res://terrain/ridge_dressing.gd" id="3"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.59,0.69,0.73,1)
+ambient_light_source = 2
+ambient_light_color = Color(0.74,0.83,0.88,1)
+ambient_light_energy = 0.51
+fog_enabled = true
+fog_light_color = Color(0.47,0.58,0.62,1)
+fog_density = 0.009
+
+[node name="Study" type="Node3D"]
+script = ExtResource("2")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(34,18,111)
+rotation_degrees = Vector3(-14,6.7,0)
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-34,-42,0)
+light_color = Color(1,0.901,0.74,1)
+light_energy = 0.88
+shadow_enabled = true
+
+[node name="Foothills" parent="." instance=ExtResource("1")]
+
+[node name="Dressing" type="Node3D" parent="."]
+script = ExtResource("3")

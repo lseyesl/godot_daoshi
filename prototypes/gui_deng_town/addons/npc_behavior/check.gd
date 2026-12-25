@@ -1,0 +1,63 @@
+extends SceneTree
+## Also runs in an empty project containing only this directory.
+const Behavior = preload("behavior.gd")
+
+func _initialize():
+	var routes = Behavior.Routes.new()
+	var start = routes.add(Vector3.ZERO)
+	var corner = routes.add(Vector3(1,0,0),start)
+	var end = routes.add(Vector3(1,0,2),corner)
+	var isolated = routes.add(Vector3(4,0,4))
+	var clock = Behavior.Schedule.new()
+	clock.rollover=6.
+	clock.hours=PackedFloat64Array([7.,23.,26.,29.])
+	clock.stops=PackedStringArray(["base","post","base","rest"])
+	assert(clock.valid() and clock.at(6.)=="" and clock.at(0.)=="post")
+	var node = Node.new()
+	node.set_meta("schedule",clock)
+	var scene = PackedScene.new()
+	assert(scene.pack(node)==OK)
+	node.free()
+	var file="user://npc-behavior-test.tscn"
+	assert(ResourceSaver.save(scene,file)==OK)
+	var copy=ResourceLoader.load(file,"",ResourceLoader.CACHE_MODE_IGNORE).instantiate()
+	clock = copy.get_meta("schedule")
+	copy.free()
+	assert(clock.valid() and clock.at(2.)=="base")
+	var b=Behavior.new(routes)
+	var tasks={"base":{"node":start},"post":{"node":end,"sequence":["point","wave"],"duration":.4,"interval":1.},"rest":{"node":start,"sit":"sit"}}
+	var a=b.create(clock,tasks,1.)
+	var other=b.create(clock,tasks,.7)
+	b.start(a,"base",0.)
+	b.start(other,"base",0.)
+	assert(not routes.plan(a,isolated) and a.path.is_empty())
+	var gate=[false]
+	b.allow_step=func(_actor,_step):return gate[0]
+	b.advance(a,23.,.1)
+	assert(a.pos==Vector3.ZERO)
+	gate[0]=true
+	b.advance(a,23.,.1,Vector3(.45,0,0))
+	assert(a.pos==Vector3.ZERO)
+	b.advance(a,23.,.1,Vector3.INF,true)
+	assert(a.pos==Vector3.ZERO)
+	b.advance(a,23.,.1)
+	assert(a.pos.x>0. and a.clip=="walk" and other.pos==Vector3.ZERO)
+	var old=a.pos
+	b.advance(a,2.,.1)
+	assert(a.pos.distance_to(old)<=.101)
+	for i in 30:b.advance(a,2.,.1)
+	assert(a.node==start and a.path.is_empty())
+	for i in 34:b.advance(a,0.,.1)
+	assert(a.node==end and a.pos==Vector3(1,0,2))
+	for i in 9:b.advance(a,0.,.1)
+	assert(a.clip=="point")
+	for i in 4:b.advance(a,0.,.1)
+	assert(a.clip=="wave")
+	for i in 55:b.advance(a,5.,.1)
+	assert(a.sitting==1. and a.node==start)
+	b.reset(a)
+	assert(a.node==-1 and a.sitting==0.)
+	clock.hours=PackedFloat64Array([7.,23.,22.,29.])
+	assert(not clock.valid() and b.create(clock,tasks,1.).is_empty())
+	print("PASS independent schedules, reopen, yielding, gate, pause, replan, gestures, rest and invalid config")
+	quit()

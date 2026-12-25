@@ -1,0 +1,72 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://addons/story_runtime/presentation.gd" id="1"]
+[ext_resource type="AudioStream" path="res://assets/foley/stone-step-1.ogg" id="s1"]
+[ext_resource type="AudioStream" path="res://assets/foley/stone-step-2.ogg" id="s2"]
+[ext_resource type="AudioStream" path="res://assets/foley/stone-step-3.ogg" id="s3"]
+[ext_resource type="AudioStream" path="res://assets/foley/stone-step-4.ogg" id="s4"]
+[ext_resource type="AudioStream" path="res://assets/foley/wood-step-1.ogg" id="w1"]
+[ext_resource type="AudioStream" path="res://assets/foley/wood-step-2.ogg" id="w2"]
+[ext_resource type="AudioStream" path="res://assets/foley/letter.ogg" id="letter"]
+[ext_resource type="AudioStream" path="res://assets/foley/ledger.ogg" id="ledger"]
+[ext_resource type="AudioStream" path="res://assets/foley/lantern.ogg" id="lantern"]
+
+[resource]
+script = ExtResource("1")
+lines = {
+"street/scholar":"先生在抄什么？",
+"street/scholar.dusk":"抄戏单。夜场的座次，得趁墨没干改好。",
+"street/scholar.midnight":"抄到末折，总少一个人的名字。",
+"street/scholar.predawn":"戏散了，灯骨上还缠着半张票。",
+"street/physician":"先生，这药往哪家送？",
+"street/physician.dusk":"西巷。绣娘的方子，得赶在孩子醒前送到。",
+"street/physician.midnight":"这条巷子我走了几遍，药怎么还在手里？",
+"street/physician.predawn":"晨钟快响了。药没送到，纸包里倒多了根红线。",
+"street/butcher":"师傅，这么晚还开案吗？",
+"street/butcher.dusk":"刚磨好刀。要切肉，往旁边让半步。",
+"street/butcher.midnight":"肉早卖完了，还有人来讨一副碗筷。",
+"street/butcher.predawn":"收刀了。回家还得给墙边那位摆饭。",
+"street/elder":"婆婆，您在等谁？",
+"street/elder.dusk":"等小桃醒。轻些，摇篮才停呢。",
+"street/elder.midnight":"我给她绣了个桃字，你可见着那块布？",
+"street/elder.predawn":"别喊她的名字。喊一声，那线就松一针。",
+"street/trader":"掌柜的，这磨坊还卖面吗？",
+"street/trader.dusk":"头一磨刚出，给你称两斤带在路上？",
+"street/trader.midnight":"今儿没开磨，这账上怎多了一袋？",
+"street/trader.predawn":"算盘合了。磨眼里那张收条，我可不敢取。",
+"street/embroiderer":"姑娘，手上绣的是什么？",
+"street/embroiderer.dusk":"一对鸳鸯。借这点灯火，先把翅尖勾出来。",
+"street/embroiderer.midnight":"只差点睛了，可这红线怎么剪也剪不断。",
+"street/embroiderer.predawn":"天要亮了。这一针，留到明晚吧。",
+"ledger":"末页写着沈照。往前翻一页，还是沈照。",
+"ledger.again":"续住。",
+"threshold":"门外，有人在门槛上蹭了两下鞋底。",
+"cross":"灯下的石板，一块接一块地湿了。",
+"cross.names":"桥柱上多了四张名签。",
+"cross.words":"桥灯是我挂的。",
+"memory.names":"四个人的姓名",
+"memory.words":"桥灯是我挂的",
+"hill":"铃尾未断，脚步声转向了高处。",
+"keeper":"掌柜低声说：「这回，没往桥上去。」",
+"keeper.names":"掌柜低声说：「沈道长，那四个名字，您还记得几个？」",
+"keeper.words":"掌柜低声说：「阿照，那盏灯，你已认过一回了。」",
+"wrong":"掌柜攥紧灯绳。脚印停在桥缝前。",
+"drum":"鼓声落下，东亭垂下一截红绳。",
+"rub.names":"纸背留着四个人的名字。",
+"rub.words":"纸背留着一句话。桥灯是我挂的。",
+"court.0":"身后传来脚步声。",
+"court.1":"脚步近了。",
+"court.2":"脚步停在背后。",
+"court.3":"西侧鼓亭响了一声，地上的积水泛起波纹。"
+}
+sounds = {
+"stone":[ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4")],
+"court":[ExtResource("s1"), ExtResource("s3"), ExtResource("s4")],
+"wood":[ExtResource("w1"), ExtResource("w2")],
+"ledger":ExtResource("ledger"), "letter":ExtResource("letter"), "lantern":ExtResource("lantern")
+}
+tracks = {
+"hill":[{"at":2.6,"event":"speak"},{"at":5.0,"event":"drop"},{"at":6.0,"event":"release"}],
+"bridge":[{"at":3.65,"event":"wrong"},{"at":7.3,"event":"end"}]
+}
+beats = {"bridge":[0.75,1.39,1.96,2.45,2.88,3.26,3.61],"court":[0.2,0.93,1.71,3.05],"ledger":[2.65,3.33,6.6]}

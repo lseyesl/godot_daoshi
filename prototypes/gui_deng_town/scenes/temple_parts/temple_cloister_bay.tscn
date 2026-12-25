@@ -1,0 +1,26 @@
+[gd_scene format=4]
+[ext_resource type="ArrayMesh" path="res://scenes/temple_parts/temple_cloister_bay.res" id="carved"]
+
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kk2t6"]
+size = Vector3(0.26, 2.31, 0.27)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jbb6e"]
+size = Vector3(0.26, 2.31, 0.27)
+
+[node name="temple_cloister_bay" type="Node3D" unique_id=1683507032]
+metadata/module_id = "temple_cloister_bay"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=855219499]
+mesh = ExtResource("carved")
+
+[node name="WorldCollision" type="StaticBody3D" parent="." unique_id=1428722067]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCollision" unique_id=1976365903]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.29, 1.18, -0.82)
+shape = SubResource("BoxShape3D_kk2t6")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="WorldCollision" unique_id=488505619]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.29, 1.18, 0.82)
+shape = SubResource("BoxShape3D_jbb6e")

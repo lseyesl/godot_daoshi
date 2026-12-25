@@ -1,0 +1,1 @@
+extends "terrain/terraces.gd"

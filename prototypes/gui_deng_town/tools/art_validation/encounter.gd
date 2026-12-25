@@ -1,0 +1,1 @@
+extends "story/encounter.gd"

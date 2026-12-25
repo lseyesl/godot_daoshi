@@ -1,0 +1,9 @@
+[gd_scene format=4]
+[ext_resource type="ArrayMesh" path="res://scenes/parts/props/prop_incense_burner.res" id="carved"]
+
+
+[node name="prop_incense_burner" type="Node3D" unique_id=1011123494]
+metadata/module_id = "prop_incense_burner"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=548586239]
+mesh = ExtResource("carved")

@@ -1,0 +1,258 @@
+@tool
+extends Node3D
+const Shape=preload("sculpt.gd")
+const SPECIES=["crow","sparrow","rat","moth","firefly","frog","fish","dragonfly","bat","spider","snake","cat"]
+@export_enum("crow","sparrow","rat","moth","firefly","frog","fish","dragonfly","bat","spider","snake","cat") var species:String="crow"
+@export_range(1,64) var count:=3
+@export var seed_value:=617
+@export_range(.0,12.) var radius:=1.
+@export_range(.1,5.) var size_factor:=1.
+@export var route:=Vector3(0,0,2)
+@export_range(0.,10.) var alert_radius:=3.
+@export_range(0.,1.) var ink_strength:=.9
+var paint:ShaderMaterial
+@export var terrain_navigation:=true
+@export_range(.02,.32) var step_height:=.125
+@export_range(5.,65.) var slope_degrees:=39.
+@export var cross_habitat:=true
+@export var limb_contacts:=true
+@export var foraging:=true
+@export var food_points:PackedVector3Array=[]
+@export_range(0.,2.) var separation:=1.
+@export_flags_3d_physics var obstacle_mask:=1
+var motion
+@export var showcase:=false
+@export var quiet:=false
+@export var call_sound:AudioStream
+@export var automatic:=true
+@export var preview:=true
+@export_range(0.,24.) var hour:=12.
+@export_range(0.,1.) var rain:=0.
+@export var lit:=true
+@export var listener:Node3D
+@export_tool_button("Rebuild") var build_button=rebuild
+var speaker:AudioStreamPlayer3D
+var call_in:=0.
+var pending:=0.
+var root:Node3D
+var parts:Dictionary={}
+var homes:Array[Vector3]=[]
+var phases:Array[float]=[]
+var elapsed:=0.
+var fright:=99.
+var reaction:=""
+var behavior:=""
+var near:=false
+var eye:=Vector3.ZERO
+var step:=0.
+var detail:=0
+var actor
+var contact:MultiMeshInstance3D
+var signature:=""
+
+func _ready():
+	if not Engine.is_editor_hint():add_to_group(&"wildlife_neighbors")
+	rebuild()
+
+func config():
+	return str([species,count,seed_value,radius,size_factor,route,preview,ink_strength,food_points])
+
+func rebuild():
+	if is_instance_valid(root):root.free()
+	root=Node3D.new()
+	root.name="WildlifeRuntime"
+	add_child(root,false,Node.INTERNAL_MODE_BACK)
+	signature=config()
+	parts.clear()
+	homes.clear()
+	phases.clear()
+	actor=null
+	contact=null
+	elapsed=0.
+	fright=99.
+	near=false
+	detail=0
+	step=0.
+	pending=0.
+	if Engine.is_editor_hint() and not preview:return
+	var rng=RandomNumberGenerator.new()
+	rng.seed=seed_value
+	for i in (1 if species=="cat" else count):
+		var angle=i*2.39996+rng.randf_range(-.21,.21)
+		homes.append(Vector3(cos(angle),0,sin(angle))*radius*sqrt(float(i)/count))
+		phases.append(rng.randf_range(0,TAU))
+	if species=="cat":actor=preload("cat.gd").new()
+	if species in ["frog","fish","bat","dragonfly","spider","snake"]:actor=preload("bank.gd").new()
+	if species in ["rat","moth","firefly"]:actor=preload("small.gd").new()
+	if species in ["crow","sparrow"]:actor=preload("birds.gd").new()
+	assert(actor!=null,"Unknown wildlife species")
+	paint=preload("paint.gd").make(species,ink_strength) if ink_strength>0. else null
+	motion=preload("steering.gd").new()
+	motion.setup(self)
+	actor.build(self)
+	if species=="cat":actor.rig.get_child(0).material_override=paint
+	build_lod()
+	if species in ["cat","rat","sparrow","crow"]:
+		contact=MultiMeshInstance3D.new()
+		var plane=PlaneMesh.new()
+		plane.size=Vector2(.48,.69)*{"cat":1.1,"crow":.75,"sparrow":.32,"rat":.51}[species]
+		var mat=ShaderMaterial.new()
+		mat.shader=preload("contact.gdshader")
+		plane.material=mat
+		contact.multimesh=MultiMesh.new()
+		contact.multimesh.transform_format=MultiMesh.TRANSFORM_3D
+		contact.multimesh.mesh=plane
+		contact.multimesh.instance_count=homes.size()
+		contact.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(contact)
+	pose()
+
+func part(id:String,shape):
+	var m=MultiMesh.new()
+	m.transform_format=MultiMesh.TRANSFORM_3D
+	m.mesh=shape.finish()
+	m.instance_count=homes.size()
+	var batch=MultiMeshInstance3D.new()
+	batch.multimesh=m
+	if id not in ["light","distant","silk"]:batch.material_override=paint
+	if id=="head" and species in ["crow","sparrow"] and paint:
+		batch.material_override=preload("paint.gd").make(species+"_head",ink_strength)
+	root.add_child(batch)
+	parts[id]=batch
+
+func put(id:String,i:int,tr:Transform3D,p:=Vector3.ZERO,b:=Basis.IDENTITY):
+	parts[id].multimesh.set_instance_transform(i,tr*Transform3D(b,p))
+
+func ground_shadow(i:int,pos:Vector3,yaw:float,weight:=1.):
+	if contact:
+		contact.multimesh.set_instance_transform(i,frame(pos+Vector3.UP*.008,yaw,maxf(weight,.001)))
+
+func frame(p:Vector3,yaw:=0.,scale_by:=1.)->Transform3D:
+	return Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3.ONE*size_factor*scale_by),p)
+
+func pose():
+	motion.begin(self)
+	for i in homes.size():
+		actor.animate(self,i,elapsed,phases[i])
+
+func active_now()->bool:
+	if showcase:return true
+	var night=hour>=18. or hour<6.
+	match species:
+		"sparrow","dragonfly":return not night and rain<.62
+		"bat","firefly":return night and rain<.66
+		"moth":return night and (lit or reaction=="linger") and rain<.83
+		"rat":return night
+		"snake":return not night and rain<.76
+	return true
+
+func build_lod():
+	var shape=Shape.new()
+	var dim=Vector3(.075,.074,.174)
+	var tone="353344"
+	match species:
+		"sparrow":tone="9e7144"
+		"cat":dim=Vector3(.105,.143,.245)
+		"frog","fish":tone="65794a"
+		"bat":dim*=.46
+	shape.rod(Vector3(0,0,-dim.z),Vector3.ZERO,0.,dim.x,tone,5)
+	shape.rod(Vector3.ZERO,Vector3(0,0,dim.z),dim.x,.001,tone,5)
+	if species in ["crow","sparrow","bat"]:
+		for side in [-1,1]:
+			shape.tri(Vector3.ZERO,Vector3(.34*side,.045,-.05),Vector3(0,0,-.135),tone)
+	part("distant",shape)
+	parts.distant.hide()
+	speaker=AudioStreamPlayer3D.new()
+	speaker.max_distance=19.
+	speaker.unit_size=4.
+	speaker.volume_db=-13.
+	root.add_child(speaker)
+	call_in=4.+fposmod(seed_value*.43,8.)
+
+func coarse():
+	for i in homes.size():
+		var p=homes[i]
+		var f=phases[i]
+		var scale_by:=1.
+		var yaw:=0.
+		var span:=1.
+		match species:
+			"crow","sparrow":
+				scale_by=.37 if species=="sparrow" else 1.
+				p.y+=.18*scale_by*size_factor
+				var a=clampf((fright-i*.062-.16)/4.8,0.,1.)
+				span=.29+.71*smoothstep(.0,.13,sin(a*PI))
+				p+=route*sin(a*PI)+Vector3(1.6*sin(a*TAU),2.6*sin(a*PI),0.)
+			"bat":
+				var w=elapsed*1.9+f
+				p+=Vector3(1.42*cos(w),.23*sin(w*2),1.42*sin(w))
+				yaw=-w
+			"cat":
+				p+=route*actor.offset
+				p.y+=.19*size_factor
+				yaw=actor.yaw
+			"fish":p+=route*.55*sin(elapsed+f*.24)
+			_:p.y+=.06*size_factor
+		put("distant",i,frame(p,yaw,scale_by),Vector3.ZERO,Basis.from_scale(Vector3(span,1,1)))
+
+func respond(mode:String):
+	reaction=mode
+	if mode in ["scatter","reverse"]:fright=0.
+	if mode=="watch":fright=99.
+
+func call_at(id:String):
+	if Engine.is_editor_hint() or quiet or speaker.playing:return
+	var clip=call_sound
+	if not clip:
+		var path=get_script().resource_path.get_base_dir().path_join(id+".wav")
+		if not ResourceLoader.exists(path):return
+		clip=load(path)
+	speaker.stream=clip
+	speaker.pitch_scale=1.+sin(elapsed+phases[0])*.085
+	speaker.play()
+	call_in=13.+absf(sin(elapsed))*16.
+
+func advance(dt:float,observer:Vector3):
+	if homes.is_empty():return
+	eye=to_local(observer)
+	var d2:=eye.length_squared()
+	var level:=0 if d2<225. else (1 if d2<1600. else (2 if d2<10000. else 3))
+	if level==2 and species not in ["crow","sparrow","bat"]:level=3
+	if level==1 and species in ["moth","firefly","spider","dragonfly","snake"]:level=3
+	var visible_now:=level<3 and active_now()
+	if speaker.playing and (not visible_now or quiet):speaker.stop()
+	if not visible_now:
+		if root.visible:root.hide()
+		near=false
+		detail=3
+		return
+	if not root.visible:root.show()
+	var changed=detail!=level
+	if changed:
+		for id in parts:parts[id].visible=(id=="distant")==(level>0)
+		if contact:contact.visible=level==0
+		if species=="cat":actor.rig.visible=level==0
+	detail=level
+	pending+=dt
+	if not changed and pending<[0.,.09,.2][level]:return
+	step=pending
+	pending=0.
+	if reaction!="freeze":elapsed+=step
+	if reaction!="freeze":fright+=step
+	call_in-=step
+	var distance=sqrt(d2)
+	if distance<alert_radius and not near and reaction not in ["watch","freeze","reverse"]:
+		fright=0.
+		near=true
+		if species in ["crow","sparrow","bat"]:call_at("flutter")
+	if distance>alert_radius+1.7:near=false
+	if call_in<=0. and level==0 and species in ["crow","frog"] and fright>5.:
+		call_at("caw" if species=="crow" else "frog")
+	if detail==0:pose()
+	else:coarse()
+
+func _physics_process(dt):
+	if Engine.is_editor_hint() and signature!=config():rebuild()
+	if homes.is_empty() or (not automatic and not Engine.is_editor_hint()):return
+	var target=listener if is_instance_valid(listener) else get_viewport().get_camera_3d()
+	advance(dt,target.global_position if target else to_global(Vector3(0,0,-7)))

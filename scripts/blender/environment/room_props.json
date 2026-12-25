@@ -1,0 +1,746 @@
+{
+  "shelf": {
+    "kit": "town-kit",
+    "working": 280,
+    "source": 280,
+    "surfaces": 1,
+    "lod": [
+      232,
+      153,
+      110
+    ],
+    "insert": false
+  },
+  "stool": {
+    "kit": "town-kit",
+    "working": 232,
+    "source": 232,
+    "surfaces": 1,
+    "lod": [
+      216,
+      156,
+      86
+    ],
+    "insert": false
+  },
+  "table": {
+    "kit": "town-kit",
+    "working": 232,
+    "source": 232,
+    "surfaces": 1,
+    "lod": [
+      214,
+      123,
+      78
+    ],
+    "insert": false
+  },
+  "prop_oil_lamp": {
+    "kit": "east-bank-kit",
+    "working": 292,
+    "source": 292,
+    "surfaces": 2,
+    "lod": [
+      246,
+      192,
+      158
+    ],
+    "insert": false
+  },
+  "lamp_9": {
+    "kit": "furniture",
+    "working": 284,
+    "source": 284,
+    "surfaces": 1,
+    "lod": [
+      230,
+      200,
+      176
+    ],
+    "insert": true
+  },
+  "lamp_10": {
+    "kit": "furniture",
+    "working": 284,
+    "source": 284,
+    "surfaces": 1,
+    "lod": [
+      230,
+      200,
+      164
+    ],
+    "insert": true
+  },
+  "lamp_11": {
+    "kit": "furniture",
+    "working": 352,
+    "source": 352,
+    "surfaces": 1,
+    "lod": [
+      284,
+      210,
+      168
+    ],
+    "insert": true
+  },
+  "seat_6": {
+    "kit": "furniture",
+    "working": 212,
+    "source": 212,
+    "surfaces": 1,
+    "lod": [
+      170,
+      144,
+      132
+    ],
+    "insert": true
+  },
+  "seat_7": {
+    "kit": "furniture",
+    "working": 364,
+    "source": 364,
+    "surfaces": 1,
+    "lod": [
+      294,
+      228,
+      164
+    ],
+    "insert": true
+  },
+  "seat_8": {
+    "kit": "furniture",
+    "working": 240,
+    "source": 240,
+    "surfaces": 1,
+    "lod": [
+      194,
+      164,
+      156
+    ],
+    "insert": true
+  },
+  "stand_3": {
+    "kit": "furniture",
+    "working": 452,
+    "source": 452,
+    "surfaces": 1,
+    "lod": [
+      366,
+      244,
+      152
+    ],
+    "insert": true
+  },
+  "stand_4": {
+    "kit": "furniture",
+    "working": 340,
+    "source": 340,
+    "surfaces": 1,
+    "lod": [
+      274,
+      204,
+      114
+    ],
+    "insert": true
+  },
+  "stand_5": {
+    "kit": "furniture",
+    "working": 304,
+    "source": 304,
+    "surfaces": 1,
+    "lod": [
+      246,
+      172,
+      104
+    ],
+    "insert": true
+  },
+  "table_0": {
+    "kit": "furniture",
+    "working": 300,
+    "source": 300,
+    "surfaces": 1,
+    "lod": [
+      242,
+      180,
+      124
+    ],
+    "insert": true
+  },
+  "table_1": {
+    "kit": "furniture",
+    "working": 364,
+    "source": 364,
+    "surfaces": 1,
+    "lod": [
+      294,
+      196,
+      122
+    ],
+    "insert": true
+  },
+  "table_2": {
+    "kit": "furniture",
+    "working": 638,
+    "source": 638,
+    "surfaces": 1,
+    "lod": [
+      508,
+      348,
+      216
+    ],
+    "insert": true
+  },
+  "lot_02_watch": {
+    "kit": "keepsakes",
+    "working": 528,
+    "source": 1136,
+    "surfaces": 1,
+    "lod": [
+      426,
+      284,
+      178
+    ],
+    "insert": true
+  },
+  "lot_04_dye": {
+    "kit": "keepsakes",
+    "working": 383,
+    "source": 871,
+    "surfaces": 1,
+    "lod": [
+      310,
+      205,
+      130
+    ],
+    "insert": true
+  },
+  "lot_05_mill": {
+    "kit": "keepsakes",
+    "working": 270,
+    "source": 770,
+    "surfaces": 1,
+    "lod": [
+      217,
+      144,
+      90
+    ],
+    "insert": true
+  },
+  "lot_06_paper": {
+    "kit": "keepsakes",
+    "working": 240,
+    "source": 816,
+    "surfaces": 1,
+    "lod": [
+      194,
+      128,
+      80
+    ],
+    "insert": true
+  },
+  "lot_07_shrine": {
+    "kit": "keepsakes",
+    "working": 634,
+    "source": 1194,
+    "surfaces": 1,
+    "lod": [
+      512,
+      341,
+      214
+    ],
+    "insert": true
+  },
+  "lot_08_net": {
+    "kit": "keepsakes",
+    "working": 568,
+    "source": 1032,
+    "surfaces": 1,
+    "lod": [
+      460,
+      306,
+      192
+    ],
+    "insert": true
+  },
+  "lot_09_herbs": {
+    "kit": "keepsakes",
+    "working": 1176,
+    "source": 1848,
+    "surfaces": 1,
+    "lod": [
+      952,
+      634,
+      396
+    ],
+    "insert": true
+  },
+  "lot_10_cradle": {
+    "kit": "keepsakes",
+    "working": 452,
+    "source": 840,
+    "surfaces": 1,
+    "lod": [
+      366,
+      244,
+      152
+    ],
+    "insert": true
+  },
+  "lot_11_meal": {
+    "kit": "keepsakes",
+    "working": 526,
+    "source": 1288,
+    "surfaces": 1,
+    "lod": [
+      426,
+      284,
+      177
+    ],
+    "insert": true
+  },
+  "lot_12_silk": {
+    "kit": "keepsakes",
+    "working": 900,
+    "source": 1228,
+    "surfaces": 1,
+    "lod": [
+      728,
+      486,
+      306
+    ],
+    "insert": true
+  },
+  "lot_13_meal": {
+    "kit": "keepsakes",
+    "working": 478,
+    "source": 982,
+    "surfaces": 1,
+    "lod": [
+      386,
+      257,
+      161
+    ],
+    "insert": true
+  },
+  "lot_14_cradle": {
+    "kit": "keepsakes",
+    "working": 452,
+    "source": 840,
+    "surfaces": 1,
+    "lod": [
+      366,
+      244,
+      152
+    ],
+    "insert": true
+  },
+  "lot_15_stage": {
+    "kit": "keepsakes",
+    "working": 384,
+    "source": 864,
+    "surfaces": 1,
+    "lod": [
+      310,
+      207,
+      129
+    ],
+    "insert": true
+  },
+  "lot_16_herbs": {
+    "kit": "keepsakes",
+    "working": 1176,
+    "source": 1848,
+    "surfaces": 1,
+    "lod": [
+      952,
+      634,
+      396
+    ],
+    "insert": true
+  },
+  "lot_17_paper": {
+    "kit": "keepsakes",
+    "working": 240,
+    "source": 816,
+    "surfaces": 1,
+    "lod": [
+      194,
+      128,
+      80
+    ],
+    "insert": true
+  },
+  "lot_18_silk": {
+    "kit": "keepsakes",
+    "working": 900,
+    "source": 1228,
+    "surfaces": 1,
+    "lod": [
+      728,
+      486,
+      306
+    ],
+    "insert": true
+  },
+  "lot_19_meal": {
+    "kit": "keepsakes",
+    "working": 478,
+    "source": 982,
+    "surfaces": 1,
+    "lod": [
+      386,
+      257,
+      161
+    ],
+    "insert": true
+  },
+  "lot_20_herbs": {
+    "kit": "keepsakes",
+    "working": 1176,
+    "source": 1848,
+    "surfaces": 1,
+    "lod": [
+      952,
+      634,
+      396
+    ],
+    "insert": true
+  },
+  "lot_21_cradle": {
+    "kit": "keepsakes",
+    "working": 452,
+    "source": 840,
+    "surfaces": 1,
+    "lod": [
+      366,
+      244,
+      152
+    ],
+    "insert": true
+  },
+  "lot_22_silk": {
+    "kit": "keepsakes",
+    "working": 900,
+    "source": 1228,
+    "surfaces": 1,
+    "lod": [
+      728,
+      486,
+      306
+    ],
+    "insert": true
+  },
+  "lot_23_net": {
+    "kit": "keepsakes",
+    "working": 568,
+    "source": 1032,
+    "surfaces": 1,
+    "lod": [
+      460,
+      306,
+      192
+    ],
+    "insert": true
+  },
+  "lot_24_paper": {
+    "kit": "keepsakes",
+    "working": 240,
+    "source": 816,
+    "surfaces": 1,
+    "lod": [
+      194,
+      128,
+      80
+    ],
+    "insert": true
+  },
+  "lot_25_herbs": {
+    "kit": "keepsakes",
+    "working": 1176,
+    "source": 1848,
+    "surfaces": 1,
+    "lod": [
+      952,
+      634,
+      396
+    ],
+    "insert": true
+  },
+  "lot_26_meal": {
+    "kit": "keepsakes",
+    "working": 526,
+    "source": 1288,
+    "surfaces": 1,
+    "lod": [
+      426,
+      284,
+      177
+    ],
+    "insert": true
+  },
+  "lot_27_cradle": {
+    "kit": "keepsakes",
+    "working": 452,
+    "source": 840,
+    "surfaces": 1,
+    "lod": [
+      366,
+      244,
+      152
+    ],
+    "insert": true
+  },
+  "lot_28_silk": {
+    "kit": "keepsakes",
+    "working": 900,
+    "source": 1228,
+    "surfaces": 1,
+    "lod": [
+      728,
+      486,
+      306
+    ],
+    "insert": true
+  },
+  "lot_29_paper": {
+    "kit": "keepsakes",
+    "working": 240,
+    "source": 816,
+    "surfaces": 1,
+    "lod": [
+      194,
+      128,
+      80
+    ],
+    "insert": true
+  },
+  "lot_31_mortuary": {
+    "kit": "keepsakes",
+    "working": 634,
+    "source": 1194,
+    "surfaces": 1,
+    "lod": [
+      512,
+      341,
+      214
+    ],
+    "insert": true
+  },
+  "lot_32_stage": {
+    "kit": "keepsakes",
+    "working": 384,
+    "source": 864,
+    "surfaces": 1,
+    "lod": [
+      310,
+      207,
+      129
+    ],
+    "insert": true
+  },
+  "lot_33_meal": {
+    "kit": "keepsakes",
+    "working": 478,
+    "source": 982,
+    "surfaces": 1,
+    "lod": [
+      386,
+      257,
+      161
+    ],
+    "insert": true
+  },
+  "lot_34_herbs": {
+    "kit": "keepsakes",
+    "working": 1176,
+    "source": 1848,
+    "surfaces": 1,
+    "lod": [
+      952,
+      634,
+      396
+    ],
+    "insert": true
+  },
+  "lot_35_net": {
+    "kit": "keepsakes",
+    "working": 568,
+    "source": 1032,
+    "surfaces": 1,
+    "lod": [
+      460,
+      306,
+      192
+    ],
+    "insert": true
+  },
+  "lot_36_cradle": {
+    "kit": "keepsakes",
+    "working": 452,
+    "source": 840,
+    "surfaces": 1,
+    "lod": [
+      366,
+      244,
+      152
+    ],
+    "insert": true
+  },
+  "lot_37_paper": {
+    "kit": "keepsakes",
+    "working": 240,
+    "source": 816,
+    "surfaces": 1,
+    "lod": [
+      194,
+      128,
+      80
+    ],
+    "insert": true
+  },
+  "lot_38_mill": {
+    "kit": "keepsakes",
+    "working": 270,
+    "source": 770,
+    "surfaces": 1,
+    "lod": [
+      217,
+      144,
+      90
+    ],
+    "insert": true
+  },
+  "lot_39_net": {
+    "kit": "keepsakes",
+    "working": 568,
+    "source": 1032,
+    "surfaces": 1,
+    "lod": [
+      460,
+      306,
+      192
+    ],
+    "insert": true
+  },
+  "lot_40_meal": {
+    "kit": "keepsakes",
+    "working": 478,
+    "source": 982,
+    "surfaces": 1,
+    "lod": [
+      386,
+      257,
+      161
+    ],
+    "insert": true
+  },
+  "lot_41_dye": {
+    "kit": "keepsakes",
+    "working": 383,
+    "source": 871,
+    "surfaces": 1,
+    "lod": [
+      310,
+      205,
+      130
+    ],
+    "insert": true
+  },
+  "lot_42_shrine": {
+    "kit": "keepsakes",
+    "working": 634,
+    "source": 1194,
+    "surfaces": 1,
+    "lod": [
+      512,
+      341,
+      214
+    ],
+    "insert": true
+  },
+  "lot_43_paper": {
+    "kit": "keepsakes",
+    "working": 240,
+    "source": 816,
+    "surfaces": 1,
+    "lod": [
+      194,
+      128,
+      80
+    ],
+    "insert": true
+  },
+  "lot_44_silk": {
+    "kit": "keepsakes",
+    "working": 900,
+    "source": 1228,
+    "surfaces": 1,
+    "lod": [
+      728,
+      486,
+      306
+    ],
+    "insert": true
+  },
+  "lot_45_herbs": {
+    "kit": "keepsakes",
+    "working": 1176,
+    "source": 1848,
+    "surfaces": 1,
+    "lod": [
+      952,
+      634,
+      396
+    ],
+    "insert": true
+  },
+  "lot_46_watch": {
+    "kit": "keepsakes",
+    "working": 528,
+    "source": 1136,
+    "surfaces": 1,
+    "lod": [
+      426,
+      284,
+      178
+    ],
+    "insert": true
+  },
+  "lot_47_net": {
+    "kit": "keepsakes",
+    "working": 568,
+    "source": 1032,
+    "surfaces": 1,
+    "lod": [
+      460,
+      306,
+      192
+    ],
+    "insert": true
+  },
+  "lot_48_net": {
+    "kit": "keepsakes",
+    "working": 568,
+    "source": 1032,
+    "surfaces": 1,
+    "lod": [
+      460,
+      306,
+      192
+    ],
+    "insert": true
+  },
+  "lot_49_meal": {
+    "kit": "keepsakes",
+    "working": 478,
+    "source": 982,
+    "surfaces": 1,
+    "lod": [
+      386,
+      257,
+      161
+    ],
+    "insert": true
+  }
+}

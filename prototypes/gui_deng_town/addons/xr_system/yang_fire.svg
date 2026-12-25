@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="288" viewBox="0 0 96 144">
+  <defs>
+    <linearGradient id="tongue" x1="0" y1="0" x2="0.2" y2="1">
+      <stop stop-color="#fff4a9"/><stop offset=".48" stop-color="#ffbd41"/><stop offset="1" stop-color="#e64b17"/>
+    </linearGradient>
+    <radialGradient id="aura">
+      <stop stop-color="#ff9c2d" stop-opacity=".74"/><stop offset="1" stop-color="#ff8b1d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="48" cy="66" rx="48" ry="49" fill="url(#aura)"/>
+  <path d="M48 109 C17 101 8 83 24 58 Q26 72 34 73 C19 41 55 33 54 6 C78 31 51 49 65 56 Q75 52 74 39 C96 71 78 100 48 109Z" fill="#68301b"/>
+  <path d="M48 105 C22 99 17 81 23 70 Q28 82 40 81 C23 49 58 38 56 15 C67 36 47 54 65 64 Q74 62 77 52 C85 79 72 98 48 105Z" fill="url(#tongue)"/>
+  <path d="M46 104 C33 99 29 90 29 85 Q40 94 46 85 C52 79 39 67 50 51 C49 70 74 70 60 94 L69 85 Q65 101 46 104Z" fill="#fff3a1"/>
+  <path d="M48 105 Q40 98 49 91 L53 80 Q61 99 48 105Z" fill="#fffde7"/>
+  <path d="M26 44 Q23 29 39 21 Q36 35 26 44Z" fill="#ffe580"/>
+  <path d="M4 103 Q48 120 92 103 Q80 124 56 126 L48 139 L40 126 Q16 124 4 103Z" fill="#361c13"/>
+  <path d="M7 105 Q48 118 89 105 Q79 117 54 119 L48 130 L42 119 Q17 117 7 105Z" fill="#dfac59"/>
+  <path d="M21 114 Q48 124 75 114 Q61 127 48 124 Q34 127 21 114Z" fill="#9d311a"/>
+</svg>

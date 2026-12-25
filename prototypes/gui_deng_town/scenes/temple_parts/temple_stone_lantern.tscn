@@ -1,0 +1,26 @@
+[gd_scene format=4]
+[ext_resource type="ArrayMesh" path="res://scenes/temple_parts/temple_stone_lantern.res" id="carved"]
+
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p4bxq"]
+size = Vector3(0.55, 0.15, 0.55)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_57icu"]
+size = Vector3(0.44, 1.1, 0.44)
+
+[node name="temple_stone_lantern" type="Node3D" unique_id=2105472249]
+metadata/module_id = "temple_stone_lantern"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=187573987]
+mesh = ExtResource("carved")
+
+[node name="WorldCollision" type="StaticBody3D" parent="." unique_id=449531136]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCollision" unique_id=1735936896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
+shape = SubResource("BoxShape3D_p4bxq")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="WorldCollision" unique_id=310916033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+shape = SubResource("BoxShape3D_57icu")

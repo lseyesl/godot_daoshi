@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://examples/environment/day_night/day_night.gd" id="1"]
+[ext_resource type="Script" path="res://addons/day_night/sky.gd" id="2"]
+[ext_resource type="Script" path="res://addons/weather_system/weather.gd" id="3"]
+[ext_resource type="Script" path="res://addons/river_water/river.gd" id="4"]
+
+[node name="SkyStudy" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(0,2,0)
+rotation_degrees = Vector3(23,156,0)
+fov = 78
+
+[node name="River" type="Path3D" parent="."]
+script = ExtResource("4")
+width = 36.0
+
+[node name="Weather" type="Node3D" parent="."]
+script = ExtResource("3")
+sound_enabled = false
+rivers = Array[NodePath]([NodePath("../River")])
+
+[node name="Sky" type="Node3D" parent="."]
+script = ExtResource("2")
+quality = 2
+weather_path = NodePath("../Weather")
+hour = 8.0
+cycle_seconds = 120.0

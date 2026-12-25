@@ -1,0 +1,19 @@
+[gd_scene format=4]
+[ext_resource type="ArrayMesh" path="res://scenes/parts/props/well.res" id="carved"]
+
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d64ew"]
+size = Vector3(1.42, 0.78, 1.42)
+
+[node name="well" type="Node3D" unique_id=1197307192]
+metadata/module_id = "well"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1993464966]
+mesh = ExtResource("carved")
+
+[node name="WorldCollision" type="StaticBody3D" parent="." unique_id=135000991]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCollision" unique_id=847674461]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+shape = SubResource("BoxShape3D_d64ew")

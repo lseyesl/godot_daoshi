@@ -1,0 +1,26 @@
+[gd_scene format=4]
+[ext_resource type="ArrayMesh" path="res://scenes/temple_parts/temple_water_basin.res" id="carved"]
+
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l32uf"]
+size = Vector3(2.31, 0.38, 1.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v7v52"]
+size = Vector3(2.3, 0.58, 1.33)
+
+[node name="temple_water_basin" type="Node3D" unique_id=1075684878]
+metadata/module_id = "temple_water_basin"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1984890046]
+mesh = ExtResource("carved")
+
+[node name="WorldCollision" type="StaticBody3D" parent="." unique_id=697008217]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCollision" unique_id=1367379915]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0)
+shape = SubResource("BoxShape3D_l32uf")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="WorldCollision" unique_id=475149932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31, 0)
+shape = SubResource("BoxShape3D_v7v52")

@@ -1,0 +1,11 @@
+trader trader 998 0 1536 1024
+embroiderer embroiderer 1024 0 1536 1024
+shen-zhao shen 1014 0 1536 1024
+keeper keeper 1051 0 1536 1024
+ferry-worker ferry-worker 1058 0 1536 1024
+paper-artisan paper-artisan 1002 0 1536 1024
+temple-keeper temple-keeper 1040 0 1536 1024
+scholar scholar 1033 0 1536 1024
+physician physician 1020 0 1536 1024
+butcher butcher 1080 0 1536 1024
+elder elder 1030 0 1536 1024

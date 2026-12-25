@@ -1,0 +1,1 @@
+extends "environment/waterfall.gd"

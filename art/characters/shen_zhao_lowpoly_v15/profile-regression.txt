@@ -1,0 +1,12 @@
+forehead       1.682   -3.27   -3.27
+brow           1.665   -1.31   -0.65
+nose root      1.650   -0.65   -0.65
+nose tip       1.613    1.96    1.96
+nose base      1.604    1.31    1.31
+upper lip      1.594    0.00   -0.65
+lower lip      1.581    0.00    0.00
+chin top       1.567    0.65    0.65
+beard front    1.546    0.65    0.65
+beard tip      1.526   -0.65   -0.65
+mean absolute mm 1.05 1.05
+maximum absolute mm 3.27 3.27

@@ -1,0 +1,19 @@
+[gd_scene format=4]
+[ext_resource type="ArrayMesh" path="res://scenes/temple_parts/temple_bronze_bell.res" id="carved"]
+
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7rlrs"]
+size = Vector3(1.48, 1.04, 1.48)
+
+[node name="temple_bronze_bell" type="Node3D" unique_id=563672780]
+metadata/module_id = "temple_bronze_bell"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1990249604]
+mesh = ExtResource("carved")
+
+[node name="WorldCollision" type="StaticBody3D" parent="." unique_id=510177601]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCollision" unique_id=866518519]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.97, 0)
+shape = SubResource("BoxShape3D_7rlrs")

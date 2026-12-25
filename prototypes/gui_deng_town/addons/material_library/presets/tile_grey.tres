@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MLMaterialPreset" format=3]
+
+[ext_resource type="Script" path="res://addons/material_library/preset.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = "tile_grey"
+title = "青灰瓦"
+category = "瓦作"
+tags = "屋顶,瓦片"
+source = "自制程序纹理"
+parameters = {"kind": 3, "metres": 1.0, "mapping": 1, "blend": 0.78, "relief": 0.16, "rough": 0.91, "vertex_mix": 0.55, "wet": 0.0, "puddle": 0.0, "moss": 0.0, "stain": 0.08, "aging": 0.0, "damage": 0.0, "wear": 0.68, "variation": 17, "angle": 0.0, "tint": Color(0.34902,0.38039,0.42353,1), "shift": Vector2(0,0)}

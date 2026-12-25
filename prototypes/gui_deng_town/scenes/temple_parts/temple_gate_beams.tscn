@@ -1,0 +1,9 @@
+[gd_scene format=4]
+[ext_resource type="ArrayMesh" path="res://scenes/temple_parts/temple_gate_beams.res" id="carved"]
+
+
+[node name="temple_gate_beams" type="Node3D" unique_id=803796078]
+metadata/module_id = "temple_gate_beams"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=682111567]
+mesh = ExtResource("carved")

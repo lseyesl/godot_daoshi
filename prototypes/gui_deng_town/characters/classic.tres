@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CharacterMotionProfile" format=3]
+
+[ext_resource type="Script" path="res://addons/character_system/motion.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/actors_runtime/shen-zhao.scn" id="2"]
+[ext_resource type="AnimationLibrary" path="res://assets/shen-zhao-locomotion-library.res" id="3"]
+
+[resource]
+script = ExtResource("1")
+source_scene = ExtResource("2")
+library = ExtResource("3")
+clips = Dictionary[String, String]({"idle": "Jump", "walk": "Walk", "run": "Run", "jump": "Jump"})
+loops = Dictionary[String, bool]({"walk":true,"run":true,"jump":false})
+freeze_idle = true
+scale_by_legs = true
+reference_leg = 0.857307

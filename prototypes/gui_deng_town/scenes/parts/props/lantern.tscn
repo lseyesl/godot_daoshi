@@ -1,0 +1,13 @@
+[gd_scene format=4]
+
+[ext_resource type="ArrayMesh" path="res://scenes/parts/props/lantern.res" id="painted"]
+
+[node name="lantern" type="Node3D" unique_id=1690113088]
+metadata/module_id = "lantern"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=961983245]
+mesh = ExtResource("painted")
+
+[node name="Cord" type="Marker3D" parent="."]
+position = Vector3(-0.09, -0.32, 0)
+metadata/socket_id = "cord"

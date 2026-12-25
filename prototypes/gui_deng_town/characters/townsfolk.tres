@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CharacterProfile" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://addons/character_system/profile.gd" id="1"]
+[ext_resource type="Script" path="res://addons/character_system/motion.gd" id="2"]
+
+[sub_resource type="Resource" id="NativeMotion"]
+script = ExtResource("2")
+clips = Dictionary[String, String]({"idle":"Trade","walk":"Stride","run":"Run","bow":"Bow","reach":"Reach","turn":"Turn","sit":"Sit"})
+loops = Dictionary[String, bool]({"idle":true,"walk":true,"run":true,"bow":true,"reach":true,"turn":true,"sit":true})
+contacts = Dictionary[String, Vector2]({"walk":Vector2(0.27,0.77),"run":Vector2(0.42,0.92)})
+stance = Dictionary[String, float]({"walk":0.42,"run":0.16})
+stride = Dictionary[String, float]({"walk":0.82,"run":2.65})
+scale_by_legs = true
+reference_leg = 0.82
+
+[resource]
+script = ExtResource("1")
+model_scale = 1
+offset = Vector3(0,0,0)
+actions = Dictionary[String, String]({})
+motion = SubResource("NativeMotion")
+plant_feet = true
+cuff_margin = 0.055
+compact_sole = true
+required_actions = PackedStringArray("idle","walk","run","bow","reach","turn","sit")
+required_sockets = PackedStringArray("head","left_hand","right_hand","left_foot","right_foot")

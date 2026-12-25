@@ -1,0 +1,40 @@
+[gd_scene format=4]
+[ext_resource type="ArrayMesh" path="res://scenes/temple_parts/temple_altar.res" id="carved"]
+
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4ll0d"]
+size = Vector3(2.32, 0.28, 1.14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q81rh"]
+size = Vector3(0.28, 0.46, 0.84)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ubjvf"]
+size = Vector3(0.28, 0.46, 0.84)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p8pex"]
+size = Vector3(2.37, 0.22, 0.94)
+
+[node name="temple_altar" type="Node3D" unique_id=1101039833]
+metadata/module_id = "temple_altar"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1597826133]
+mesh = ExtResource("carved")
+
+[node name="WorldCollision" type="StaticBody3D" parent="." unique_id=549414917]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCollision" unique_id=1167038320]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+shape = SubResource("BoxShape3D_4ll0d")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="WorldCollision" unique_id=473252895]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.99, 0.47, 0)
+shape = SubResource("BoxShape3D_q81rh")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="WorldCollision" unique_id=1043682318]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.99, 0.47, 0)
+shape = SubResource("BoxShape3D_ubjvf")
+
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="WorldCollision" unique_id=638991032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
+shape = SubResource("BoxShape3D_p8pex")

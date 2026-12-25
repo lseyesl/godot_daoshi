@@ -1,0 +1,207 @@
+{
+  "lineage": {
+    "library_sha256": "e8d9fd0257afb4ba7f6cd909d8a8cf5040de0a249c6e0d5e705b5bdd0eaf5a9e",
+    "collection": "Body Male - Realistic",
+    "reference_object": "Reference | Body Male - Realistic",
+    "fitted_object": "Fitted source | full body",
+    "production_object": "Innkeeper | continuous full body",
+    "original": {
+      "component_vertices": [
+        10582
+      ],
+      "boundary_edges": 0
+    },
+    "fitted": {
+      "component_vertices": [
+        10582
+      ],
+      "boundary_edges": 0
+    },
+    "production": {
+      "component_vertices": [
+        4022
+      ],
+      "boundary_edges": 0
+    },
+    "fitting_R": {
+      "sleeve_stations": 8,
+      "ankle_center": [
+        -0.12169135361909866,
+        0.016212385147809982,
+        0.13300000131130219
+      ],
+      "foot_front_back": [
+        -0.19003793597221375,
+        0.08123203366994858
+      ],
+      "shoe_stations": 8
+    },
+    "fitting_L": {
+      "sleeve_stations": 8,
+      "ankle_center": [
+        0.12168382853269577,
+        0.016359778121113777,
+        0.13300000131130219
+      ],
+      "foot_front_back": [
+        -0.18994861841201782,
+        0.08110621571540833
+      ],
+      "shoe_stations": 8
+    }
+  },
+  "cross_sections": {
+    "neck": {
+      "z": 1.425,
+      "source_bounds_xy": [
+        [
+          -0.0971,
+          0.0973
+        ],
+        [
+          -0.07,
+          0.065
+        ]
+      ],
+      "lowpoly_edge_intersections": 62
+    },
+    "shoulder": {
+      "z": 1.335,
+      "source_bounds_xy": [
+        [
+          0.1327,
+          0.221
+        ],
+        [
+          -0.0612,
+          0.0703
+        ]
+      ],
+      "lowpoly_edge_intersections": 18
+    },
+    "elbow": {
+      "z": 1.152,
+      "source_bounds_xy": [
+        [
+          0.2101,
+          0.3184
+        ],
+        [
+          -0.0177,
+          0.0819
+        ]
+      ],
+      "lowpoly_edge_intersections": 34
+    },
+    "wrist": {
+      "z": 0.889,
+      "source_bounds_xy": [
+        [
+          0.4132,
+          0.4588
+        ],
+        [
+          -0.0249,
+          0.024
+        ]
+      ],
+      "lowpoly_edge_intersections": 31
+    },
+    "waist": {
+      "z": 1.075,
+      "source_bounds_xy": [
+        [
+          -0.1207,
+          0.1209
+        ],
+        [
+          -0.1126,
+          0.059
+        ]
+      ],
+      "lowpoly_edge_intersections": 54
+    },
+    "hips": {
+      "z": 0.81,
+      "source_bounds_xy": [
+        [
+          -0.156,
+          0.1559
+        ],
+        [
+          -0.1046,
+          0.0832
+        ]
+      ],
+      "lowpoly_edge_intersections": 44
+    },
+    "knee": {
+      "z": 0.46,
+      "source_bounds_xy": [
+        [
+          0.0488,
+          0.1356
+        ],
+        [
+          -0.0657,
+          0.0328
+        ]
+      ],
+      "lowpoly_edge_intersections": 27
+    },
+    "ankle": {
+      "z": 0.126,
+      "source_bounds_xy": [
+        [
+          0.0966,
+          0.1432
+        ],
+        [
+          -0.0186,
+          0.0485
+        ]
+      ],
+      "lowpoly_edge_intersections": 28
+    },
+    "foot": {
+      "z": 0.035,
+      "source_bounds_xy": [
+        [
+          0.0827,
+          0.1545
+        ],
+        [
+          -0.1086,
+          0.0527
+        ]
+      ],
+      "lowpoly_edge_intersections": 51
+    }
+  },
+  "export_readback": {
+    "production_body": "Innkeeper | continuous full body",
+    "body_source": "Human-Base-Bodies.blend / Body Male - Realistic (CC0)",
+    "raw_vertices": 21522,
+    "welded_vertices": 4022,
+    "components": [
+      4022
+    ],
+    "boundary_edges": 0,
+    "triangle_count": 8040,
+    "local_bounds": [
+      [
+        -0.49489444494247437,
+        0.49508610367774963
+      ],
+      [
+        -0.17044147849082947,
+        0.09091836214065552
+      ],
+      [
+        0.0018749046139419079,
+        1.6921952962875366
+      ]
+    ]
+  },
+  "character_triangles_without_fx": 13032
+}

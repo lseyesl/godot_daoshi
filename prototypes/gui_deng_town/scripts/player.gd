@@ -1,0 +1,1 @@
+extends "characters/player.gd"

@@ -1,0 +1,9 @@
+[gd_scene format=4]
+
+[ext_resource type="ArrayMesh" path="res://scenes/parts/props/prop_oil_lamp.res" id="painted"]
+
+[node name="prop_oil_lamp" type="Node3D" unique_id=1388779093]
+metadata/module_id = "prop_oil_lamp"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1404500309]
+mesh = ExtResource("painted")

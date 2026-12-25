@@ -1,0 +1,26 @@
+{
+  "scholar": {
+    "name":"书生", "source":"ferry-worker", "coat":[0.55,1.22,1.48],
+    "shape":{"height":1.10,"shoulders":0.87,"waist":0.81,"hips":0.88,"depth":0.86,"face":0.93,"length":1.09,"jaw":0.86,"cheeks":0.94,"eye_spacing":1.07,"nose":0.96}
+  },
+  "physician": {
+    "name":"郎中", "source":"keeper", "coat":[0.55,1.32,1.05],
+    "shape":{"height":1.02,"shoulders":0.92,"waist":0.91,"hips":0.90,"depth":0.92,"stoop":0.038,"face":0.91,"length":1.13,"jaw":0.89,"cheeks":0.88,"nose":1.23}
+  },
+  "butcher": {
+    "name":"屠夫", "source":"ferry-worker", "coat":[1.25,0.61,0.48],
+    "shape":{"height":1.04,"shoulders":1.29,"waist":1.22,"hips":1.15,"depth":1.24,"face":1.15,"length":0.95,"jaw":1.17,"cheeks":1.08,"eye_spacing":0.93,"nose":1.18}
+  },
+  "elder": {
+    "name":"老妪", "source":"paper-artisan", "coat":[0.84,0.92,0.75],
+    "shape":{"height":0.84,"shoulders":0.88,"waist":0.97,"hips":0.94,"depth":1.14,"stoop":0.115,"face":0.97,"length":0.96,"jaw":0.94,"cheeks":0.84,"eye_spacing":0.91,"nose":1.28}
+  },
+  "trader": {
+    "name":"商贩", "source":"keeper", "coat":[1.35,0.84,0.4],
+    "shape":{"height":0.94,"shoulders":1.11,"waist":1.44,"hips":1.22,"depth":1.47,"face":1.14,"length":0.91,"jaw":1.04,"cheeks":1.18,"eye_spacing":1.04,"nose":0.91}
+  },
+  "embroiderer": {
+    "name":"绣娘", "source":"paper-artisan", "coat":[1.8,0.61,0.72],
+    "shape":{"height":0.985,"shoulders":0.94,"waist":0.79,"hips":1.025,"depth":0.91,"face":1.035,"length":1.035,"jaw":0.87,"cheeks":1.11,"eye_spacing":1.08,"nose":0.85}
+  }
+}

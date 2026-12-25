@@ -1,0 +1,19 @@
+[gd_scene format=4]
+[ext_resource type="ArrayMesh" path="res://scenes/parts/structure/shed.res" id="carved"]
+
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7cq8w"]
+size = Vector3(2.9, 2, 0.14)
+
+[node name="shed" type="Node3D" unique_id=1349859518]
+metadata/module_id = "shed"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=609120863]
+mesh = ExtResource("carved")
+
+[node name="WorldCollision" type="StaticBody3D" parent="." unique_id=293373753]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCollision" unique_id=698404274]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 1, -1.7)
+shape = SubResource("BoxShape3D_7cq8w")

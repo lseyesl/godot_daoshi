@@ -1,0 +1,1 @@
+extends "interaction/dwellings.gd"

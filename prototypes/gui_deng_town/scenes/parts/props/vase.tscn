@@ -1,0 +1,9 @@
+[gd_scene format=4]
+[ext_resource type="ArrayMesh" path="res://scenes/parts/props/vase.res" id="carved"]
+
+
+[node name="vase" type="Node3D" unique_id=1041884819]
+metadata/module_id = "vase"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=977171179]
+mesh = ExtResource("carved")

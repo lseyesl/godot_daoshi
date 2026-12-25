@@ -1,0 +1,26 @@
+[gd_scene format=4]
+[ext_resource type="ArrayMesh" path="res://scenes/temple_parts/temple_stele.res" id="carved"]
+
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6hibg"]
+size = Vector3(1.14, 0.22, 0.66)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4c78h"]
+size = Vector3(0.64, 1.38, 0.25)
+
+[node name="temple_stele" type="Node3D" unique_id=1042568381]
+metadata/module_id = "temple_stele"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1424888656]
+mesh = ExtResource("carved")
+
+[node name="WorldCollision" type="StaticBody3D" parent="." unique_id=907402724]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCollision" unique_id=839572005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+shape = SubResource("BoxShape3D_6hibg")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="WorldCollision" unique_id=1653053291]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.01, 0)
+shape = SubResource("BoxShape3D_4c78h")

@@ -1,0 +1,19 @@
+[gd_scene format=4]
+[ext_resource type="ArrayMesh" path="res://scenes/parts/props/crate.res" id="carved"]
+
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_or5u7"]
+size = Vector3(0.6, 0.58, 0.54)
+
+[node name="crate" type="Node3D" unique_id=1144864120]
+metadata/module_id = "crate"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=177475033]
+mesh = ExtResource("carved")
+
+[node name="WorldCollision" type="StaticBody3D" parent="." unique_id=209067955]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCollision" unique_id=1616283916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.29, 0)
+shape = SubResource("BoxShape3D_or5u7")

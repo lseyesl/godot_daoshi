@@ -1,0 +1,178 @@
+{
+  "butcher": {
+    "bones": 99,
+    "sha": "bfc116d5f3df3a59c219bb490334de6ee0451423ab71d2260a8eff89721ddd8d",
+    "source": "assets/townsfolk/butcher.glb",
+    "source_sha": "aceb1f30acd68e7b206ceacdce9918fc01ce70a0da821e42af01eeeb81e39467",
+    "tiers": [
+      "3085b23287e1c44288178d63b0f4e5a270636eb709534fdd66904298b574c648",
+      "b591f7afdac3ae1d52e26dda3dd90536fb8239c93709f000b5fe3b500d327e1c"
+    ],
+    "triangles": [
+      32203,
+      14946,
+      6318,
+      2321
+    ]
+  },
+  "elder": {
+    "bones": 101,
+    "sha": "2aeceae8559e8aed5100652972357cb1f8e9666928b0d53a049b1945866f13aa",
+    "source": "assets/townsfolk/elder.glb",
+    "source_sha": "31f6ac4525602597b2aebf9d15e05139bf752b993669ecb61a39b4a0acabbcb3",
+    "tiers": [
+      "bb5ffc020a3b3874d65aaf7f5bc73ade0a7b93bfe14578924d0d3198615eb939",
+      "f2c96280f271143640a51ad9e5388d2e45c38cbfb39ec688d12c595d4f622452"
+    ],
+    "triangles": [
+      30066,
+      13948,
+      5901,
+      2158
+    ]
+  },
+  "embroiderer": {
+    "bones": 101,
+    "sha": "0e8f1352386c76571eb8f778f671708e12d9b76dd9732993576bae35d478f090",
+    "source": "assets/townsfolk/embroiderer.glb",
+    "source_sha": "e3250eb0c25eeb28cc8f05a19d9f1fd857a415aee8570154610b439cc86d43ee",
+    "tiers": [
+      "22efbb5bcacda8a1e8cb3ac720db869370c1e17949a55ed60da6751a7e49ca70",
+      "87a421def3e12df4cb72752d1932fd0309e64cfecdc5e4fe7ef3f28051476acc"
+    ],
+    "triangles": [
+      31785,
+      14856,
+      6374,
+      2451
+    ]
+  },
+  "ferry-worker": {
+    "bones": 95,
+    "sha": "290362f03453694a7f3cf192cf74d2eca344d7231e443d5a7aa8fa1ffa8126b6",
+    "source": "assets/spirits/faces/ferry-worker.glb",
+    "source_sha": "25c715eb2f06d0948e3099acd91d2d783535f301dd16b746d762c5cc41bf92e7",
+    "tiers": [
+      "870d479ab08d4b9025a8fec8c3bf19eed675a5bf41612ccf47d7dfe28b2f4d5e",
+      "7476f6794dac28f436e3bfb8fe47eeee940848ecbe14fe71546f7ff95b7d5ffb"
+    ],
+    "triangles": [
+      32405,
+      15016,
+      6358,
+      2329
+    ]
+  },
+  "keeper": {
+    "bones": 95,
+    "sha": "45481600337f34e700ffc4ceda47f0c4107b4ce7d765f3f529e2489119a70b38",
+    "source": "assets/spirits/innkeeper/keeper.glb",
+    "source_sha": "8592bc51dd00996b9297f7ad3d1e183add806ef57b5b798bb193706b0234b60d",
+    "tiers": [
+      "04320e569db4178200aad9aebdc3fcee75c300eca20785846205f8957276dae6",
+      "4e418cffecd81b5e057c8df89ed2f85236dec5e236d2a58d40876436789f41d0"
+    ],
+    "triangles": [
+      31135,
+      14498,
+      6174,
+      2309
+    ]
+  },
+  "paper-artisan": {
+    "bones": 96,
+    "sha": "b6a150d9f3bcdb2f97b56f85a035275e5a2620fdaf546b9a3bfcf8ff5289dca5",
+    "source": "assets/spirits/faces/paper-artisan.glb",
+    "source_sha": "8c209193a9e9edb86176d852960eb2157ff408add0b18382c55b7c85ccbe9fdc",
+    "tiers": [
+      "695701b82cdc0a07056a07e1dd0e43c320419a3f81c99a3f883170c0a0e4a321",
+      "99863c89f9d79112addfb614ba1969dddaef0e621a199a713ec3c41875d44182"
+    ],
+    "triangles": [
+      30880,
+      14407,
+      6158,
+      2346
+    ]
+  },
+  "physician": {
+    "bones": 99,
+    "sha": "79b432542c13b3cdac7b893741bcdfcb4cfa4dedc175d9cc01118a0dc9a49986",
+    "source": "assets/townsfolk/physician.glb",
+    "source_sha": "a505915bb93652608406d466b1b1a9453a15228b1324c024ba3ae92fc0c1aea4",
+    "tiers": [
+      "93f7868dbd218b46004ef712c5bf50e0b9302a4cb315f1ef164a6de45d6d81e9",
+      "e0c6a8f42ae84069547f0d3267593e2b69539b5a2bd9fee30a15d0c37bdf2f8d"
+    ],
+    "triangles": [
+      32931,
+      15344,
+      6520,
+      2430
+    ]
+  },
+  "scholar": {
+    "bones": 100,
+    "sha": "b82061e0365cf29aa38bbd039a3ab9e5ca01065019e22b1e9a1dc2268e0e4161",
+    "source": "assets/townsfolk/scholar.glb",
+    "source_sha": "7e995409b426259301a49b368562224f7e03e34ffa826ea7bb53b3a03af5dadd",
+    "tiers": [
+      "969337687b2f65c517153f11ad80ee0c8f9c6632abdf0929af8e86541fe91c20",
+      "21dbd28363de4c2418f65b601adc93d9b071a158a3618b95f0176f5fc80cd7c6"
+    ],
+    "triangles": [
+      30087,
+      13995,
+      5933,
+      2224
+    ]
+  },
+  "shen-zhao": {
+    "bones": 103,
+    "sha": "2eee05b532dfc2c84e6650b5bfae4bb66dcdef42522c04e180239ff06358a1b4",
+    "source": "assets/shen-zhao.glb",
+    "source_sha": "b6dfec24fa972632eeee4c54989121fd36b54c709bee14bc4a5b3b08d2cf6695",
+    "tiers": [
+      "580527059dd1eb06721ef7f97448ec9e2c26cd40a13cbf6e5ee90df702cd21e9",
+      "d9d2227b1e208ae6ef25b9f0fd2020639a86c4472b700c2ffcf162bcc40b4740"
+    ],
+    "triangles": [
+      32359,
+      14970,
+      6295,
+      2261
+    ]
+  },
+  "temple-keeper": {
+    "bones": 95,
+    "sha": "659f322d755b6f72f432aa304611f937cc175333b831f96318b17ec4e08455dc",
+    "source": "assets/spirits/faces/temple-keeper.glb",
+    "source_sha": "446aded3b4be6989c29344b97ba86a62169e869e93cac97ab08fa0a3694c3faa",
+    "tiers": [
+      "3d1464e2d8bb32771c2bfd82e5cbe7bdbca517866651137c5456f4b9b260db53",
+      "185e5f9115ae6c6c3ae091353ec8bcb5fe9739ebe20d436f54f8b5f5bb6a6b40"
+    ],
+    "triangles": [
+      30319,
+      15100,
+      6796,
+      2616
+    ]
+  },
+  "trader": {
+    "bones": 100,
+    "sha": "eb112b14132f211630ee464eea655137d7ce1da74577a17068f45c22a7608b85",
+    "source": "assets/townsfolk/trader.glb",
+    "source_sha": "ae4b2d43904968f874524e98f96a7b4a5e5a00e11a5f3b07cd087aeb360151e8",
+    "tiers": [
+      "081948a652e2dc2547e83bf2f0ee004004cf96cccea7a519ac038148f39d8bfe",
+      "82957d00fbe56d402e57b22ba0e60434ec08c47b2b9ff49806f8f97ff546ee21"
+    ],
+    "triangles": [
+      29975,
+      13966,
+      5953,
+      2260
+    ]
+  }
+}

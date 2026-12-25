@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 256 256">
+ <defs>
+  <linearGradient id="ink" x1="0" y1="1" x2=".6" y2="0">
+   <stop stop-color="#283638"/><stop offset=".52" stop-color="#78887c"/><stop offset=".9" stop-color="#d6cc94"/>
+  </linearGradient>
+  <g id="sprig">
+   <path fill="#344040" d="M-51 18Q-24 0 -7 10Q-8 -12 28 -17L19 -6Q36 -14 54 1Q29 -6 12 10Q26 8 34 23Q10 11 -6 19L-17 14Z"/>
+   <path fill="url(#ink)" d="M-49 12Q-26 -7 -9 9Q-22 4 -49 12M-13 10Q-36 -14 -58 -11Q-36 -4 -13 10M-6 11Q-7 -14 28 -22Q6 -9 -6 11M3 10Q29 -14 56 -4Q30 -5 3 10M7 11Q28 1 43 18Q27 10 7 11M-14 8Q-14 -6 -27 -24Q-4 -11 -14 8"/>
+   <path fill="#e8d99f" d="M-8 9Q1 -13 19 -17Q0 -6 -8 9M6 7Q26 -12 52 -5Q30 -9 6 7M-29 3Q-35 0 -44 3Q-39 -2 -29 3M-24 -19L-14 -6L-16 -7Z"/>
+   <path fill="#929573" d="M-20 10Q-38 5 -57 22Q-36 12 -20 10M1 14Q16 15 20 30Q7 22 1 14M-8 19Q-8 27 -26 36Q-20 26 -8 19"/>
+  </g>
+  <g id="wash">
+   <use xlink:href="#sprig" transform="translate(40 23) rotate(15)"/>
+   <use xlink:href="#sprig" transform="translate(111 34) rotate(-22) scale(.82)"/>
+   <use xlink:href="#sprig" transform="translate(199 30) rotate(12) scale(1.1)"/>
+   <use xlink:href="#sprig" transform="translate(2 68) rotate(-30)"/>
+   <use xlink:href="#sprig" transform="translate(83 69) rotate(-14) scale(1.18)"/>
+   <use xlink:href="#sprig" transform="translate(180 75) rotate(27) scale(-.95 1)"/>
+   <use xlink:href="#sprig" transform="translate(229 93) rotate(9) scale(.87)"/>
+   <use xlink:href="#sprig" transform="translate(48 106) rotate(-4) scale(.88)"/>
+   <use xlink:href="#sprig" transform="translate(141 106) rotate(-23)"/>
+  </g>
+  <g id="tile">
+   <use xlink:href="#wash"/>
+   <use xlink:href="#wash" transform="translate(255 127) scale(-1 1)"/>
+  </g>
+  <g id="row">
+   <use xlink:href="#tile" x="-256"/><use xlink:href="#tile"/><use xlink:href="#tile" x="256"/>
+  </g>
+ </defs>
+ <rect width="256" height="256" fill="#566463"/>
+ <use xlink:href="#row" y="-256"/><use xlink:href="#row"/><use xlink:href="#row" y="256"/>
+</svg>

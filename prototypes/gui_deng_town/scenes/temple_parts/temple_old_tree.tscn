@@ -1,0 +1,19 @@
+[gd_scene format=4]
+[ext_resource type="ArrayMesh" path="res://scenes/temple_parts/temple_old_tree.res" id="carved"]
+
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2srax"]
+size = Vector3(0.74, 1.9, 0.7)
+
+[node name="temple_old_tree" type="Node3D" unique_id=310374355]
+metadata/module_id = "temple_old_tree"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1124014712]
+mesh = ExtResource("carved")
+
+[node name="WorldCollision" type="StaticBody3D" parent="." unique_id=1411308582]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCollision" unique_id=995359129]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 0.95, 0)
+shape = SubResource("BoxShape3D_2srax")

@@ -1,0 +1,19 @@
+[gd_scene format=4]
+
+[ext_resource type="ArrayMesh" path="res://scenes/parts/props/barrel.res" id="painted"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vwwk6"]
+size = Vector3(0.55, 0.52, 0.55)
+
+[node name="barrel" type="Node3D" unique_id=487318645]
+metadata/module_id = "barrel"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1452649745]
+mesh = ExtResource("painted")
+
+[node name="WorldCollision" type="StaticBody3D" parent="." unique_id=196232188]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCollision" unique_id=1792839738]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+shape = SubResource("BoxShape3D_vwwk6")

@@ -1,0 +1,163 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://addons/character_system/visual.gd" id="visual"]
+[ext_resource type="Script" path="res://scripts/apparition.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/paper-effigy-apparition.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/river-light-apparition.glb" id="3"]
+[ext_resource type="Resource" path="res://characters/temple_keeper.tres" id="4"]
+
+[ext_resource type="Resource" path="res://characters/paper_artisan.tres" id="5"]
+[ext_resource type="Resource" path="res://characters/ferry_worker.tres" id="6"]
+
+[ext_resource type="AudioStream" path="res://assets/foley/paper-effigy.ogg" id="paper-effigy"]
+[ext_resource type="AudioStream" path="res://assets/foley/river-light.ogg" id="river-light"]
+[ext_resource type="AudioStream" path="res://assets/foley/temple-keeper.ogg" id="temple-keeper"]
+[ext_resource type="AudioStream" path="res://assets/foley/paper-artisan.ogg" id="paper-artisan"]
+[ext_resource type="AudioStream" path="res://assets/foley/ferry-worker.ogg" id="ferry-worker"]
+
+[node name="Apparitions" type="Node3D"]
+
+[node name="PaperEffigy" type="Node3D" parent="."]
+metadata/actor_id = "PaperEffigy"
+position = Vector3(-6.46, 0.015, -1.37)
+script = ExtResource("1")
+signature_sound = ExtResource("paper-effigy")
+radius = 6.15
+sight_height = 1.365
+dwell = 3.1
+drift = Vector3(-0.33, 0.03, 0.51)
+turn = -0.39
+sway = 0.105
+hover = 0.018
+tint = Color(0.85, 0.67, 0.46, 1)
+glow = 0.71
+tint_mix = 0.10
+light_offset = Vector3(0.31, 0.24, -0.76)
+
+[node name="Figure" parent="PaperEffigy" instance=ExtResource("2")]
+rotation = Vector3(0, 2.95, 0)
+
+[node name="SpiritLight" type="OmniLight3D" parent="PaperEffigy"]
+light_color = Color(0.94, 0.70, 0.48, 1)
+light_energy = 0.52
+omni_range = 2.25
+
+[node name="RiverLight" type="Node3D" parent="."]
+metadata/actor_id = "RiverLight"
+position = Vector3(7.51, -0.855, -30.60)
+script = ExtResource("1")
+signature_sound = ExtResource("river-light")
+radius = 10.0
+sight_height = 1.39
+dwell = 5.1
+drift = Vector3(1.30, 0.05, -3.25)
+turn = 0.56
+sway = 0.043
+hover = 0.024
+tint = Color(0.37, 0.78, 0.59, 1)
+glow = 0.61
+tint_mix = 0.10
+light_offset = Vector3(0, -0.22, 0)
+
+[node name="Figure" parent="RiverLight" instance=ExtResource("3")]
+
+[node name="SpiritLight" type="OmniLight3D" parent="RiverLight"]
+position = Vector3(0, 1.14, 0)
+light_color = Color(0.34, 0.84, 0.59, 1)
+light_energy = 0.88
+omni_range = 3.6
+omni_attenuation = 1.58
+
+[node name="TempleKeeper" type="Node3D" parent="."]
+metadata/actor_id = "TempleKeeper"
+position = Vector3(129.38, 32.02, -43.55)
+script = ExtResource("1")
+signature_sound = ExtResource("temple-keeper")
+arrival_pose = "anger"
+departure_pose = "doubt"
+radius = 9.4
+sight_height = 1.55
+dwell = 4.15
+drift = Vector3(1.45, 0, -0.51)
+turn = 2.19
+hover = 0.017
+tint = Color(0.62, 0.67, 0.56, 1)
+glow = 0.65
+tint_mix = 0.13
+hem_erosion = 0.76
+light_offset = Vector3(-0.72, 0.26, -0.24)
+
+[node name="Figure" type="Node3D" parent="TempleKeeper"]
+rotation = Vector3(0, -1.34, 0)
+
+[node name="Model" type="Node3D" parent="TempleKeeper/Figure"]
+script = ExtResource("visual")
+profile = ExtResource("4")
+
+[node name="SpiritLight" type="OmniLight3D" parent="TempleKeeper"]
+light_color = Color(0.77, 0.69, 0.53, 1)
+light_energy = 0.50
+omni_range = 2.90
+
+
+[node name="PaperArtisan" type="Node3D" parent="."]
+metadata/actor_id = "PaperArtisan"
+position = Vector3(-8.42, 0.012, -1.62)
+script = ExtResource("1")
+signature_sound = ExtResource("paper-artisan")
+arrival_pose = "grief"
+departure_pose = "uncanny"
+radius = 5.0
+sight_height = 1.28
+dwell = 4.05
+drift = Vector3(-0.16, 0.015, 0.08)
+turn = -0.19
+sway = 0.012
+hover = 0.010
+tint = Color(0.69, 0.74, 0.79, 1)
+glow = 0.72
+tint_mix = 0.08
+light_offset = Vector3(-0.25, 0.22, -0.84)
+
+[node name="Figure" type="Node3D" parent="PaperArtisan"]
+rotation = Vector3(0, 2.98, 0)
+
+[node name="Model" type="Node3D" parent="PaperArtisan/Figure"]
+script = ExtResource("visual")
+profile = ExtResource("5")
+
+[node name="SpiritLight" type="OmniLight3D" parent="PaperArtisan"]
+light_color = Color(0.88, 0.76, 0.63, 1)
+light_energy = 0.78
+omni_range = 2.55
+
+[node name="FerryWorker" type="Node3D" parent="."]
+metadata/actor_id = "FerryWorker"
+position = Vector3(10.14, 0.036, -29.22)
+script = ExtResource("1")
+signature_sound = ExtResource("ferry-worker")
+arrival_pose = "doubt"
+departure_pose = "grief"
+radius = 6.5
+sight_height = 1.34
+dwell = 4.45
+drift = Vector3(0.11, 0.025, -0.24)
+turn = 0.38
+sway = 0.016
+hover = 0.013
+tint = Color(0.52, 0.70, 0.77, 1)
+glow = 0.74
+tint_mix = 0.10
+light_offset = Vector3(-0.78, 0.14, 0.24)
+
+[node name="Figure" type="Node3D" parent="FerryWorker"]
+rotation = Vector3(0, -1.38, 0)
+
+[node name="Model" type="Node3D" parent="FerryWorker/Figure"]
+script = ExtResource("visual")
+profile = ExtResource("6")
+
+[node name="SpiritLight" type="OmniLight3D" parent="FerryWorker"]
+light_color = Color(0.62, 0.80, 0.90, 1)
+light_energy = 0.80
+omni_range = 3.10

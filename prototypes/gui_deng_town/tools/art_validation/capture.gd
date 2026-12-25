@@ -1,0 +1,1 @@
+extends "town/capture.gd"

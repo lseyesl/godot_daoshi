@@ -1,0 +1,19 @@
+[gd_scene format=4]
+[ext_resource type="ArrayMesh" path="res://scenes/parts/structure/court_wall.res" id="carved"]
+
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4bphm"]
+size = Vector3(3, 1.26, 0.18)
+
+[node name="court_wall" type="Node3D" unique_id=423312589]
+metadata/module_id = "court_wall"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=567860451]
+mesh = ExtResource("carved")
+
+[node name="WorldCollision" type="StaticBody3D" parent="." unique_id=2097211143]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCollision" unique_id=1246910080]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.95, 0)
+shape = SubResource("BoxShape3D_4bphm")

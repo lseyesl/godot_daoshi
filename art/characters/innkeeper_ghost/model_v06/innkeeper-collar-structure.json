@@ -1,0 +1,17 @@
+{
+  "full_body_geometry_sha256": "40b20e3887e132446f1c2b6b1bda8dc7932319b62c37dcde4b38b18d0bfa88c1",
+  "proof": {
+    "Continuous crossed collar and nape": {
+      "vertices": 800,
+      "connected": true,
+      "boundary_edges": 0,
+      "skin_intersection_pairs": 0
+    },
+    "Back collar wrapping seam": {
+      "vertices": 820,
+      "connected": true,
+      "boundary_edges": 0,
+      "skin_intersection_pairs": 0
+    }
+  }
+}

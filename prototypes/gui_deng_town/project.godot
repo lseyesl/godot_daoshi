@@ -1,0 +1,82 @@
+config_version=5
+
+[application]
+config/name="归灯镇 · 序章场景"
+run/main_scene="res://scenes/systems/game.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+
+[autoload]
+XRToolsUserSettings="*res://addons/godot-xr-tools/user_settings/user_settings.gd"
+XRToolsRumbleManager="*res://addons/godot-xr-tools/rumble/rumble_manager.gd"
+
+[guideng]
+survival/enabled=true
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=800
+window/stretch/mode="canvas_items"
+
+[input]
+move_forward={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":87), Object(InputEventJoypadMotion,"device":-1,"axis":1,"axis_value":-1.0)]
+}
+move_back={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":83), Object(InputEventJoypadMotion,"device":-1,"axis":1,"axis_value":1.0)]
+}
+strafe_left={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":65), Object(InputEventJoypadMotion,"device":-1,"axis":0,"axis_value":-1.0)]
+}
+strafe_right={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":68), Object(InputEventJoypadMotion,"device":-1,"axis":0,"axis_value":1.0)]
+}
+look_left={
+"deadzone": 0.24,
+"events": [Object(InputEventJoypadMotion,"device":-1,"axis":2,"axis_value":-1.0)]
+}
+look_right={
+"deadzone": 0.24,
+"events": [Object(InputEventJoypadMotion,"device":-1,"axis":2,"axis_value":1.0)]
+}
+look_up={
+"deadzone": 0.24,
+"events": [Object(InputEventJoypadMotion,"device":-1,"axis":3,"axis_value":-1.0)]
+}
+look_down={
+"deadzone": 0.24,
+"events": [Object(InputEventJoypadMotion,"device":-1,"axis":3,"axis_value":1.0)]
+}
+run={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194325), Object(InputEventJoypadButton,"device":-1,"button_index":9)]
+}
+jump={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":32), Object(InputEventJoypadButton,"device":-1,"button_index":0)]
+}
+interact={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":69), Object(InputEventJoypadButton,"device":-1,"button_index":2)]
+}
+restart={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":82), Object(InputEventJoypadButton,"device":-1,"button_index":4)]
+}
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+anti_aliasing/quality/msaa_3d=1
+
+[editor_plugins]
+enabled=PackedStringArray("res://addons/godot-xr-tools/plugin.cfg", "res://addons/horror_event_system/plugin.cfg", "res://addons/director_system/plugin.cfg", "res://addons/ambient_wildlife/plugin.cfg", "res://addons/episode_editor/plugin.cfg", "res://addons/resident_catalog/plugin.cfg", "res://addons/local_fog/plugin.cfg","res://addons/material_library/plugin.cfg", "res://addons/story_runtime/plugin.cfg", "res://addons/character_system/plugin.cfg", "res://addons/npc_behavior/plugin.cfg", "res://addons/art_validation/plugin.cfg", "res://addons/ambient_audio/plugin.cfg", "res://addons/day_night/plugin.cfg", "res://addons/procedural_waterfall/plugin.cfg", "res://addons/weather_system/plugin.cfg", "res://addons/environment_influence/plugin.cfg", "res://addons/procedural_scatter/plugin.cfg", "res://addons/procedural_paths/plugin.cfg", "res://addons/procedural_roofs/plugin.cfg", "res://addons/procedural_buildings/plugin.cfg", "res://addons/river_water/plugin.cfg", "res://addons/procedural_trees/plugin.cfg", "res://addons/procedural_rocks/plugin.cfg", "res://addons/terrain_3d/plugin.cfg")
+
+
+[art_validation]
+capture_script="res://tools/art_validation/capture.gd"
+views="bridge upper"

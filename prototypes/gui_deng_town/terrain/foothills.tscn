@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://terrain/ink_ridges.gdshader" id="1"]
+[ext_resource type="Script" path="res://terrain/foothills.gd" id="2"]
+
+[sub_resource type="Terrain3DMaterial" id="foothills"]
+world_background = 0
+shader_override = ExtResource("1")
+shader_override_enabled = true
+
+[node name="Foothills" type="Terrain3D"]
+region_size = 256
+material = SubResource("foothills")
+free_editor_textures = false
+collision_mode = 3
+mesh_lods = 5
+mesh_size = 48
+data_directory = "res://terrain/regions"
+script = ExtResource("2")

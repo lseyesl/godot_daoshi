@@ -1,0 +1,33 @@
+[gd_scene format=4]
+[ext_resource type="ArrayMesh" path="res://scenes/parts/bridges/bridge_rail.res" id="carved"]
+
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_c44xj"]
+size = Vector3(2.9350297, 0.67, 0.17)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kwnae"]
+size = Vector3(1.4, 0.67, 0.17)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l4f8d"]
+size = Vector3(2.9350297, 0.67, 0.17)
+
+[node name="bridge_rail" type="Node3D" unique_id=1866831887]
+metadata/module_id = "bridge_rail"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=1184323489]
+mesh = ExtResource("carved")
+
+[node name="WorldCollision" type="StaticBody3D" parent="." unique_id=1742532054]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCollision" unique_id=576953358]
+transform = Transform3D(0.95399374, -0.2998266, 0, 0.2998266, 0.95399374, 0, 0, 0, 1, 1.4, 0.825, 0)
+shape = SubResource("BoxShape3D_c44xj")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="WorldCollision" unique_id=1888103790]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 1.265, 0)
+shape = SubResource("BoxShape3D_kwnae")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="WorldCollision" unique_id=1277084294]
+transform = Transform3D(0.95399374, 0.2998266, 0, -0.2998266, 0.95399374, 0, 0, 0, 1, 5.6, 0.825, 0)
+shape = SubResource("BoxShape3D_l4f8d")

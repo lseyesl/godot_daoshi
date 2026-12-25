@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CharacterProfile" format=3]
+
+[ext_resource type="Script" path="res://addons/character_system/profile.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/actors_runtime/temple-keeper.scn" id="2"]
+[ext_resource type="AnimationLibrary" path="res://assets/shen-zhao-male-actions.res" id="3"]
+[ext_resource type="PackedScene" path="res://assets/actors_runtime/shen-rig.scn" id="4"]
+
+[resource]
+script = ExtResource("1")
+vertex_pigments = true
+model_scene = ExtResource("2")
+model_scale = 1
+matte_textures = true
+offset = Vector3(0,0,0)
+library = ExtResource("3")
+gait_seed = 4151
+source_scene = ExtResource("4")
+actions = Dictionary[String, String]({"idle":"Jump", "walk":"Walk", "run":"Run", "jump":"Jump", "appear": "native/Animation"})
+walk_clearance = Vector2(8, 6)
+run_clearance = Vector2(16, 17)
+freeze_idle = true
+plant_feet = true
+required_actions = PackedStringArray("walk","run","jump")
+required_sockets = PackedStringArray("left_hand","right_hand","head","left_foot","right_foot")

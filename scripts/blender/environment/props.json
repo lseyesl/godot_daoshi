@@ -1,0 +1,72 @@
+{
+  "barrel": {
+    "kit": "town-kit",
+    "source": 1726,
+    "lod": [
+      720,
+      168,
+      80
+    ],
+    "surfaces": 1
+  },
+  "lantern": {
+    "kit": "town-kit",
+    "source": 2078,
+    "lod": [
+      640,
+      288,
+      168
+    ],
+    "surfaces": 2
+  },
+  "prop_ceramic_jar": {
+    "kit": "east-bank-kit",
+    "source": 1878,
+    "lod": [
+      560,
+      280,
+      160
+    ],
+    "surfaces": 1
+  },
+  "prop_grain_sack": {
+    "kit": "east-bank-kit",
+    "source": 1486,
+    "lod": [
+      480,
+      224,
+      120
+    ],
+    "surfaces": 1
+  },
+  "prop_handcart": {
+    "kit": "east-bank-kit",
+    "source": 1232,
+    "lod": [
+      1154,
+      639,
+      446
+    ],
+    "surfaces": 1
+  },
+  "prop_wash_basin": {
+    "kit": "east-bank-kit",
+    "source": 1198,
+    "lod": [
+      520,
+      168,
+      80
+    ],
+    "surfaces": 1
+  },
+  "prop_woven_basket": {
+    "kit": "east-bank-kit",
+    "source": 672,
+    "lod": [
+      670,
+      382,
+      302
+    ],
+    "surfaces": 1
+  }
+}

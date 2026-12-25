@@ -1,0 +1,9 @@
+[gd_scene format=4]
+[ext_resource type="ArrayMesh" path="res://scenes/parts/vegetation/grass.res" id="carved"]
+
+
+[node name="grass" type="Node3D" unique_id=930433847]
+metadata/module_id = "grass"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=194896854]
+mesh = ExtResource("carved")

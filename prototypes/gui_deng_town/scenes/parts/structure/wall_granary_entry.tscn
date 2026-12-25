@@ -1,0 +1,33 @@
+[gd_scene format=4]
+[ext_resource type="ArrayMesh" path="res://scenes/parts/structure/wall_granary_entry.res" id="carved"]
+
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7ikgn"]
+size = Vector3(0.57, 2.36, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ji67y"]
+size = Vector3(0.57, 2.36, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qfv4l"]
+size = Vector3(1.94, 2.13, 0.24)
+
+[node name="wall_granary_entry" type="Node3D" unique_id=2056086269]
+metadata/module_id = "wall_granary_entry"
+
+[node name="Visual" type="MeshInstance3D" parent="." unique_id=214077501]
+mesh = ExtResource("carved")
+
+[node name="WorldCollision" type="StaticBody3D" parent="." unique_id=556612015]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCollision" unique_id=506012960]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.31, 1.47, 0)
+shape = SubResource("BoxShape3D_7ikgn")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="WorldCollision" unique_id=1451751814]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.69, 1.47, 0)
+shape = SubResource("BoxShape3D_ji67y")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="WorldCollision" unique_id=1235665493]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.38, 0)
+shape = SubResource("BoxShape3D_qfv4l")

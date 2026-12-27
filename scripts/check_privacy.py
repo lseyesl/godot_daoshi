@@ -109,12 +109,13 @@ def main():
             print("Privacy rejected: commit message", file=sys.stderr)
             errors += 1
         return int(bool(errors))
-    changed = None if args.all else set(git("diff", "--cached", "--no-renames",
+    changed = None if args.all else set(git("diff", "--cached", "--no-relative", "--no-renames",
                                             "--diff-filter=ACMT", "--name-only", "-z").split(b"\0"))
     count = 0
     with subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE) as proc:
-        for row in git("ls-files", "--stage", "-z").split(b"\0"):
+        # Match diff paths from the repository root even when invoked below it.
+        for row in git("ls-files", "--stage", "--full-name", "-z", "--", ":/").split(b"\0"):
             if not row:
                 continue
             meta, path = row.split(b"\t", 1)

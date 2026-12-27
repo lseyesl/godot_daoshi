@@ -27,6 +27,25 @@ var read_time:=0.
 const CACHE_LIMIT=16
 var templates:={}
 var next_prefetch:=0
+const MOUNT_RADIUS := 12.
+const RETAIN_RADIUS := 16.
+const XR_SEALED_RADIUS := 7.
+const XR_PREFETCH_FRAMES := 4
+var _anchor := Vector3.INF
+var _candidates := []
+
+# House shells are fixed between bind and the shop's vertical transfer. The
+# retention band leaves four metres of travel before a skipped house can enter
+# the loading radius. Rebuild in authored order and evict after teleports too.
+func _nearby(at:Vector3) -> Array:
+	const PAD := RETAIN_RADIUS - MOUNT_RADIUS
+	if at.distance_squared_to(_anchor) >= PAD * PAD:
+		_anchor=at
+		_candidates.clear()
+		for h in buildings_in_order:
+			if h.content or (hall and h.lot==SHOP) or at.distance_squared_to(h.global_position)<=RETAIN_RADIUS*RETAIN_RADIUS:
+				_candidates.append(h)
+	return _candidates
 
 func load_room(h):
 	var row=RECORDS.row(h.lot)
@@ -52,6 +71,7 @@ func load_room(h):
 	templates[key]={"row":row.duplicate(true),"scene":packed}
 
 func bind(town,buildings):
+	_anchor=Vector3.INF
 	templates.clear()
 	homes=buildings
 	buildings_in_order=homes.values()
@@ -83,7 +103,7 @@ func request(path:String):
 func recorded(town)->bool:
 	return town.state.run.get("houses",{}).get(SHOP,{}).get("paper",false)
 
-# Interactive play builds at most one speculative interior per tick. Keep
+# Interactive play builds at most one speculative interior per rendered frame. Keep
 # advance() synchronous for capture tools, checkpoints and editor callers.
 func stream(town):
 	advance(town,true)
@@ -94,6 +114,12 @@ func mount_room(town,h):
 	town.passage.dress(town,h)
 	if h.content.slip:h.content.slip.visible=not recorded(town)
 	h.content.illuminate(not town.state.run.get("houses",{}).get(h.lot,{}).get("dark",false))
+
+func _lights(h,occupied:bool,gap:float):
+	var room=h.content
+	var lit:bool=room.flame.visible
+	if room.bounce:room.bounce.visible=lit and occupied
+	room.lamp.visible=lit and (occupied or (h.opened or h.vented) and gap<49.)
 
 func advance(town,stagger:=false):
 	if not resources.has(ROOM):request(ROOM)
@@ -108,42 +134,44 @@ func advance(town,stagger:=false):
 	var at:Vector3=town.player.global_position
 	var nearest=null
 	var best=INF
-	var built=false
+	var frame:=Engine.get_process_frames()
 	var xr_streaming:bool=stagger and town.player.xr!=null
-	for h in buildings_in_order:
+	if not stagger:_anchor=Vector3.INF
+	for h in (_nearby(at) if stagger else buildings_in_order):
 		var gap:=at.distance_squared_to(h.global_position)
 		var current:bool=hall!=null and h.lot==SHOP
-		if not current and gap>16.*16.:
+		if not current and gap>RETAIN_RADIUS*RETAIN_RADIUS:
 			if h.content:
 				h.content.queue_free()
 				h.content=null
 			continue
-		if gap>12.*12. and not current:continue
+		if gap>MOUNT_RADIUS*MOUNT_RADIUS and not current:
+			if h.content:_lights(h,false,gap)
+			continue
 		near_homes.append(h)
 		if h.lot==SHOP:request(HALL)
 		var p:Vector3=h.to_local(at)
 		var occupied:bool=current or h.contains(p)
 		if not h.content and resources.has(ROOM):
-			var warm=templates.has(h.lot)
-			if stagger and (xr_streaming or not warm) and not occupied and not h.at_door(p):
-				# Keep open rooms in range, skip sealed interiors until approaching.
-				if xr_streaming and not h.opened and not h.vented and gap>7.*7.:continue
+			if stagger and not occupied and not h.at_door(p):
+				# Reinstantiating a cached room also costs CPU and attaches
+				# physics nodes. Share the budget across all catch-up ticks.
+				if frame<next_prefetch:continue
+				if xr_streaming and not h.opened and not h.vented and gap>XR_SEALED_RADIUS*XR_SEALED_RADIUS:continue
 				if gap<best:
 					best=gap
 					nearest=h
 				continue
 			mount_room(town,h)
-			if xr_streaming or not warm:built=true
+			if stagger:next_prefetch=maxi(next_prefetch,frame+1)
 		if occupied:inside=h.lot
 		if current:
 			h.rear.disabled=h.content.slide==1.
-		if h.content and h.content.bounce:h.content.bounce.visible=h.content.flame.visible and inside==h.lot
-		if h.content:h.content.lamp.visible=h.content.flame.visible and (inside==h.lot or (h.opened or h.vented) and gap<49.)
-	# Physics catch-up can run several ticks in one rendered frame.
-	if nearest and not built and (not xr_streaming or Engine.get_process_frames()>=next_prefetch):
-		if xr_streaming:next_prefetch=Engine.get_process_frames()+4
+		if h.content:_lights(h,occupied,gap)
+	if nearest and frame>=next_prefetch:
+		next_prefetch=frame+(XR_PREFETCH_FRAMES if xr_streaming else 1)
 		mount_room(town,nearest)
-		nearest.content.lamp.visible=nearest.content.flame.visible and (nearest.opened or nearest.vented) and best<49.
+		_lights(nearest,false,best)
 	if reading:
 		read_time-=town.get_physics_process_delta_time()
 		if read_time<=0 or inside!=reading:
@@ -154,9 +182,9 @@ func advance(town,stagger:=false):
 		var q=inn_upper.to_local(at)
 		upstairs=q.y>.25 and q.y<5.95 and q.x> -4.5 and q.x<1.5 and q.z>0. and q.z<9.
 		upstairs=upstairs or (q.x>=1.5 and q.x<4.5 and q.z>0. and q.z<5.84 and q.y>-.2 and q.y<2.48)
-	town.player.in_dwelling=inside!=0 or town.in_guest_room() or upstairs
+	town.player.in_dwelling=inside!=0 or upstairs or town.in_guest_room()
 	rain.target_rain=town.sky.effective_rain
-	rain.covered=upstairs or inside!=0 or town.in_guest_room() or town.regions.inn.contains(at) or town.regions.shop.contains(at) or town.regions.hall.contains(at)
+	rain.covered=town.player.in_dwelling or town.regions.inn.contains(at) or town.regions.shop.contains(at) or town.regions.hall.contains(at)
 	if rain.target_rain>0 or rain.intensity>0:rain.advance(town.get_physics_process_delta_time())
 
 func offer(town,choice,button):
@@ -258,6 +286,7 @@ func use(town,id:String)->bool:
 # Move the same enclosed anteroom, player and top-level camera as one frame.
 # Translation is vertical, so heading, movement and animation remain unchanged.
 func shift(town,offset:Vector3):
+	_anchor=Vector3.INF
 	homes[SHOP].global_position+=offset
 	town.player.global_position+=offset
 	if not town.player.xr:town.player.camera.global_position+=offset

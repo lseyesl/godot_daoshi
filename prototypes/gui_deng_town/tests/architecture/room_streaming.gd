@@ -17,6 +17,7 @@ func run():
 	p.set_physics_process(false)
 	var d=town.dwellings
 	d.resources[d.ROOM]=load(d.ROOM)
+	await check_budget(d)
 	for id in [13,35,41,19,25,9,18,2,8,28]:
 		var h=d.homes[id]
 		p.global_position=h.to_global(Vector3(h.entry,.2,1.))
@@ -51,3 +52,50 @@ func run():
 	await process_frame
 	OS.delay_msec(600)
 	quit(int(errors>0))
+
+# Repeat several physics ticks per rendered frame in the dense block, then
+# cross the candidate-cache boundary in small steps with a window left open.
+func check_budget(d):
+	var h=d.homes[10]
+	var center=h.to_global(Vector3(h.entry,.2,1.18))
+	p.global_position=center
+	d.advance(town)
+	var around=d.near_homes.duplicate()
+	check(around.size()>2 and around.all(func(x):return x.content!=null),"synchronous preload")
+	var window=null
+	for x in around:
+		if x.sash and center.distance_to(x.global_position)>d.XR_SEALED_RADIUS:
+			window=x
+			break
+	check(window!=null,"distant window fixture")
+	if window:window.set_window(true,true)
+	p.global_position=center+Vector3.UP*40.
+	d.stream(town)
+	await process_frame
+	p.global_position=center
+	for tick in 4:d.stream(town)
+	check(h.content and d.inside==10 and around.filter(func(x):return x.content!=null).size()==1,"occupied first on warm return")
+	var xr=p.xr!=null
+	if "--xr-sim" in OS.get_cmdline_user_args():check(xr,"XR simulation attached")
+	var previous=-100
+	for i in around.size()*(d.XR_PREFETCH_FRAMES if xr else 1):
+		await process_frame
+		var before=around.filter(func(x):return x.content!=null).size()
+		for tick in 4:d.stream(town)
+		var count=around.filter(func(x):return x.content!=null).size()
+		if count!=before:
+			check(count==before+1 and (not xr or i-previous>=d.XR_PREFETCH_FRAMES),"prefetch budget")
+			previous=i
+	for x in around:
+		var eligible=not xr or x.opened or x.vented or center.distance_to(x.global_position)<=d.XR_SEALED_RADIUS
+		check((x.content!=null)==eligible,"window and sealed rooms %d"%x.lot)
+	if window:window.set_window(false,true)
+	p.global_position=h.global_position+Vector3.UP*13.
+	d.stream(town)
+	check(h.content and h.content.flame.visible and not h.content.lamp.visible and not h.content.bounce.visible,"retained room light")
+	for i in 80:
+		p.global_position=center+Vector3.RIGHT*(i*.25)
+		d.stream(town)
+		var expected=d.buildings_in_order.filter(func(x):return p.global_position.distance_to(x.global_position)<=d.MOUNT_RADIUS)
+		check(d.near_homes==expected,"candidate order %d"%i)
+	check(not h.content,"release beyond retention")

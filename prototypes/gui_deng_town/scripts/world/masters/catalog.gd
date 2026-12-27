@@ -67,11 +67,15 @@ func _distance(tree: MeshInstance3D, eye: Vector3) -> float:
 	return eye.distance_to(tree.global_position)
 
 func _select(distance: float, previous: int) -> int:
-	# Only add hysteresis on the way out. A camera cut may skip levels.
-	for i in distances.size():
-		var extra := margin if previous >= 0 and previous <= i else 0.
-		if distance < distances[i] + extra: return i
-	return distances.size()
+	# Start in the current band. A cut can cross multiple boundaries, but
+	# small camera movements normally need only the two adjacent checks.
+	var level := maxi(0, previous)
+	while level > 0 and distance < distances[level-1]:
+		level -= 1
+	var extra := margin if previous >= 0 else 0.
+	while level < distances.size() and distance >= distances[level]+extra:
+		level += 1
+	return level
 
 func _show_level(tree: MeshInstance3D, mesh: ArrayMesh, level: int):
 	tree.mesh = mesh

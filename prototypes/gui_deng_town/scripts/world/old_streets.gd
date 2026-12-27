@@ -560,11 +560,12 @@ func streets():
 
 # Both segments share the same cross-section at a bend. The ribbons stop at
 # the bridge abutments. The sloping apron also carries the character onto the pavement.
-func pave(st,verge,line,half,idx,land):
-	var offsets=[]
+func pave(st:SurfaceTool,verge:SurfaceTool,line:Array,half:float,idx:int,land):
+	var grid=PROFILE.Grid.new() if land.terrain else null
+	var offsets:Array[Vector2]=[]
 	var loop=line.front()==line.back()
 	for i in line.size():
-		var p=line[i]
+		var p:Vector2=line[i]
 		var prev=line[i-1] if i else (line[-2] if loop else p)
 		var next=line[i+1] if i+1<line.size() else (line[1] if loop else p)
 		var a=(p-prev).normalized().orthogonal()
@@ -572,35 +573,41 @@ func pave(st,verge,line,half,idx,land):
 		var m=(a+b).normalized()
 		offsets.append(m/maxf(.62,m.dot(a if a!=Vector2.ZERO else b)))
 	var cols=ceili(half*2/.36)
-	var last=[]
+	st.set_color(Color("f5f5f5"))
+	verge.set_color(Color("71685b"))
+	var last:Array[Vector3]=[]
 	for i in range(1,line.size()):
-		var steps=ceili(line[i-1].distance_to(line[i])/.37)
+		var start:Vector2=line[i-1]
+		var steps=ceili(start.distance_to(line[i])/.37)
 		for j in range(0 if i==1 else 1,steps+1):
 			var t=float(j)/steps
-			var p=line[i-1].lerp(line[i],t)
-			var side=offsets[i-1].lerp(offsets[i],t)*PROFILE.width_at(p,half)
+			var p:Vector2=start.lerp(line[i],t)
+			var side:Vector2=offsets[i-1].lerp(offsets[i],t)*PROFILE.width_at(p,half)
 			# First east-bank run is only 1.2 m. A full 1.5 m miter folds
 			# the inside corner back into the river. Taper that side at the quay.
 			if idx==0 and i==1:
 				side=Vector2(-1.8,0).lerp(side,smoothstep(0.,1.,t))
-			var inner=side
+			var inner:Vector2=side
 			if idx==1 and line.size()>2 and i<=2:
 				inner.x=1.05*t if i==1 else lerpf(1.05,side.x,t)
-			var row=[]
+			var row:Array[Vector3]=[]
+			var axis:=side.normalized()
 			for k in range(-1,cols+2):
-				var dir=signf(k-cols*.5)*side.normalized()
-				var pt=p+(inner if k<cols*.5 else side)*clampf(2.*k/cols-1.,-1.,1.)
-				var y=PROFILE.surface(pt,land)+idx*.002
+				var pt:Vector2=p+(inner if k<cols*.5 else side)*clampf(2.*k/cols-1.,-1.,1.)
+				var y=PROFILE.surface(pt,land,grid)+idx*.002
 				if idx==0 and i==1:y=lerpf(.043,y,smoothstep(0.,.23,t))
 				if k<0 or k>cols:
-					pt+=dir*.38
-					y=minf(y-.11,PROFILE.ground(pt,land)-.026)
+					pt+=(signf(k-cols*.5)*axis)*.38
+					y=minf(y-.11,PROFILE.ground(pt,land,grid)-.026)
 				row.append(Vector3(pt.x,y,pt.y))
 				if last and row.size()>1:
-					var target=verge if k==0 or k>cols else st
-					target.set_color(Color("71685b") if target==verge else Color("f5f5f5"))
-					for v in [last[k],last[k+1],row[k],last[k+1],row[k+1],row[k]]:
-						target.add_vertex(v)
+					var target:SurfaceTool=verge if k==0 or k>cols else st
+					target.add_vertex(last[k])
+					target.add_vertex(last[k+1])
+					target.add_vertex(row[k])
+					target.add_vertex(last[k+1])
+					target.add_vertex(row[k+1])
+					target.add_vertex(row[k])
 			last=row
 
 func mill():

@@ -10,6 +10,19 @@ func check(ok,message):
 		failures+=1
 		push_error(message)
 
+func check_grid(land):
+	# Verify hits inside a cell, crossing the negative axis, and the lake slope.
+	var grid=PROFILE.Grid.new()
+	for base in [Vector2.ZERO, Vector2(-21,-54)]:
+		for z in range(-2,3):
+			for x in range(-2,3):
+				var point:Vector2=base+Vector2(x,z)*.16
+				check(PROFILE.surface(point,land,grid)==PROFILE.surface(point,land),"Paving grid changed grade")
+	if land.terrain:
+		check(grid.cells.size()>1 and grid.cells.size()<50,"Terrain samples did not share cells")
+	else:
+		check(grid.cells.is_empty(),"Continuous fallback heights must not be snapped")
+
 func run():
 	check_eaves(4.46,3.82)
 	check_eaves(7.4,5.9)
@@ -18,6 +31,7 @@ func run():
 	root.add_child(town)
 	for i in 6:await physics_frame
 	var land=town.get_node("Valley")
+	check_grid(land)
 	var streets=town.get_node("Town/Terraces")
 	check_turns(streets)
 	check_work_bays(streets)

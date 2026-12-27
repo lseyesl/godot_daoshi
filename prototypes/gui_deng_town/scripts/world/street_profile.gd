@@ -9,7 +9,7 @@ static func drains(routes:Array)->Array:
 	return preload("res://addons/procedural_paths/street.gd").drains(routes,width_at,Vector2i(1,1))
 
 # Preserve the navigable grade on embankments, clear actual terrain on high spots.
-static func surface(p:Vector2,land)->float:
+static func surface(p:Vector2,land,grid:Grid=null)->float:
 	var planned=preload("res://terrain/terraces.gd").street(p.x,p.y)+.016
 	# The pharmacy lane descends to the lake shelf behind the shops.
 	if p.x< -10. and p.y< -51.:
@@ -21,18 +21,27 @@ static func surface(p:Vector2,land)->float:
 		# so the ground clearance clamp cannot introduce a break in grade.
 		var start=51. if land.terrain else 51.+1.25*smoothstep(23.,26.,-p.x)
 		planned=lerpf(planned,bench,smoothstep(start,56.5,-p.y))+shoulder
-	var y=ground(p,land)
+	var y=ground(p,land,grid)
 	return maxf(planned,y+.047) if is_finite(y) else planned
+
+# One paving pass only. Adjacent samples share four corners, but use
+# different interpolation weights. Never cache continuous fallback heights.
+class Grid:
+	var cells: Dictionary[Vector2, PackedFloat64Array] = {}
 
 # Terrain3D in this project snaps get_height to the lower grid corner.
 # Interpolate the metre grid locally. Leave tree placement and saves alone.
-static func ground(p:Vector2,land)->float:
+static func ground(p:Vector2,land,grid:Grid=null)->float:
 	if not land.terrain:return land.height(p.x,p.y)
-	var step=land.terrain.vertex_spacing
-	var origin=(p/step).floor()*step
-	var t=(p-origin)/step
+	var step:float=land.terrain.vertex_spacing
+	var origin:Vector2=(p/step).floor()*step
+	var t:Vector2=(p-origin)/step
+	if grid and grid.cells.has(origin):
+		var cell := grid.cells[origin]
+		return lerpf(lerpf(cell[0],cell[1],t.x),lerpf(cell[2],cell[3],t.x),t.y)
 	var a=land.height(origin.x,origin.y)
 	var b=land.height(origin.x+step,origin.y)
 	var c=land.height(origin.x,origin.y+step)
 	var d=land.height(origin.x+step,origin.y+step)
+	if grid:grid.cells[origin]=PackedFloat64Array([a,b,c,d])
 	return lerpf(lerpf(a,b,t.x),lerpf(c,d,t.x),t.y)

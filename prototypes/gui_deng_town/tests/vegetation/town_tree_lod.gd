@@ -4,6 +4,15 @@ const Catalog=preload('res://scripts/world/masters/catalog.gd')
 func _initialize():
 	call_deferred("run")
 
+func check_bands(grove):
+	# Test exact equality at every transition and camera cuts from any level.
+	for previous in [-1,0,1,2,3]:
+		for i in grove.distances.size():
+			var edge:float=grove.distances[i]
+			if previous>=0 and previous<=i:edge+=grove.margin
+			assert(grove._select(edge-.001,previous)==i)
+			assert(grove._select(edge,previous)==i+1)
+
 func run():
 	check_brushes()
 	check_pine()
@@ -19,6 +28,7 @@ func run():
 			lod.set_process(false)
 			var counts=[0,0,0,0]
 			var grove=lod.grove
+			check_bands(grove)
 			for tree in grove._trees:
 				var kind=tree.get_meta("master_kind")
 				counts[kind]+=1

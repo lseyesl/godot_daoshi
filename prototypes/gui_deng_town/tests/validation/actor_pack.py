@@ -10,10 +10,44 @@ ROOT = Path(__file__).resolve().parents[2]
 RUNTIME = "assets/actors_runtime/"
 
 
+def check_town_assets(archive, files, problems):
+    # Keep the paper artisan source dependency of short_steps until rebaked.
+    required = ("spirits/paper-artisan", "paper-effigy-apparition", "river-light-apparition")
+    for name in required:
+        remap = f"assets/{name}.glb.import"
+        if remap not in files:
+            problems.append("Missing story asset: " + name)
+            continue
+        payload = re.search(rb'^path="res://([^"]+)"', archive.read(remap), re.MULTILINE)
+        if not payload or payload[1].decode() not in files:
+            problems.append("Missing story model payload: " + name)
+    offline = (
+        "innkeeper-ghost", "bridge-innkeeper-apparition", "temple-keeper-apparition",
+        "spirits/bridge-innkeeper", "spirits/temple-keeper", "spirits/ferry-worker",
+        "town-kit", "east-bank-kit", "ruined-temple-kit", "temple-hillside",
+    )
+    for name in offline:
+        source = "assets/" + name + ".glb"
+        remap = ROOT / (source + ".import")
+        if not remap.exists():
+            continue
+        paths = re.findall(r'^path="res://([^"]+)"', remap.read_text(encoding="utf-8"), re.MULTILINE)
+        if files.intersection([source, source + ".import", *paths]):
+            problems.append("Offline model in runtime pack: " + name)
+    shared = "addons/material_library/textures/"
+    for folder in ("terrain/stone/", "assets/weather/", "addons/environment_materials/textures/"):
+        for path in files:
+            if path.startswith(folder) and path.endswith(".jpg.import"):
+                canonical = shared + Path(path).name
+                if canonical in files:
+                    problems.append("Duplicate town texture: " + path)
+
+
 def check(archive):
     catalog = json.loads((ROOT / RUNTIME / "catalog.json").read_text(encoding="utf-8"))
     files = set(archive.namelist())
     problems = []
+    check_town_assets(archive, files, problems)
     manifest = RUNTIME + "catalog.json"
     if manifest in files and json.loads(archive.read(manifest)) != catalog:
         problems.append("Stale actor catalog")
@@ -49,7 +83,7 @@ def check(archive):
     problems.extend("Missing " + name for name in sorted(expected - files))
     if problems:
         raise SystemExit("\n".join(problems))
-    print(f"PASS {len(catalog)} runtime actors, streamed tiers, paint, rig and XR hands")
+    print(f"PASS {len(catalog)} runtime actors, streamed tiers, paint, rig, XR hands and town assets")
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ var temple: Dictionary={}
 var dock_wood:ShaderMaterial
 var bridge:StandardMaterial3D
 var elapsed:=0.
+var waterways:Array=[]
 var water:=0.
 var last_state:=Vector3(-1,-1,-1)
 var intensity:=1.
@@ -191,3 +192,59 @@ func flicker(index:int) -> float:
 	var t=elapsed*(1.+.013*(index%6))+index*4.61
 	var dip:=pow(maxf(0.,sin(t*1.06)),10.)
 	return 1.+intensity*(.098*sin(t*4.23)+.059*sin(t*8.11+.13)+.028*sin(t*16.4)-.26*dip)
+
+func install_lights(host) -> void:
+	var land=host.get_node("Valley")
+	waterways=[land.main_river,land.tributary]+host.hillside.channels
+	host.sky.autonomous = false
+	host.sky.quality = 2
+	setup_sky(host.sky)
+	host.add_child(host.sky)
+	host.town_environment = host.sky.atmosphere
+	host.sky_light = host.sky.key
+	# Keep a fine cascade across the covered bridge, blend into a softer distant pass.
+	host.sky_light.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	host.sky_light.directional_shadow_split_1=.25
+	host.sky_light.directional_shadow_blend_splits=true
+	host.sky_light.directional_shadow_max_distance=36.
+	host.sky_light.directional_shadow_fade_start=.79
+	var porch=host.point_light(Vector3.ZERO,Color("#ffc272"),1.9,5.5)
+	# A narrow cool return on the upper drum rim. The story pulse remains separate.
+	var rim=host.point_light(host.clock.get_node("DrumPavilion/Drum/FrontRim").global_position+Vector3(.48,.56,.68),Color("a5c1ca"),.58,1.92)
+	rim.distance_fade_enabled=true
+	rim.distance_fade_begin=15.
+	rim.distance_fade_length=5.
+	bind(host,host.town.get_node("Terraces"),porch)
+	host.regions.inn.follow(porch,Transform3D(Basis.IDENTITY,Vector3(2.63,2.125,0)))
+	host.desk_light=host.point_light(Vector3.ZERO,Color("#e49856"),1.1,5)
+	host.regions.inn.follow(host.desk_light,Transform3D(Basis.IDENTITY,Vector3(-.67,2.465,0)))
+	host.point_light(Vector3(-8.26,1.54,-11.48),Color("#efc080"),.56,2.4)
+	host.point_light(Vector3(-3.82,1.95,-2.85),Color("#8dabc1"),.39,5.2)
+	host.point_light(Vector3(3.40,1.23,-21.05),Color("#9dbacb"),.54,6.8)
+	host.point_light(Vector3(10.64,1.65,-22.8),Color("#7392aa"),.38,5.5)
+
+func update_lighting(host) -> void:
+	var observer=host.get_viewport().get_camera_3d()
+	if observer:host.visual_budget.update(observer.global_position)
+	host.hillside.update_groves(host.player.camera.global_position)
+	# Keep town shadows intact and hold the near cascade at nine metres.
+	var reach=lerpf(36.,26.,smoothstep(31.,55.,host.player.global_position.x))
+	if host.player.xr:reach*=.68
+	if not is_equal_approx(reach,host.sky_light.directional_shadow_max_distance):
+		host.sky_light.directional_shadow_max_distance=reach
+		host.sky_light.directional_shadow_split_1=9./reach
+	var east:float= host.player.global_position.x
+	var hillside_blend := smoothstep(20.0, 33.0, east)
+	var valley := hillside_blend * (1.0 - smoothstep(5.0, 20.0, absf(east - 40.0)))
+	var day: float = host.clock.daylight()
+	host.weather.lighting(day)
+	host.court_echo.lighting(day)
+	for sheet in host.hillside.waterfalls:
+		if not is_equal_approx(sheet.daylight,day):sheet.daylight = day
+	for river in waterways:
+		if not is_equal_approx(river.daylight, day):
+			river.daylight = day
+	var ridge := smoothstep(6.,22.,host.player.global_position.y)
+	relight(host,day,hillside_blend,valley,ridge)
+	update(host,day)
+	host.director.apply(host.town_environment,host.player.global_position,host.clock.hour,day,host.cycle,host.tension)

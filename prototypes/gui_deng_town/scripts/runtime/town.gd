@@ -30,7 +30,8 @@ var horror_audio
 var survival
 var player: CharacterBody3D
 var item_nodes: Dictionary = {}
-const Region=preload("res://addons/story_runtime/region.gd")
+const Setup=preload("town_setup.gd")
+var display=preload("town_display.gd").new()
 var regions:={}
 var anchors := preload("res://addons/story_runtime/anchors.gd").new()
 var episodes=preload("res://scripts/episodes.gd").new()
@@ -73,6 +74,7 @@ var echoes:=0
 var threshold:AudioStreamPlayer3D
 var desk_light:OmniLight3D
 @export var porch_shadows:=false
+var visual_budget=preload("town_visibility.gd").new()
 var ambience_driver=preload("res://scripts/town_atmosphere.gd").new()
 var director=preload("res://addons/lighting_director/director.gd").new()
 var inner=preload("res://scripts/inner_bell.gd").new()
@@ -108,41 +110,8 @@ func _ready() -> void:
 		push_error(str(anchors.errors))
 		set_physics_process(false)
 		return
-	var quarter=preload("res://scripts/old_streets.gd").new()
-	hillside.ground_banks($Valley)
-	quarter.name="Terraces"
-	quarter.weather=weather
-	town.add_child(quarter)
-	director.wind_sources=[quarter.wind,walk.wind,hillside.wind,$Valley/NorthLake.wind]
-	# Centre, half extent, blend distance, local colour, haze and exposure ratios.
-	director.zones=[
-		[Vector3(-3,1,10),Vector3(4,2,3),6.,Color("302b2c"),.95,1.04],
-		[Vector3(-3,1,-8.5),Vector3(2.4,2,2),1.7,Color("946141"),.44,1.1],
-		[Vector3(-7,1,-1.45),Vector3(2,2,1.7),1.7,Color("a3a18c"),.62,1.05],
-		[Vector3(10,0,-30),Vector3(4,3,4),6.,Color("17383e"),1.32,.98],
-		[Vector3(48,9,-34),Vector3(5,6,10),7.,Color("244538"),1.18,.96],
-		[Vector3(73,20,-23),Vector3(5,4,4),6.,Color("334874"),1.31,.94],
-		[Vector3(136,34,-27),Vector3(3,3,4),2.,Color("7d4028"),.56,1.03]]
-	regions.inn=Region.new(anchors.at("inn.room"),AABB(Vector3(-4.8,-.285,-2.93),AUDIO.INN_ROOM.size))
-	regions.shop=Region.new(quarter.get_node("PaperLanternWorkshop"),AUDIO.WORKSHOP_ROOM)
-	regions.hall=Region.new(clock.get_parent(),AUDIO.HALL_ROOM)
-	regions.entry=Region.new(anchors.at("town.entry"),AABB(Vector3(-160,-8,-200),Vector3(400,110,200)))
-	regions.inn.bind_grade(director.zones[1],Vector3(-1.32,.965,0))
-	regions.shop.bind_grade(director.zones[2],Vector3(-.25,1,0))
-	regions.hall.bind_grade(director.zones[6],Vector3(0,2,-7))
-	walk.name="LanternWalk"
-	town.add_child(walk)
-	threshold=AUDIO.emitter(self,"Threshold",Vector3(.24,.14,-8.5),9.,3.)
-	regions.inn.follow(threshold,Transform3D(Basis.IDENTITY,Vector3(1.92,.105,0)))
-	threshold.volume_db=-6.
-	install_inn_stair()
-	weather.build_inn($Town/Architecture)
-	weather.preset(1)
-	batch_static_visuals()
-	if painted_trees:
-		tree_lod = preload("res://scripts/world/town_trees.gd").install(self)
-		director.wind_sources.append(tree_lod)
-	light_town()
+	var quarter=Setup.build(self)
+	ambience_driver.install_lights(self)
 	for key in quest.items:
 		ITEMS[key]=quest.items[key].name
 		if not cues.stream(quest.items[key].sound):push_warning("Missing item sound "+key)
@@ -198,7 +167,7 @@ func _ready() -> void:
 		soundscape.play_feedback(AUDIO.RESET)
 	using_gamepad = not Input.get_connected_joypads().is_empty()
 	Input.joy_connection_changed.connect(on_joy_connection_changed)
-	make_hud()
+	display.install(self)
 	inner.setup(self)
 	exploration.bridge.setup(self)
 	exploration.rite.setup(self,exploration.bridge)
@@ -222,123 +191,8 @@ func _ready() -> void:
 	if capture_mouse and DisplayServer.get_name()!="headless":
 		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
-func has_override(model:MeshInstance3D) -> bool:
-	for i in model.get_surface_override_material_count():
-		if model.get_surface_override_material(i):return true
-	return false
-
-func batch_static_visuals() -> void:
-	# Keep editable part instances and collisions. Batch repeated static visuals at runtime.
-	var cells := {}
-	var compact := {}
-	var temple=preload("res://scripts/temple_finish.gd").new()
-	court_echo.setup(self,temple.library)
-	for mat in temple.library.values():ambience_driver.temple[mat]=mat.get_shader_parameter("dampness")
-	var bridge_stone=preload("res://terrain/stone/stone.gd").material(false)
-	bridge_stone.vertex_color_use_as_albedo=true
-	bridge_stone.vertex_color_is_srgb=true
-	bridge_stone.cull_mode=BaseMaterial3D.CULL_DISABLED
-	bridge_stone.normal_scale=.36
-	ambience_driver.bridge=bridge_stone
-	for model: MeshInstance3D in find_children("Visual","MeshInstance3D",true,false):
-		if not model.visible:continue
-		var part := model.get_parent() as Node3D
-		if Prop.dynamic(part) or not part.has_meta("module_id"):
-			continue
-		if model.material_override or has_override(model):
-			continue
-		var original=model.mesh
-		if model.has_meta("master_kind") or (painted_trees and original.has_meta("tree_recipe")): continue
-		if not compact.has(original):
-			compact[original]=preload("res://addons/environment_materials/weather.gd").compact_kit(original)
-		model.mesh=compact[original]
-		# The arched bridge uses stretched kit meshes. Project mineral grain in world metres.
-		if part.get_meta("module_id") in ["bridge_span","bridge_rail","bridge_abutment"] and model.mesh!=original:
-			model.mesh.surface_set_material(0,bridge_stone)
-		var id=part.get_meta("module_id")
-		if temple.library.has(id) and model.mesh!=original:
-			model.mesh.surface_set_material(0,temple.library[id])
-		var point := model.global_position
-		var key := "%s_%d_%d" % [part.get_meta("module_id"),floori(point.x/18.0),floori(point.z/18.0)]
-		if not cells.has(key):
-			cells[key]=[]
-		cells[key].append(model)
-	var batches := Node3D.new()
-	batches.name="StaticVisualBatches"
-	add_child(batches)
-	for key: String in cells:
-		var visuals: Array=cells[key]
-		if visuals.size()<2:
-			continue
-		var multi := MultiMesh.new()
-		multi.transform_format=MultiMesh.TRANSFORM_3D
-		multi.mesh=visuals[0].mesh
-		multi.instance_count=visuals.size()
-		var drawing := MultiMeshInstance3D.new()
-		drawing.name=key
-		drawing.multimesh=multi
-		batches.add_child(drawing)
-		for i in range(visuals.size()):
-			multi.set_instance_transform(i,batches.global_transform.affine_inverse()*visuals[i].global_transform)
-			if visuals[i].get_parent().has_meta("swinging"):
-				ambience_driver.register_batch(visuals[i],drawing,i)
-			visuals[i].hide()
-
-func light_town() -> void:
-	sky.autonomous = false
-	sky.quality = 2
-	ambience_driver.setup_sky(sky)
-	add_child(sky)
-	town_environment = sky.atmosphere
-	sky_light = sky.key
-	# Keep a fine cascade across the covered bridge, blend into a softer distant pass.
-	sky_light.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sky_light.directional_shadow_split_1=.25
-	sky_light.directional_shadow_blend_splits=true
-	sky_light.directional_shadow_max_distance=36.
-	sky_light.directional_shadow_fade_start=.79
-	var porch:=point_light(Vector3.ZERO,Color("#ffc272"),1.9,5.5)
-	# A narrow cool return on the upper drum rim. The story pulse remains separate.
-	var rim=point_light(clock.get_node("DrumPavilion/Drum/FrontRim").global_position+Vector3(.48,.56,.68),Color("a5c1ca"),.58,1.92)
-	rim.distance_fade_enabled=true
-	rim.distance_fade_begin=15.
-	rim.distance_fade_length=5.
-	ambience_driver.bind(self,town.get_node("Terraces"),porch)
-	regions.inn.follow(porch,Transform3D(Basis.IDENTITY,Vector3(2.63,2.125,0)))
-	desk_light=point_light(Vector3.ZERO,Color("#e49856"),1.1,5)
-	regions.inn.follow(desk_light,Transform3D(Basis.IDENTITY,Vector3(-.67,2.465,0)))
-	point_light(Vector3(-8.26,1.54,-11.48),Color("#efc080"),.56,2.4)
-	point_light(Vector3(-3.82,1.95,-2.85),Color("#8dabc1"),.39,5.2)
-	point_light(Vector3(3.40,1.23,-21.05),Color("#9dbacb"),.54,6.8)
-	point_light(Vector3(10.64,1.65,-22.8),Color("#7392aa"),.38,5.5)
-
-var visual_budget=preload("res://scripts/runtime/town_visibility.gd").new()
-
 func update_hillside_lighting() -> void:
-	var observer=get_viewport().get_camera_3d()
-	if observer:visual_budget.update(observer.global_position)
-	hillside.update_groves(player.camera.global_position)
-	# Keep town shadows intact and hold the near cascade at nine metres.
-	var reach=lerpf(36.,26.,smoothstep(31.,55.,player.global_position.x))
-	if player.xr:reach*=.68
-	if not is_equal_approx(reach,sky_light.directional_shadow_max_distance):
-		sky_light.directional_shadow_max_distance=reach
-		sky_light.directional_shadow_split_1=9./reach
-	var east := player.global_position.x
-	var hillside_blend := smoothstep(20.0, 33.0, east)
-	var valley := hillside_blend * (1.0 - smoothstep(5.0, 20.0, absf(east - 40.0)))
-	var day: float = clock.daylight()
-	weather.lighting(day)
-	court_echo.lighting(day)
-	for sheet in hillside.waterfalls:
-		if not is_equal_approx(sheet.daylight,day):sheet.daylight = day
-	for water in [$Valley.main_river, $Valley.tributary] + hillside.channels:
-		if not is_equal_approx(water.daylight, day):
-			water.daylight = day
-	var ridge := smoothstep(6.,22.,player.global_position.y)
-	ambience_driver.relight(self,day,hillside_blend,valley,ridge)
-	ambience_driver.update(self,day)
-	director.apply(town_environment,player.global_position,clock.hour,day,cycle,tension)
+	ambience_driver.update_lighting(self)
 
 func set_apparitions_night(night: bool) -> void:
 	exploration.phase(self,night)
@@ -352,13 +206,7 @@ func on_phase_changed(night: bool) -> void:
 
 func refresh_clock(delta: float) -> void:
 	phase_notice = maxf(phase_notice - delta, 0.0)
-	var minutes := floori(clock.hour * 60.0)
-	var phase := "黑夜" if clock.is_night() else "白天"
-	if phase_notice > 0.0:
-		phase = "暮鼓 · 入夜" if clock.is_night() else "晨钟 · 天明"
-	var text := "%02d:%02d  %s" % [floori(clock.hour), minutes % 60, phase]
-	if clock_label.text != text:
-		clock_label.text = text
+	display.update_clock(clock_label, clock, phase_notice > 0.)
 
 func point_light(at: Vector3, color: Color, energy: float, distance: float) -> OmniLight3D:
 	var light := OmniLight3D.new()
@@ -369,47 +217,6 @@ func point_light(at: Vector3, color: Color, energy: float, distance: float) -> O
 	light.position=at
 	add_child(light)
 	return light
-
-func make_hud() -> void:
-	Interaction.bind("field_guide",KEY_F1,JOY_BUTTON_START)
-	var hud:=CanvasLayer.new()
-	add_child(hud)
-	var font:=SystemFont.new()
-	font.font_names=PackedStringArray(["Noto Sans CJK SC","Microsoft YaHei","PingFang SC","Heiti SC"])
-	font.fallbacks=[preload("res://assets/type/traveller.otf")]
-	for label: Label in [journal,controls,prompt,clock_label,echo_caption]:
-		label.add_theme_font_override("font",font)
-		label.add_theme_color_override("font_color",Color("#ece2cc"))
-		label.add_theme_color_override("font_outline_color",Color("#171c20"))
-		label.add_theme_constant_override("outline_size",7)
-		label.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		hud.add_child(label)
-	clock_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	clock_label.offset_left = -232
-	clock_label.offset_right = -24
-	clock_label.offset_top = 18
-	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	clock_label.add_theme_font_size_override("font_size", 21)
-	echo_caption.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	echo_caption.offset_top=-205
-	echo_caption.offset_bottom=-142
-	echo_caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	echo_caption.add_theme_font_size_override("font_size",23)
-	journal.position=Vector2(24,18)
-	journal.add_theme_font_size_override("font_size",24)
-	controls.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	controls.offset_left=24
-	controls.offset_top=-36
-	refresh_controls()
-	controls.add_theme_font_size_override("font_size",16)
-	prompt.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	prompt.offset_top=-125
-	prompt.offset_bottom=-76
-	prompt.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	prompt.add_theme_font_size_override("font_size",23)
-	field_guide=preload("res://scripts/interaction_hud.gd").new()
-	hud.add_child(field_guide)
-	field_guide.setup(self)
 
 func refresh_controls() -> void:
 	if using_gamepad:
@@ -577,7 +384,7 @@ func advance_echo(delta:float):
 func _physics_process(delta: float) -> void:
 	ambience_driver.advance(delta,sky.effective_rain)
 	inner.advance(self,delta)
-	for region in regions.values():region.refresh()
+	for key in regions:regions[key].refresh()
 	$Valley.phase="released" if exploration.rite.released() else ("town" if arrived else "approach")
 	dwellings.stream(self)
 	if not player.vessel and dwellings.inside==0 and not in_guest_room():$Valley.check_bounds(player)
@@ -601,7 +408,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var choice:=candidate()
 	target=choice.selected
-	prompt.text=choice.hint
+	if prompt.text!=choice.hint:prompt.text=choice.hint
 	if Input.is_action_just_pressed("interact"):request_interaction(target)
 	if not has_meta("campaign") and not has_meta("director_session") and Input.is_action_just_pressed("restart"):
 		get_tree().set_meta("town_reset_cue", true)
@@ -681,22 +488,3 @@ func allow_anomalies() -> bool:
 	return true
 
 # Only replace the two upper panels over the west bay at runtime.
-func install_inn_stair():
-	var frame=$Town/Architecture
-	# Move only the original crate clear of the stair approach. Respect editor overrides.
-	var crate=$Town/Props/crate
-	if crate.position.is_equal_approx(Vector3(-4.65,0,-4.55)):
-		crate.position.x=-2.25
-	for tile in ["floor_3m12","floor_3m14"]:
-		var panel=frame.get_node(tile)
-		panel.get_node("Visual").hide()
-		panel.get_node("WorldCollision/CollisionShape3D").disabled=true
-	var flight=preload("res://addons/building_interiors/loft.gd").new()
-	frame.add_child(flight)
-	flight.transform=Transform3D(Basis(Vector3.UP,PI),Vector3(-4.5,0,-4))
-	var timber=preload("res://scenes/interiors/painted_room.gd").new()
-	flight.build(timber,3.,6.)
-	preload("res://scenes/interiors/inn_bays.gd").build(flight,timber)
-	var surface=MeshInstance3D.new()
-	surface.mesh=timber.finish()
-	flight.add_child(surface)

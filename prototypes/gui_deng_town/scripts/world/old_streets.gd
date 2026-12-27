@@ -419,6 +419,9 @@ func wall(frame,span,openings,exposed,entry,sash,room,interior,ground_floor):
 		stamp(templates[exposed],frame.translated_local(center).scaled_local(Vector3(x1-x0,y1-y0,.12)))
 	# One continuous depth surface across opaque fixed panes and posts.
 	# Leave the full opening of doors, hinged sashes, shutters and torn paper clear.
+	# Extend the same depth strips into the foundation. Each ground-floor
+	# wall saves a quad without sealing a single door or movable window.
+	var bottom := -2.94 if ground_floor else 0.
 	var start=-span*.5+.06
 	var edge=-span*.5
 	for bay in openings:
@@ -427,8 +430,8 @@ func wall(frame,span,openings,exposed,entry,sash,room,interior,ground_floor):
 		var w=component.W
 		var y=.12 if component==door else .92
 		if component==door or room or sash in [window.Style.TORN,window.Style.SHUTTER]:
-			wall_depth(frame,start,x-w*.5,0.,3.)
-			wall_depth(frame,x-w*.5,x+w*.5,0.,y)
+			wall_depth(frame,start,x-w*.5,bottom,3.)
+			wall_depth(frame,x-w*.5,x+w*.5,bottom,y)
 			wall_depth(frame,x-w*.5,x+w*.5,y+component.H,3.)
 			start=x+w*.5
 		fill.call(edge,x-w*.5,0.,3.)
@@ -459,9 +462,7 @@ func wall(frame,span,openings,exposed,entry,sash,room,interior,ground_floor):
 				collect_part(variants[key],tr,false,false,variants[far_key])
 			else:collect_part(part_mesh(component,sash),tr,false,false,variants[far_key])
 		edge=x+w*.5
-	wall_depth(frame,start,span*.5-.06,0.,3.)
-	if ground_floor:
-		wall_depth(frame,-span*.5+.06,span*.5-.06,-2.94,0.)
+	wall_depth(frame,start,span*.5-.06,bottom,3.)
 	fill.call(edge,span*.5,0.,3.)
 	var yaw=frame.basis.get_euler().y
 	block(frame*Vector3(0,2.83,0),Vector3(span+.13,.23,.29),"40291e",yaw)

@@ -90,6 +90,17 @@ func run():
 		var item=load("res://scenes/parts/joinery/"+part+".tscn").instantiate()
 		check(item.mesh.get_aabb().size.z>.16 and item.mesh.get_aabb().size.z<.29,part+" needs relief")
 		check(item.mesh.get_aabb().size.y>=item.H,part+" height")
+		if part=="window":
+			for style in item.Style.values():
+				var proxy=item.distant(style)
+				check(proxy.surface_get_array_index_len(0)==60,"Fixed window proxy triangle budget")
+				var arrays=proxy.surface_get_arrays(0)
+				var front=0
+				for i in arrays[Mesh.ARRAY_INDEX]:
+					if arrays[Mesh.ARRAY_VERTEX][i].z<-.02:
+						check(arrays[Mesh.ARRAY_NORMAL][i].z<-.99,"Window trim facing indoors")
+						front+=1
+				check(front==24,"Missing exterior panels on distant window")
 		item.free()
 	check(streets.aged.size()==48,"One roof per street house")
 	for key in streets.aged:
@@ -115,6 +126,7 @@ func run():
 	check(streets.get_node("SolidWalls").occluder.get_indices().size()>0,"No wall occluders")
 	check_occluders(streets)
 	check_walk_lod(town.visual_budget)
+	check_stereo_lod(town.visual_budget)
 	check(groups.size()<30 and total>0 and total==streets.roof_triangles,"Roof merge lost geometry")
 	check(streets.door_styles.min()>0 and streets.door_styles.reduce(func(a,b):return a+b)==48,"Door styles")
 	check(streets.window_styles.min()>0,"Missing window style")
@@ -294,3 +306,26 @@ func check_walk_lod(budget):
 						check(part.mesh==part.get_meta("full_tiles"),"Lost close detail "+part.name)
 		points.reverse()
 	print("Round trip samples ",steps," switches ",swaps," nearest switch ",closest)
+
+
+func check_stereo_lod(budget):
+	var old_mode=budget.vr
+	var old_eye=budget.last_eye
+	budget.vr=true
+	var part=budget.roofs[0]
+	var box=part.global_transform*part.custom_aabb
+	# At each edge, the eye closer to the cell has crossed the threshold
+	# while the head centre is still 3 cm beyond it. Include sub-step motion.
+	for side in [Vector3.LEFT,Vector3.RIGHT]:
+		var edge=box.get_center()+side*box.size.x*.5
+		budget.update(edge+side*25.)
+		budget.update(edge+side*16.31)
+		check(part.mesh==part.get_meta("distant_tiles"),"Early VR restore outside both eyes")
+		budget.update(edge+side*16.23)
+		check(part.mesh==part.get_meta("full_tiles"),"VR restore missed nearer eye")
+		budget.update(edge+side*19.23)
+		check(part.mesh==part.get_meta("full_tiles"),"VR dropped detail for nearer eye")
+		budget.update(edge+side*19.31)
+		check(part.mesh==part.get_meta("distant_tiles"),"VR retained detail outside both eyes")
+	budget.vr=old_mode
+	budget.update(old_eye)

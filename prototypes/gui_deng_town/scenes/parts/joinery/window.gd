@@ -101,7 +101,13 @@ func distant(style_id):
 	var wood=style_id in [Style.SHUTTER,Style.SLATS]
 	m.box(Vector3(0,.63,.048),Vector3(1.31,1.29,.108),"493328")
 	var tint="5f4230" if wood else ("83745d" if style_id==Style.TORN else "9a8a6c")
+	# Only the opaque backing needs depth at >16 m. Retain the exact
+	# exterior faces and normal (-Z) of the inset paper and crossbars.
 	for s in [-1,1]:
-		m.box(Vector3(.278*s,.63,-.015),Vector3(.509,1.09,.028),tint)
-	for h in [.32,.94]:m.box(Vector3(0,h,-.04),Vector3(1.11,.052,.028),"523421")
+		var x=.278*s
+		m.quad(Vector3(x-.2545,.085,-.029),Vector3(x+.2545,.085,-.029),
+			Vector3(x+.2545,1.175,-.029),Vector3(x-.2545,1.175,-.029),tint)
+	for h in [.32,.94]:
+		m.quad(Vector3(-.555,h-.026,-.054),Vector3(.555,h-.026,-.054),
+			Vector3(.555,h+.026,-.054),Vector3(-.555,h+.026,-.054),"523421")
 	return m.finish()

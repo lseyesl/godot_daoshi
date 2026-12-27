@@ -164,3 +164,18 @@ godot --headless --fixed-fps 60 --script tests/environment/town_wildlife.gd
 在工程目录分别运行 `godot --headless --fixed-fps 60 --script tests/street_fit.gd` 和 `godot --headless --fixed-fps 60 --script tests/interiors.gd`。安装 Terrain3D 时默认走插件地形，再分别追加 `-- fallback` 强制走备用网格。两种地形使用相同的药铺后弄 18° 上限与水磨双向通行、调查和窗扇断言。无插件时，分类检查只跳过依赖原生类型的地形预览，仍核对场景文件和其余预览的加载。
 
 沈照和主镇十名 NPC 的[四档运行版制作、回归与复拍](../../../docs/validation/actor-lod.md)。
+
+## 角色资产与发布包
+
+在工程目录运行。关闭编辑器后，已有的 Terrain3D v1.1.0 安装先按[地形说明](../terrain/README.md)检查导出保护。输出文件放到工程外。
+
+```bash
+out=$(mktemp -d)
+godot --headless --fixed-fps 60 --script tests/characters/close_stream.gd
+godot --headless --export-pack "Windows Desktop" "$out/windows.zip"
+python3 tests/validation/actor_pack.py "$out/windows.zip"
+```
+
+检查导出日志是否出现脚本或资源错误。Windows 预设排除沈照、四位主线亡魂和六位市井亡魂的高精制作模型及其原始贴图。制作源仍参与编辑器导入及四档对照。新增角色时同步检查导出排除规则和 actors_runtime 目录。验证脚本按 catalog.json 核对场景、两档按需资源及制作源排除项，并检查运行贴图、手部场景和动作骨架是否随包提供。
+
+Godot 4.7.2 在同一工程仅切换排除规则，两次 ZIP 导出由 443.43 MiB 降至 250.50 MiB。移除 11 个制作模型和 18 张贴图及各自的导入映射，保留文件中仅 UID 缓存变化。Linux 无头引擎配套本机 Terrain3D 动态库，使用精简包运行 tests/runtime/game.gd 和 tests/characters/close_stream.gd 通过。ZIP 是资源包，仍需平台可执行文件和原生扩展，不能据此确认 Windows 或头显的实机表现。

@@ -17,3 +17,5 @@
 使用官方 Terrain3D v1.1.0，许可见 Terrain3D-LICENSE.txt。插件包含平台原生库，独立示例压缩包已附插件。源码检出如缺少 addons/terrain_3d，请在 Godot 工程根目录运行 python3 tools/install_terrain3d.py。可在命令末尾给出已下载的官方压缩包路径。安装器会核验 SHA-256，并在编辑器缺少旧版显示缩放键时回退到自动缩放。关闭并重新打开工程完成导入。
 
 landform.gd 定义山脊、地形扭曲、坡脚、寺院台地、古道和河床。bake.gd 执行三轮热力侵蚀近似处理，保护道路和河床。地形不在启动时重新烘焙。修改参数后仅在备份完毕并确定放弃手工雕刻时运行 godot --headless --script terrain/bake.gd -- --replace。该命令重建四块高度数据，未模拟水力侵蚀。运行 godot --headless --script tests/terrain_study.gd 检查区块、材质和地形碰撞。
+
+新装脚本还会为锁定版本的编辑器导出回调添加空对象检查。已有 v1.1.0 安装在关闭编辑器后运行 `python3 tools/install_terrain3d.py --fix-export`。脚本只改已知版本的导出脚本，重复运行不会再次改动。无界面打包时没有选中的地形节点，此时沿用插件关闭自定义资源导出的行为，不改运行库或地形数据。

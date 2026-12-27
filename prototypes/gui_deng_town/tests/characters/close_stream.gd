@@ -48,7 +48,7 @@ func run():
 		assert(d.level == 0)
 		for tier in d.near:
 			bytes += FileAccess.get_size(d.near[tier].resource_path)
-	print("Cold NPC bundles ", requested, ", file bytes ", bytes,
+	print("Cold NPC bundles ", requested, ", file bytes ", str(bytes) if bytes > 0 else "unavailable",
 		", extra static bytes ", OS.get_static_memory_usage() - start)
 	assert(requested == actors.size())
 	for d in details:

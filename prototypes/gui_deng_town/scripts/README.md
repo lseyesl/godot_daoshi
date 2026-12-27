@@ -13,7 +13,12 @@
 - [residents.gd](runtime/residents.gd) 按调查记录、跨轮记忆和主线进度管理六位亡魂的显现、开关门、交谈与模型加载。[resident_routes.gd](runtime/resident_routes.gd) 提供主镇路点、时段与活动配置。[NPC Behavior System](../addons/npc_behavior/README.md) 统一执行 A* 寻路、跨午夜作息、让行与动作调度。[resident.gd](characters/resident.gd) 用 [Character System](../addons/character_system/README.md) 驱动六人原生动作和脚底接地，复用掌柜表情驱动。
 - [survival.gd](runtime/survival.gd) — [三盏阳火](../addons/player_survival/README.md)、声画、追踪、避难及余烬记忆
 
-- [town.gd](runtime/town.gd) — 主场景生命周期与系统协调
+- [town.gd](runtime/town.gd) 保留主场景生命周期、章节覆盖点和交互入口。独立章节在 `super._ready()` 返回时需要完整的街区与锚点。
+- [town_loader.gd](runtime/town_loader.gd) 由菜单管理，桌面新游戏、读档、导演和 XR 共用脚本预热、后台读取与退出回收。不要在工作线程操作场景树。
+- [town_setup.gd](runtime/town_setup.gd) 按依赖顺序装配街区、区域、客栈楼梯、静态合批和树木。修改锚点、庭院或光源时先检查组装顺序。
+- [town_display.gd](runtime/town_display.gd) 安装 HUD 并在分钟或昼夜提示变化时刷新时间，标签仍归场景管理，供章节和 XR 共用。
+- [town_visibility.gd](runtime/town_visibility.gd) 缓存固定街区两档网格共用的世界包围盒。整片移动或重建时需重建缓存。门扇、窗扇、调查对象和角色不可并入固定遮挡面。
+- [dwellings.gd](interaction/dwellings.gd) 调度室内资源。游戏逐帧调用 `stream`，过门和当前房间优先。读档和拍摄工具需要同步挂载已就绪的资源时调用 `advance`。
 - [town_clock.gd](runtime/town_clock.gd) — 昼夜时钟和报时
 - [town_audio.gd](runtime/town_audio.gd) — 环境与交互声源
 - [arrival_atmosphere.gd](runtime/arrival_atmosphere.gd) — 正式镇山口至客栈的声音、檐帘、客位与黄昏节奏，见[路线规范](../../../docs/design/atmosphere-route.md)

@@ -165,6 +165,26 @@ godot --headless --fixed-fps 60 --script tests/environment/town_wildlife.gd
 
 沈照和主镇十名 NPC 的[四档运行版制作、回归与复拍](../../../docs/validation/actor-lod.md)。
 
+## 主镇加载、遮挡与 XR
+
+在工程目录运行。桌面入口输出总加载时间与最长帧间隔。XR 模拟核对正式场景切换和双手，室内测试模拟同一渲染帧内的四次物理更新。街区检查验证门窗开口、双眼距离余量、近景稳定和远窗三角面预算。
+
+```bash
+godot --headless --fixed-fps 60 --script tests/runtime/game.gd
+godot --headless --fixed-fps 60 --script tests/runtime/game.gd -- --xr-sim
+godot --headless --fixed-fps 60 --script tests/architecture/room_streaming.gd -- --xr-sim
+godot --headless --fixed-fps 60 --script tests/street_fit.gd
+out=$(mktemp -d)
+for mode in desktop xr
+do
+    set --
+    if [ "$mode" = xr ]; then set -- --xr-sim; fi
+    godot --disable-render-loop --audio-driver Dummy --resolution 896x504 --fixed-fps 60 --script tools/art_validation/architecture/stage_visibility.gd -- "$out" "$mode" "$@"
+done
+```
+
+保持同一渲染后端、分辨率和机位，分别保存白天、夜间的截图与可见绘制计数。XR 模拟为单视图，真机需另测双眼帧时间。对比加载时用独立进程，关闭其他导入与回归进程。同步装配的时间包含在总耗时中。
+
 ## 角色资产与发布包
 
 在工程目录运行。关闭编辑器后，已有的 Terrain3D v1.1.0 安装先按[地形说明](../terrain/README.md)检查导出保护。输出文件放到工程外。
@@ -179,3 +199,5 @@ python3 tests/validation/actor_pack.py "$out/windows.zip"
 检查导出日志是否出现脚本或资源错误。Windows 预设排除沈照、四位主线亡魂和六位市井亡魂的高精制作模型及其原始贴图。制作源仍参与编辑器导入及四档对照。新增角色时同步检查导出排除规则和 actors_runtime 目录。验证脚本按 catalog.json 核对场景、两档按需资源及制作源排除项，并检查运行贴图、手部场景和动作骨架是否随包提供。
 
 Godot 4.7.2 在同一工程仅切换排除规则，两次 ZIP 导出由 443.43 MiB 降至 250.50 MiB。移除 11 个制作模型和 18 张贴图及各自的导入映射，保留文件中仅 UID 缓存变化。Linux 无头引擎配套本机 Terrain3D 动态库，使用精简包运行 tests/runtime/game.gd 和 tests/characters/close_stream.gd 通过。ZIP 是资源包，仍需平台可执行文件和原生扩展，不能据此确认 Windows 或头显的实机表现。
+
+主镇发布检查还覆盖 3 个旧亡魂、3 个对比模型、4 个离线建筑套件的导入映射和载荷。保留纸扎女匠旧版模型供 `characters/short_steps.tres` 引用，纸人及河灯也必须在包内。木材、苔石、灰泥和铺石共用材质库贴图。增加新资产前核对 UID、场景依赖和脚本动态路径，再更新排除项与测试。

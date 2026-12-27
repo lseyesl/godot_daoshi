@@ -84,6 +84,12 @@ func prepare_scene(args):
 	p.camera.far=.25
 	for i in 16:await draw()
 	p.camera.far=far
+	# Simulation normally writes the orbit back into the head each physics
+	# tick. Freeze tracking before posing the reference camera, and avoid
+	# zero-delta velocity samples in XR Tools during the still capture.
+	if p.xr:
+		assert(p.xr.simulated and p.camera==p.xr.head)
+		p.xr.process_mode=Node.PROCESS_MODE_DISABLED
 	Engine.time_scale=0.
 	p.hide()
 	return scene

@@ -1,7 +1,9 @@
 extends Node
 ## Desktop front end. Keep standalone scenes and PCVR independent.
 const Store=preload("chronicle.gd")
-const WORLD="res://scenes/systems/campaign.tscn"
+const Loader=preload("town_loader.gd")
+const WORLD=Loader.CAMPAIGN
+var loader=Loader.new()
 var slots=Store.new()
 var automatic=Store.AUTO
 var manual_slot=Store.MANUAL
@@ -18,6 +20,9 @@ var dir_mode=false
 var music
 var clicks:AudioStreamPlayer
 const OPTIONS="user://traveller.cfg"
+
+func _exit_tree():
+	loader.stop()
 
 func _ready():
 	var args=OS.get_cmdline_user_args()
@@ -210,10 +215,21 @@ func start(path:String):
 	loading=true
 	music.silence()
 	page("归  灯  镇","正在穿过山雾…",Callable())
-	await get_tree().process_frame
-	await get_tree().process_frame
+	var tree=get_tree()
+	await tree.process_frame
+	if loader.stopped:return
+	await tree.process_frame
+	if loader.stopped:return
 	var filming=path=="director"
-	var next=load("res://scenes/systems/director.tscn" if filming else WORLD).instantiate()
+	var scene=await loader.read(tree,Loader.STUDIO if filming else WORLD,note)
+	if loader.stopped:return
+	var next=scene.instantiate() if scene else null
+	if not next:
+		loading=false
+		menu()
+		note.text="场景载入失败，原进度未更改。"
+		return
+	# Keep the previous session untouched until the candidate can be resumed.
 	next.process_mode=Node.PROCESS_MODE_PAUSABLE
 	if not filming:next.set_meta("campaign",true)
 	add_child(next)
@@ -299,7 +315,6 @@ func studio_closed():
 
 # Keep the launch window responsive while Godot reads the dependencies.
 func load_town():
-	const MAIN="res://scenes/main.tscn"
 	loading=true
 	var status=Label.new()
 	status.add_theme_font_override("font",preload("res://assets/type/traveller.otf"))
@@ -313,28 +328,9 @@ func load_town():
 	status.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	status.text="正在载入小镇…"
 	await get_tree().process_frame
-	# Keep script initializers on the main thread. Godot 4.7 retains
-	# RefCounted objects when these scripts first load on a worker.
-	var scripts=[]
-	for path in ["res://scripts/town.gd","res://scripts/valley.gd","res://scripts/temple_hillside.gd","res://scripts/apparition.gd"]:
-		var script=load(path)
-		if not script:
-			status.text="载入失败，请重新启动游戏"
-			return
-		scripts.append(script)
-		await get_tree().process_frame
-	var err=ResourceLoader.load_threaded_request(MAIN,"PackedScene",false)
-	var progress=[]
-	while err==OK:
-		var state=ResourceLoader.load_threaded_get_status(MAIN,progress)
-		if state==ResourceLoader.THREAD_LOAD_LOADED:
-			status.text="正在布置街巷…"
-			await get_tree().process_frame
-			err=get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(MAIN))
-			if err==OK:return
-			break
-		if state!=ResourceLoader.THREAD_LOAD_IN_PROGRESS:break
-		status.text="正在载入小镇… %d%%"%int(progress[0]*100.)
-		await get_tree().process_frame
+	if loader.stopped:return
+	var scene=await loader.read(get_tree(),Loader.MAIN,status)
+	if loader.stopped:return
+	if scene and get_tree().change_scene_to_packed(scene)==OK:return
 	status.text="载入失败，请重新启动游戏"
-	push_error("Cannot load "+MAIN)
+	push_error("Cannot load "+Loader.MAIN)

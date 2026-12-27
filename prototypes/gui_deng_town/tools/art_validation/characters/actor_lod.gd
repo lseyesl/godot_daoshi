@@ -79,7 +79,7 @@ func run():
 		for v in models:
 			var detail=v.skin.get_node("Detail")
 			while not detail.pending.is_empty():await process_frame
-			assert(detail.near.size()==2)
+			assert(detail.near.has(0))
 	for action in ["idle","walk","run"]:
 		pose(action,.33)
 		await shot(action)
@@ -107,7 +107,8 @@ func run():
 		for v in models:
 			var detail=v.skin.get_node("Detail")
 			detail.set_process(false)
-			detail.prefetch(3.)
+			# Warm both bundles explicitly for the adjacent-tier cut comparisons.
+			detail.prefetch(5.)
 		for v in models:
 			var detail=v.skin.get_node("Detail")
 			while not detail.pending.is_empty():await process_frame

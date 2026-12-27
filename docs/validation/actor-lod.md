@@ -148,3 +148,9 @@ godot --rendering-method gl_compatibility --fixed-fps 60 --resolution 768x432 --
 godot --rendering-method gl_compatibility --fixed-fps 60 --resolution 768x432 --script "$scripts/shen_town.gd" -- "$work/$mode" --xr-sim
 godot --headless --fixed-fps 90 --script "$scripts/xr_actor_stream.gd" -- "$work/$mode/xr1.json" --xr-sim
 ```
+
+## 近景直接出场与回程
+
+角色在 4.45 米内首次出现时优先请求 LOD0。已有 LOD1 时保留中档供回程使用，冷启动后向外走到 4.45 米开始请求中档，在 5.55 米切换前留出加载时间。中档未就绪时沿用已加载的近档，近档加载失败可回退至中档。离场时仍须收完在途请求。
+
+在工程目录执行 `godot --headless --fixed-fps 60 --script tests/characters/close_stream.gd`。Godot 4.7.2，十名 NPC 同时在 3 米处首次请求，每版独立进程三次。请求数由 20 降至 10，新增资源文件共 81.20 → 54.63 MiB，Godot 静态内存增量 94.34 → 63.26 MiB。测量起点为远档挂载完成后，未计显存。正常从远处走近仍会经过中档。模拟 XR 六人同时靠近最多一个请求在途，未做头显帧率测试。

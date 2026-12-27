@@ -43,6 +43,7 @@ func _ready():
 # Keep rendering the resident mesh while a near bundle is being read. The actor owns
 # each request through collection, including exits before the next frame.
 const PREFETCH = [8., 15.]
+const PREFETCH_ORDER = [1, 0]
 const RELEASE = [10., 18.]
 var near := {}
 var pending := {}
@@ -79,11 +80,16 @@ func _exit_tree():
 
 func prefetch(distance:float):
 	wanted=distance
+	# Pending requests use wanted when collected, even if nothing is resident yet.
+	if distance>PREFETCH[1] and near.is_empty():return
+	# A close spawn only needs LOD0. Keep an existing LOD1 for the return trip,
+	# and start a cold LOD1 before crossing the outward switch threshold.
+	var close=distance<CUTS[0]-MARGIN[0] and not failed.has(0)
+	if close and (near.has(0) or pending.has(0)):return
 	var viewport=get_viewport()
 	var limited=viewport if viewport and viewport.has_meta(VR_SLOT) else null
-	var close=distance<CUTS[0]-MARGIN[0] and (limited!=null or hero)
-	for tier in [1,0]:
-		if close and tier==1 and not failed.has(0):continue
+	for tier in PREFETCH_ORDER:
+		if close and tier==1:continue
 		if distance>RELEASE[tier]:
 			near.erase(tier)
 		if distance>PREFETCH[tier] or near.has(tier) or pending.has(tier) or failed.has(tier):continue

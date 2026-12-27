@@ -1,9 +1,9 @@
 extends RefCounted
 ## Shared by all material families in a single scene. No global shader state.
 const SHADER=preload("surface.gdshader")
-const WOOD=[preload("textures/rough_wood.jpg"),preload("textures/rough_wood_nor_gl.jpg"),preload("textures/rough_wood_rough.jpg")]
-const ROCK=[preload("textures/mossy_stone_wall.jpg"),preload("textures/mossy_stone_wall_nor_gl.jpg"),preload("textures/mossy_stone_wall_rough.jpg")]
-const FLAGS=[preload("res://terrain/stone/cobblestone_floor_08.jpg"),preload("res://terrain/stone/cobblestone_floor_08_nor_gl.jpg"),preload("res://terrain/stone/cobblestone_floor_08_rough.jpg")]
+const WOOD=[preload("res://addons/material_library/textures/rough_wood.jpg"),preload("res://addons/material_library/textures/rough_wood_nor_gl.jpg"),preload("res://addons/material_library/textures/rough_wood_rough.jpg")]
+const ROCK=[preload("res://addons/material_library/textures/mossy_stone_wall.jpg"),preload("res://addons/material_library/textures/mossy_stone_wall_nor_gl.jpg"),preload("res://addons/material_library/textures/mossy_stone_wall_rough.jpg")]
+const FLAGS=[preload("res://addons/material_library/textures/cobblestone_floor_08.jpg"),preload("res://addons/material_library/textures/cobblestone_floor_08_nor_gl.jpg"),preload("res://addons/material_library/textures/cobblestone_floor_08_rough.jpg")]
 const PRESETS=[Vector4(.1,.05,.15,.1),Vector4(.45,.35,.45,.5),Vector4(.85,.70,.65,.80)]
 var bounds:Vector4
 var selected:=1
@@ -29,7 +29,7 @@ func street_plaster(exposed:bool):
 		var wall=material(0).duplicate()
 		wall.set_shader_parameter("street_wall",true)
 		wall.set_shader_parameter("metres",3.8 if exposed else 3.1)
-		if exposed:wall.set_shader_parameter("diffuse_tex",preload("res://assets/weather/damaged_plaster.jpg"))
+		if exposed:wall.set_shader_parameter("diffuse_tex",preload("res://addons/material_library/textures/damaged_plaster.jpg"))
 		materials[key]=wall
 	return materials[key]
 
@@ -39,9 +39,9 @@ func material(family:int)->ShaderMaterial:
 	mat.shader=SHADER
 	var maps=[WOOD,WOOD,ROCK,[],FLAGS,[]][family]
 	if family==0:
-		mat.set_shader_parameter("diffuse_tex",preload("res://assets/weather/rough_plaster_brick_04.jpg"))
-		mat.set_shader_parameter("detail_tex",preload("res://assets/weather/rough_plaster_brick_04_nor_gl.jpg"))
-		mat.set_shader_parameter("exposed_brick",preload("res://assets/weather/damaged_plaster.jpg"))
+		mat.set_shader_parameter("diffuse_tex",preload("res://addons/material_library/textures/rough_plaster_brick_04.jpg"))
+		mat.set_shader_parameter("detail_tex",preload("res://addons/material_library/textures/rough_plaster_brick_04_nor_gl.jpg"))
+		mat.set_shader_parameter("exposed_brick",preload("res://addons/material_library/textures/damaged_plaster.jpg"))
 	elif not maps.is_empty():
 		mat.set_shader_parameter("diffuse_tex",maps[0])
 		mat.set_shader_parameter("detail_tex",maps[1])

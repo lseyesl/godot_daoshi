@@ -1,9 +1,9 @@
 extends RefCounted
 ## Shared by the two temple gates and their courtyards. Geometry already carries the kit tints.
 const SURFACE=preload("res://addons/environment_materials/temple.gdshader")
-const GRANITE=preload("res://terrain/stone/rock_boulder_dry.jpg")
-const WOOD=preload("res://addons/environment_materials/textures/rough_wood.jpg")
-const PLASTER=preload("res://assets/weather/damaged_plaster.jpg")
+const GRANITE=preload("res://addons/material_library/textures/rock_boulder_dry.jpg")
+const WOOD=preload("res://addons/material_library/textures/rough_wood.jpg")
+const PLASTER=preload("res://addons/material_library/textures/damaged_plaster.jpg")
 var library={}
 
 static func finish(texture,scale_m:float,amount:float,level:=32.,rock:=false) -> ShaderMaterial:

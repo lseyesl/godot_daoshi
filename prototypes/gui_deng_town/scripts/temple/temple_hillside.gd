@@ -357,7 +357,7 @@ func trail_flights(centers):
 # One culling volume per platform. Board colour no longer splits the batch.
 func overlook_deck(p:Vector3,key:String):
 	var mat=StandardMaterial3D.new()
-	mat.albedo_texture=preload("res://addons/environment_materials/textures/rough_wood.jpg")
+	mat.albedo_texture=preload("res://addons/material_library/textures/rough_wood.jpg")
 	mat.roughness=.79
 	mat.vertex_color_use_as_albedo=true
 	mat.uv1_world_triplanar=true

@@ -107,7 +107,7 @@ func gateway():
 			rock.set_meta("art_surface","rock_tinted")
 			stamp(rock,Transform3D(Basis(Vector3.UP,k),v))
 	var plaster=StandardMaterial3D.new()
-	plaster.albedo_texture=preload("res://assets/weather/damaged_plaster.jpg")
+	plaster.albedo_texture=preload("res://addons/material_library/textures/damaged_plaster.jpg")
 	plaster.albedo_color=Color("b7b6a4")
 	plaster.uv1_triplanar=true
 	plaster.uv1_world_triplanar=true

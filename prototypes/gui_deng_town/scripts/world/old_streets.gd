@@ -38,7 +38,7 @@ func _ready():
 	add_child(shelter)
 	# Reuse the town's weather-driven wall and stone materials without editing the kit.
 	var floorboards=StandardMaterial3D.new()
-	floorboards.albedo_texture=preload("res://addons/environment_materials/textures/rough_wood.jpg")
+	floorboards.albedo_texture=preload("res://addons/material_library/textures/rough_wood.jpg")
 	floorboards.albedo_color=Color("ac9276")
 	floorboards.roughness=.84
 	floorboards.uv1_triplanar=true

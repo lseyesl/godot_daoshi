@@ -25,7 +25,7 @@ func _ready():
 	mesh = brush.commit()
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("bank.gdshader")
-	mat.set_shader_parameter("paper",preload("res://assets/weather/rough_plaster_brick_04.jpg"))
+	mat.set_shader_parameter("paper",preload("res://addons/material_library/textures/rough_plaster_brick_04.jpg"))
 	material_override = mat
 
 func face(a:Vector3,b:Vector3,c:Vector3,color:Color):

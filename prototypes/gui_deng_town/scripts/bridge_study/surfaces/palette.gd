@@ -47,7 +47,7 @@ func _paint(draw:GeometryInstance3D,kind:int):
 		var paint:=ShaderMaterial.new()
 		paint.shader=preload("riverside.gdshader")
 		paint.set_shader_parameter("family",kind)
-		paint.set_shader_parameter("paper",preload("res://assets/weather/rough_plaster_brick_04.jpg"))
+		paint.set_shader_parameter("paper",preload("res://addons/material_library/textures/rough_plaster_brick_04.jpg"))
 		paint.set_shader_parameter("daylight",_day)
 		_paints[kind]=paint
 	if not _previous.has(draw):

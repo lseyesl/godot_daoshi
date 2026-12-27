@@ -15,7 +15,7 @@ func snapshot() -> Dictionary:
 	return {"version":VERSION,"run":run.duplicate(true),"memory":memory.duplicate(true),"permanent":permanent.duplicate(true)}
 
 func restore(data:Dictionary) -> bool:
-	if data.get("version")!=VERSION:return false
+	if not data.get("version") is int or data.version!=VERSION:return false
 	for key in ["run","memory","permanent"]:
 		if not data.get(key) is Dictionary:return false
 	temporary.clear()
@@ -25,9 +25,13 @@ func restore(data:Dictionary) -> bool:
 	return true
 
 func save_game(path:String) -> Error:
+	return write_snapshot(path, snapshot())
+
+## Synchronously encode an already detached snapshot without cloning it again.
+static func write_snapshot(path:String, data:Dictionary) -> Error:
 	var f := FileAccess.open(path+".tmp",FileAccess.WRITE)
 	if not f:return FileAccess.get_open_error()
-	f.store_var(snapshot())
+	f.store_var(data)
 	f.flush()
 	var result := f.get_error()
 	f.close()

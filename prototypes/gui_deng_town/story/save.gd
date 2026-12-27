@@ -2,22 +2,31 @@ extends RefCounted
 ## Resume stable milestones at the gate. Never serialize presentation nodes.
 const State=preload("res://addons/story_runtime/state.gd")
 
-static func write(town,path:String) -> Error:
+static func busy(town) -> bool:
+	return town.exploration.rite.active() or town.inner.age>=0. or town.inner.lowering>0.
+
+## Autosave compares the same milestones as the disk format. Continuous clock
+## movement is sampled only on writes, not treated as a change every second.
+static func milestones(town) -> Dictionary:
 	var rite=town.exploration.rite
-	if rite.active() or town.inner.age>=0. or town.inner.lowering>0.:return ERR_BUSY
-	var save:=State.new()
-	save.restore(town.state.snapshot())
+	return {"stage":int(rite.stage),"visited":rite.visited,"hill":rite.hill,
+		"armed":town.inner.armed,"rub":town.inner.imprint}
+
+static func write(town,path:String) -> Error:
+	if busy(town):return ERR_BUSY
+	var save:Dictionary=town.state.snapshot()
 	save.run.origin_scene=town.scene_file_path
 	if town.survival:save.run.survival=town.survival.fires.snapshot()
-	save.run.progress={"hour":town.clock.hour,"stage":int(rite.stage),"visited":rite.visited,
-		"hill":rite.hill,"armed":town.inner.armed,"rub":town.inner.imprint}
-	return save.save_game(path)
+	save.run.progress=milestones(town)
+	save.run.progress.hour=town.clock.hour
+	return State.write_snapshot(path,save)
 
 static func valid(town,save:State) -> bool:
 	# Untagged legacy slots are only read by the original F6 tools.
-	if save.run.get("origin_scene","" if town.has_meta("campaign") else town.scene_file_path)!=town.scene_file_path:return false
+	var source=save.run.get("origin_scene","" if town.has_meta("campaign") else town.scene_file_path)
+	if not source is String or source!=town.scene_file_path:return false
 	if town.has_meta("campaign") and not town.witnesses.valid(save):return false
-	if save.permanent.has("thread_sent") and save.permanent.thread_sent!=true:return false
+	if save.permanent.has("thread_sent") and (not save.permanent.thread_sent is bool or not save.permanent.thread_sent):return false
 	if town.has_meta("campaign") and save.run.has("thread") and not preload("res://scripts/episodes/red_thread/strand.gd").valid(save.run.thread):return false
 	if not preload("res://scripts/episodes/fourth_room/memory.gd").valid(save.memory):return false
 	if not preload("res://scripts/runtime/survival.gd").valid(save):return false
@@ -53,11 +62,11 @@ static func valid(town,save:State) -> bool:
 	return data.armed or data.rub==""
 
 static func read(town,path:String) -> bool:
+	if busy(town):return false
 	var save:=State.new()
 	if not save.load_game(path) or not valid(town,save):return false
 	var inner=town.inner
 	var rite=town.exploration.rite
-	if rite.active() or inner.age>=0. or inner.lowering>0.:return false
 	inner.return_to_gate(town)
 	town.state.restore(save.snapshot())
 	town.state.run.erase("origin_scene")

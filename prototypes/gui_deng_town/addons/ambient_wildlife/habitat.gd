@@ -11,6 +11,11 @@ const SPECIES=["crow","sparrow","rat","moth","firefly","frog","fish","dragonfly"
 @export_range(0.,10.) var alert_radius:=3.
 @export_range(0.,1.) var ink_strength:=.9
 var paint:ShaderMaterial
+## Opt in for ground flocks and ordinary cats/rats with a safe second site.
+@export var cautious:=false
+enum Activity { FORAGE, WATCH, FLEE, SHELTER, RETURN }
+var activity:=Activity.FORAGE
+var safe_time:=0.
 @export var terrain_navigation:=true
 @export_range(.02,.32) var step_height:=.125
 @export_range(5.,65.) var slope_degrees:=39.
@@ -69,8 +74,7 @@ func rebuild():
 	actor=null
 	contact=null
 	elapsed=0.
-	fright=99.
-	near=false
+	reset_activity()
 	detail=0
 	step=0.
 	pending=0.
@@ -180,9 +184,18 @@ func coarse():
 			"crow","sparrow":
 				scale_by=.37 if species=="sparrow" else 1.
 				p.y+=.18*scale_by*size_factor
-				var a=clampf((fright-i*.062-.16)/4.8,0.,1.)
-				span=.29+.71*smoothstep(.0,.13,sin(a*PI))
-				p+=route*sin(a*PI)+Vector3(1.6*sin(a*TAU),2.6*sin(a*PI),0.)
+				if cautious_now():
+					var flight:Vector4=actor.refuge_flight(self,fright-i*.062-.049*(1.+cos(f)),f)
+					p+=Vector3(flight.x,flight.y,flight.z)
+					span=.29+.71*smoothstep(.0,.17,flight.w)
+				else:
+					var a=clampf((fright-i*.062-.16)/4.8,0.,1.)
+					span=.29+.71*smoothstep(.0,.13,sin(a*PI))
+					p+=route*sin(a*PI)+Vector3(1.6*sin(a*TAU),2.6*sin(a*PI),0.)
+			"rat":
+				var time=fright-.052*i-.087*(1.+sin(f))
+				p+=route*(smoothstep(0.,.83,time)-smoothstep(4.,6.,time))
+				p.y+=.06*size_factor
 			"bat":
 				var w=elapsed*1.9+f
 				p+=Vector3(1.42*cos(w),.23*sin(w*2),1.42*sin(w))
@@ -196,6 +209,7 @@ func coarse():
 		put("distant",i,frame(p,yaw,scale_by),Vector3.ZERO,Basis.from_scale(Vector3(span,1,1)))
 
 func respond(mode:String):
+	if mode!="" and cautious:reset_activity()
 	reaction=mode
 	if mode in ["scatter","reverse"]:fright=0.
 	if mode=="watch":fright=99.
@@ -212,6 +226,59 @@ func call_at(id:String):
 	speaker.play()
 	call_in=13.+absf(sin(elapsed))*16.
 
+func reset_activity():
+	activity=Activity.FORAGE
+	safe_time=0.
+	fright=99.
+	near=false
+
+func cautious_now()->bool:
+	return cautious and not showcase and behavior=="" and reaction=="" and species in ["crow","sparrow","rat","cat"]
+
+func startle():
+	if not cautious_now() or activity in [Activity.FLEE,Activity.SHELTER]:return
+	# Reverse an unfinished return at the current distance from the refuge.
+	# Avoid snapping the wings shut or steering a rat back through the player.
+	var resume:=0.
+	if activity==Activity.RETURN:
+		if species in ["crow","sparrow"]:
+			resume=actor.reverse_flight(fright)
+		elif species=="rat":
+			resume=.83*(1.-clampf((fright-4.)/2.,0.,1.))
+	activity=Activity.FLEE
+	fright=resume
+	near=true
+	safe_time=0.
+	if species in ["crow","sparrow"]:call_at("flutter")
+
+func assess(distance:float):
+	var bird:=species in ["crow","sparrow"]
+	var hold:=2.6 if bird else (1.7 if species=="rat" else 4.)
+	var done:=5.45 if bird else (6.9 if species=="rat" else 9.)
+	var danger:=distance<alert_radius
+	match activity:
+		Activity.FORAGE,Activity.WATCH:
+			if danger:
+				startle()
+			else:
+				var watch=alert_radius+(2.4 if bird else 1.2)
+				if distance<watch:activity=Activity.WATCH
+				elif distance>watch+.65:activity=Activity.FORAGE
+				near=activity==Activity.WATCH
+		Activity.FLEE:
+			if fright>=hold:
+				activity=Activity.SHELTER
+				fright=hold
+		Activity.SHELTER:
+			fright=hold
+			safe_time=0. if distance<alert_radius+1.7 else safe_time+step
+			if safe_time>=(1.4 if bird else 2.3):activity=Activity.RETURN
+		Activity.RETURN:
+			if danger:
+				startle()
+			elif fright>=done:
+				reset_activity()
+
 func advance(dt:float,observer:Vector3):
 	if homes.is_empty():return
 	eye=to_local(observer)
@@ -223,6 +290,7 @@ func advance(dt:float,observer:Vector3):
 	if speaker.playing and (not visible_now or quiet):speaker.stop()
 	if not visible_now:
 		if root.visible:root.hide()
+		if cautious and activity!=Activity.FORAGE:reset_activity()
 		near=false
 		detail=3
 		return
@@ -241,12 +309,14 @@ func advance(dt:float,observer:Vector3):
 	if reaction!="freeze":fright+=step
 	call_in-=step
 	var distance=sqrt(d2)
-	if distance<alert_radius and not near and reaction not in ["watch","freeze","reverse"]:
+	if cautious_now():
+		assess(distance)
+	elif distance<alert_radius and not near and reaction not in ["watch","freeze","reverse"]:
 		fright=0.
 		near=true
 		if species in ["crow","sparrow","bat"]:call_at("flutter")
-	if distance>alert_radius+1.7:near=false
-	if call_in<=0. and level==0 and species in ["crow","frog"] and fright>5.:
+	if not cautious_now() and distance>alert_radius+1.7:near=false
+	if call_in<=0. and activity==Activity.FORAGE and level==0 and species in ["crow","frog"] and fright>5.:
 		call_at("caw" if species=="crow" else "frog")
 	if detail==0:pose()
 	else:coarse()

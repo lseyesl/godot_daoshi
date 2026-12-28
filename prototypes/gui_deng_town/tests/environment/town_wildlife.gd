@@ -22,7 +22,7 @@ func run():
 		if h.species=="rat":check(h.size_factor*.505<.31,"rat including tail")
 		check(h.homes.size()==h.count,"population "+h.species)
 	print("Habitats ",w.habitats.size()," species ",kinds.size())
-	check(kinds.size()==12 and w.habitats.size()==19,"town habitats")
+	check(kinds.size()==12 and w.habitats.size()==23,"town habitats")
 	t.cycle=1
 	w.advance(.1)
 	check(w.cat.behavior=="wait","return")

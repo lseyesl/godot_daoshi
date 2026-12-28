@@ -21,7 +21,7 @@ func run():
 	for row in [
 		["crow",0,12.,Vector3(.71,.71,2.28),.21],
 		["sparrow",1,12.,Vector3(.63,.5,1.55),.12],
-		["cat",w.habitats.size()-1,14.,Vector3(-.55,.49,1.15),.26],
+		["cat",w.habitats.find(w.cat),14.,Vector3(-.55,.49,1.15),.26],
 		["rat",3,21.,Vector3(1.3,.56,.83),.075],
 		["moth",4,21.,Vector3(.52,.02,1.08),0.],
 		["fish",11,14.,Vector3(.62,2.42,.92),0.],

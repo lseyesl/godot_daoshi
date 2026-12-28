@@ -102,3 +102,11 @@
 导演适配层 [runtime/director_studio.gd](runtime/director_studio.gd) 绑定正式镇、演员与单元预设。通用轨道逻辑归 addons/director_system。
 
 - [《多一步》](episodes/prologue/one_more_step.gd) 由主镇按场景入口挂载。脚步使用 player.foot_contact，显形由 exploration_director 分配空闲时段，视觉位置相对 LanternWalk。通用时序与视线查询见 [Horror Event System](../addons/horror_event_system/README.md)。
+
+### 归门、题字与动物
+
+主镇与正式战役用 `player.begin_return` 处理初入和轮回返镇。短时虚弱只作用于沈照的表情、上身与步态，停步恢复较快，跳跃和 XR 移动保持原值。读档调用 `return_to_gate(town,true)` 清掉瞬时状态，不增加存档字段或扣阳火。施法姿态优先于疲态。
+
+常设牌匾在建镇后用 `world/inscriptions.gd` 按原文设置字形、设色和相对字号。增删牌匾时按[字体说明](../assets/type/boards/README.md)重建子集，保留读向。任务文字与 UI 单独处理。
+
+环境生物共 12 种、23 处栖点。新栖点追加在旧编号之后，保留原种子。入口乌鸦、山路麻雀和摊前昼雀夜鼠均使用插件局部状态机。铃响时由宿主检查室内、八米距离与实体遮挡。新增栖点要检查实际街面高度、玩家视线、退路及昼夜显隐，不能只看节点的 visible 属性。

@@ -134,6 +134,10 @@ godot --headless --fixed-fps 60 --script tests/red_walk.gd -- reverse
 - `godot --headless --fixed-fps 60 --script tests/validation/town_review.gd` 校验地标匾座、四个支路标识、观瀑台投影、双肩巷口视线和静态批次距离。
 - `godot --headless --fixed-fps 60 --script tests/runtime/yard_camera.gd` 继承两轮剧情实走，记录后院转身最小镜头距离。需配合 [巡查复拍](../tools/art_validation/README.md) 复查实际遮挡。
 
+### 正式归门
+
+在工程目录运行 `godot --headless --fixed-fps 60 --script tests/story/arrival.gd`，再追加 `-- --xr-sim` 复测。覆盖疲态恢复、读档与轮回、17 处题字和字形、入口摇铃、避让、返回途中再惊飞、昼夜出没、异常优先级和阳火。XR 模拟不能替代真机检查。
+
 ### 环境生物
 
 在工程目录执行。第一项需要图形设备，其余各项支持无窗口运行。

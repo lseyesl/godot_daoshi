@@ -73,6 +73,7 @@ func animate(h,i,t,f):
 		if not h.showcase:
 			pace=TAU*agent.travel/(.24*h.size_factor)+f
 			move=clampf(agent.speed/.35,0.,1.)
+			if h.activity==h.Activity.WATCH:sniff=1.
 			if agent.eat>0.:sniff=1.+.23*sin(t*14.)
 		var tr=h.frame(p,heading,.96+.09*sin(f))
 		h.ground_shadow(i,p,heading)

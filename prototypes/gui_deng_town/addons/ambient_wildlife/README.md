@@ -1,4 +1,4 @@
-# Ambient Wildlife 1.3 环境生物
+# Ambient Wildlife 1.4 环境生物
 
 适用 Godot 4.7.2 Compatibility。独立安装时将 addons/ambient_wildlife 原样复制进工程，等待导入，在项目设置的插件页启用 Ambient Wildlife。所有造型为程序网格，内含三条由 Stable Audio 3 Small SFX 生成的音效。无需外部模型、导航网格、物理碰撞或归灯镇脚本。
 
@@ -95,3 +95,10 @@ godot --audio-driver Dummy --resolution 640x400 --fixed-fps 60 --script addons/a
 ```bash
 godot --headless --fixed-fps 60 --script addons/ambient_wildlife/navigation_check.gd
 ```
+
+## 1.4 有退路的栖点
+
+对乌鸦、麻雀、灰鼠和普通猫，可开启 `cautious`。默认关闭，演示、剧情行为 `behavior` 和外部反应 `respond` 优先。用 `alert_radius` 设惊逃距离，用局部向量 `route` 设第二落点。鸟类要检查整段弧线的净空，鼠和猫要检查两端地高及可走路径。
+
+- `FORAGE → WATCH → FLEE → SHELTER → RETURN` 使用现有 `advance`、觅食和避障。观察者在警戒边缘来回走时留有缓冲。人留在原地时动物在第二落点等待，人离开后才返回。中途再受惊会折返。
+- 宿主可在确定声音实际发生、距离和遮挡允许时调用 `startle()`。插件不依赖特定游戏的音频或剧情。轮回、场景重置时调用 `reset_activity()`，有特殊行为时按原流程设置 `respond`。

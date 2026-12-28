@@ -43,21 +43,46 @@ func build(h):
 			m.vane(a+Vector3.UP*.03,a.lerp(b,.38)+Vector3.UP*.035,.026,dark,coat)
 		h.part(str(s),m)
 
+const TAKEOFF=.16
+const FLIGHT=1.74
+const RETURN_AT=3.
+
+func reverse_flight(time:float)->float:
+	return TAKEOFF+FLIGHT-clampf(time-RETURN_AT,0.,FLIGHT)
+
+# Shared by the detailed rig and distant silhouette. W is the lift
+# envelope. A second landing allows a whole flock to wait off the road.
+func refuge_flight(h,u:float,f:float)->Vector4:
+	var back:=u>=RETURN_AT
+	var a:=clampf((u-(RETURN_AT if back else TAKEOFF))/FLIGHT,0.,1.)
+	var progress:=1.-a if back else a
+	var lift:=sin(a*PI)
+	var offset:Vector3=h.route*progress+Vector3(.54*sin(a*TAU),lift*(1.52+.22*sin(f)),0.)
+	return Vector4(offset.x,offset.y,offset.z,lift)
+
 func animate(h,i,t,f):
 	var u:float=h.fright-i*.062-.049*(1.+cos(f))
 	var fly:float=clampf((u-.16)/4.8,0.,1.)
 	var lift:=sin(PI*fly)
 	var spread:=smoothstep(.04,.23,u)*(1.-smoothstep(4.83,5.18,u))
 	var p:Vector3=h.homes[i]+h.route*lift+Vector3(sin(fly*TAU)*1.6,lift*(2.6+.12*sin(t*10.+f)),0)
+	var cautious:bool=h.cautious_now()
+	if cautious:
+		var flight:=refuge_flight(h,u,f)
+		lift=flight.w
+		spread=smoothstep(.0,.17,lift)
+		p=h.homes[i]+Vector3(flight.x,flight.y,flight.z)
 	if h.reaction=="reverse":
 		p=h.homes[i]-h.route*lift+Vector3(-sin(fly*TAU)*1.6,lift*3.,0)
 	var yaw:=sin(f)*1.74 if not h.showcase else -.32
 	var travel=atan2(1.6*cos(fly*TAU)*2.+h.route.x*cos(fly*PI),h.route.z*cos(fly*PI))
+	if cautious:
+		travel=atan2(h.route.x,h.route.z)+(PI if u>=RETURN_AT else 0.)
 	if h.reaction=="reverse":travel+=PI
 	yaw=lerp_angle(yaw,travel,smoothstep(.0,.28,u)*(1.-smoothstep(4.77,5.26,u)))
 	var scale_b:float=(.37 if small else 1.)*(.96+.05*sin(f))
 	var crouch:=.041*(smoothstep(0.,.11,u)-smoothstep(.11,.23,u))
-	p=h.motion.steer(h,i,p,yaw,u>5.4,5.)
+	p=h.motion.steer(h,i,p,yaw,u>5.4 or (cautious and spread<.01),5.)
 	var agent=h.motion.agents[i]
 	yaw=agent.yaw
 	var pace=agent.travel/(.21*scale_b)
@@ -72,7 +97,7 @@ func animate(h,i,t,f):
 	var turn:=.49*tanh(3.*sin(f+1.28*t))*(1.-.88*spread)*(1.-peck)
 	if agent.eat>0.:peck=pow(absf(sin(agent.eat*7.)),4.)
 	elif agent.speed>.04:peck=0.
-	if h.reaction=="watch":
+	if h.reaction=="watch" or h.activity==h.Activity.WATCH:
 		var d=tr.affine_inverse()*h.eye
 		turn=clampf(atan2(d.x,d.z),-1.29,1.29)
 		peck=0.

@@ -21,6 +21,8 @@ func habitat(kind:String,p:Vector3,n:int,r:float,route:=Vector3.FORWARD*2.):
 	h.name=kind.capitalize()+str(habitats.size())
 	h.seed_value=159+habitats.size()*431
 	h.automatic=false
+	h.cautious=kind in ["crow","sparrow","rat","cat"]
+	h.alert_radius={"crow":3.6,"sparrow":2.7,"rat":2.2,"cat":1.8}.get(kind,3.)
 	h.hour=town.clock.hour
 	h.position=to_local(p)
 	h.count=n
@@ -53,6 +55,11 @@ func bind(host):
 	habitat("spider",Vector3(.42,2.86,-6.6),1,0.,Vector3.ZERO)
 	habitat("snake",valley.point(50.,-1.44,.08),1,0.,Vector3(.71,0,-1.05))
 	cat=habitat("cat",Vector3.ZERO,1,0.,Vector3.FORWARD)
+	# Append only. Keep the existing habitat IDs, seeds and director bindings.
+	habitat("crow",valley.point(97.,.1,.04),3,.82,Vector3(-.95,0,-3.6))
+	habitat("sparrow",valley.point(73.,.48,.04),5,.78,Vector3(-1.05,0,-2.5))
+	habitat("sparrow",Vector3(.53,.83,14.05),4,.65,Vector3(-2.71,0,-.6))
+	habitat("rat",Vector3(.53,.83,14.05),2,.42,Vector3(-1.32,0,-1.32))
 	for h in habitats:h.root.hide()
 
 func ground(p:Vector3)->Vector3:
@@ -73,20 +80,29 @@ func refresh():
 	cat.behavior=plan.mode
 	for h in habitats:
 		h.respond("")
-		h.near=false
-		h.fright=99.
+		h.reset_activity()
 		h.speaker.stop()
 		if h==cat:
 			h.rebuild()
 		if generation<0 and h.species in ["rat","crow","sparrow","snake"]:
 			var pos=h.global_position
 			h.global_position=ground(pos)
-			if h.species in ["rat","snake"]:h.route=ground(pos+h.route)-h.global_position
+			h.route=ground(pos+h.route)-h.global_position
 			for i in h.homes.size():
 				h.homes[i]=h.to_local(ground(h.to_global(h.homes[i])))
 		h.motion.reset(h)
 	generation=town.cycle
 	reset_pending=false
+
+func hear_bell():
+	if not enabled or town.dwellings.inside!=0 or town.in_guest_room():return
+	var p:Vector3=town.player.global_position
+	for h in habitats:
+		if not h.root.is_visible_in_tree() or not h.cautious_now():continue
+		if p.distance_to(h.global_position)>8.:continue
+		var ray=PhysicsRayQueryParameters3D.create(p+Vector3.UP*1.2,h.global_position+Vector3.UP*.22,1)
+		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+			h.startle()
 
 func advance(dt:float):
 	if not enabled:

@@ -181,7 +181,9 @@ func advance(t,dt:float):
 	follows=maxf(0.,follows-dt)
 	if bell_time>0.:
 		bell_time-=dt
-		if bell_time<=0.:bell.play()
+		if bell_time<=0.:
+			bell.play()
+			t.wildlife.hear_bell()
 	if delay>0.:
 		delay-=dt
 		if delay<=0.:

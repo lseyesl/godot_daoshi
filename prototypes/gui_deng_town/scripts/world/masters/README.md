@@ -51,14 +51,15 @@ godot --audio-driver Dummy --rendering-method gl_compatibility --resolution 480x
 
 |位置与样板|造型约束|LOD0|LOD1|LOD2|LOD3|
 |---|---|---:|---:|---:|---:|
-|山口石灯旁松树|根贴坡，长枝跨向道路，松针分层留出山雾|3224|2166|1149|636|
-|河桥垂柳|主枝探水，柳丝疏密相间，保留下垂曲线和起止点|3792|2826|1673|1037|
-|戏台旁银杏|灰墙前的低饱和赭黄扇叶，少量落叶|4376|3582|1593|1023|
-|旧街老槐|老干树瘤、分杈、绳结与朱绳|5002|4000|1758|947|
+|山口石灯旁松树|根贴坡，长枝跨向道路，松针分层留出山雾|2914|2135|816|518|
+|河桥垂柳|主枝探水，柳丝疏密相间，保留下垂曲线和起止点|3792|2826|1374|925|
+|戏台旁银杏|灰墙前的低饱和赭黄扇叶，少量落叶|4376|3582|1244|860|
+|旧街老槐|老干树瘤、分杈、绳结与朱绳|4861|3761|1327|756|
 
 - 在 `studies/riverside.gd` 修改松柳，在 `studies/courtyard.gd` 修改银杏、老槐。共用笔触图集与 `grove_wind.gdshaderinc`，样板色阶、顺木纹的干笔和青苔由 `studies/wash.gdshader` 处理。各档合成单表面，运行时读取独立压缩资源。
+- 松树和老槐从 `studies/grain.gd` 生成弯曲截面，按弧长和绕轴角度展开树皮，保留老槐断枝、树穴和沿树干表面裁出的绳结。`study_mesh.gd` 在离线阶段用三角形角度加权平滑木质法线及色差，先平滑再拆分纹理接缝。保留叶片、绳索和树穴暗面的独立属性。
 - 沿用主镇 8、14、31 米进入与 10、16、33 米退出规则。四档共用几何并集外扩 0.60 米的包围盒。近两档的每个叶片角点、采样坐标、颜色及风动权重逐一相同。远档按固定顺序减少叶簇，保留主枝和剩余柳丝的曲线采样。
-- 行走时相邻两档用 0.28 秒互补像素遮罩交替显示，复用同一风动材质。过渡期间每棵多画一次旧网格，结束后移除旧网格引用。跨多档的镜头跳转和停用调度后的定点复拍直接选档。中远档面数高于正式版，推广前需在目标头显检查细枝闪烁、过渡和多树同屏开销。
+- 行走时相邻两档用 0.28 秒互补像素遮罩交替显示，复用同一风动材质。每个较细档的 `to_coarser` 存放与下一档合并的单表面网格。完整角点属性相同的三角形只保存一份。UV2.x 的整数部分按四舍五入还原部件，偏差 0 表示共用，+0.25 属于细档，−0.25 属于粗档。保持风动分类边界不变。切档期间仍使用同一实例，折返沿当前进度反向过渡。跨多档的镜头跳转和停用调度后的定点复拍直接选档。中远档面数高于正式版，推广前需在目标头显检查细枝闪烁、过渡和多树同屏开销。
 
 在工程目录烘焙、校验并复拍。风动测试需要图形设备。桌面和 XR 模拟测试以固定步距驱动主镇的实际分档逻辑，另测阈值附近折返，不能替代设备实走。
 
@@ -72,5 +73,15 @@ out=$(mktemp -d)
 godot --disable-render-loop --audio-driver Dummy --resolution 960x600 --fixed-fps 60 --script tools/art_validation/vegetation/study_views.gd -- "$out"
 godot --disable-render-loop --audio-driver Dummy --resolution 960x600 --fixed-fps 60 --script tools/art_validation/vegetation/study_views.gd -- "$out" --tree-studies
 ```
+
+在新目录按相同机位分别检查切档和行走。加 `pairs` 强制依次显示四个完整档及三个过渡中点，`pairs.json` 按该交替顺序记录整帧可见绘制调用和图元数。行走复拍沿山口观察方向跨入 8 米内，在旧街巷道内近看老槐，另存侧面及仰视。切勿把位于房屋内的理论距离点当作可通行位置。
+
+```sh
+out=$(mktemp -d)
+godot --disable-render-loop --audio-driver Dummy --resolution 480x300 --fixed-fps 60 --script tools/art_validation/vegetation/study_views.gd -- "$out" --tree-studies day pairs
+godot --disable-render-loop --audio-driver Dummy --resolution 560x350 --fixed-fps 60 --script tools/art_validation/vegetation/study_approach.gd -- "$out" --tree-studies
+```
+
+Godot 4.7.2 Compatibility 下对比 `7922626`，前后均开启样板。12 组相邻档过渡在同一固定机位的额外可见绘制调用从 3 降至 0。四棵树的 LOD2 共 6,173 → 4,761 面，LOD3 共 3,643 → 3,059 面。压缩资源总量从 1.23 MiB 增至 2.11 MiB。过渡期间仍会提交两档不同的三角形。保留当前四棵的候选范围，不能据此推断全镇推广成本。
 
 复拍固定街屋细节、风相位和镜头，在 14 时及零时保存 PNG 和可见绘制统计。另用新目录在两条复拍命令末尾加 `bench`，每处记录五次绘制与读回的合计微秒数，不输出图片。统计包含整帧，不能当作单树耗时。

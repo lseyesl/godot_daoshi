@@ -51,9 +51,10 @@ class TownGrove extends Catalog:
 			var fade=tree.get_node("TreeHandoff")
 			# Manual captures and camera cuts jump directly to a settled view.
 			if get_parent().is_processing() and absi(level-tree.get_meta("level"))==1:
-				fade.begin(tree.mesh)
-			elif fade.visible:
-				fade._process(fade.DURATION)
+				fade.begin(levels_for(tree),tree.get_meta("level"),level)
+				tree.set_meta("level",level)
+				return
+			fade.finish()
 		super._show_level(tree,mesh,level)
 
 	func _distance(tree: MeshInstance3D, eye: Vector3) -> float:

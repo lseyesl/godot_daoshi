@@ -16,39 +16,52 @@ static func apply(tree:MeshInstance3D):
 	if Vector2(base.x,base.z).distance_to(SITES[kind])>.01:return
 	var levels:=Catalog.read_pack(path(kind))
 	if levels.is_empty():return
+	for i in 3:
+		if not levels[i].get_meta("to_coarser",null) is ArrayMesh:
+			push_error("Stale tree study pack, rebake "+path(kind))
+			return
 	tree.set_meta("study_levels",levels)
 	tree.global_transform=Transform3D(Basis.IDENTITY,base)
 	tree.add_child(Handoff.new())
 
-# Complementary, opaque screen masks. Both meshes share one material and wind
-# clock. The second draw exists only while walking through an adjacent band.
-class Handoff extends MeshInstance3D:
+# Keep the same MeshInstance, material and world-space wind phase throughout.
+# The logical level tracks the destination, even while the pair is visible.
+class Handoff extends Node:
 	const DURATION=.28
-	var remaining:=0.
+	var destination:ArrayMesh
+	var coarse:=0.
+	var direction:=0.
 
 	func _init():
 		name="TreeHandoff"
-		visible=false
 		set_process(false)
 
-	func begin(old:Mesh):
+	func begin(levels,old:int,target:int):
 		var current:MeshInstance3D=get_parent()
-		layers=current.layers
-		cast_shadow=current.cast_shadow
-		mesh=old
-		material_override=current.get_active_material(0)
-		remaining=DURATION
-		visible=true
+		var pair=levels[mini(old,target)].get_meta("to_coarser")
+		direction=1. if target>old else -1.
+		if current.mesh!=pair:
+			coarse=0. if direction>0. else 1.
+			current.mesh=pair
+		destination=levels[target]
+		current.set_instance_shader_parameter("handoff",coarse)
 		set_process(true)
-		_process(0.)
+
+	func finish():
+		if destination:
+			get_parent().mesh=destination
+			get_parent().set_instance_shader_parameter("handoff",0.)
+			destination=null
+		set_process(false)
 
 	func _process(delta:float):
-		remaining=maxf(0.,remaining-delta)
-		var fraction=remaining/DURATION
-		get_parent().set_instance_shader_parameter("handoff",fraction)
-		set_instance_shader_parameter("handoff",-fraction)
-		if not remaining:
-			visible=false
-			mesh=null
-			material_override=null
+		advance(delta)
+
+	func advance(delta:float):
+		if delta<=0.:return
+		if not destination:
 			set_process(false)
+			return
+		coarse+=direction*delta/DURATION
+		if coarse>=1. or coarse<=0.:finish()
+		else:get_parent().set_instance_shader_parameter("handoff",coarse)

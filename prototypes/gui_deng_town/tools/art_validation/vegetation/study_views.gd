@@ -19,6 +19,7 @@ func run():
 	var p=scene.player
 	var rows={}
 	var bench=args.has("bench")
+	var pairs={}
 	var heroes=lod.grove._trees.filter(func(t):return t.has_meta("study_levels"))
 	if heroes.size()!=(4 if tree_study else 0):
 		push_error("Unexpected number of study trees")
@@ -46,6 +47,10 @@ func run():
 			for i in 2:await draw()
 			var prefix=args[0].path_join(label+"-"+tag)
 			rows[tag]=record(p.camera,"" if bench else prefix)
+			if args.has("pairs") and tree_study and hour==14.:
+				var kind={"pine":0,"pagoda":1,"willow":2,"ginkgo":3}[key]
+				var hero=heroes.filter(func(t):return t.get_meta("master_kind")==kind)[0]
+				pairs[key]=await measure_pairs(lod,hero,p.camera,prefix)
 			if bench:
 				var times=[]
 				for i in 5:
@@ -57,7 +62,32 @@ func run():
 				rows[tag].append(times)
 				print(tag," usec ",times)
 	FileAccess.open(args[0].path_join(label+".json"),FileAccess.WRITE).store_string(JSON.stringify(rows,"  "))
+	if not pairs.is_empty():
+		FileAccess.open(args[0].path_join("pairs.json"),FileAccess.WRITE).store_string(JSON.stringify(pairs,"  "))
 	Engine.time_scale=previous
 	scene.queue_free()
 	await process_frame
 	quit()
+
+# Hold the town camera still. Only the target tree changes. This isolates
+# transition costs from the simultaneous change of buildings and neighbours.
+func measure_pairs(lod,hero,camera,prefix):
+	var samples=[]
+	var levels=lod.grove.levels_for(hero)
+	var initial=hero.get_meta("level")
+	var fade=hero.get_node("TreeHandoff")
+	lod.grove._show_level(hero,levels[0],0)
+	for i in 7:
+		if i%2==1:
+			var target=(i+1)/2
+			lod.set_process(true)
+			lod.grove._show_level(hero,levels[target],target)
+			lod.set_process(false)
+			fade.set_process(false)
+			fade.advance(fade.DURATION*.5)
+		elif i>0:
+			fade.advance(fade.DURATION)
+		await draw()
+		samples.append(record(camera,prefix+"-step"+str(i)).slice(1))
+	lod.grove._show_level(hero,levels[initial],initial)
+	return samples

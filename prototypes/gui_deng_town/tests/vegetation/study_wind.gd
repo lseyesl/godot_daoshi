@@ -42,11 +42,25 @@ func run():
 			var delta:=0
 			var union:=0
 			if i>0:
-				fade.begin(levels[i-1])
+				fade.begin(levels,i-1,i)
+				var pair=sample.mesh
 				fade.set_process(false)
-				fade._process(fade.DURATION*.5)
+				var start:=coverage(await capture(mat,.35))
+				fade.advance(fade.DURATION*.5)
 				var mid:=coverage(await capture(mat,.35))
-				fade._process(fade.DURATION)
+				fade.begin(levels,i,i-1)
+				fade.set_process(false)
+				if fade.coarse!=.5 or sample.mesh!=pair or coverage(await capture(mat,.35))!=mid:
+					push_error("Midpoint changed on reversal")
+					continue
+				fade.advance(fade.DURATION)
+				fade.begin(levels,i,i-1)
+				fade.set_process(false)
+				var end:=coverage(await capture(mat,.35))
+				fade.finish()
+				if start!=silhouette or end!=mask:
+					push_error("Handoff endpoint mismatch")
+					continue
 				var missed:=0
 				var incoming:=0
 				for j in mask.size():

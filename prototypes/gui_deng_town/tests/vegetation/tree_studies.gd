@@ -51,6 +51,8 @@ func run():
 	print("Study trees ",count," samples ",samples," failures ",failures)
 	scene.queue_free()
 	await process_frame
+	# Allow the dummy mixer to release the town ambience before shutdown.
+	OS.delay_msec(350)
 	quit(int(failures>0))
 
 # Verify position, atlas samples, lighting and wind mask of every triangle
@@ -97,7 +99,9 @@ func walk(grove,tree,levels,box:AABB):
 	var direction=Vector3.BACK
 	var edge=Vector3(box.get_center().x,tree.global_position.y+1.6,box.end.z)
 	grove.update_view(edge+direction*42.)
-	var previous=tree.mesh
+	var fade=tree.get_node("TreeHandoff")
+	fade.finish()
+	var previous=tree.get_meta("level")
 	var nearest=INF
 	var seen={}
 	var switches=0
@@ -107,24 +111,41 @@ func walk(grove,tree,levels,box:AABB):
 		grove.update_view(eye)
 		var level=tree.get_meta("level")
 		seen[level]=true
-		check(tree.visible and tree.mesh==levels[level],"Missing visual")
+		check(tree.visible and tree.mesh!=null,"Missing visual")
 		if distance<7.99:check(level==0,"Close mesh changed")
-		if tree.mesh!=previous:
+		if level!=previous:
 			nearest=minf(nearest,distance)
 			switches+=1
-			var fade=tree.get_node("TreeHandoff")
-			check(fade.visible and fade.mesh==previous,"Missing outgoing tree")
-			fade._process(fade.DURATION)
-			check(not fade.visible and not fade.mesh,"Stale outgoing tree")
+			var pair=levels[mini(previous,level)].get_meta("to_coarser")
+			check(tree.mesh==pair and fade.destination==levels[level],"Missing transition")
+			previous=level
+		# One 10 cm step at walking speed advances the blend by 70 ms.
+		if fade.destination:
 			var material=tree.get_active_material(0)
+			fade.advance(.07)
+			check(tree.get_active_material(0)==material,"Wind material changed")
 			check(is_equal_approx(material.get_shader_parameter("wind_strength"),1.4),"Wind reset")
-			previous=tree.mesh
+		if fade.destination:
+			check(tree.mesh!=levels[level] and fade.destination==levels[level],"Inconsistent transition")
+		else:
+			check(tree.mesh==levels[level],"Unsettled tree")
 		samples+=1
 	check(seen.size()==4 and switches==6 and nearest>=7.89,"Wrong handoff")
 	for i in 3:
 		var d=grove.distances[i]
 		grove.update_view(edge+direction*(d-.2))
+		fade.finish()
 		for offset in [.1,-.1,.8,1.9,.2]:
 			grove.update_view(edge+direction*(d+offset))
 			check(tree.mesh==levels[i],"Boundary chatter")
+	# Reverse before the blend completes, then force a cut across two bands.
+	grove.update_view(edge)
+	fade.finish()
+	grove.update_view(edge+direction*10.1)
+	fade.advance(fade.DURATION*.25)
+	var partial=tree.mesh
+	grove.update_view(edge+direction*7.8)
+	check(tree.mesh==partial and is_equal_approx(fade.coarse,.25),"Popped on reversal")
+	grove.update_view(edge+direction*42.)
+	check(tree.mesh==levels[3] and not fade.destination,"Old transition survived camera cut")
 	print("Transitions ",switches," nearest ",nearest)

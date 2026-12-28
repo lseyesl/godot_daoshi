@@ -1,9 +1,10 @@
-extends "../specimen.gd"
+extends "grain.gd"
 ## Two site-specific branch drawings in metres. The northern ginkgo opens
 ## towards the square. The scholar tree follows the axis of the narrow lane.
 const SQUARE := Basis(Vector3(-.883,0,.469),Vector3.UP,Vector3(-.469,0,-.883))
 
 func grow():
+	grain.clear()
 	tag_parts=true
 	if species==Species.GINKGO:
 		_autumn()
@@ -20,11 +21,12 @@ func _line(rows:Array,main:=false):
 		if species==Species.GINKGO:
 			p.y+=.31*smoothstep(3.,6.,p.y)
 			p=SQUARE*p
-		elif p.y>3.:
-			p.x-=.32*sin((p.y-3.)*2.7)*smoothstep(3.,4.,p.y)
 		points.append(p)
 		radii.append(row[3] if main else row[3]*lerpf(1.,.54,smoothstep(.025,.22,row[3])*.42))
-	var sides:int=[14,10,7,5][tier] if main else [7,5,4,3][tier]
+	if species==Species.LOCUST:
+		_fluted(points,radii,main,[16,12,7,5][tier] if main else [7,5,3,3][tier])
+		return points.back()
+	var sides:int=[14,10,6,4][tier] if main else [7,5,3,3][tier]
 	if tier<2 and (main or radii[0]>.12):
 		sweep_wood(points,radii,sides,main)
 	else:
@@ -69,44 +71,54 @@ func _autumn():
 
 func _scholar():
 	bark=Color("645649")
+	# The heavy shoulder turns into a much lighter, crooked central leader.
+	# Knot positions double as exact insertion points for the scaffold limbs.
 	var tip=_line([
-		[0,-.28,0,1.03],[.02,.16,0,.97],[.13,.72,-.03,.76],
-		[.17,1.16,0,.726],[.07,1.63,.03,.673],[-.17,2.21,.06,.62],
-		[-.41,2.64,.12,.537],[-.43,3.07,.06,.415],[-.2,3.54,-.07,.36],
-		[-.31,3.93,-.21,.331],[-.76,4.37,-.41,.268],[-.94,4.83,-.61,.205],
-		[-.87,5.29,-.52,.168],[-.42,5.75,-.48,.114],[-.36,6.14,-.25,.07],
-		[.02,6.43,-.39,.024]],true)
+		[0,-.28,0,1.03],[.02,.16,0,.94],[.11,.76,-.03,.75],
+		[-.01,1.19,0,.716],[.07,1.63,.03,.686],[-.01,2.06,.01,.651],
+		[-.44,2.53,.07,.556],[-.72,2.96,.06,.455],[-.68,3.37,-.08,.362],
+		[-.63,3.71,-.18,.316],[-.94,4.11,-.29,.258],[-1.14,4.43,-.38,.188],
+		[-1.01,4.81,-.45,.151],[-.86,5.17,-.47,.132],[-.98,5.66,-.36,.09],
+		[-.75,6.08,-.18,.057],[-.85,6.69,.06,.018]],true)
 	if tier<3:_cords()
 	_roots(true)
 	if tier<3:
 		_burl_cavity()
 		_streamers()
-	_bouquet(tip,.84)
-	# A split arm and a dead spur, seen from the shop to the south.
-	_line([[-.17,2.21,.06,.31],[.28,2.61,.32,.244],[.74,2.91,.53,.171],
-		[1.,3.27,.69,.057]])
+	_bouquet(tip,.85)
+	# Splintered lightning scar. Keep a bare slot between it and the canopy.
+	_line([[-.01,2.06,.01,.33],[.18,2.52,.24,.243],[.61,2.72,.39,.18],
+		[.88,2.97,.49,.099],[1.02,3.17,.54,.024]])
 	if tier<2:
-		_line([[.74,2.91,.53,.104],[.72,3.16,.68,.048],[.77,3.38,.82,.009]])
-		_line([[.74,2.91,.53,.095],[.91,3.04,.47,.057],[1.14,3.42,.55,.01]])
-	_bough([[-.41,2.64,.12,.245],[-1.03,2.81,.07,.17],[-1.49,3.16,.14,.133],[-1.85,3.23,.42,.098],[-2.,3.67,.47,.032]],.62)
-	_bough([[-1.49,3.16,.14,.117],[-1.72,3.47,-.12,.111],[-1.96,3.77,-.28,.092],[-1.84,4.08,-.43,.071],[-1.67,4.42,-.71,.037]],.85)
-	_bough([[-.2,3.54,-.07,.24],[-.91,3.84,.17,.164],[-1.29,4.31,.78,.134],[-1.59,4.38,1.19,.078],[-1.77,4.26,1.53,.021]],.94)
-	_bough([[-1.29,4.31,.78,.09],[-1.43,4.9,1.03,.036],[-1.23,5.1,1.32,.019]],.78)
-	_bough([[-.31,3.93,-.21,.185],[.12,4.24,.19,.15],[.65,4.53,.44,.106],[.49,4.73,.86,.053],[.42,4.68,1.19,.02]],.74)
-	_bough([[.65,4.53,.44,.088],[.77,4.14,.82,.048],[.68,4.14,1.24,.015]],.53)
-	_bough([[-.94,4.83,-.61,.153],[-1.38,5.23,-.67,.102],[-1.72,5.3,-1.19,.061],[-1.9,5.64,-1.77,.02]],.96)
-	_bough([[-.87,5.29,-.52,.122],[-1.27,5.85,-.42,.087],[-1.31,6.15,.34,.034]],1.04)
-	_bough([[-.42,5.75,-.48,.087],[.13,5.84,.17,.063],[.44,6.14,1.12,.023]],.64)
+		_line([[.61,2.72,.39,.096],[.74,3.01,.51,.053],[.91,3.19,.61,.009]])
+		_line([[.61,2.72,.39,.107],[.95,2.93,.41,.06],[1.09,3.1,.45,.01]])
+	# The long left arm forks downwards, with red ribbons hanging in its lee.
+	_bough([[-.44,2.53,.07,.365],[-1.03,2.95,.15,.27],[-1.52,3.07,.32,.185],
+		[-1.88,2.98,.53,.137],[-2.06,2.75,.95,.078],[-2.16,2.82,1.54,.017]],.58)
+	_bough([[-1.52,3.07,.32,.167],[-1.99,3.21,.43,.103],[-2.12,3.5,.5,.068],
+		[-2.03,3.88,.57,.028]],.76)
+	_bough([[-1.88,2.98,.53,.094],[-1.61,2.89,.86,.047],[-1.5,2.67,1.17,.013]],.41)
+	_bough([[-.63,3.71,-.18,.225],[-1.12,3.94,.22,.165],[-1.34,4.21,.45,.123],
+		[-1.78,4.32,.65,.089],[-1.94,4.59,.91,.039],[-2.02,4.51,1.27,.012]],.72)
+	_bough([[-1.34,4.21,.45,.089],[-1.37,4.53,.76,.051],[-1.5,4.71,.99,.02]],.59)
+	# A lit, low shelf faces across the alley, below a thinner high spray.
+	_bough([[-1.01,4.81,-.45,.138],[-.63,5.04,-.21,.112],[-.31,4.96,.08,.081],
+		[.04,5.14,.2,.057],[.49,5.09,.4,.028],[.58,4.96,1.12,.011]],.87)
+	_bough([[-.31,4.96,.08,.078],[.04,4.67,.34,.048],[.38,4.49,.86,.016]],.56)
+	_bough([[-.98,5.66,-.36,.113],[-.48,5.89,-.19,.085],[-.08,5.99,-.1,.072],
+		[.19,6.41,.17,.04],[.69,6.4,.68,.013]],.78)
+	_bough([[-1.14,4.43,-.38,.137],[-1.56,4.93,-.51,.093],[-1.84,5.27,-.94,.057],[-1.8,5.85,-1.34,.021]],.86)
+	_bough([[-.98,5.66,-.36,.099],[-1.43,5.94,-.32,.062],[-1.54,6.18,.31,.017]],.85)
+	_bough([[-.75,6.08,-.18,.059],[-.53,6.23,.78,.04],[-.5,5.82,1.18,.018]],.90)
 	# Depth along the lane supplies mass while the east-facing eaves stay clear.
-	_bough([[-.43,3.07,.06,.235],[-.45,3.47,-.72,.195],[.19,3.85,-1.6,.13],[.56,3.73,-2.04,.067],[.81,4.08,-2.94,.013]],.77)
-	_bough([[.19,3.85,-1.6,.11],[-.19,4.34,-2.18,.08],[-.08,4.57,-3.39,.025]],1.04)
-	_bough([[-.76,4.37,-.41,.144],[-1.01,4.64,-1.44,.093],[-1.31,4.46,-2.89,.063],[-1.75,4.55,-3.35,.022]],1.)
-	_bough([[-.94,4.83,-.61,.108],[-.62,5.51,-1.65,.082],[-.79,5.83,-2.48,.032]],1.23)
-	_bough([[-.2,3.54,-.07,.161],[-.51,3.76,.89,.133],[-.33,4.14,1.76,.08],[-1.09,4.06,2.68,.023]],.85)
-	_bough([[-.76,4.37,-.41,.158],[-.37,4.72,.81,.127],[-.42,5.07,1.56,.09],[-.53,5.1,1.86,.026]],.87)
-
-	_bough([[-1.03,2.81,.07,.127],[-1.47,2.87,.58,.083],[-1.78,3.16,.96,.058],[-1.9,3.12,1.39,.012]],.64)
-	_bough([[-.31,3.93,-.21,.153],[.16,3.95,-.59,.093],[.59,3.76,-.81,.041],[.87,3.41,-.72,.013]],.76)
+	_bough([[-.72,2.96,.06,.224],[-.65,3.45,-.76,.164],[-.04,3.81,-1.67,.103],
+		[.44,3.68,-2.24,.064],[.61,3.9,-3.03,.018]],.84)
+	_bough([[-.04,3.81,-1.67,.11],[-.38,4.13,-2.13,.074],[-.21,4.17,-3.4,.022]],.8)
+	_bough([[-.94,4.11,-.29,.144],[-1.32,4.44,-1.12,.098],[-1.46,4.24,-2.39,.062],[-1.78,4.19,-3.23,.018]],.85)
+	_bough([[-1.01,4.81,-.45,.102],[-.63,5.31,-1.65,.082],[-.7,5.41,-2.58,.024]],.8)
+	_bough([[-.63,3.71,-.18,.154],[-.97,3.94,.75,.131],[-1.41,3.73,1.76,.067],[-1.64,3.65,2.48,.018]],.75)
+	_bough([[-.98,5.66,-.36,.12],[-1.31,5.86,.67,.083],[-1.32,5.71,1.33,.049],[-1.41,5.35,1.5,.016]],.8)
+	_bough([[-1.03,2.95,.15,.117],[-1.54,3.12,-.57,.083],[-1.87,3.13,-1.1,.04],[-1.98,3.31,-1.67,.011]],.62)
 
 func _bough(rows:Array,size:float):
 	_bouquet(_line(rows),size)
@@ -119,8 +131,8 @@ func _bouquet(p:Vector3,size:float):
 	_paint_rng.seed=hash([detail.seed,p])
 	var phase=_paint_rng.randf()*TAU
 	var outside=10
-	var count=[37,37,20,20 if p.y>5.95 else 10][tier]
-	var spread=Vector3(1.19,.78,1.14) if old else Vector3(1.17,.97,1.05)
+	var count=[30,30,15,8][tier] if old else [37,37,16,11 if p.y>5.95 else 9][tier]
+	var spread=Vector3(1.22,.55,1.12) if old else Vector3(1.17,.97,1.05)
 	# Three unequal tufts share a short fork. Keep its tips inside the card
 	# silhouettes and overlap the bases to screen sky around woody joints.
 	var tips=[p,p+size*(radial(phase)*.69+Vector3.UP*.32),p+size*(radial(phase+2.5)*.56+Vector3.UP*-.08)]
@@ -130,7 +142,10 @@ func _bouquet(p:Vector3,size:float):
 		tips[j]=target
 		if tier<=1:
 			var k=p.lerp(target,.62)+Vector3.UP*(.125 if j==1 else -.085)
-			bent_wood([p,k,target],[.031,.017,.006],bark,4 if tier==0 else 3)
+			if old:
+				bent_wood([p,k,target],[.025,.012,.004],bark,3)
+			else:
+				bent_wood([p,k,target],[.031,.017,.006],bark,4 if tier==0 else 3)
 	for i in count:
 		var group=i%3 if i%5!=0 else 0
 		var mid:Vector3=tips[group]
@@ -139,10 +154,15 @@ func _bouquet(p:Vector3,size:float):
 		var reach=r*_paint_rng.randf_range(.88,1.23)
 		if i>=outside:reach*=.78
 		var h=_paint_rng.randf_range(-.43,.09) if i<outside else _paint_rng.randf_range(-.31,.50)
+		if old:
+			# The old tree carries broad hanging sprays in three value bands.
+			h-=.24 if i<outside else .07
 		var end=mid+reach*(d+Vector3.UP*h)*spread
 		var base=mid-r*d*.33+Vector3.UP*(h*.14+.09)*r
-		var length_scale:float=[1.,1.,1.18,1.44][tier]
+		# Preserve four exact outer strokes and broaden only the infill.
+		var length_scale:float=1. if i<4 else [1.,1.,1.24,1.58][tier]
 		var angle=_paint_rng.randf_range(-.65,.66)
+		if old:angle*=.63
 		var across=d.cross(Vector3.UP).rotated((end-base).normalized(),angle)*r*_paint_rng.randf_range(.75,1.04)*length_scale
 		# Tuck the outer sprays into the lane along the local eave line.
 		var left=-2.43 if old else -5.
@@ -156,11 +176,19 @@ func _bouquet(p:Vector3,size:float):
 		across.x*=fit
 		var tile=Vector2(_paint_rng.randi_range(0,3),species)
 		var tone=shade(tint,.96+.58*h+.09*float(group==1))
-		_leaf_strip(base,end,across*.78,across,tile,tone,0.,1.,0.,.67)
+		if old:
+			var sky=clampf(.71+.85*h+.27*float(group==1)-.12*float(group==2),.22,.92)
+			for uv in [Vector2.ZERO,Vector2.DOWN,Vector2.ONE,Vector2.ZERO,Vector2.ONE,Vector2.RIGHT]:
+				surface.set_color(Color(tone,1.-.67*uv.y))
+				surface.set_uv((tile+uv)*.25)
+				surface.set_uv2(Vector2(4.,sky+.06*uv.y))
+				surface.add_vertex(base.lerp(end,uv.y)+across*(.78+.22*uv.y)*(uv.x-.5))
+		else:
+			_leaf_strip(base,end,across*.78,across,tile,tone,0.,1.,0.,.67)
 
 func _roots(old:bool):
 	if tier>=3:return
-	for j in (8 if old else 6):
+	for j in (4 if tier==2 else (8 if old else 6)):
 		var d=radial(.32+j*GOLDEN_ANGLE)
 		var crosswise=d.cross(Vector3.UP)
 		var span=(1.29 if old else 1.07)*(.93+.09*cos(j*3.87))
@@ -169,10 +197,16 @@ func _roots(old:bool):
 		var c=d*span*.87-crosswise*.074+Vector3.UP*.12
 		var e=d*span-Vector3.UP*.076
 		var r=.37 if old else .155
-		bent_wood([a,b,c,e],[r,r*.68,r*.4,.029],bark,[7,5,3][tier],true,true)
+		if old:
+			var shoulder=d*.53+crosswise*.17+Vector3.UP*.79
+			b=d*.82+crosswise*.18+Vector3.UP*.36
+			c.y=.065
+			_fluted([a,shoulder,b,c,e],[.26,r*.91,r*.73,r*.38,.029],false,[6,4,3][tier])
+		else:
+			bent_wood([a,b,c,e],[r,r*.68,r*.4,.029],bark,[7,5,3][tier],true,true)
 
 func _burl_cavity():
-	var origin=Vector3(.47,.852,.62)
+	var origin=Vector3(.43,.852,.62)
 	var n=Vector3(.41,.13,.89).normalized()
 	var axis=Vector3.UP.cross(n).normalized()
 	var up=n.cross(axis)
@@ -180,7 +214,7 @@ func _burl_cavity():
 	var prev:Array[Vector3]=[]
 	for i in count+1:
 		var angle=TAU*i/count
-		var delta=axis*.184*cos(angle)+up*.30*sin(angle)
+		var delta=axis*.146*cos(angle)+up*.256*sin(angle)
 		delta*=1.+.08*cos(angle*5.)+.068*sin(angle*3.)
 		var ring:Array[Vector3]=[origin+delta*1.95-n*.21,origin+delta*1.37+n*.108,
 			origin+delta+n*.14,origin+delta*.89+n*.082]
@@ -223,10 +257,10 @@ func _cords():
 func _streamers():
 	surface.set_uv2(Vector2(6.,0.))
 	for row in 3:
-		var p=Vector3(-1.1-row*.13,2.89+row*.088,.13)
-		var w=Vector3(.016,-.014,.012)
+		var p=Vector3(-.97-row*.13,2.95+row*.031,.16+row*.046)
+		var w=Vector3(.021,-.017,.015)
 		for j in 5:
-			var q=p+Vector3(-.054-.024*row-.039*j+.029*sin(j+row),-.205+.036*j+.024*row+.063*cos(j+2.3*row),.15*sin(j+row))
+			var q=p+Vector3(-.084-.024*row-.048*j+.029*sin(j+row),-.205+.036*j+.024*row+.063*cos(j+2.3*row),.15*sin(j+row))
 			triangle(p-w,p+w,q+w,Color.RED)
 			triangle(p-w,q+w,q-w,Color.RED)
 			p=q

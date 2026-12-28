@@ -122,6 +122,37 @@ func _ready() -> void:
 	camera.make_current()
 	update_camera()
 
+# A transient condition only on a fresh main-town arrival. Resting helps,
+# walking is always safe and sprinting still lets the player escape.
+const BREATH_SECONDS=10.
+var breath_left:=0.
+var return_pose
+
+func begin_return(fresh:bool):
+	breath_left=BREATH_SECONDS if fresh else 0.
+	if return_pose:
+		return_pose.age=0.
+		return_pose.exertion=breath_left/BREATH_SECONDS
+		return_pose.active=fresh and not xr
+	if face and not xr:
+		if fresh:face.set_expression("spent",1.,0.)
+		elif face.active=="spent":face.set_expression("neutral",1.,0.)
+
+func recover_breath(delta:float,moving:bool,running:bool)->float:
+	if breath_left<=0.:return 1.
+	var rate=1.6 if not moving else (.66 if running else 1.)
+	breath_left=maxf(0.,breath_left-delta*rate)
+	var strain=smoothstep(0.,BREATH_SECONDS,breath_left)
+	if return_pose:
+		return_pose.age+=delta
+		return_pose.exertion=strain
+		return_pose.active=not xr and strain>0. and jump_time<0.
+	if face and face.active=="spent" and breath_left<3.:
+		face.set_expression("neutral",1.,3.)
+	# Never change physical tracking, camera pose, jump range or input bindings.
+	if xr or jump_time>=0.:return 1.
+	return 1.-strain*(.28 if running else .16)
+
 var face
 var robe: ShaderMaterial
 
@@ -133,6 +164,7 @@ func follow_dialogue(track):
 		if str(cue.event).begins_with("沈照　"):
 			face.speak_line("doubt",track.elapsed-cue.at,track.events[track.cursor].at-cue.at,.38)
 			return
+	if face.active=="spent" and not track.active:return
 	if face.active != "neutral":face.set_expression("neutral",1.,.22)
 
 
@@ -153,10 +185,14 @@ func _fit_robe() -> void:
 
 func _bind_visual():
 	character_profile = model.active
+	return_pose=null
 	if face:
 		face.free()
 		face = null
 	if character_profile.model_scene == preload("res://assets/actors_runtime/shen-zhao.scn"):
+		return_pose=preload("return_pose.gd").new()
+		return_pose.setup(model)
+		model.skeleton.add_child(return_pose)
 		var drape = preload("res://scripts/characters/shen_drape.gd").new()
 		drape.name = "ShenDrape"
 		drape.detail = model.skin.get_node("Detail")
@@ -331,17 +367,18 @@ func _physics_process(delta: float) -> void:
 			idle()
 	elif not on_ground:
 		velocity.y-=9.8*delta
+	var effort:=recover_breath(delta,moving,running)
 	var desired := "run" if running else "walk"
 	if jump_time<0:
 		if moving:
-			model.play_action(desired,.13,axes.length())
+			model.play_action(desired,.13,axes.length()*effort)
 		elif model.current in ["walk","run"]:
 			idle()
 	var phase := 0.
 	if moving and model.current in ["walk","run"]:
 		phase = animation.current_animation_position/animation.current_animation_length
 	else:gait_key = ""
-	var speed := model.pace(desired,phase,delta*axes.length() if jump_time<0 else 0.)
+	var speed := model.pace(desired,phase,delta*axes.length()*effort if jump_time<0 else 0.)*effort
 	if jump_time>=0 and not launched:speed *= model.motion.windup_speed
 	var target := direction*speed
 	if model.curves.has(model.current) and moving:

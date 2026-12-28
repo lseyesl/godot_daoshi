@@ -8,6 +8,7 @@ const PAIRED_CHANNELS := [
 ]
 const PRESETS := {
 	"neutral": {},
+	"spent": {"eyes_closed":.37,"inner_brow_raiser":.59,"brow_lowerer":.32,"lid_tightener_r":.24,"lip_corner_depressor":.53,"jaw_drop":.22},
 	"welcome": {"lip_corner_puller": .76, "cheek_raiser": .37, "jaw_drop": .12},
 	"doubt": {"outer_brow_raiser_l": .96, "inner_brow_raiser_l": .52, "brow_lowerer_r": .8, "lid_tightener_r": .6, "press": .42},
 	"fear": {"inner_brow_raiser": .97, "outer_brow_raiser": .85, "upper_lid_raiser": .96, "jaw_drop": .68, "lip_corner_depressor": .24},

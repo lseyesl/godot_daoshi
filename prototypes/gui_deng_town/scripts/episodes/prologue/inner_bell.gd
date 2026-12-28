@@ -149,7 +149,7 @@ func advance(town,dt:float):
 		age=-1.
 		veil.hide()
 
-func return_to_gate(town):
+func return_to_gate(town,from_save:=false):
 	town.score.silence()
 	hit.stop()
 	memory=imprint
@@ -188,6 +188,7 @@ func return_to_gate(town):
 	town.court_echo.spent=false
 	var p=town.player
 	p.reset_at(p.spawn)
+	if town.arrival_air:p.begin_return(not from_save)
 	var valley=town.get_node("Valley")
 	valley.last_safe=p.spawn
 	valley.phase="approach"

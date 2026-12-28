@@ -188,6 +188,7 @@ func _ready() -> void:
 	if survival and survival.fires.enabled:
 		survival.skills=preload("taoist.gd").new()
 		survival.skills.bind(self)
+	if arrival_air:player.begin_return(true)
 	if capture_mouse and DisplayServer.get_name()!="headless":
 		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
@@ -467,7 +468,10 @@ func ledger_whisper() -> String:
 	return "客栈里，有人在翻账。"
 
 func opening_whisper() -> String:
-	return "又是这封信。折痕一点没变。" if cycle>0 else "信上只叫我住一宿。镇里还有客栈开着吗？"
+	if not arrival_air or player.breath_left<=0.:
+		return "又是这封信。折痕一点没变。" if cycle>0 else "信上只叫我住一宿。镇里还有客栈开着吗？"
+	if cycle>0:return "又是这封信……手还在抖，连折痕都没变。"
+	return "喘口气……信上只叫我住一宿。镇里还有客栈开着吗？"
 
 func discovery_offers(audio):
 	if dwellings.inside!=0:return

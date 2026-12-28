@@ -67,7 +67,7 @@ static func read(town,path:String) -> bool:
 	if not save.load_game(path) or not valid(town,save):return false
 	var inner=town.inner
 	var rite=town.exploration.rite
-	inner.return_to_gate(town)
+	inner.return_to_gate(town,true)
 	town.state.restore(save.snapshot())
 	town.state.run.erase("origin_scene")
 	town.dwellings.restore(town)

@@ -264,7 +264,7 @@ func discovery_reserved() -> bool:
 
 func opening_whisper() -> String:
 	if cycle>0:return super.opening_whisper()
-	return "师父死了十七年。谁寄来的信？　" + (book_button() if using_gamepad else "J") + " 翻阅"
+	return ("喘口气……师父都走了十七年，谁寄的信？　" if arrival_air and player.breath_left>0. else "师父死了十七年。谁寄来的信？　") + (book_button() if using_gamepad else "J") + " 翻阅"
 
 func ledger_whisper() -> String:
 	return "水声停了。客栈里又翻过一页。" if umbrella.done() else super.ledger_whisper()

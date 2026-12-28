@@ -1,8 +1,12 @@
 extends "../architecture/stage_visibility.gd"
 ## Fixed daylight / midnight reference cameras. All four trees are photographed
 ## within the running town, with the same building LOD and a held wind phase.
+const Sites=preload("res://scripts/world/masters/studies/placements.gd")
 const VIEWS={
 	"pine":[Vector3(-10.6,4.3,68),Vector3(-5.4,4.77,62.6)],
+	"pass":[Vector3(-9.6,5.55,75),Vector3(-9,7.45,67)],
+	"gate":[Vector3(2.3,1.64,25.8),Vector3(-2.8,3.3,20.5)],
+	"south":[Vector3(-10.55,2.72,-46.72),Vector3(-10.55,1.73,-37.5)],
 	"willow":[Vector3(8.5,2.1,-22.6),Vector3(1,3.54,-31)],
 	"ginkgo":[Vector3(-10.55,2.72,-46.72),Vector3(-6.225,3.45,-38.58)],
 	"pagoda":[Vector3(-3.25,2.1,14.5),Vector3(-3.75,4.3,7.45)],
@@ -10,7 +14,7 @@ const VIEWS={
 
 func run():
 	var args=OS.get_cmdline_user_args()
-	var tree_study="--tree-studies" in args
+	var tree_study=not Sites.legacy
 	var label="study" if tree_study else "original"
 	var previous=Engine.time_scale
 	var scene=await prepare_scene(args)
@@ -20,8 +24,8 @@ func run():
 	var rows={}
 	var bench=args.has("bench")
 	var pairs={}
-	var heroes=lod.grove._trees.filter(func(t):return t.has_meta("study_levels"))
-	if heroes.size()!=(4 if tree_study else 0):
+	var heroes=lod.grove._trees.filter(Sites.is_landmark)
+	if heroes.size()!=4:
 		push_error("Unexpected number of study trees")
 		quit(1)
 		return
@@ -47,7 +51,7 @@ func run():
 			for i in 2:await draw()
 			var prefix=args[0].path_join(label+"-"+tag)
 			rows[tag]=record(p.camera,"" if bench else prefix)
-			if args.has("pairs") and tree_study and hour==14.:
+			if args.has("pairs") and tree_study and hour==14. and key in ["pine","pagoda","willow","ginkgo"]:
 				var kind={"pine":0,"pagoda":1,"willow":2,"ginkgo":3}[key]
 				var hero=heroes.filter(func(t):return t.get_meta("master_kind")==kind)[0]
 				pairs[key]=await measure_pairs(lod,hero,p.camera,prefix)

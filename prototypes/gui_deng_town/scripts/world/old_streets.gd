@@ -948,7 +948,7 @@ func detail():
 			# Face the long boughs down the high lane and along the well court.
 			if pt.distance_to(Vector2(-15.1,6.43))<.1:sapling.rotation.y=2.59
 			if pt.distance_to(Vector2(-19.05,-27.72))<.1:sapling.rotation.y=1.06
-			radius=preload("masters/catalog.gd").radius(sapling.get_meta("master_kind"))
+			radius=preload("masters/studies/placements.gd").radius(sapling.get_meta("master_kind"))
 		else:
 			for vertex in sapling.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 				radius=maxf(radius,Vector2(vertex.x,vertex.z).length())

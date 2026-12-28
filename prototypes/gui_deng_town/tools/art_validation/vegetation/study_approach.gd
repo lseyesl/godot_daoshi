@@ -1,8 +1,8 @@
 extends "res://tools/art_validation/vegetation/study_views.gd"
 func run():
 	var args=OS.get_cmdline_user_args()
-	if "--tree-studies" not in args:
-		push_error("Pass an output directory and --tree-studies")
+	if args.is_empty() or Sites.legacy:
+		push_error("Pass an output directory with the default town trees")
 		quit(1)
 		return
 	var previous=Engine.time_scale
@@ -14,7 +14,7 @@ func run():
 	scene.update_hillside_lighting()
 	for key in ["pine","pagoda"]:
 		var k=0 if key=="pine" else 1
-		var tree=lod.grove._trees.filter(func(t):return t.has_meta("study_levels") and t.get_meta("master_kind")==k)[0]
+		var tree=lod.grove._trees.filter(func(t):return Sites.is_landmark(t) and t.get_meta("master_kind")==k)[0]
 		var levels=lod.grove.levels_for(tree)
 		var bounds=tree.global_transform*levels[0].custom_aabb
 		var eye:Vector3=VIEWS[key][0]

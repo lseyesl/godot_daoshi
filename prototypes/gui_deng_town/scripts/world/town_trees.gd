@@ -31,6 +31,7 @@ static func ridge(tree_seed:int,pigment_seed:int,compact:=false)->ArrayMesh:
 	mesh.surface_set_material(0,mat)
 	return mesh
 
+const Sites=preload("masters/studies/placements.gd")
 const Catalog=preload("masters/catalog.gd")
 
 # The locust recipe marks bare trees. Only the old street landmark wears cords.
@@ -39,15 +40,18 @@ static func assign(tree:MeshInstance3D,kind:int,tree_seed:int,pigment:int):
 		tree.mesh=build(kind,tree_seed,pigment)
 	else:
 		tree.set_meta("master_kind",kind)
-		tree.mesh=Catalog.load_levels(kind)[0]
+		tree.mesh=Sites.levels(kind)[0]
 
 class TownGrove extends Catalog:
 	func _init():
 		distances = [8., 14., 31.]
 		margin = 2.
 
+	func levels_for(tree:MeshInstance3D)->Array[ArrayMesh]:
+		return Sites.levels(tree.get_meta("master_kind"))
+
 	func _show_level(tree: MeshInstance3D, mesh: ArrayMesh, level: int):
-		if tree.has_meta("study_levels") and tree.has_meta("level"):
+		if not Sites.legacy and tree.has_meta("level"):
 			var fade=tree.get_node("TreeHandoff")
 			# Manual captures and camera cuts jump directly to a settled view.
 			if get_parent().is_processing() and absi(level-tree.get_meta("level"))==1:
@@ -85,7 +89,6 @@ static func install(host:Node) -> TownLOD:
 	manager.name="TreeLOD"
 	manager.profile=profile()
 	host.add_child(manager)
-	var studies:bool="--tree-studies" in OS.get_cmdline_user_args()
 	for node in host.find_children("*","MeshInstance3D",true,false):
 		if not node.mesh or not node.visible:continue
 		if not node.has_meta("master_kind") and not node.mesh.has_meta("tree_recipe"):continue
@@ -94,7 +97,7 @@ static func install(host:Node) -> TownLOD:
 		if mat and not (mat is ShaderMaterial and mat.shader==preload("res://addons/vegetation_wind/wind.gdshader")):continue
 		if node.has_meta("master_kind"):
 			node.material_override=null
-			if studies:preload("masters/studies/placements.gd").apply(node)
+			Sites.apply(node)
 			manager.grove.track(node,node.get_meta("master_kind"))
 		else:
 			var key:Array=node.mesh.get_meta("tree_recipe")

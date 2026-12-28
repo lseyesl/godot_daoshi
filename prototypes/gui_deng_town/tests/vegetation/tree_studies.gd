@@ -1,5 +1,5 @@
 extends SceneTree
-## Exercise the same opt-in placement and hysteresis as actual play.
+## Exercise the same production placement and hysteresis as actual play.
 const Sites=preload("res://scripts/world/masters/studies/placements.gd")
 var failures:=0
 var samples:=0
@@ -12,43 +12,45 @@ func check(ok:bool,message:String):
 		failures+=1
 
 func run():
-	if not "--tree-studies" in OS.get_cmdline_user_args():
-		push_error("Run with -- --tree-studies")
-		quit(1)
-		return
 	var scene=load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	var lod=scene.tree_lod
 	var grove=lod.grove
 	var count=[0,0,0,0]
+	var landmarks=[0,0,0,0]
 	var streets=scene.get_node("Town/Terraces")
 	for tick in 3:await physics_frame
 	lod.strength(1.4)
+	check_crowns(grove)
 	for tree in grove._trees:
 		var kind=tree.get_meta("master_kind")
-		if not tree.has_meta("study_levels"):
-			check(grove.levels_for(tree)==Sites.Catalog.load_levels(kind),"Changed neighbouring tree")
-			continue
 		count[kind]+=1
 		var levels=grove.levels_for(tree)
 		var tr=tree.global_transform
-		check(Vector2(tr.origin.x,tr.origin.z).distance_to(Sites.SITES[kind])<.01,"Moved base")
+		var landmark=Sites.is_landmark(tree)
+		if landmark:
+			landmarks[kind]+=1
+			check(tr.basis.is_equal_approx(Basis.IDENTITY),"Landmark basis")
+		check(tree.has_node("TreeHandoff") and is_same(levels,Sites.levels(kind)),"Unshared pack")
 		var box=levels[0].custom_aabb
 		var gap=INF
 		for mesh in levels:
 			check(mesh.custom_aabb.is_equal_approx(box) and box.encloses(mesh.get_aabb().grow(.55)),"Wind envelope")
-			if kind==0:
+			if kind==0 and landmark:
 				gap=minf(gap,rock_gap(tree.get_world_3d().direct_space_state,mesh,tr))
 			else:
 				gap=minf(gap,clearance(streets.plots,mesh,tr))
-		check(gap<INF and gap>(.3 if kind==0 else .55),"Insufficient clearance for "+str(kind))
-		var brushes=foliage(levels[0])
-		check(not brushes.is_empty() and brushes==foliage(levels[1]),"Moving leaf samples differ at close switch")
-		print(Sites.Catalog.NAMES[kind], " LOD0/1 foliage corners ",brushes.size()," clearance ",gap)
-		walk(grove,tree,levels,tr*box)
+		check(gap>(.3 if kind==0 and landmark else .55) and (not landmark or gap<INF),"Insufficient clearance at "+str(tr.origin)+" gap "+str(gap))
+		if count[kind]==1:
+			var brushes=foliage(levels[0])
+			check(not brushes.is_empty() and brushes==foliage(levels[1]),"Moving leaf samples differ at close switch")
+			print(Sites.Catalog.NAMES[kind], " LOD0/1 foliage corners ",brushes.size())
+		if landmark:print("Landmark ",kind," clearance ",gap)
+		var bounds=(tr*box).merge(AABB(tr.origin-Vector3(2,0,2),Vector3(4,2,4)))
+		walk(grove,tree,levels,bounds)
 		check(tree.global_transform==tr,"Tree moved")
-	check(count==[1,1,1,1] and grove._trees.size()==49 and lod.entries.size()==12,"Tree census")
-	print("Study trees ",count," samples ",samples," failures ",failures)
+	check(landmarks==[1,1,1,1] and count==[39,1,6,3] and grove._trees.size()==49 and lod.entries.size()==12,"Tree census")
+	print("Town trees ",count," samples ",samples," failures ",failures)
 	scene.queue_free()
 	await process_frame
 	# Allow the dummy mixer to release the town ambience before shutdown.
@@ -78,7 +80,7 @@ func rock_gap(space:PhysicsDirectSpaceState3D,mesh,tr)->float:
 		if hit:gap=minf(gap,p.y-hit.position.y)
 	return gap
 
-func clearance(plots,mesh,tr)->float:
+static func clearance(plots,mesh,tr)->float:
 	var gap=INF
 	var bounds=tr*mesh.custom_aabb
 	var region=Rect2(bounds.position.x,bounds.position.z,bounds.size.x,bounds.size.z).grow(2.)
@@ -149,3 +151,31 @@ func walk(grove,tree,levels,box:AABB):
 	grove.update_view(edge+direction*42.)
 	check(tree.mesh==levels[3] and not fade.destination,"Old transition survived camera cut")
 	print("Transitions ",switches," nearest ",nearest)
+
+# Test the union of all four rest poses, including mismatched neighbouring
+# levels and the triangles used during handoffs. Cards include transparent tips.
+func check_crowns(grove):
+	var crowns=[]
+	for tree in grove._trees:
+		var faces:=PackedVector3Array()
+		for mesh in grove.levels_for(tree):
+			var arrays=mesh.surface_get_arrays(0)
+			var uvs=arrays[Mesh.ARRAY_TEX_UV2]
+			var vertices=arrays[Mesh.ARRAY_VERTEX]
+			for i in arrays[Mesh.ARRAY_INDEX]:
+				if uvs[i].x in [4.,5.]:faces.append(tree.global_transform*vertices[i])
+		var box:=AABB(faces[0],Vector3.ZERO)
+		for point in faces:box=box.expand(point)
+		var surface:=TriangleMesh.new()
+		check(surface.create_from_faces(faces),"Invalid crown")
+		for other in crowns:
+			if not box.intersects(other.box):continue
+			if crossing(surface,other.faces) or crossing(other.surface,faces):
+				check(false,"Crossing canopies at "+str(tree.global_position)+" and "+str(other.base))
+		crowns.append({"surface":surface,"box":box,"faces":faces,"base":tree.global_position})
+
+func crossing(surface:TriangleMesh,faces:PackedVector3Array)->bool:
+	for i in range(0,faces.size(),3):
+		for j in 3:
+			if not surface.intersect_segment(faces[i+j],faces[i+(j+1)%3]).is_empty():return true
+	return false

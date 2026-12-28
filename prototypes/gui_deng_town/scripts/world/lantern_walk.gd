@@ -131,7 +131,7 @@ func plant_scholar():
 	# The master includes both trunk cords and hanging ribbons.
 	var tree := MeshInstance3D.new()
 	tree.name = "ScholarTree"
-	tree.mesh = preload("masters/catalog.gd").load_levels(TREE.Species.LOCUST)[0]
+	tree.mesh = preload("masters/studies/placements.gd").levels(TREE.Species.LOCUST)[0]
 	tree.set_meta("master_kind", TREE.Species.LOCUST)
 	tree.position = TREE_BASE
 	add_child(tree)
@@ -299,7 +299,7 @@ func bridge():
 	# Leave wind clearance between the hanging branches and the paper workshop.
 	willow.rotation.y=0.
 	var depth=.01
-	for level in preload("masters/catalog.gd").load_levels(TREE.Species.WILLOW):
+	for level in preload("masters/studies/placements.gd").levels(TREE.Species.WILLOW):
 		depth=maxf(depth,-level.get_aabb().position.z)
 	willow.scale.z=minf(willow.scale.z,3.05/depth)
 	for j in 55:

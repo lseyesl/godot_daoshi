@@ -8,17 +8,6 @@ const MARGIN := 1.
 const INTERVAL := .12
 
 static var _cache := {}
-static var _radii := {}
-
-# Measure all levels once per species, including the larger distant brush cards.
-static func radius(kind:int)->float:
-	if not _radii.has(kind):
-		var r2=0.
-		for mesh in load_levels(kind):
-			for v in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-				r2=maxf(r2,v.x*v.x+v.z*v.z)
-		_radii[kind]=sqrt(r2)
-	return _radii[kind]
 var _trees: Array[MeshInstance3D] = []
 var _wind := {}
 var _strength := .8
@@ -51,8 +40,7 @@ static func read_pack(path:String)->Array[ArrayMesh]:
 	return levels
 
 func levels_for(tree:MeshInstance3D)->Array[ArrayMesh]:
-	if tree.has_meta("study_levels"):return tree.get_meta("study_levels")
-	return _cache[tree.get_meta("master_kind")]
+	return load_levels(tree.get_meta("master_kind"))
 
 func plant(kind: int, at: Transform3D) -> MeshInstance3D:
 	var levels := load_levels(kind)
@@ -65,9 +53,9 @@ func plant(kind: int, at: Transform3D) -> MeshInstance3D:
 
 # Keep authored parents, collision bodies and local rotations intact.
 func track(tree:MeshInstance3D,kind:int):
-	var levels:Array[ArrayMesh]=tree.get_meta("study_levels") if tree.has_meta("study_levels") else load_levels(kind)
 	_trees.append(tree)
 	tree.set_meta("master_kind",kind)
+	var levels:=levels_for(tree)
 	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
 	var level := _select(_distance(tree, camera.global_position), -1) if camera else 3
 	_show_level(tree, levels[level], level)

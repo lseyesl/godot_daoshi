@@ -77,8 +77,8 @@ python3 tools/art_validation/compare.py "$out/base" "$out/after" "$out/diff"
 
 ## 植被
 
-- [study_approach](vegetation/study_approach.gd) — 山口松和旧街老槐的移动、侧拍和仰视，传入输出目录和 `--tree-studies`
-- [study_views](vegetation/study_views.gd) — 主镇概念树昼夜对照，传入输出目录，用 `--tree-studies` 启用四处候选，追加 `day pairs` 比较切档开销，见[烘焙与复拍](../../scripts/world/masters/README.md#概念图单树候选)
+- [study_approach](vegetation/study_approach.gd) — 山口松和旧街老槐的移动、侧拍和仰视，传入输出目录
+- [study_views](vegetation/study_views.gd) — 主镇七机位昼夜对照，传入输出目录，用 `--legacy-trees` 复拍旧版，追加 `day pairs` 比较切档开销，见[烘焙与复拍](../../scripts/world/masters/README.md#主镇四树)
 - [town_trees](vegetation/town_trees.gd) — 主镇树木，追加版本标签，如 new
 - [tree_growth](vegetation/tree_growth.gd) — 四棵样树约束、调试、风动与贴根
 - [tree_portraits](vegetation/tree_portraits.gd) — 树种轮廓和枝叶细节

@@ -6,9 +6,9 @@ render_mode cull_disabled, diffuse_lambert;
 // Pine needles read as cool shelves, the two broadleaf crowns as quiet
 // clusters. Reserve the lightest ochre for the rim of the ginkgo sprays.
 vec3 pigment(float tone) {
-	vec3 shade = vec3(.095, .146, .149);
-	vec3 mid = vec3(.187, .261, .227);
-	vec3 light = vec3(.393, .451, .309);
+	vec3 shade = vec3(.082, .135, .141);
+	vec3 mid = vec3(.189, .273, .237);
+	vec3 light = vec3(.488, .528, .352);
 	if (species == 1) {
 		shade = vec3(.104, .132, .119);
 		mid = vec3(.255, .296, .208);
@@ -114,7 +114,8 @@ void fragment() {
 		tone += .25 * (wash - .42) + .26 * (COLOR.g - .5);
 		tone += .20 * smoothstep(2.65, 6.1, rest.y) - .082;
 		if (species == 1) tone += .49*(sky-.73) + .09*(wash-.55);
-		if (species == 0) tone += .32*(sky-.73);
+		// Pine UV2.y separates the ink bed, middle washes and dry tips.
+		if (species == 0) tone += .52*(sky-.76) + .12*(wash-.5);
 		if (species == 3) tone -= .056;
 		if (species == 2) tone += .075 * sin(dot(page, vec2(3.7, .48))) + .031;
 		ALBEDO = pigment(tone);

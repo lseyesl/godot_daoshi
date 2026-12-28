@@ -1,4 +1,5 @@
 extends SceneTree
+const Sites=preload("res://scripts/world/masters/studies/placements.gd")
 const Catalog=preload('res://scripts/world/masters/catalog.gd')
 
 func _initialize():
@@ -33,7 +34,7 @@ func run():
 				var kind=tree.get_meta("master_kind")
 				counts[kind]+=1
 				var tr=tree.global_transform
-				var levels=Catalog.load_levels(kind)
+				var levels=grove.levels_for(tree)
 				var bounds=tr*levels[0].custom_aabb
 				bounds=bounds.merge(AABB(tr.origin-Vector3(2,0,2),Vector3(4,2,4)))
 				var edge=Vector3(bounds.end.x,bounds.get_center().y,bounds.get_center().z)
@@ -49,7 +50,7 @@ func run():
 			var landmark=town.walk.get_node("ScholarTree")
 			lod.strength(.43)
 			lod.update_view(landmark.global_position)
-			assert(landmark.mesh==Catalog.load_levels(1)[0])
+			assert(landmark.mesh==grove.levels_for(landmark)[0])
 			assert(is_equal_approx(landmark.get_active_material(0).get_shader_parameter("wind_strength"),.43))
 			print("PASS all 4 levels, wind and positions ",counts," bare ",lod.entries.size())
 		else:
@@ -90,12 +91,18 @@ func check_yards(streets):
 	for tree in streets.find_children("*","MeshInstance3D",false,false):
 		if not tree.mesh or not (tree.has_meta("master_kind") or tree.mesh.has_meta("tree_recipe")):continue
 		var center=Vector2(tree.position.x,tree.position.z)
+		if tree.has_meta("master_kind") and not Sites.legacy:
+			# The longest limb may point along the road, away from the roof.
+			for level in Sites.levels(tree.get_meta("master_kind")):
+				assert(preload("tree_studies.gd").clearance(streets.plots,level,tree.global_transform)>.55)
+			checked+=1
+			continue
 		var radius_sq=0.
 		for p in tree.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 			radius_sq=maxf(radius_sq,p.x*p.x+p.z*p.z)
 		var radius=sqrt(radius_sq)*tree.scale.x
 		if tree.has_meta("master_kind"):
-			radius=(Catalog.radius(tree.get_meta("master_kind"))+.54)*tree.scale.x
+			radius=(Sites.radius(tree.get_meta("master_kind"))+.54)*tree.scale.x
 		assert(tree.scale.y<=tree.scale.x*1.551)
 		for roof in streets.plots:
 			assert(not Geometry2D.is_point_in_polygon(center,roof))

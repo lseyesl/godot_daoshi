@@ -22,7 +22,7 @@ func run():
 	var interior=AABB(shop-Vector3(2.4,0,2.3),Vector3(4.8,3.4,4.6))
 	for tree in streets.find_children("*","MeshInstance3D",true,false):
 		if tree.has_meta("master_kind"):
-			for mesh in preload("res://scripts/world/masters/catalog.gd").load_levels(tree.get_meta("master_kind")):
+			for mesh in n.tree_lod.grove.levels_for(tree):
 				check(not interior.intersects(tree.global_transform*mesh.get_aabb()),"Master canopy intrusion")
 		elif tree.mesh and tree.mesh.has_meta("tree_recipe"):
 			check(not interior.intersects(tree.global_transform*tree.mesh.get_aabb()),"Workshop canopy intrusion")

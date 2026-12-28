@@ -112,7 +112,7 @@ godot --headless --fixed-fps 60 --script tests/red_walk.gd -- reverse
 - [tree_generator](vegetation/tree_generator.gd) — 树种生成与可重复性
 - [tree_growth](vegetation/tree_growth.gd) — 生长约束与旧版基准
 - [tree_planting](vegetation/tree_planting.gd) — 批量种植与手工节点保护
-- [tree_studies](vegetation/tree_studies.gd) 与 [study_wind](vegetation/study_wind.gd) — [主镇四处单树候选](../scripts/world/masters/README.md#概念图单树候选)，验证行走分档、净距、风动和过渡遮罩
+- [tree_studies](vegetation/tree_studies.gd) 与 [study_wind](vegetation/study_wind.gd) — [主镇 49 棵活树](../scripts/world/masters/README.md#主镇四树)，验证行走分档、跨档树冠相交、净距、风动和过渡遮罩
 - [tree_standalone](vegetation/tree_standalone.gd) — 独立树木插件
 
 ## 兼容与维护

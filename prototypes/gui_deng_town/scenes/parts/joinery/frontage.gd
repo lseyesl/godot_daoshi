@@ -108,7 +108,17 @@ func floor_at(x,z,land,paving):
 	var lane=paving.sample(flat)
 	return Vector2(maxf(y,lane.w)-frame.origin.y,float(is_finite(lane.w)))
 
+func foundation_blocks(street):
+	# These blocks use the live weather material, independently of the trim.
+	var n=ceili(width/.49)
+	var dx=width/n
+	for i in n:
+		var x=-width*.5+dx*(i+.5)
+		if absf(x-entrance)<.86+dx*.5:continue
+		street.stamp(street.foundation,frame.translated_local(Vector3(x,.195,-.048)).scaled_local(Vector3(dx-.009,.21,.188)))
+
 func footing(land,paving,run,rise,street):
+	foundation_blocks(street)
 	var rng=RandomNumberGenerator.new()
 	rng.seed=7301+id
 	# Shallow dressed stone blocks only occupy the inset of the facade.
@@ -118,7 +128,6 @@ func footing(land,paving,run,rise,street):
 		var x=-width*.5+dx*(i+.5)
 		var sample=floor_at(x,-.225,land,paving)
 		if absf(x-entrance)<.86+dx*.5:continue
-		street.stamp(street.foundation,frame.translated_local(Vector3(x,.195,-.048)).scaled_local(Vector3(dx-.009,.21,.188)))
 		kit.box(Vector3(x,.317,-.069),Vector3(dx-.004,.065,.187),"807661")
 		if sample.y or sample.x<-.7 or sample.x>.16:continue
 		var left=x-dx*.49

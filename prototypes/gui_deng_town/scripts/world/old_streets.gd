@@ -1,6 +1,11 @@
 extends "res://scripts/landscape_builder.gd"
 const STREET=preload("res://addons/procedural_paths/street.gd")
 var homes := {}
+var baked:Dictionary={}
+var approaches:Dictionary={}
+var roof_recipes:Array=[]
+var compact:=false
+const Archive=preload("street_archive.gd")
 var weather
 var templates := {}
 var variants={}
@@ -23,6 +28,13 @@ var wheel := Node3D.new()
 
 func _ready():
 	rng.seed=2183
+	var args=OS.get_cmdline_user_args()
+	compact="--xr-sim" in args or "--pcvr" in args
+	if not get_parent().get_parent().has_meta("bake_static"):
+		baked=Archive.read(get_node("../../Valley").terrain!=null,compact)
+	if baked:
+		aged=baked.aged
+		roof_triangles=baked.xr_triangles if compact else baked.triangles
 	foundation.material=weather.material(2)
 	# Swap the small paper stall with lot 30 so the original walk-in
 	# workshop fits, with its door facing the lane behind the inn.
@@ -66,30 +78,42 @@ func _ready():
 	window.free()
 	variants.clear()
 	streets()
-	var paving=preload("res://scripts/paving_contacts.gd").new($Paving.mesh)
+	var paving=null if baked else preload("res://scripts/paving_contacts.gd").new($Paving.mesh)
 	for i in fronts.size():
 		var front=fronts[i]
 		front.reserve(plots,i,projections)
-		front.architecture()
+		if not baked:front.architecture()
 		var house_node=homes[front.id]
 		if front.id==15:
 			preload("res://scenes/parts/joinery/opera_stage.gd").new().build(self,house_node)
 			front.kit=null
 			continue
-		var rise=.18-front.floor_at(front.entrance,-.62,get_node("../../Valley"),paving).x
-		var run=clampf(rise*1.6+.25,.6,2.)
-		# The coarse valley triangles dip below the sampled mill threshold.
-		# Land the ramp on the flat approach beyond the first triangle.
-		if front.id==5 and not get_node("../../Valley").terrain:run=1.75
-		if front.id==41:run=2.45
-		if front.id==42:run=2.43 # Span the downhill verge to the paved end of South Lane.
-		if front.id==46:run=2.57 # Long stair on the steep return lane.
-		var ground=front.floor_at(front.entrance,-run,get_node("../../Valley"),paving).x
-		house_node.approach(run,ground)
-		front.footing(get_node("../../Valley"),paving,run,house_node.rise,self)
+		if baked:
+			var row=baked.approaches[front.id]
+			house_node.approach(row.run,row.ground)
+			front.drain_runs=row.drains
+			front.shards=row.shards
+			front.steps=row.steps
+			front.traces=row.traces
+			front.foundation_blocks(self)
+		else:
+			var rise=.18-front.floor_at(front.entrance,-.62,get_node("../../Valley"),paving).x
+			var run=clampf(rise*1.6+.25,.6,2.)
+			# The coarse valley triangles dip below the sampled mill threshold.
+			# Land the ramp on the flat approach beyond the first triangle.
+			if front.id==5 and not get_node("../../Valley").terrain:run=1.75
+			if front.id==41:run=2.45
+			if front.id==42:run=2.43 # Span the downhill verge to the paved end of South Lane.
+			if front.id==46:run=2.57 # Long stair on the steep return lane.
+			var ground=front.floor_at(front.entrance,-run,get_node("../../Valley"),paving).x
+			house_node.approach(run,ground)
+			front.footing(get_node("../../Valley"),paving,run,house_node.rise,self)
+			approaches[front.id]={"run":run,"ground":ground,"drains":front.drain_runs,
+				"shards":front.shards,"steps":front.steps,"traces":front.traces}
 		if front.id in [16,32]:front.shop_board(self,"药材铺" if front.id==16 else "戏衣铺")
-		front.remnants()
-		collect_part(front.kit.finish(),front.frame,false)
+		if not baked:
+			front.remnants()
+			collect_part(front.kit.finish(),front.frame,false)
 		front.kit=null
 	# Freeze the original scatter stream independently of paving tessellation.
 	rng.state=785591846898219903
@@ -123,6 +147,15 @@ var window=preload("res://scenes/parts/joinery/window.tscn").instantiate()
 
 func plaster(exposed:bool):
 	return weather.street_plaster(exposed)
+
+func add_roof(w,l,grade,id,form,frame)->AABB:
+	var roof=ROOF.build(w,l,grade,id,form,false,compact)
+	roof_triangles+=roof.surface_get_array_index_len(0)/3
+	collect_part(roof,frame,true)
+	collect_part(ROOF.build(w,l,grade,id,form,true),frame,true,true)
+	if get_parent().get_parent().has_meta("bake_static"):
+		roof_recipes.append([w,l,grade,id,form,frame])
+	return roof.get_aabb()
 
 func house(b):
 	var layout=Footprint.layout(b)
@@ -160,17 +193,12 @@ func house(b):
 	var key=Vector3(w,l,b.id)
 	var form=ROOF.form_for(b.id,floors==2)
 	roof_forms[form]+=1
-	var args=OS.get_cmdline_user_args()
-	var compact="--xr-sim" in args or "--pcvr" in args
-	var roof=ROOF.build(w,l,grade,b.id,form,false,compact)
 	var front=preload("res://scenes/parts/joinery/frontage.gd").new(tr.translated_local(Vector3.FORWARD*depth*.5),width,b.id,grade,floors==2,SIGNS.has(b.id))
 	fronts.append(front)
-	aged[key]=roof.get_aabb()
-	roof_triangles+=roof.surface_get_array_index_len(0)/3
-	var roof_frame=tr.translated_local(Vector3.UP*tall)
-	attic(roof_frame,width,depth,form)
-	collect_part(roof,roof_frame,true)
-	collect_part(ROOF.build(w,l,grade,b.id,form,true),roof_frame,true,true)
+	if not baked:
+		var roof_frame=tr.translated_local(Vector3.UP*tall)
+		attic(roof_frame,width,depth,form)
+		aged[key]=add_roof(w,l,grade,b.id,form,roof_frame)
 	stamp(foundation,tr.translated_local(Vector3.DOWN*1.45).scaled_local(Vector3(width+.19,3.14,depth+.19)))
 	block(base+Vector3.UP*.085,Vector3(width+.24,.085,depth+.24),"666153",yaw)
 
@@ -227,9 +255,10 @@ func house(b):
 			wall(frame,span,openings,kind==1 or grade>=2,entry,sash,homes[b.id] if face==1 and level==0 and b.id!=3 else null,b.id!=3,level==0)
 			if level==0 and b.id in STALLS and face==(1 if STALLS[b.id][0]<0 else 3):
 				var anchor=frame.translated_local(Vector3.RIGHT*STALLS[b.id][0]*(1.4-span*.5))
-				var stall=preload("res://scenes/parts/joinery/frontage.gd").new(anchor,2.1,b.id,grade,false,false)
-				stall.stall(STALLS[b.id][1])
-				collect_part(stall.kit.finish(),anchor,false)
+				if not baked:
+					var stall=preload("res://scenes/parts/joinery/frontage.gd").new(anchor,2.1,b.id,grade,false,false)
+					stall.stall(STALLS[b.id][1])
+					collect_part(stall.kit.finish(),anchor,false)
 				stall_frames[b.id]=anchor
 				collider(anchor*Vector3(0,.78,-.31),Vector3(1.96,.28,.61),anchor.basis.get_euler().y)
 			if face==0 and level==0:
@@ -330,6 +359,7 @@ const CELL_SIZE=15.
 var panels={}
 var roof_triangles=0
 func collect_part(mesh,tr,is_roof,distant=false,proxy=null):
+	if baked:return
 	if not is_roof and not distant:
 		collect_part(proxy if proxy else mesh,tr,false,true)
 	var cell=Vector3i(roundi(tr.origin.x/CELL_SIZE),int(is_roof)+2*int(distant),roundi(tr.origin.z/CELL_SIZE))
@@ -366,10 +396,14 @@ func attic(frame,width,depth,form):
 			blocker_quad(frame,edge,edge+a,edge+b,edge+c)
 
 func wall_depth(frame,x0,x1,y0,y1):
+	if baked:return
 	blocker_quad(frame,Vector3(x0,y0,.06),Vector3(x1,y0,.06),
 		Vector3(x1,y1,.06),Vector3(x0,y1,.06))
 
 func finish_parts():
+	if baked:
+		Archive.mount(self,compact)
+		return
 	if not wall_indices.is_empty():
 		var walls=ArrayOccluder3D.new()
 		walls.set_arrays(wall_vertices,wall_indices)
@@ -391,15 +425,18 @@ func finish_parts():
 		part.set_meta("full_tiles",part.mesh)
 		part.set_meta("distant_tiles",proxy)
 		if cell.y==1:
-			# Tile ribs need not enter either directional shadow cascade.
-			part.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var caster=MeshInstance3D.new()
-			caster.name="EavesShadow"
-			caster.mesh=proxy
-			caster.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-			part.add_child(caster)
+			add_shadow(part,proxy)
 		add_child(part)
 	panels.clear()
+
+func add_shadow(part:MeshInstance3D,proxy:Mesh):
+	# Tile ribs need not enter either directional shadow cascade.
+	part.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var caster=MeshInstance3D.new()
+	caster.name="EavesShadow"
+	caster.mesh=proxy
+	caster.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	part.add_child(caster)
 
 func part_mesh(component,style):
 	var key=Vector2i(int(component==door),style)
@@ -445,12 +482,16 @@ func wall(frame,span,openings,exposed,entry,sash,room,interior,ground_floor):
 			if not variants.has(slot):
 				window.style=sash
 				variants[slot]=window.piece(1)
-				variants["casing"]=window.piece(2)
-			collect_part(variants["casing"],tr,false)
+				if not baked:variants["casing"]=window.piece(2)
+			if not baked:collect_part(variants["casing"],tr,false)
 			room.add_window(room.transform.affine_inverse()*tr,variants[slot])
+		elif baked:
+			pass # Fixed sashes and jambs already belong to the street cells.
 		elif component==door:
-			if not variants.has("jamb"):variants["jamb"]=door.piece(2)
-			collect_part(variants["jamb"],tr,false)
+			if not variants.has("jamb"):
+				variants["jamb"]=door.piece(2)
+				variants["far_jamb"]=door.piece(2,true)
+			collect_part(variants["jamb"],tr,false,false,variants["far_jamb"])
 		else:
 			var far_key=Vector2i(11,sash)
 			if not variants.has(far_key):variants[far_key]=window.distant(sash)
@@ -514,13 +555,12 @@ func dress_front(id,base,basis,w,l):
 
 const PROFILE=preload("res://scripts/street_profile.gd")
 
-func streets():
+func _build_road_surfaces(land):
 	var st=SurfaceTool.new()
 	var verge=SurfaceTool.new()
 	for surface in [st,verge]:
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 		surface.set_smooth_group(-1)
-	var land=get_node("../../Valley")
 	for idx in PLAN.ROADS.size():
 		var route=PLAN.ROADS[idx]
 		var pts=STREET.centreline(route[2],FIELD.street)
@@ -541,6 +581,11 @@ func streets():
 		add_child(model)
 		model.set_meta("module_id","street")
 		model.create_trimesh_collision()
+
+func streets():
+	var roads=baked.get("roads")
+	if not roads is Dictionary or not preload("baked_roads.gd").install(self,roads):
+		_build_road_surfaces(get_node("../../Valley"))
 	# Quay, mooring posts and ferry landing.
 	for bank in 2:
 		for z in range(-48,14):

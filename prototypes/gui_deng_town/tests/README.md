@@ -165,6 +165,27 @@ godot --headless --fixed-fps 60 --script tests/environment/town_wildlife.gd
 
 沈照和主镇十名 NPC 的[四档运行版制作、回归与复拍](../../../docs/validation/actor-lod.md)。
 
+## 街区离线烘焙与分区加载
+
+在 Godot 4.7.2 安装 Terrain3D 并完成工程导入后，从工程目录运行以下命令。第一条会重建 `assets/street_runtime/` 下的正式资源。运行前检查工作区，避免覆盖其他正在生成的内容。调整屋面、门窗、街屋、铺路、地形、客栈或旧寺时，保留原始场景和建造脚本，烘焙完成后一起检查版本差异。
+
+```bash
+godot --headless --fixed-fps 60 --script tools/bake_streets.gd
+godot --headless --script tests/architecture/street_archive.gd
+godot --headless --fixed-fps 60 --script tests/architecture/baked_roads.gd
+godot --headless --fixed-fps 60 --script tests/architecture/baked_roads.gd -- fallback
+godot --headless --fixed-fps 60 --script tests/architecture/baked_static.gd
+godot --headless --fixed-fps 60 --script tests/architecture/district_streaming.gd
+godot --headless --fixed-fps 60 --script tests/architecture/district_streaming.gd -- --xr-sim
+# 需图形环境。读档时两个主镇短时共用视口，检查遮挡剔除和 XR 上传预算。
+godot --disable-render-loop --audio-driver Dummy --fixed-fps 60 --script tests/architecture/district_handover.gd -- --xr-sim
+```
+
+- Terrain3D 与备用地形各自保存道路、路肩、碰撞、门槛坡道、路缘、落叶、遮挡面和街区网格。共享客栈与旧寺固定构件，加载时按当前天气和灯光重新绑定材质。手工调整过的构件应回退到现场组装。
+- 编辑器按 `scripts/world/street_archive.gd` 中的输入文件校验版本。新增几何依赖时更新输入列表，清单协议变化时升级 VERSION。缺失近景文件或输入变更时回退现场生成。发行包内源脚本可能已编译，导出前必须先在工程里校验。若删除或重排街区，按检查报告只清理已经失去引用的旧产物。
+- 以 15 米网格聚合每个屋面和木作。按相机至近远网格联合包围盒的最短距离调度，跨区时保留重叠的近景资源。桌面在 31 米内预取、19 米恢复、23 米降档、37 米外回收。XR 相应为 28.26、16.26、19.26、34.26 米，双眼共用一个网格。只卸载近景资源，保留远景、屋檐阴影、交互和碰撞。镜头静止时仍需收取后台结果。
+- 复拍命令末尾追加 `stream` 可按生产预算等待首个机位就绪。默认复拍用 `pin_details()` 固定全部细节资源以便离线比较，禁止在游戏入口使用。附加 `--procedural-town` 可直接运行建造逻辑，用于排查缓存差异。XR 项目入口和真实头显仍需独立验证。
+
 ## 主镇加载、遮挡与 XR
 
 在工程目录运行。桌面入口输出总加载时间与最长帧间隔。XR 模拟核对正式场景切换和双手，室内测试模拟同一渲染帧内的四次物理更新。街区检查验证门窗开口、双眼距离余量、近景稳定和远窗三角面预算。

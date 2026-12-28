@@ -29,10 +29,7 @@ func attach(host,simulation:bool):
 	# Keep the player's phase clock and controller hands, skip invisible body work.
 	p.model.set_grounding(false)
 	if p.face:p.face.set_process(false)
-	var viewport=get_viewport()
-	var slot=preload("res://scripts/characters/actor_detail.gd").VR_SLOT
-	viewport.set_meta(slot,0)
-	tree_exiting.connect(func():viewport.remove_meta(slot))
+	# The town acquires the shared XR upload slot in visual_budget.bind().
 	p.camera=head
 	hands[0].add_child(left_hand)
 	hands[1].add_child(right_hand)

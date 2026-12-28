@@ -107,6 +107,7 @@ func run():
 		var bounds=streets.aged[key]
 		check(bounds.size.x<=key.x+.001 and bounds.size.z<=key.y+.001,"Eaves outside plot "+str(key))
 		check(bounds.size.x>key.x-.2 and bounds.size.z>key.y-.2,"Short roof "+str(key))
+	check(town.visual_budget.pin_details(),"All baked district meshes load")
 	var groups=streets.find_children("Roof_*","MeshInstance3D",false,false)
 	var total=0
 	for group in groups:
@@ -312,7 +313,7 @@ func check_stereo_lod(budget):
 	var old_mode=budget.vr
 	var old_eye=budget.last_eye
 	budget.vr=true
-	var part=budget.roofs[0]
+	var part=budget.roofs.filter(func(item):return item.name.begins_with("Roof_"))[0]
 	var box=part.global_transform*part.custom_aabb
 	# At each edge, the eye closer to the cell has crossed the threshold
 	# while the head centre is still 3 cm beyond it. Include sub-step motion.

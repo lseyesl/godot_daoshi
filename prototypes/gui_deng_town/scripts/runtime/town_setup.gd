@@ -1,5 +1,6 @@
 extends RefCounted
 ## Synchronous assembly. Chapters need the finished quarter when super._ready returns.
+const Static=preload("baked_static.gd")
 const Region=preload("res://addons/story_runtime/region.gd")
 const Prop=preload("res://addons/story_runtime/prop.gd")
 const AUDIO=preload("res://scripts/town_audio.gd")
@@ -33,9 +34,12 @@ static func build(host):
 	host.regions.inn.follow(host.threshold,Transform3D(Basis.IDENTITY,Vector3(1.92,.105,0)))
 	host.threshold.volume_db=-6.
 	install_inn_stair(host)
-	host.weather.build_inn(host.get_node("Town/Architecture"))
+	var cache:Dictionary=quarter.baked.get("static",{})
+	var frame=host.get_node("Town/Architecture")
+	if not Static.install_inn(frame,host.weather,cache.get("inn",{})):
+		host.weather.build_inn(frame)
 	host.weather.preset(1)
-	batch_static_visuals(host)
+	batch_static_visuals(host,cache)
 	if host.painted_trees:
 		host.tree_lod = preload("res://scripts/world/town_trees.gd").install(host)
 		host.director.wind_sources.append(host.tree_lod)
@@ -66,7 +70,7 @@ static func has_override(model:MeshInstance3D) -> bool:
 		if model.get_surface_override_material(i):return true
 	return false
 
-static func batch_static_visuals(host) -> void:
+static func batch_static_visuals(host,cache:Dictionary) -> void:
 	# Keep editable part instances and collisions. Batch repeated static visuals at runtime.
 	var cells := {}
 	var compact := {}
@@ -79,6 +83,14 @@ static func batch_static_visuals(host) -> void:
 	bridge_stone.cull_mode=BaseMaterial3D.CULL_DISABLED
 	bridge_stone.normal_scale=.36
 	host.ambience_driver.bridge=bridge_stone
+	var batches := Node3D.new()
+	batches.name="StaticVisualBatches"
+	host.add_child(batches)
+	var inverse := batches.global_transform.affine_inverse()
+	Static.install_cells(host,batches,cache,temple.library,compact)
+	var baking:bool=host.get_meta("bake_static",false)
+	var originals:={}
+	if baking:host.set_meta("bake_cells",{})
 	for model: MeshInstance3D in host.find_children("Visual","MeshInstance3D",true,false):
 		if not model.visible:continue
 		var part := model.get_parent() as Node3D
@@ -97,19 +109,18 @@ static func batch_static_visuals(host) -> void:
 			model.mesh.surface_set_material(0,bridge_stone)
 		if temple.library.has(id) and model.mesh!=original:
 			model.mesh.surface_set_material(0,temple.library[id])
+			if baking and not part.has_meta("swinging") and not original.resource_path.is_empty():
+				originals[model]=original.resource_path
 		var point := model.global_position
 		var key := "%s_%d_%d" % [id,floori(point.x/18.0),floori(point.z/18.0)]
 		if not cells.has(key):
 			cells[key]=[]
 		cells[key].append(model)
-	var batches := Node3D.new()
-	batches.name="StaticVisualBatches"
-	host.add_child(batches)
-	var inverse := batches.global_transform.affine_inverse()
 	for key: String in cells:
 		var visuals: Array=cells[key]
 		if visuals.size()<2:
 			continue
+		if baking:Static.record(host,key,visuals,inverse,originals)
 		var multi := MultiMesh.new()
 		multi.transform_format=MultiMesh.TRANSFORM_3D
 		multi.mesh=visuals[0].mesh

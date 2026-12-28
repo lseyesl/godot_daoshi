@@ -34,6 +34,8 @@ func run():
 		scene.clock.hour=0. if key.ends_with("night") else 14.
 		scene.set_apparitions_night(scene.clock.is_night())
 		scene.update_hillside_lighting()
+		if "stream" in args and ("walk" not in args or rows.is_empty()):
+			await settle_street(scene,eye)
 		var prefix=folder+"/"+version+"-"+key
 		for i in (1 if "walk" in args else 3):await draw()
 		rows[key]=record(p.camera,prefix)
@@ -66,6 +68,8 @@ func prepare_scene(args):
 	root.add_child(scene)
 	for i in 6:await physics_frame
 	scene.set_physics_process(false)
+	if scene.visual_budget.has_method("pin_details") and "stream" not in args:
+		if not scene.visual_budget.pin_details():push_error("Incomplete fixed-camera street detail")
 	var p=scene.player
 	p.playback_enabled=false
 	for layer in scene.find_children("*","CanvasLayer",true,false):layer.visible=false
@@ -93,6 +97,22 @@ func prepare_scene(args):
 	Engine.time_scale=0.
 	p.hide()
 	return scene
+
+# Settle the initial teleport with the production budget. The following
+# walking samples still execute one normal streaming tick per step.
+func settle_street(scene,eye:Vector3):
+	var budget=scene.visual_budget
+	if not budget.stream:
+		push_error("Street catalog not loaded")
+		return
+	for i in 900:
+		if not budget.stream.busy():break
+		await process_frame
+		OS.delay_msec(1)
+		budget.update(eye)
+	if budget.stream.busy():push_error("Street prefetch timed out")
+	var resident=budget.roofs.filter(func(p):return p.has_meta("full_path") and p.has_meta("full_tiles")).size()
+	print("Resident detail ",resident," of ",budget.roofs.size()," cells")
 
 func draw():
 	await process_frame

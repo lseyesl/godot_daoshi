@@ -45,6 +45,7 @@
 - 《红线》用 F6 运行 `scenes/red_thread.tscn`。需求见 `docs/design/red-thread.md`。事件、线索和声源分别在 `scripts/episodes/red_thread/red_thread.gd`、`scripts/episodes/red_thread/red_cord.gd`、`scripts/episodes/red_thread/red_sounds.gd`。改药铺 9、织户 22、摇篮 10 或线轴 12 的房屋和巷道时，实走 `godot --headless --fixed-fps 60 --script tests/red_walk.gd`，再分别追加 `-- reverse`、`-- early`。保留自由回望和错过窗影后仍可通关的路径。
 - [XR System 2.0](prototypes/gui_deng_town/addons/xr_system/README.md) 使用 [Godot XR Tools 4.5.2](docs/design/xr-system-v2.md)。保留上游目录、授权和两个自动加载，适配代码放在 xr_system。正式主镇只在显式启动 PCVR 或模拟时创建 XR 节点，独立样板为 addons/xr_system/demo/lab.tscn。默认第三人称，V 或按右摇杆切换第一人称。第一人称在肆号房门边交互退房，受困时在手记内重新长按交互键两秒。PCVR 通过工程目录 pcvr.cmd 单独启动。保留导演和独立章节相机，不全局开启 XR。修改视角或输入时复测桌面切换、模拟、无设备回退、第四间客房、导演及两轮回门。
 - 两个入口共用 `scripts/interaction/interaction_hud.gd`。F1 或手柄 Start 打开行路手记。保持与信物页互斥，提示和目标使用当前交互判定，复拍用 `tools/art_validation/interaction_hud.gd`。
+- [主镇街区预烘焙与异步加载](prototypes/gui_deng_town/tests/README.md#街区离线烘焙与分区加载)由 `tools/bake_streets.gd`、`scripts/world/street_archive.gd` 和 `scripts/runtime/district_stream.gd` 管理。改街屋、道路、地形和固定建筑时更新依赖并重烘焙，导出前运行街区清单、道路、静态建筑和桌面/XR 调度检查。不要将移动门窗、剧情挂点或碰撞并入按距离卸载的近景资源。
 - `scripts/runtime/town.gd` 协调场景，`scripts/world/old_streets.gd` 与 `terrain/` 负责街区及地形，`scripts/temple/temple_hillside.gd` 负责山路场景。修改前查调用点，保留人工编辑内容，避免用旧导出流程覆盖现有布局。
 
 - [回水湖](docs/design/north-lake.md) 在北市外，桌面端从旧木埠按 E 或手柄 X 驾船。保留木埠东侧靠岸区、船上独立移动与下船后的落水恢复。改湖岸或交互后运行 `godot --headless --fixed-fps 60 --script tests/terrain/lake_boat.gd -- loop`。

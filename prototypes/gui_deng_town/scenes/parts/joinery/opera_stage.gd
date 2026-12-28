@@ -15,11 +15,7 @@ func build(street,home):
 	street.add_child(body)
 	body.position=home.position+Vector3.UP*.18
 	var roof_at=body.transform.translated_local(Vector3(0,4.28,2.9))
-	var compact="--xr-sim" in OS.get_cmdline_user_args() or "--pcvr" in OS.get_cmdline_user_args()
-	for far in [false,true]:
-		var roof=Roof.build(7.95,6.35,1,15,Roof.Form.SWEPT,far,compact)
-		if not far:street.roof_triangles+=roof.surface_get_array_index_len(0)/3
-		street.collect_part(roof,roof_at,true,far)
+	if not street.baked:street.add_roof(7.95,6.35,1,15,Roof.Form.SWEPT,roof_at)
 	court()
 	deck()
 	scenery()

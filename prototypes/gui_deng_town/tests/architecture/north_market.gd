@@ -63,6 +63,7 @@ func run():
 	await visit(stage,-2.,1.12)
 	await visit(stage,-2.14,3.6)
 	await visit(stage,-2.14,8.74)
+	check(town.visual_budget.pin_details(),"All baked district meshes load")
 	var saved=0
 	town.visual_budget.update(stage.to_global(Vector3(0,1.6,2.93)))
 	for part in stage.get_parent().find_children("Joinery_*","MeshInstance3D",false,false):

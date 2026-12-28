@@ -17,6 +17,8 @@
 - [town_loader.gd](runtime/town_loader.gd) 由菜单管理，桌面新游戏、读档、导演和 XR 共用脚本预热、后台读取与退出回收。不要在工作线程操作场景树。
 - [town_setup.gd](runtime/town_setup.gd) 按依赖顺序装配街区、区域、客栈楼梯、静态合批和树木。修改锚点、庭院或光源时先检查组装顺序。
 - [town_display.gd](runtime/town_display.gd) 安装 HUD 并在分钟或昼夜提示变化时刷新时间，标签仍归场景管理，供章节和 XR 共用。
+- [street_archive.gd](world/street_archive.gd) 读取[街区离线烘焙](../tests/README.md#街区离线烘焙与分区加载)清单。街屋、客栈、旧寺和道路仍以可编辑场景及建造脚本为源。只在 [bake_streets.gd](../tools/bake_streets.gd) 生成运行资源，禁止手改清单和分块。
+- [district_stream.gd](runtime/district_stream.gd) 按屋顶和木作单元的包围盒异步预取近景。移动门窗、调查挂点、房间和物理碰撞保持原有生命周期。XR 和角色共用视口的上传预算，避免同时上传。
 - [town_visibility.gd](runtime/town_visibility.gd) 缓存固定街区两档网格共用的世界包围盒。整片移动或重建时需重建缓存。门扇、窗扇、调查对象和角色不可并入固定遮挡面。
 - [dwellings.gd](interaction/dwellings.gd) 调度室内资源。游戏逐帧调用 `stream`，过门和当前房间优先。读档和拍摄工具需要同步挂载已就绪的资源时调用 `advance`。
 - [town_clock.gd](runtime/town_clock.gd) — 昼夜时钟和报时

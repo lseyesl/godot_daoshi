@@ -16,7 +16,7 @@ func rebuild():
 	mesh=piece(0)
 
 # 0 is the original prop, 2 the fixed jamb, -1/+1 the two moving leaves.
-func piece(part:int):
+func piece(part:int,distant:=false):
 	var m=preload("timber.gd").new()
 	m.relief=.56
 	m.width_scale=STRETCH
@@ -25,13 +25,13 @@ func piece(part:int):
 		m.box(Vector3(0,.05,-.064),Vector3(1.68,.14,.4),"777164")
 		m.box(Vector3(0,H,-.034),Vector3(1.7,.16,.26),"482d20")
 		m.box(Vector3(0,H+.102,-.062),Vector3(1.79,.052,.31),"765238")
-		m.box(Vector3(0,H-.077,-.172),Vector3(1.48,.032,.051),"9c7044")
+		if not distant:m.box(Vector3(0,H-.077,-.172),Vector3(1.48,.032,.051),"9c7044")
 		for s in [-1,1]:
-			m.box(Vector3(.636*s,1.16,-.137),Vector3(.026,1.89,.036),"8b5c34")
-			m.box(Vector3(.69*s,2.046,-.041),Vector3(.178,.074,.273),"392619")
+			if not distant:m.box(Vector3(.636*s,1.16,-.137),Vector3(.026,1.89,.036),"8b5c34")
+			if not distant:m.box(Vector3(.69*s,2.046,-.041),Vector3(.178,.074,.273),"392619")
 			m.box(Vector3(.69*s,1.12,0),Vector3(.15,2.24,.26),"543325")
 			m.box(Vector3(.69*s,.22,-.03),Vector3(.21,.26,.31),"676157")
-			m.box(Vector3(.31*s,2.24,-.19),Vector3(.12,.1,.09),"997446")
+			if not distant:m.box(Vector3(.31*s,2.24,-.19),Vector3(.12,.1,.09),"997446")
 	if part==2:return m.finish()
 	for s in [-1,1]:
 		if part!=0 and part!=s:continue

@@ -310,9 +310,32 @@ func bridge():
 
 var kerb_count=0
 var leaf_count=0
+var verge_data:Dictionary={}
+const VERGE_TINTS := ["353830","67665a","735533","847448","4e5332","77553a"]
 
 func verges():
-	var paving=get_node("../Terraces/Paving").mesh
+	var streets=get_node("../Terraces")
+	var data=streets.baked.get("verges",{})
+	if not data is Dictionary or data.get("start")!=rng.state or not data.get("frames") is Array \
+			or not data.get("finish") is int or not data.get("kerbs") is int \
+			or not data.get("slots") is PackedByteArray or data.frames.size()!=data.slots.size():
+		data=build_verges(streets.get_node("Paving").mesh)
+	if get_parent().get_parent().get_meta("bake_static",false):verge_data=data
+	# Replay in the same order as contact sampling. The block batches share
+	# insertion order with the rest of the walk, including the hill markers.
+	var frames:Array=data.frames
+	var slots:PackedByteArray=data.slots
+	for i in frames.size():
+		stamp(box_for(VERGE_TINTS[slots[i]]),frames[i])
+	kerb_count=data.kerbs
+	leaf_count=frames.size()-kerb_count*2
+	rng.state=data.finish
+
+func build_verges(paving:Mesh)->Dictionary:
+	var start:=rng.state
+	var frames:Array[Transform3D]=[]
+	var slots:=PackedByteArray()
+	var kerbs:=0
 	var contacts=preload("res://scripts/paving_contacts.gd").new(paving)
 	for line in preload("res://scripts/inn_influence.gd").gutters():
 		var dir:Vector2=line[1]
@@ -322,18 +345,20 @@ func verges():
 			if tr!=Transform3D.IDENTITY:
 				# Preserve the projected joint spacing on inclines.
 				var length=.49/sqrt(1.-tr.basis.x.y*tr.basis.x.y)
-				stamp(box_for("353830"),tr.scaled_local(Vector3(length,.024,.193)))
-				stamp(box_for("67665a"),tr.translated_local(Vector3.UP*.02).scaled_local(Vector3(length-.01,.084,.089)))
-				kerb_count+=1
+				frames.append(tr.scaled_local(Vector3(length,.024,.193)))
+				frames.append(tr.translated_local(Vector3.UP*.02).scaled_local(Vector3(length-.01,.084,.089)))
+				slots.append(0)
+				slots.append(1)
+				kerbs+=1
 			for m in 4:
 				var leaf=v+dir*rng.randf_range(-.32,.32)+dir.orthogonal()*rng.randf_range(-.42,.42)
 				var axis=Vector2.from_angle(rng.randf()*TAU)
 				if absf((leaf-v).dot(dir.orthogonal()))<.107:continue
 				var bed=contacts.frame(leaf,axis,.054)
 				if bed==Transform3D.IDENTITY:continue
-				var tint=["735533","847448","4e5332","77553a"][m]
-				stamp(box_for(tint),bed.translated_local(Vector3.UP*.006).scaled_local(Vector3(.11,.008,.055)))
-				leaf_count+=1
+				frames.append(bed.translated_local(Vector3.UP*.006).scaled_local(Vector3(.11,.008,.055)))
+				slots.append(m+2)
+	return {"start":start,"finish":rng.state,"frames":frames,"slots":slots,"kerbs":kerbs}
 
 func market():
 	var center=Vector3(.5,1.,11.46)

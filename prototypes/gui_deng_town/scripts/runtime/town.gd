@@ -111,6 +111,7 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	var quarter=Setup.build(self)
+	preload("res://scripts/world/inscriptions.gd").dress(self)
 	ambience_driver.install_lights(self)
 	for key in quest.items:
 		ITEMS[key]=quest.items[key].name

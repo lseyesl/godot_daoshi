@@ -1,0 +1,130 @@
+extends SceneTree
+## Exercise the same opt-in placement and hysteresis as actual play.
+const Sites=preload("res://scripts/world/masters/studies/placements.gd")
+var failures:=0
+var samples:=0
+
+func _initialize():call_deferred("run")
+
+func check(ok:bool,message:String):
+	if not ok:
+		if failures<10:push_error(message)
+		failures+=1
+
+func run():
+	if not "--tree-studies" in OS.get_cmdline_user_args():
+		push_error("Run with -- --tree-studies")
+		quit(1)
+		return
+	var scene=load("res://scenes/main.tscn").instantiate()
+	root.add_child(scene)
+	var lod=scene.tree_lod
+	var grove=lod.grove
+	var count=[0,0,0,0]
+	var streets=scene.get_node("Town/Terraces")
+	for tick in 3:await physics_frame
+	lod.strength(1.4)
+	for tree in grove._trees:
+		var kind=tree.get_meta("master_kind")
+		if not tree.has_meta("study_levels"):
+			check(grove.levels_for(tree)==Sites.Catalog.load_levels(kind),"Changed neighbouring tree")
+			continue
+		count[kind]+=1
+		var levels=grove.levels_for(tree)
+		var tr=tree.global_transform
+		check(Vector2(tr.origin.x,tr.origin.z).distance_to(Sites.SITES[kind])<.01,"Moved base")
+		var box=levels[0].custom_aabb
+		var gap=INF
+		for mesh in levels:
+			check(mesh.custom_aabb.is_equal_approx(box) and box.encloses(mesh.get_aabb().grow(.55)),"Wind envelope")
+			if kind==0:
+				gap=minf(gap,rock_gap(tree.get_world_3d().direct_space_state,mesh,tr))
+			else:
+				gap=minf(gap,clearance(streets.plots,mesh,tr))
+		check(gap<INF and gap>(.3 if kind==0 else .55),"Insufficient clearance for "+str(kind))
+		var brushes=foliage(levels[0])
+		check(not brushes.is_empty() and brushes==foliage(levels[1]),"Moving leaf samples differ at close switch")
+		print(Sites.Catalog.NAMES[kind], " LOD0/1 foliage corners ",brushes.size()," clearance ",gap)
+		walk(grove,tree,levels,tr*box)
+		check(tree.global_transform==tr,"Tree moved")
+	check(count==[1,1,1,1] and grove._trees.size()==49 and lod.entries.size()==12,"Tree census")
+	print("Study trees ",count," samples ",samples," failures ",failures)
+	scene.queue_free()
+	await process_frame
+	quit(int(failures>0))
+
+# Verify position, atlas samples, lighting and wind mask of every triangle
+# corner independently of indexing and simplification of the bark.
+func foliage(mesh:ArrayMesh)->Array:
+	var a=mesh.surface_get_arrays(0)
+	var result=[]
+	for i in a[Mesh.ARRAY_INDEX]:
+		if a[Mesh.ARRAY_TEX_UV2][i].x==4.:
+			result.append([a[Mesh.ARRAY_VERTEX][i],a[Mesh.ARRAY_TEX_UV][i],a[Mesh.ARRAY_TEX_UV2][i],a[Mesh.ARRAY_COLOR][i]])
+	return result
+
+# Static probes on the uphill side. Do not count the buried roots.
+func rock_gap(space:PhysicsDirectSpaceState3D,mesh,tr)->float:
+	var gap=INF
+	var seen={}
+	for v in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if v.x<.27 or v.y<1. or seen.has(v):continue
+		seen[v]=true
+		var p=tr*v
+		var query=PhysicsRayQueryParameters3D.create(p+Vector3.UP*12.,p-Vector3.UP*9.)
+		var hit=space.intersect_ray(query)
+		if hit:gap=minf(gap,p.y-hit.position.y)
+	return gap
+
+func clearance(plots,mesh,tr)->float:
+	var gap=INF
+	var bounds=tr*mesh.custom_aabb
+	var region=Rect2(bounds.position.x,bounds.position.z,bounds.size.x,bounds.size.z).grow(2.)
+	var points=mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for poly in plots:
+		var rect=Rect2(poly[0],Vector2.ZERO)
+		for corner in poly:rect=rect.expand(corner)
+		if not region.intersects(rect):continue
+		for v in points:
+			var p=tr*v
+			var xz=Vector2(p.x,p.z)
+			if Geometry2D.is_point_in_polygon(xz,poly):return 0.
+			for i in 4:
+				gap=minf(gap,xz.distance_to(Geometry2D.get_closest_point_to_segment(xz,poly[i],poly[(i+1)%4])))
+	return gap
+
+func walk(grove,tree,levels,box:AABB):
+	var direction=Vector3.BACK
+	var edge=Vector3(box.get_center().x,tree.global_position.y+1.6,box.end.z)
+	grove.update_view(edge+direction*42.)
+	var previous=tree.mesh
+	var nearest=INF
+	var seen={}
+	var switches=0
+	for frame in 841:
+		var distance=absf(420-frame)*.1
+		var eye=edge+direction*distance
+		grove.update_view(eye)
+		var level=tree.get_meta("level")
+		seen[level]=true
+		check(tree.visible and tree.mesh==levels[level],"Missing visual")
+		if distance<7.99:check(level==0,"Close mesh changed")
+		if tree.mesh!=previous:
+			nearest=minf(nearest,distance)
+			switches+=1
+			var fade=tree.get_node("TreeHandoff")
+			check(fade.visible and fade.mesh==previous,"Missing outgoing tree")
+			fade._process(fade.DURATION)
+			check(not fade.visible and not fade.mesh,"Stale outgoing tree")
+			var material=tree.get_active_material(0)
+			check(is_equal_approx(material.get_shader_parameter("wind_strength"),1.4),"Wind reset")
+			previous=tree.mesh
+		samples+=1
+	check(seen.size()==4 and switches==6 and nearest>=7.89,"Wrong handoff")
+	for i in 3:
+		var d=grove.distances[i]
+		grove.update_view(edge+direction*(d-.2))
+		for offset in [.1,-.1,.8,1.9,.2]:
+			grove.update_view(edge+direction*(d+offset))
+			check(tree.mesh==levels[i],"Boundary chatter")
+	print("Transitions ",switches," nearest ",nearest)

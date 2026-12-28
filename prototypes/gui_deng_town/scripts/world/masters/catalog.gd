@@ -32,18 +32,27 @@ static func load_levels(kind: int) -> Array[ArrayMesh]:
 		return []
 	if not _cache.has(kind):
 		var path: String = DIRECTORY + NAMES[kind] + ".res"
-		var pack := ResourceLoader.load(path)
-		if not pack or not pack.has_meta("levels"):
-			push_error("Missing tree levels in " + path)
-			return []
-		var levels: Array[ArrayMesh] = []
-		levels.assign(pack.get_meta("levels"))
-		if levels.size() != DISTANCES.size()+1 or levels.has(null):
-			push_error("Invalid tree levels in " + path)
-			return []
-		levels.make_read_only()
+		var levels := read_pack(path)
+		if levels.is_empty():return []
 		_cache[kind] = levels
 	return _cache[kind]
+
+static func read_pack(path:String)->Array[ArrayMesh]:
+	var pack := ResourceLoader.load(path)
+	if not pack or not pack.has_meta("levels"):
+		push_error("Missing tree levels in " + path)
+		return []
+	var levels: Array[ArrayMesh] = []
+	levels.assign(pack.get_meta("levels"))
+	if levels.size() != DISTANCES.size()+1 or levels.has(null):
+		push_error("Invalid tree levels in " + path)
+		return []
+	levels.make_read_only()
+	return levels
+
+func levels_for(tree:MeshInstance3D)->Array[ArrayMesh]:
+	if tree.has_meta("study_levels"):return tree.get_meta("study_levels")
+	return _cache[tree.get_meta("master_kind")]
 
 func plant(kind: int, at: Transform3D) -> MeshInstance3D:
 	var levels := load_levels(kind)
@@ -56,7 +65,7 @@ func plant(kind: int, at: Transform3D) -> MeshInstance3D:
 
 # Keep authored parents, collision bodies and local rotations intact.
 func track(tree:MeshInstance3D,kind:int):
-	var levels=load_levels(kind)
+	var levels:Array[ArrayMesh]=tree.get_meta("study_levels") if tree.has_meta("study_levels") else load_levels(kind)
 	_trees.append(tree)
 	tree.set_meta("master_kind",kind)
 	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
@@ -105,7 +114,7 @@ func update_view(eye: Vector3):
 		var previous: int = tree.get_meta("level")
 		var level := _select(_distance(tree, eye), previous)
 		if level != previous:
-			_show_level(tree, _cache[tree.get_meta("master_kind")][level], level)
+			_show_level(tree, levels_for(tree)[level], level)
 
 func _process(delta: float):
 	_elapsed += delta

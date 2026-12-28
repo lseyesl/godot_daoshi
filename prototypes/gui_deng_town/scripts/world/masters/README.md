@@ -44,3 +44,33 @@ godot --audio-driver Dummy --rendering-method gl_compatibility --resolution 480x
 ```
 
 第二项按山口、镇门、老槐、街巷、桥边、回镇顺序取样，统计受管理节点在当前 LOD 下的总三角面及等待树木烘焙完成的时间。统计包含视锥外的树。第三项在山口、镇门和河桥拍摄完整场景。每处预热四帧，读取七次绘制完成间隔、场景图元数和绘制调用。固定步长只控制游戏时钟，耗时使用真实单调时钟。对比时在相同硬件与渲染模式下使用同一脚本。
+
+## 概念图单树候选
+
+在工程目录执行 `godot res://scenes/main.tscn -- --tree-studies`。去掉参数即回到原版。只按 `studies/placements.gd` 中的树种与原有世界 XZ 落点匹配，误差上限 1 厘米。样板以米为单位沿世界轴塑形，保留原树根、父节点与碰撞，其他活树、枯树及远林沿用正式方案。若街区调整后树位变化，先在主镇重新量取坡面、路面和建筑净距，再更新落点及回归。
+
+|位置与样板|造型约束|LOD0|LOD1|LOD2|LOD3|
+|---|---|---:|---:|---:|---:|
+|山口石灯旁松树|根贴坡，长枝跨向道路，松针分层留出山雾|3224|2166|1149|636|
+|河桥垂柳|主枝探水，柳丝疏密相间，保留下垂曲线和起止点|3792|2826|1673|1037|
+|戏台旁银杏|灰墙前的低饱和赭黄扇叶，少量落叶|4376|3582|1593|1023|
+|旧街老槐|老干树瘤、分杈、绳结与朱绳|5002|4000|1758|947|
+
+- 在 `studies/riverside.gd` 修改松柳，在 `studies/courtyard.gd` 修改银杏、老槐。共用笔触图集与 `grove_wind.gdshaderinc`，样板色阶、顺木纹的干笔和青苔由 `studies/wash.gdshader` 处理。各档合成单表面，运行时读取独立压缩资源。
+- 沿用主镇 8、14、31 米进入与 10、16、33 米退出规则。四档共用几何并集外扩 0.60 米的包围盒。近两档的每个叶片角点、采样坐标、颜色及风动权重逐一相同。远档按固定顺序减少叶簇，保留主枝和剩余柳丝的曲线采样。
+- 行走时相邻两档用 0.28 秒互补像素遮罩交替显示，复用同一风动材质。过渡期间每棵多画一次旧网格，结束后移除旧网格引用。跨多档的镜头跳转和停用调度后的定点复拍直接选档。中远档面数高于正式版，推广前需在目标头显检查细枝闪烁、过渡和多树同屏开销。
+
+在工程目录烘焙、校验并复拍。风动测试需要图形设备。桌面和 XR 模拟测试以固定步距驱动主镇的实际分档逻辑，另测阈值附近折返，不能替代设备实走。
+
+```sh
+godot --headless --script tools/art_validation/vegetation/bake_studies.gd
+godot --headless --script tools/art_validation/vegetation/bake_studies.gd -- --check-only
+godot --headless --fixed-fps 60 --script tests/vegetation/tree_studies.gd -- --tree-studies
+godot --headless --fixed-fps 60 --script tests/vegetation/tree_studies.gd -- --tree-studies --xr-sim
+godot --audio-driver Dummy --resolution 560x400 --fixed-fps 60 --script tests/vegetation/study_wind.gd
+out=$(mktemp -d)
+godot --disable-render-loop --audio-driver Dummy --resolution 960x600 --fixed-fps 60 --script tools/art_validation/vegetation/study_views.gd -- "$out"
+godot --disable-render-loop --audio-driver Dummy --resolution 960x600 --fixed-fps 60 --script tools/art_validation/vegetation/study_views.gd -- "$out" --tree-studies
+```
+
+复拍固定街屋细节、风相位和镜头，在 14 时及零时保存 PNG 和可见绘制统计。另用新目录在两条复拍命令末尾加 `bench`，每处记录五次绘制与读回的合计微秒数，不输出图片。统计包含整帧，不能当作单树耗时。

@@ -77,6 +77,7 @@ python3 tools/art_validation/compare.py "$out/base" "$out/after" "$out/diff"
 
 ## 植被
 
+- [study_views](vegetation/study_views.gd) — 主镇概念树昼夜对照，传入输出目录，用 `--tree-studies` 启用四处候选，见[烘焙与复拍](../../scripts/world/masters/README.md#概念图单树候选)
 - [town_trees](vegetation/town_trees.gd) — 主镇树木，追加版本标签，如 new
 - [tree_growth](vegetation/tree_growth.gd) — 四棵样树约束、调试、风动与贴根
 - [tree_portraits](vegetation/tree_portraits.gd) — 树种轮廓和枝叶细节

@@ -9,7 +9,7 @@ foreach ($item in "scenes/buildings","scenes/parts","scenes/temple_parts","scene
 foreach ($pack in "town-kit","east-bank-kit","ruined-temple-kit","temple-hillside","paper-effigy-apparition","river-light-apparition") {
     Copy-Item "$Root/assets/$pack.glb" "$Work/input"
 }
-foreach ($item in "scripts/world/town_brush.png","scripts/world/masters/ink.gdshader","addons/procedural_trees/ink_sprig.svg","scripts/world/ridge_brush.gdshader") {
+foreach ($item in "scripts/world/town_brush.png","scripts/world/masters/ink.gdshader","scripts/world/masters/grove_wind.gdshaderinc","addons/procedural_trees/ink_sprig.svg","scripts/world/ridge_brush.gdshader") {
     New-Item -ItemType Directory -Force (Split-Path "$Work/lab/$item" -Parent) | Out-Null
     Copy-Item "$Root/$item" "$Work/lab/$item"
 }

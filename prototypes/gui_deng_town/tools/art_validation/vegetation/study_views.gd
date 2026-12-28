@@ -1,0 +1,63 @@
+extends "../architecture/stage_visibility.gd"
+## Fixed daylight / midnight reference cameras. All four trees are photographed
+## within the running town, with the same building LOD and a held wind phase.
+const VIEWS={
+	"pine":[Vector3(-10.6,4.3,68),Vector3(-5.4,4.77,62.6)],
+	"willow":[Vector3(8.5,2.1,-22.6),Vector3(1,3.54,-31)],
+	"ginkgo":[Vector3(-10.55,2.72,-46.72),Vector3(-6.225,3.45,-38.58)],
+	"pagoda":[Vector3(-3.25,2.1,14.5),Vector3(-3.75,4.3,7.45)],
+}
+
+func run():
+	var args=OS.get_cmdline_user_args()
+	var tree_study="--tree-studies" in args
+	var label="study" if tree_study else "original"
+	var previous=Engine.time_scale
+	var scene=await prepare_scene(args)
+	var lod=scene.tree_lod
+	lod.set_process(false)
+	var p=scene.player
+	var rows={}
+	var bench=args.has("bench")
+	var heroes=lod.grove._trees.filter(func(t):return t.has_meta("study_levels"))
+	if heroes.size()!=(4 if tree_study else 0):
+		push_error("Unexpected number of study trees")
+		quit(1)
+		return
+	for key in VIEWS:
+		if args.has("single") and not args.has(key):continue
+		var eye=VIEWS[key][0]
+		p.position=eye-Vector3.UP*1.6
+		for i in 110:p.update_camera()
+		p.camera.global_position=eye
+		p.camera.look_at(VIEWS[key][1])
+		lod.update_view(eye)
+		while lod.task>=0:
+			OS.delay_usec(500)
+			lod.update_view(eye)
+		scene.dwellings.advance(scene)
+		for hour in ([14.] if args.has("day") else [14.,0.]):
+			var tag=key+("_day" if hour else "_night")
+			scene.clock.hour=hour
+			scene.set_apparitions_night(scene.clock.is_night())
+			scene.update_hillside_lighting()
+			scene.visual_budget.update(eye)
+			for m in lod.grove._wind.values():m.set_shader_parameter("wind_clock",2.)
+			for i in 2:await draw()
+			var prefix=args[0].path_join(label+"-"+tag)
+			rows[tag]=record(p.camera,"" if bench else prefix)
+			if bench:
+				var times=[]
+				for i in 5:
+					var start=Time.get_ticks_usec()
+					await draw()
+					# Read back a completed frame, including the wait for the GPU.
+					root.get_texture().get_image()
+					times.append(Time.get_ticks_usec()-start)
+				rows[tag].append(times)
+				print(tag," usec ",times)
+	FileAccess.open(args[0].path_join(label+".json"),FileAccess.WRITE).store_string(JSON.stringify(rows,"  "))
+	Engine.time_scale=previous
+	scene.queue_free()
+	await process_frame
+	quit()

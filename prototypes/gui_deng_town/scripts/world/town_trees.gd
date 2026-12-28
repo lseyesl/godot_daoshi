@@ -46,9 +46,19 @@ class TownGrove extends Catalog:
 		distances = [8., 14., 31.]
 		margin = 2.
 
+	func _show_level(tree: MeshInstance3D, mesh: ArrayMesh, level: int):
+		if tree.has_meta("study_levels") and tree.has_meta("level"):
+			var fade=tree.get_node("TreeHandoff")
+			# Manual captures and camera cuts jump directly to a settled view.
+			if get_parent().is_processing() and absi(level-tree.get_meta("level"))==1:
+				fade.begin(tree.mesh)
+			elif fade.visible:
+				fade._process(fade.DURATION)
+		super._show_level(tree,mesh,level)
+
 	func _distance(tree: MeshInstance3D, eye: Vector3) -> float:
 		# Always use the same wind-padded envelope, even after swapping meshes.
-		var near_mesh: ArrayMesh = _cache[tree.get_meta("master_kind")][0]
+		var near_mesh: ArrayMesh = levels_for(tree)[0]
 		var bounds := tree.global_transform * near_mesh.custom_aabb
 		# Even narrow alley trees must cover the old 8–9 m switch at eye height.
 		bounds = bounds.merge(AABB(tree.global_position - Vector3(2,0,2), Vector3(4,2,4)))
@@ -74,6 +84,7 @@ static func install(host:Node) -> TownLOD:
 	manager.name="TreeLOD"
 	manager.profile=profile()
 	host.add_child(manager)
+	var studies:bool="--tree-studies" in OS.get_cmdline_user_args()
 	for node in host.find_children("*","MeshInstance3D",true,false):
 		if not node.mesh or not node.visible:continue
 		if not node.has_meta("master_kind") and not node.mesh.has_meta("tree_recipe"):continue
@@ -82,6 +93,7 @@ static func install(host:Node) -> TownLOD:
 		if mat and not (mat is ShaderMaterial and mat.shader==preload("res://addons/vegetation_wind/wind.gdshader")):continue
 		if node.has_meta("master_kind"):
 			node.material_override=null
+			if studies:preload("masters/studies/placements.gd").apply(node)
 			manager.grove.track(node,node.get_meta("master_kind"))
 		else:
 			var key:Array=node.mesh.get_meta("tree_recipe")

@@ -21,8 +21,8 @@ func habitat(kind:String,p:Vector3,n:int,r:float,route:=Vector3.FORWARD*2.):
 	h.name=kind.capitalize()+str(habitats.size())
 	h.seed_value=159+habitats.size()*431
 	h.automatic=false
-	h.cautious=kind in ["crow","sparrow","rat","cat"]
-	h.alert_radius={"crow":3.6,"sparrow":2.7,"rat":2.2,"cat":1.8}.get(kind,3.)
+	h.cautious=true
+	h.alert_radius=Habitat.INSTINCTS[kind][0]
 	h.hour=town.clock.hour
 	h.position=to_local(p)
 	h.count=n
@@ -49,17 +49,30 @@ func bind(host):
 	habitat("firefly",Vector3(48.,10.2,-34.),26,2.8)
 	habitat("fish",Vector3(6.,-.922,-18.9),8,.83,Vector3(.1,0,1.6))
 	habitat("dragonfly",Vector3(4.6,-.21,-18.4),4,.66)
-	habitat("frog",Vector3(4.73,-.875,-17.6),3,.54,Vector3(.66,-.11,0))
+	habitat("frog",Vector3(4.56,-.895,-17.6),3,.13,Vector3(.88,-.155,0))
 	habitat("bat",Vector3(8.,6.4,-22.4),6,2.1)
 	habitat("bat",Vector3(133.,38.7,-22.),5,1.53)
 	habitat("spider",Vector3(.42,2.86,-6.6),1,0.,Vector3.ZERO)
-	habitat("snake",valley.point(50.,-1.44,.08),1,0.,Vector3(.71,0,-1.05))
+	habitat("snake",valley.point(50.,-1.44,.08),1,0.,Vector3(-1.09,0,-.88))
 	cat=habitat("cat",Vector3.ZERO,1,0.,Vector3.FORWARD)
 	# Append only. Keep the existing habitat IDs, seeds and director bindings.
 	habitat("crow",valley.point(97.,.1,.04),3,.82,Vector3(-.95,0,-3.6))
 	habitat("sparrow",valley.point(73.,.48,.04),5,.78,Vector3(-1.05,0,-2.5))
 	habitat("sparrow",Vector3(.53,.83,14.05),4,.65,Vector3(-2.71,0,-.6))
 	habitat("rat",Vector3(.53,.83,14.05),2,.42,Vector3(-1.32,0,-1.32))
+	# Keep the shoal outside the quay wall. Frogs leave the exposed
+	# north lip of the ferry landing, clear of the mooring post.
+	habitat("fish",Vector3(5.55,-.948,-10.1),6,.54,Vector3(.04,0,1.38))
+	habitat("frog",Vector3(11.85,.03,-32.05),3,.24,Vector3(-.11,-1.08,-.97))
+	habitat("dragonfly",Vector3(11.8,.32,-32.56),4,.42)
+	habitat("firefly",Vector3(4.58,1.18,-11.),20,.78)
+	habitat("bat",Vector3(6.85,3.86,-10.8),4,1.14)
+	# East landing, behind the bridge. Tie silk to the actual crossbeam.
+	var pier=town.get_node("Town/Terraces/FerryWaitingShelter")
+	habitat("spider",pier.to_global(Vector3(-.73,2.19,1.74)),1,0.,Vector3.ZERO)
+	habitat("firefly",Vector3(13.6,.64,-33.5),18,1.36)
+	habitat("fish",Vector3(11.67,-.927,-33.52),6,.4,Vector3(1.34,0,.11))
+	habitat("snake",valley.point(62.,.86,.04),1,0.,Vector3(.99,0,-.95))
 	for h in habitats:h.root.hide()
 
 func ground(p:Vector3)->Vector3:
@@ -84,6 +97,12 @@ func refresh():
 		h.speaker.stop()
 		if h==cat:
 			h.rebuild()
+		if generation<0 and h.species=="frog" and h.global_position.y>-.1:
+			h.global_position=ground(h.global_position)
+			h.route.y=-1.05-h.global_position.y
+			# A row along the last plank keeps the three frogs out of the gaps.
+			for i in h.homes.size():
+				h.homes[i]=Vector3((i-1)*h.radius,0.,.04*sin(h.phases[i]))
 		if generation<0 and h.species in ["rat","crow","sparrow","snake"]:
 			var pos=h.global_position
 			h.global_position=ground(pos)
@@ -99,6 +118,7 @@ func hear_bell():
 	var p:Vector3=town.player.global_position
 	for h in habitats:
 		if not h.root.is_visible_in_tree() or not h.cautious_now():continue
+		if h.species in ["moth","firefly","spider","fish"]:continue
 		if p.distance_to(h.global_position)>8.:continue
 		var ray=PhysicsRayQueryParameters3D.create(p+Vector3.UP*1.2,h.global_position+Vector3.UP*.22,1)
 		if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
@@ -120,8 +140,13 @@ func advance(dt:float):
 		h.rain=town.sky.effective_rain
 		if h.has_meta("lamp"):
 			var lamp=h.get_meta("lamp")
+			h.global_position=lamp.global_position
 			h.lit=lamp.visible and lamp.light_energy>.16
 	events.advance(dt,town.clock.is_night(),town.clock.hour,blocked,p,habitats)
 	for h in habitats:
 		h.quiet=blocked or events.active!="" or (town.horror_audio!=null and town.horror_audio.sound.hush>.35)
+		var before:float=h.fright
 		h.advance(dt,p)
+		if h.species=="frog" and h.activity==Habitat.Activity.FLEE and before<.63 and h.fright>=.63:
+			var river=town.get_node("Valley").main_river
+			if river:river.ripple(h.to_global(h.route))

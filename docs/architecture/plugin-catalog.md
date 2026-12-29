@@ -33,7 +33,7 @@
 |[environment_influence](../../prototypes/gui_deng_town/addons/environment_influence/README.md)|1.1.0|局部遮雨、湿度与植被影响场|见 scripts/world/inn_influence.gd|
 |[local_fog](../../prototypes/gui_deng_town/addons/local_fog/README.md)|1.0.0|有界局部流雾|全镇协调在 scripts/runtime/town_atmosphere.gd|
 |[lighting_director](../../prototypes/gui_deng_town/addons/lighting_director/director.gd)|-|随位置与时段混合局部光色及风力|接入 scripts/runtime/town.gd，勿取代剧情灯和拍摄导演|
-|[ambient_wildlife](../../prototypes/gui_deng_town/addons/ambient_wildlife/README.md)|1.4.0|动物栖点活动、觅食、警戒、避让与安全返回|栖点在 scripts/runtime/town_wildlife.gd，人形作息用 NPC Behavior|
+|[ambient_wildlife](../../prototypes/gui_deng_town/addons/ambient_wildlife/README.md)|1.5.0|12 种动物的觅食、感知、避让、趋光与安全返回|栖点在 scripts/runtime/town_wildlife.gd，人形作息用 NPC Behavior|
 |[ambient_audio](../../prototypes/gui_deng_town/addons/ambient_audio/README.md)|1.1.0|室内外环境底声、区域权重和方向声|见 scripts/runtime/town_audio.gd，音乐播放另走 town_score.gd|
 |[audio_horror](../../prototypes/gui_deng_town/addons/audio_horror/README.md)|-|定向惊吓声与环境异常提示|见 scripts/runtime/town_horror_audio.gd，字幕和剧情优先级归游戏|
 |[godot-xr-tools](../../prototypes/gui_deng_town/addons/godot-xr-tools/../xr_system/README.md)|4.5.2|上游手柄、抓取、指针和振动能力|保留许可和两项自动加载，项目适配放 xr_system|

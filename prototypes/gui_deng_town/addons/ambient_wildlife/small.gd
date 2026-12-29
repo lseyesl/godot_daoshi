@@ -56,6 +56,11 @@ func build(h):
 			h.part(str(s),wing)
 	h.part("body",m)
 
+# Luminous footprint only. The body and contact radius keep their true scale.
+func glow_scale(h,t:float,f:float)->float:
+	var pulse:=.15+.98*smoothstep(-.35,.86,sin(t*(2.7+.33*cos(f))+f))
+	return pulse*(1.-.93*smoothstep(0.,1.,h.alarm))*(3.6 if h.cautious_now() else 1.)
+
 func animate(h,i,t,f):
 	var base:Vector3=h.homes[i]
 	if h.species=="rat":
@@ -94,10 +99,17 @@ func animate(h,i,t,f):
 		var a=t*(2.55+.4*sin(f))+f+.42*sin(t*2.+f)
 		var pos=base*.38+Vector3(cos(a)*(.18+.045*sin(3*t+f)),sin(a*1.6)*.15,sin(a)*.15)
 		if glow:pos=base+Vector3(sin(t+f),sin(t*1.27+2*f),cos(t*.7+f))*.26
+		var alarm:float=smoothstep(0.,1.,h.alarm)
+		if h.cautious_now():
+			if glow:
+				# Sink into vegetation, with a little lateral scatter.
+				pos+=Vector3(.3*cos(f),-.34,.3*sin(f))*alarm
+			else:
+				# Scatter from the lantern, then home back to the flame.
+				pos+=(h.away*.22+Vector3(.36*cos(f),.24+.18*sin(f),.36*sin(f)))*alarm
 		pos=h.motion.steer(h,i,pos,-a if not glow else sin(t+f),false,1.55)
 		var tr=h.frame(pos,h.motion.agents[i].yaw)
 		h.put("body",i,tr)
 		for s in [-1,1]:h.put(str(s),i,tr,Vector3.ZERO,Basis(Vector3.BACK,s*(.3+.82*sin((45+4*cos(f))*t+f))))
 		if glow:
-			var pulse=.15+.98*smoothstep(-.35,.86,sin(t*(2.7+.33*cos(f))+f))
-			h.put("light",i,tr,Vector3(0,0,-.026),Basis.from_scale(Vector3.ONE*pulse))
+			h.put("light",i,tr,Vector3(0,0,-.026),Basis.from_scale(Vector3.ONE*glow_scale(h,t,f)))

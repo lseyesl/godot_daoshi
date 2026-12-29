@@ -71,7 +71,7 @@
 
 - 导演拍摄 1.1 的姿态、演员显隐和声音轨见 `addons/director_system/README.md`。只从 `scenes/systems/director.tscn` 独立启动。新增存档入口要识别 director_session 元数据，单元与演员绑定放在 scripts/runtime/director_studio.gd。复测 tests/story/director_studio.gd。
 
-- 环境生物 1.4 见 `addons/ambient_wildlife/README.md`。插件只负责局部活动，主镇栖点和轮回异常在 `scripts/runtime/town_wildlife.gd` 与 `wildlife_events.gd`。修改后运行独立图形检查、觅食、木箱避让和地形接触检查及两个 environment 专项测试，另跑 tests/story/arrival.gd 核对正式入口与摇铃。复拍时区分主镇与演示。
+- 环境生物 1.5 见 `addons/ambient_wildlife/README.md`。插件只负责局部活动，主镇栖点和轮回异常在 `scripts/runtime/town_wildlife.gd` 与 `wildlife_events.gd`。修改后运行独立图形检查、觅食、木箱避让和地形接触检查及两个 environment 专项测试，另跑 tests/story/arrival.gd 核对正式入口与摇铃。复拍时区分主镇与演示。
 - 工程示例按用途归类，新增或移动时同步维护 [示例索引](prototypes/gui_deng_town/examples/README.md)、脚本、测试和复拍命令。插件自带示例留在插件内，正式游戏不得依赖 `res://examples/`。
 - 独立材质库见 `addons/material_library/`，只改选中表面或生成器公开槽，在 `examples/materials/material_courtyard.tscn` 演示环境联动，正式引用包括 `scripts/world/north_lake.gd`、`terrain/stone/wet.gd`。保留旧 `environment_materials`、原镇和人工资产。复测 `tests/material_library.gd`、`tests/material_library_integration.gd`，有图形环境时按 `tools/art_validation/material_library.md` 复拍。
 - [中模与手绘方案](docs/art/stylized-mid-poly.md) 通过五个生成器的 mid_poly 显式启用。材质由 art_style/painted.gd 的 mid_palette() 独立提供。不要批量重写现有地图与手工组件。验证 tests/architecture/{mid_poly,mid_court}.gd，预览 examples/architecture/mid_court.tscn。

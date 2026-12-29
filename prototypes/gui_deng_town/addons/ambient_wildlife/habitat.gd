@@ -11,7 +11,20 @@ const SPECIES=["crow","sparrow","rat","moth","firefly","frog","fish","dragonfly"
 @export_range(0.,10.) var alert_radius:=3.
 @export_range(0.,1.) var ink_strength:=.9
 var paint:ShaderMaterial
-## Opt in for ground flocks and ordinary cats/rats with a safe second site.
+# Default alert distance, escape duration, safe wait, end of return.
+# The animation clock pauses in cover. Reactions and showcases take priority.
+const INSTINCTS={
+	"crow":[3.6,2.6,1.4,5.45], "sparrow":[2.7,2.6,1.4,5.45],
+	"rat":[2.2,1.7,2.3,6.9], "cat":[1.8,4.,2.3,9.],
+	"fish":[2.95,1.32,1.5,3.45], "frog":[2.05,1.45,2.1,4.65],
+	"dragonfly":[1.85,.72,.65,2.35], "bat":[4.7,1.1,.85,3.],
+	"snake":[2.25,2.2,2.8,5.2], "spider":[1.02,.57,1.5,2.65],
+	"firefly":[1.7,.83,1.3,3.1], "moth":[1.18,.68,.63,2.4],
+}
+# Fraction of the way to safety, kept continuous across re-alerts.
+var alarm:=0.
+var away:=Vector3.FORWARD
+## Enable species-specific alert and retreat. Provide safe routes for ground animals.
 @export var cautious:=false
 enum Activity { FORAGE, WATCH, FLEE, SHELTER, RETURN }
 var activity:=Activity.FORAGE
@@ -227,13 +240,14 @@ func call_at(id:String):
 	call_in=13.+absf(sin(elapsed))*16.
 
 func reset_activity():
+	alarm=0.
 	activity=Activity.FORAGE
 	safe_time=0.
 	fright=99.
 	near=false
 
 func cautious_now()->bool:
-	return cautious and not showcase and behavior=="" and reaction=="" and species in ["crow","sparrow","rat","cat"]
+	return cautious and not showcase and behavior=="" and reaction=="" and INSTINCTS.has(species)
 
 func startle():
 	if not cautious_now() or activity in [Activity.FLEE,Activity.SHELTER]:return
@@ -245,6 +259,12 @@ func startle():
 			resume=actor.reverse_flight(fright)
 		elif species=="rat":
 			resume=.83*(1.-clampf((fright-4.)/2.,0.,1.))
+	if activity!=Activity.RETURN:
+		away=Vector3(-eye.x,0,-eye.z).normalized()
+		if away.is_zero_approx():away=Vector3.FORWARD
+	if species=="frog" and activity==Activity.RETURN:
+		resume=.12+.45*(1.-clampf((fright-3.)/.57,0.,1.))
+	if species=="frog" and speaker:speaker.stop()
 	activity=Activity.FLEE
 	fright=resume
 	near=true
@@ -253,8 +273,9 @@ func startle():
 
 func assess(distance:float):
 	var bird:=species in ["crow","sparrow"]
-	var hold:=2.6 if bird else (1.7 if species=="rat" else 4.)
-	var done:=5.45 if bird else (6.9 if species=="rat" else 9.)
+	var profile=INSTINCTS[species]
+	var hold:float=profile[1]
+	var done:float=profile[3]
 	var danger:=distance<alert_radius
 	match activity:
 		Activity.FORAGE,Activity.WATCH:
@@ -262,7 +283,9 @@ func assess(distance:float):
 				startle()
 			else:
 				var watch=alert_radius+(2.4 if bird else 1.2)
-				if distance<watch:activity=Activity.WATCH
+				if distance<watch:
+					activity=Activity.WATCH
+					if species=="frog" and speaker:speaker.stop()
 				elif distance>watch+.65:activity=Activity.FORAGE
 				near=activity==Activity.WATCH
 		Activity.FLEE:
@@ -272,12 +295,17 @@ func assess(distance:float):
 		Activity.SHELTER:
 			fright=hold
 			safe_time=0. if distance<alert_radius+1.7 else safe_time+step
-			if safe_time>=(1.4 if bird else 2.3):activity=Activity.RETURN
+			if safe_time>=profile[2]:activity=Activity.RETURN
 		Activity.RETURN:
 			if danger:
 				startle()
 			elif fright>=done:
 				reset_activity()
+
+	if activity in [Activity.FLEE,Activity.SHELTER]:
+		alarm=move_toward(alarm,1.,step/hold)
+	elif activity==Activity.RETURN:
+		alarm=move_toward(alarm,0.,step/(done-hold))
 
 func advance(dt:float,observer:Vector3):
 	if homes.is_empty():return
@@ -310,7 +338,13 @@ func advance(dt:float,observer:Vector3):
 	call_in-=step
 	var distance=sqrt(d2)
 	if cautious_now():
-		assess(distance)
+		# Hanging silk and flying insects sense a passing head. A bat
+		# responds to footsteps under its hunting circuit, even overhead.
+		var sense:Vector3=eye
+		if species in ["spider","moth","dragonfly","firefly"]:sense.y+=1.5
+		if species=="spider":sense.y+=.47
+		if species=="bat":sense.y*=.36
+		assess(sense.length())
 	elif distance<alert_radius and not near and reaction not in ["watch","freeze","reverse"]:
 		fright=0.
 		near=true

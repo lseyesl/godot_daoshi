@@ -140,6 +140,8 @@ godot --headless --fixed-fps 60 --script tests/red_walk.gd -- reverse
 
 ### 环境生物
 
+主镇测试覆盖 32 处栖点、12 个物种、受惊后的实际位移与安全返回、雨天和灯光条件、剧情覆盖及重置。用图形模式再跑一次 town_wildlife.gd 检查萤火虫发光网格的实际缩放。第一人称视频命令见[复拍指南](../tools/art_validation/README.md)。
+
 在工程目录执行。第一项需要图形设备，其余各项支持无窗口运行。
 
 ```bash

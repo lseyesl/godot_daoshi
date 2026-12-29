@@ -125,6 +125,16 @@ godot --audio-driver Dummy --resolution 768x480 --script tools/art_validation/to
 godot --audio-driver Dummy --resolution 640x400 --script addons/ambient_wildlife/render.gd -- "${TMPDIR:-$PWD}"/demo-fauna movie
 ```
 
+### 环境生物 1.5 第一人称复拍
+
+从工程目录运行，输出目录须可写。保留正式栖点、真实体型、碰撞行走、脚步、空间声和摇铃。载入 main.tscn 后调用 set_first_person，固定时段、路线与视线。脚本隐藏 HUD、暂停剧情和配乐、推迟随机异常，关闭太阳阴影、泛光与多重采样，按镜头收窄视场角和远裁剪面。所有调整只在录制进程中生效。固定帧率录制不可用于判断实时性能。
+
+```bash
+godot --fixed-fps 20 --write-movie "${TMPDIR:-$PWD}/wildlife.avi" --script tools/art_validation/town/wildlife_walk.gd
+```
+
+可在命令后追加 `-- water glow` 只拍指定段。片段顺序为 bell（铃惊乌鸦）、verge（路边蛇）、water（渡口蛙鱼和蜻蜓）、pier（梁下蜘蛛）、bats（河面蝙蝠）、moths（灯下飞蛾）、glow（近退两程萤火虫）。按日志 START 和 CUT 的帧号剪掉段间机位切换。
+
 ### 环境生物 1.3 正式镇动作复拍
 
 载入 main.tscn，固定时段和相机，隐藏 HUD 和主角，按相同观察者轨迹驱动。前两段保留桥头和客栈原栖点，后两段仅在内存中布置双栖点会车和门内食点。退出即清理。相机不改变地图。无需图像时切换到 --headless，仅导出轨迹。

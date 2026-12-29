@@ -107,6 +107,7 @@ func animate(h,i,t,f):
 	var yaw:=atan2(h.route.x,h.route.z)
 	var a:float=h.fright-.065*i-.05*(1.+sin(f))
 	var u:=smoothstep(.03,.61,a)-smoothstep(3.,4.,a)
+	var alarm:float=smoothstep(0.,1.,h.alarm)
 	var roll:=0.
 	var pitch:=0.
 	var scale_by:=1.+.088*sin(3.*f)
@@ -119,7 +120,9 @@ func animate(h,i,t,f):
 			var face:=1.11*cos(f*2.+i*1.4)+.12*sin(t*1.5+f)
 			yaw+=face*(1.-smoothstep(0.,.15,a)+smoothstep(4.,4.6,a))
 			yaw+=PI*(smoothstep(2.1,2.69,a)-smoothstep(4.,4.51,a))
-			p+=h.route*(jump-back)+Vector3.UP*(.37*height-.009*takeoff)
+			var rise:=maxf(.37,-h.route.y*.54)
+			p+=h.route*(jump-back)+Vector3.UP*(rise*height-.009*takeoff)
+			if h.cautious_now():p.y-=h.homes[i].y*(jump-back)
 			pitch=.44*height*(2.*(jump+back-floor(jump+back))-1.)
 			p=h.motion.steer(h,i,p,yaw,false,5.)
 			yaw=h.motion.agents[i].yaw
@@ -134,12 +137,19 @@ func animate(h,i,t,f):
 				h.put("foot"+str(s),i,torso,knee,Basis(Vector3.RIGHT,-.27*reach))
 		"fish":
 			var w:float=t*(.89+.075*sin(f))+f*.38+.12*sin(t+f)+i*.17
+			# Break the school away from the disturbance and dive below the surface.
+			if h.cautious_now():
+				u=alarm
+				p+=(h.away*.64+Vector3.DOWN*(.23+.06*sin(f)))*alarm
 			p+=h.route*.55*sin(w)+Vector3(.22*cos(w)+u*cos(f)*.38,.009*sin(t*2.+f),u*sin(f)*.38)
 			yaw=atan2(h.route.x*.55*cos(w)-.22*sin(w),h.route.z*.55*cos(w))
 			yaw+=.13*sin(9.*t+f)
 			p=h.motion.steer(h,i,p,yaw,a>4.5,2.6)
 			yaw=h.motion.agents[i].yaw
-			pitch=-.29*sin(h.motion.agents[i].eat*6.)
+			if h.cautious_now():
+				# Occasionally break the opaque river surface with the dorsal fin.
+				p.y+=.044*(1.-alarm)*smoothstep(-.3,.94,sin(2.7*t+f))
+			pitch=-.29*sin(h.motion.agents[i].eat*6.)+.31*sin(PI*alarm)*(1. if h.activity==h.Activity.FLEE else -1.)
 			roll=.23*sin(w)
 			h.put("tail",i,h.frame(p,yaw,scale_by),Vector3(0,0,-.118),Basis(Vector3.UP,.57*sin(9.*t+f-.9)))
 		"dragonfly","bat":
@@ -149,6 +159,18 @@ func animate(h,i,t,f):
 			var r:float=1.42+.23*sin(t*1.2+f) if bat else .28
 			p+=Vector3(cos(w)*r,.23*sin(2*w)+.065*sin(3*t+f),sin(w)*r)
 			yaw=-w
+			if h.cautious_now():
+				if bat:
+					# Bank up out of the hunting pass, then resume circling.
+					var dive:=smoothstep(.45,1.,sin(t*1.43+f))
+					p.y-=dive*.67*(1.-alarm)
+					p+=(h.away*.84+Vector3.UP*1.1)*alarm
+				else:
+					# Pause over water, dart to hunt, climb when approached.
+					var dart:=smoothstep(.44,.91,sin(t*1.72+f))
+					p+=Vector3(.34*cos(f),-.14,.36*sin(f))*dart
+					p+=(h.away*.66+Vector3.UP*(.48+.16*sin(f)))*alarm
+					yaw=lerp_angle(yaw,atan2(h.away.x,h.away.z),alarm)
 			p=h.motion.steer(h,i,p,yaw,false,5.)
 			yaw=h.motion.agents[i].yaw
 			roll=.48+.24*sin(w) if bat else .15*sin(w)
@@ -162,7 +184,10 @@ func animate(h,i,t,f):
 				h.put(str(s),i,trunk,Vector3.ZERO,Basis(Vector3.RIGHT,pitch)*Basis(Vector3.BACK,roll+s*lerpf(1.38,.84*flap,free)))
 		"spider":
 			var length=.19+.45*smoothstep(-.86,.74,sin(.84*t+f))
+			if h.cautious_now():
+				length=lerpf(length,.048,alarm)
 			p.y-=length
+			h.motion.centers[i]=p
 			yaw+=.65*sin(t*.72+f)
 			h.put("silk",i,h.frame(p),Vector3.ZERO,Basis.from_scale(Vector3(1,length/h.size_factor,1)))
 			for s in [-1,1]:h.put(str(s),i,h.frame(p,yaw,scale_by),Vector3.ZERO,Basis(Vector3.RIGHT,s*.17*sin(t*8.+f)*cos(.84*t+f)))
@@ -170,16 +195,33 @@ func animate(h,i,t,f):
 			# Follow a closed path with lateral waves. Chain links stay one length apart.
 			var w:float=t*.53+f
 			var side:=Vector3(cos(yaw),0,-sin(yaw))
-			p+=h.route*(.5+.5*sin(w))+side*.29*cos(w)+Vector3.UP*.033
-			yaw+=atan2(-.29*sin(w),.5*h.route.length()*cos(w))
+			if h.cautious_now():
+				# Sun on the verge, lift the head, then slide along the escape route.
+				var patrol:=.15+.14*sin(w)
+				p+=h.route*lerpf(patrol,1.,alarm)+side*.13*cos(w)*(1.-alarm)
+				if h.activity==h.Activity.WATCH:
+					yaw+=clampf(wrapf(atan2(h.eye.x,h.eye.z)-yaw,-PI,PI),-.76,.76)
+				elif h.activity==h.Activity.RETURN:yaw+=PI
+			else:
+				p+=h.route*(.5+.5*sin(w))+side*.29*cos(w)
+				yaw+=atan2(-.29*sin(w),.5*h.route.length()*cos(w))
+			p.y+=.033
 			p=h.motion.steer(h,i,p,yaw,false,1.)
 			yaw=h.motion.agents[i].yaw
+			var lift:=.0
+			if h.cautious_now():
+				if h.activity==h.Activity.WATCH:lift=.062
+				elif h.activity==h.Activity.FLEE:lift=.062*(1.-smoothstep(.0,.24,h.fright))
+			p.y+=lift
 			var anchor=p
 			for j in 15:
 				var angle:float=yaw+.61*sin(t*4.-j*.69+f)+j*.081
 				var direction=Vector3(sin(angle),0,cos(angle))
 				anchor-=direction*.031*h.size_factor*scale_by
-				anchor.y=p.y-.005-.021*pow(j/15.,3.)
+				anchor.y=p.y-.005-.021*pow(j/15.,3.)-lift*smoothstep(0.,4.,float(j))
+				if h.cautious_now() and h.motion.space:
+					var floor_pos=h.motion.agents[i].terrain.floor_at(h,anchor,.2,.23)
+					if floor_pos!=null:anchor.y=floor_pos.y+.028-.021*pow(j/15.,3.)+lift*(1.-smoothstep(0.,4.,float(j)))
 				h.put(str(j),i,h.frame(anchor,angle,scale_by))
 				anchor-=direction*.031*h.size_factor*scale_by
 			yaw+=.61*sin(t*4.+f+.69)

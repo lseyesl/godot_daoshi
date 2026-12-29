@@ -59,7 +59,7 @@ func build(h):
 # Luminous footprint only. The body and contact radius keep their true scale.
 func glow_scale(h,t:float,f:float)->float:
 	var pulse:=.15+.98*smoothstep(-.35,.86,sin(t*(2.7+.33*cos(f))+f))
-	return pulse*(1.-.93*smoothstep(0.,1.,h.alarm))*(3.6 if h.cautious_now() else 1.)
+	return pulse*(1.-.94*smoothstep(0.,1.,h.alarm))*(4.8 if h.cautious_now() else 1.)
 
 func animate(h,i,t,f):
 	var base:Vector3=h.homes[i]
@@ -67,7 +67,8 @@ func animate(h,i,t,f):
 		var a:float=h.fright-.052*i-.087*(1.+sin(f))
 		var u:=smoothstep(0.,.83,a)-smoothstep(4.,6.,a)
 		var b:=atan2(h.route.x,h.route.z)
-		var p:Vector3=base+h.route*u
+		var origin:Vector3=base if a>=4. or h.refuge.origins.is_empty() else h.refuge.origins[i]
+		var p:Vector3=origin.lerp(h.refuge.cover(h,i),u)
 		var move:=sin(PI*u)
 		var pace:float=TAU*u*h.route.length()/(.24*h.size_factor)+f
 		var sniff:=smoothstep(-.3,.8,sin(t*1.8+f))

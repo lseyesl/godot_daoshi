@@ -19,7 +19,7 @@
 
 ## 游戏内播放
 
-桌面主菜单「声音鉴赏」可试听 128 段配乐和 113 条音效（含住宅随机演出新增的帷下笑声、窗外惊叫、隔门宴饮，另见 [声音来源](../../../prototypes/gui_deng_town/addons/audio_horror/sounds/sources.md)）。双击或按确认键切换，返回主菜单恢复标题曲。剧情仅按事件触发短句，标题、追赶和零火逃生循环。手记、过场与空间线索会打断播放。展示、回看、未启用篇章以及没有合适触发点的候选保留试听。配音沿用原版。
+桌面主菜单「声音鉴赏」可试听 128 段配乐和 116 条音效（含[三条环境生物拟音](../../../prototypes/gui_deng_town/assets/foley/wildlife/README.md)和住宅随机演出新增的帷下笑声、窗外惊叫、隔门宴饮，另见 [声音来源](../../../prototypes/gui_deng_town/addons/audio_horror/sounds/sources.md)）。双击或按确认键切换，返回主菜单恢复标题曲。剧情仅按事件触发短句，标题、追赶和零火逃生循环。手记、过场与空间线索会打断播放。展示、回看、未启用篇章以及没有合适触发点的候选保留试听。配音沿用原版。
 
 - 游戏使用 Godot 内置 AudioStreamPlayer 和已有环境混音器。音量跟随主音量。触发与避让见 [town_score.gd](../../../prototypes/gui_deng_town/scripts/runtime/town_score.gd)，资源映射见 [score_catalog.gd](../../../prototypes/gui_deng_town/scripts/runtime/score_catalog.gd)。
 - 索引的 SHA256 校验原始试听 WAV。游戏保留已有 90 个音效路径及 UID，另在 assets/sfx 新增 20 条。配乐位于 assets/music。原 WAV 路径使用 PCM 16 位，其余运行时文件用 FFmpeg libvorbis 质量 5 转码。单声道声源交给引擎定位，配乐立体声。旧录音的授权说明仅对应历史版本。

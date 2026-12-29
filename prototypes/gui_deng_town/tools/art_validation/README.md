@@ -125,7 +125,21 @@ godot --audio-driver Dummy --resolution 768x480 --script tools/art_validation/to
 godot --audio-driver Dummy --resolution 640x400 --script addons/ambient_wildlife/render.gd -- "${TMPDIR:-$PWD}"/demo-fauna movie
 ```
 
-### 环境生物 1.5 第一人称复拍
+### 环境生物 1.6 第一人称全程复拍
+
+正式战役从山口连续走过镇门、主街和客栈柜台，出门过廊桥到渡口。通过移动输入和视线控制行走，保留碰撞、HUD、天气、剧情与默认渲染。种子 673，物理每秒 60 步，只指定开始时间（白天 7.30 小时、夜晚 18.03 小时），之后照常走时。全程约 178 米、179 秒。游戏时钟会从黄昏推进至将近晨钟。下方命令的输出目录应在仓库外。
+
+```bash
+out=$(mktemp -d)
+route=tools/art_validation/town/wildlife_route.gd
+for mode in day night; do
+    godot --fixed-fps 12 --write-movie "$out/$mode.avi" --script "$route" -- "$out/$mode" "$mode" --first-person > "$out/$mode.log" 2>&1 || break
+done
+```
+
+仅做自动检查时用 `--headless --fixed-fps 60` 替换固定帧率和写入影片两个选项。日志的 CLOSE 为每只鸟躯干参考点与相机的最短距离及进入 0.6 米内的物理步数，STEP 为疑似踩踏，CUE 为栖点开始播放的音效。发生贴脸、跳变、阻塞或中途跨越昼夜边界时失败退出。CSV 每 0.2 秒采样 16 米内的活跃栖点，distance 按栖点原点，inview 按个体中心视锥，unblocked 按到中心的射线，span 为投影估算。几何估算不能代替同时间实录的明暗、遮挡、声音与体感检查。离线录帧不用于测实时性能。
+
+### 环境生物 1.5 第一人称特写复拍
 
 从工程目录运行，输出目录须可写。保留正式栖点、真实体型、碰撞行走、脚步、空间声和摇铃。载入 main.tscn 后调用 set_first_person，固定时段、路线与视线。脚本隐藏 HUD、暂停剧情和配乐、推迟随机异常，关闭太阳阴影、泛光与多重采样，按镜头收窄视场角和远裁剪面。所有调整只在录制进程中生效。固定帧率录制不可用于判断实时性能。
 

@@ -1,6 +1,6 @@
 # 回归测试索引
 
-- [游戏音频](runtime/town_score.gd) 用 `godot --headless --fixed-fps 60 --script tests/runtime/town_score.gd` 检查主菜单、238 个独立资源、信物、声音避让、追逐循环和退场。
+- [游戏音频](runtime/town_score.gd) 用 `godot --headless --fixed-fps 60 --script tests/runtime/town_score.gd` 检查主菜单、244 个独立资源、信物、声音避让、追逐循环和退场。
 - [场景目录与离线重建边界](../scenes/README.md) · `godot --headless --script tests/validation/scene_layout.gd`
 
 在 [Godot 工程根目录](../README.md) 运行。新检出先安装 [Terrain3D](../terrain/README.md)，再执行 `godot --headless --import`。用 Godot 4.7.2 按固定 60 FPS 运行，检查退出码及日志中的脚本错误。
@@ -140,7 +140,7 @@ godot --headless --fixed-fps 60 --script tests/red_walk.gd -- reverse
 
 ### 环境生物
 
-主镇测试覆盖 32 处栖点、12 个物种、受惊后的实际位移与安全返回、雨天和灯光条件、剧情覆盖及重置。用图形模式再跑一次 town_wildlife.gd 检查萤火虫发光网格的实际缩放。第一人称视频命令见[复拍指南](../tools/art_validation/README.md)。
+主镇测试覆盖 35 处栖点、12 个物种、受惊后的实际位移与安全返回、雨天和灯光条件、剧情覆盖及重置。用图形模式再跑一次 town_wildlife.gd 检查萤火虫发光网格的实际缩放。第一人称视频命令见[复拍指南](../tools/art_validation/README.md)。
 
 在工程目录执行。第一项需要图形设备，其余各项支持无窗口运行。
 
@@ -149,6 +149,7 @@ godot --audio-driver Dummy --script addons/ambient_wildlife/check.gd
 godot --headless --fixed-fps 60 --script addons/ambient_wildlife/forage_check.gd
 godot --headless --fixed-fps 60 --script addons/ambient_wildlife/field_trial.gd
 godot --headless --fixed-fps 60 --script addons/ambient_wildlife/navigation_check.gd
+godot --headless --fixed-fps 60 --script addons/ambient_wildlife/refuge_check.gd
 godot --headless --fixed-fps 60 --script tests/environment/wildlife_events.gd
 godot --headless --fixed-fps 60 --script tests/environment/town_wildlife.gd
 ```

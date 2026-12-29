@@ -121,7 +121,9 @@ func animate(h,i,t,f):
 			yaw+=face*(1.-smoothstep(0.,.15,a)+smoothstep(4.,4.6,a))
 			yaw+=PI*(smoothstep(2.1,2.69,a)-smoothstep(4.,4.51,a))
 			var rise:=maxf(.37,-h.route.y*.54)
-			p+=h.route*(jump-back)+Vector3.UP*(rise*height-.009*takeoff)
+			var leap:Vector3=h.route
+			if h.cautious_now():leap.x+=.21*sin(f*1.4)
+			p+=leap*(jump-back)+Vector3.UP*(rise*height-.009*takeoff)
 			if h.cautious_now():p.y-=h.homes[i].y*(jump-back)
 			pitch=.44*height*(2.*(jump+back-floor(jump+back))-1.)
 			p=h.motion.steer(h,i,p,yaw,false,5.)
@@ -198,7 +200,13 @@ func animate(h,i,t,f):
 			if h.cautious_now():
 				# Sun on the verge, lift the head, then slide along the escape route.
 				var patrol:=.15+.14*sin(w)
-				p+=h.route*lerpf(patrol,1.,alarm)+side*.13*cos(w)*(1.-alarm)
+				var cover:Vector3=h.refuge.cover(h,i)
+				var patrol_pos:Vector3=p+h.route*patrol+side*.13*cos(w)
+				p=patrol_pos.lerp(cover,alarm)
+				if not h.refuge.origins.is_empty() and h.activity!=h.Activity.RETURN:
+					var from:Vector3=h.refuge.origins[i]-Vector3.UP*.033
+					p=from.lerp(cover,smoothstep(0.,1.45,h.fright))
+					yaw=atan2(cover.x-from.x,cover.z-from.z)
 				if h.activity==h.Activity.WATCH:
 					yaw+=clampf(wrapf(atan2(h.eye.x,h.eye.z)-yaw,-PI,PI),-.76,.76)
 				elif h.activity==h.Activity.RETURN:yaw+=PI

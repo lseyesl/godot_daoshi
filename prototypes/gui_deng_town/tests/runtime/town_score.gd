@@ -11,7 +11,7 @@ func run():
 	assert(game.music.playing and game.music.current=="title" and game.music.stream.loop)
 	game.listen()
 	var list=game.panel.get_child(3)
-	assert(list is ItemList and list.item_count==241)
+	assert(list is ItemList and list.item_count==244)
 	var paths={}
 	for i in list.item_count:
 		list.item_activated.emit(i)
@@ -22,6 +22,8 @@ func run():
 		if i<128:assert(clip is AudioStreamOggVorbis and not clip.loop)
 		game.music.silence()
 		if i%12==0:await process_frame
+	for effect in ["grass","bank","scurry"]:
+		assert(paths.has("res://assets/foley/wildlife/"+effect+".wav"))
 	game.home()
 	game.options()
 	assert(game.clicks.playing)
@@ -63,5 +65,5 @@ func run():
 	paused=false
 	await process_frame
 	OS.delay_msec(400)
-	print("PASS 241 unique audio streams, menu, cue priority, pursuit loop, pause and exit")
+	print("PASS 244 unique audio streams, menu, cue priority, pursuit loop, pause and exit")
 	quit()

@@ -39,6 +39,7 @@ var safe_time:=0.
 @export_range(0.,2.) var separation:=1.
 @export_flags_3d_physics var obstacle_mask:=1
 var motion
+var refuge=preload("refuge.gd").new()
 @export var showcase:=false
 @export var quiet:=false
 @export var call_sound:AudioStream
@@ -198,7 +199,7 @@ func coarse():
 				scale_by=.37 if species=="sparrow" else 1.
 				p.y+=.18*scale_by*size_factor
 				if cautious_now():
-					var flight:Vector4=actor.refuge_flight(self,fright-i*.062-.049*(1.+cos(f)),f)
+					var flight:Vector4=actor.refuge_flight(self,i,fright-i*.062-.049*(1.+cos(f)),f)
 					p+=Vector3(flight.x,flight.y,flight.z)
 					span=.29+.71*smoothstep(.0,.17,flight.w)
 				else:
@@ -207,14 +208,14 @@ func coarse():
 					p+=route*sin(a*PI)+Vector3(1.6*sin(a*TAU),2.6*sin(a*PI),0.)
 			"rat":
 				var time=fright-.052*i-.087*(1.+sin(f))
-				p+=route*(smoothstep(0.,.83,time)-smoothstep(4.,6.,time))
+				p=p.lerp(refuge.cover(self,i),smoothstep(0.,.83,time)-smoothstep(4.,6.,time))
 				p.y+=.06*size_factor
 			"bat":
 				var w=elapsed*1.9+f
 				p+=Vector3(1.42*cos(w),.23*sin(w*2),1.42*sin(w))
 				yaw=-w
 			"cat":
-				p+=route*actor.offset
+				p=p.lerp(refuge.cover(self,i),actor.offset)
 				p.y+=.19*size_factor
 				yaw=actor.yaw
 			"fish":p+=route*.55*sin(elapsed+f*.24)
@@ -227,19 +228,22 @@ func respond(mode:String):
 	if mode in ["scatter","reverse"]:fright=0.
 	if mode=="watch":fright=99.
 
-func call_at(id:String):
+func call_at(id:String,at:=Vector3.ZERO,stream:AudioStream=null,pitch:=1.,db:=-13.):
 	if Engine.is_editor_hint() or quiet or speaker.playing:return
-	var clip=call_sound
+	var clip=stream if stream else call_sound
 	if not clip:
 		var path=get_script().resource_path.get_base_dir().path_join(id+".wav")
 		if not ResourceLoader.exists(path):return
 		clip=load(path)
 	speaker.stream=clip
-	speaker.pitch_scale=1.+sin(elapsed+phases[0])*.085
+	speaker.position=at
+	speaker.volume_db=db
+	speaker.pitch_scale=pitch*(1.+sin(elapsed+phases[0])*.085)
 	speaker.play()
 	call_in=13.+absf(sin(elapsed))*16.
 
 func reset_activity():
+	refuge.clear()
 	alarm=0.
 	activity=Activity.FORAGE
 	safe_time=0.
@@ -249,19 +253,34 @@ func reset_activity():
 func cautious_now()->bool:
 	return cautious and not showcase and behavior=="" and reaction=="" and INSTINCTS.has(species)
 
+func pursuit_radius()->float:
+	match species:
+		"crow","sparrow":return 1.75
+		"rat","cat","snake":return .94
+	return 0.
+
 func startle():
-	if not cautious_now() or activity in [Activity.FLEE,Activity.SHELTER]:return
+	if not cautious_now() or activity==Activity.FLEE:return
+	var bird:=species in ["crow","sparrow"]
+	if activity==Activity.SHELTER:
+		if pursuit_radius()<=0. or refuge.closest(self)>pursuit_radius():return
+		if not bird:refuge.move_cover(self)
+	if bird and activity!=Activity.RETURN:
+		refuge.scatter(self)
 	# Reverse an unfinished return at the current distance from the refuge.
 	# Avoid snapping the wings shut or steering a rat back through the player.
 	var resume:=0.
 	if activity==Activity.RETURN:
-		if species in ["crow","sparrow"]:
+		if bird:
+			refuge.origins.clear()
 			resume=actor.reverse_flight(fright)
 		elif species=="rat":
+			refuge.origins.clear()
 			resume=.83*(1.-clampf((fright-4.)/2.,0.,1.))
 	if activity!=Activity.RETURN:
 		away=Vector3(-eye.x,0,-eye.z).normalized()
 		if away.is_zero_approx():away=Vector3.FORWARD
+	if species=="snake" and activity==Activity.RETURN:refuge.origins.clear()
 	if species=="frog" and activity==Activity.RETURN:
 		resume=.12+.45*(1.-clampf((fright-3.)/.57,0.,1.))
 	if species=="frog" and speaker:speaker.stop()
@@ -269,14 +288,23 @@ func startle():
 	fright=resume
 	near=true
 	safe_time=0.
-	if species in ["crow","sparrow"]:call_at("flutter")
+	if bird or species=="bat":
+		if bird and speaker.playing:speaker.stop()
+		var pitch:float={"crow":.88,"sparrow":1.22,"bat":1.47}[species]
+		call_at("flutter",motion.centers[0],null,pitch,-15. if species=="bat" else -11.)
 
 func assess(distance:float):
 	var bird:=species in ["crow","sparrow"]
 	var profile=INSTINCTS[species]
 	var hold:float=profile[1]
 	var done:float=profile[3]
+	var pursuit:=pursuit_radius()
+	var gap:float=refuge.closest(self) if pursuit>0. else distance
 	var danger:=distance<alert_radius
+	if activity==Activity.RETURN:danger=danger or gap<pursuit
+	if bird and activity in [Activity.FORAGE,Activity.WATCH]:
+		var closing:float=maxf(0.,refuge.velocity.dot(-eye.normalized()))
+		danger=danger or gap<alert_radius-.55+clampf((closing-1.)*1.45,0.,3.6)
 	match activity:
 		Activity.FORAGE,Activity.WATCH:
 			if danger:
@@ -294,7 +322,10 @@ func assess(distance:float):
 				fright=hold
 		Activity.SHELTER:
 			fright=hold
-			safe_time=0. if distance<alert_radius+1.7 else safe_time+step
+			if gap<pursuit:
+				startle()
+				return
+			safe_time=0. if distance<alert_radius+1.7 or gap<alert_radius else safe_time+step
 			if safe_time>=profile[2]:activity=Activity.RETURN
 		Activity.RETURN:
 			if danger:
@@ -344,6 +375,7 @@ func advance(dt:float,observer:Vector3):
 		if species in ["spider","moth","dragonfly","firefly"]:sense.y+=1.5
 		if species=="spider":sense.y+=.47
 		if species=="bat":sense.y*=.36
+		refuge.observe(eye,step)
 		assess(sense.length())
 	elif distance<alert_radius and not near and reaction not in ["watch","freeze","reverse"]:
 		fright=0.
@@ -352,6 +384,8 @@ func advance(dt:float,observer:Vector3):
 	if not cautious_now() and distance>alert_radius+1.7:near=false
 	if call_in<=0. and activity==Activity.FORAGE and level==0 and species in ["crow","frog"] and fright>5.:
 		call_at("caw" if species=="crow" else "frog")
+	if speaker.playing and activity==Activity.FLEE and species in ["crow","sparrow","bat","rat","snake"]:
+		speaker.position=motion.centers[0]
 	if detail==0:pose()
 	else:coarse()
 

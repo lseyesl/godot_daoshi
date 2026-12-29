@@ -1,5 +1,5 @@
 extends RefCounted
-## Stable Audio audition labels. Keep story-only and review cues separate.
+## Menu audition labels. Keep story-only and review cues separate.
 const MUSIC = {
 	"title": "序章·标题",
 	"gate_path": "序章·入镇",
@@ -163,6 +163,9 @@ const SFX = {
 	"animal_cat": ["巷口","res://addons/audio_horror/sounds/cat.wav"],
 	"animal_dog": ["远村","res://addons/audio_horror/sounds/dog.wav"],
 	"animal_rat": ["墙根","res://addons/audio_horror/sounds/rat.wav"],
+	"animal_scurry": ["灰鼠碎步","res://assets/foley/wildlife/scurry.wav"],
+	"animal_grass": ["草蛇钻草","res://assets/foley/wildlife/grass.wav"],
+	"animal_bank": ["蛙跃入水","res://assets/foley/wildlife/bank.wav"],
 	"animal_owl": ["山林","res://addons/audio_horror/sounds/owl.wav"],
 	"foley_gear": ["沈照移动","res://assets/foley/gear.ogg"],
 	"foley_ledger": ["翻账","res://assets/foley/ledger.ogg"],

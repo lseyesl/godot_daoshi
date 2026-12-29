@@ -52,12 +52,15 @@ func reverse_flight(time:float)->float:
 
 # Shared by the detailed rig and distant silhouette. W is the lift
 # envelope. A second landing allows a whole flock to wait off the road.
-func refuge_flight(h,u:float,f:float)->Vector4:
+func refuge_flight(h,i:int,u:float,f:float)->Vector4:
 	var back:=u>=RETURN_AT
 	var a:=clampf((u-(RETURN_AT if back else TAKEOFF))/FLIGHT,0.,1.)
 	var progress:=1.-a if back else a
 	var lift:=sin(a*PI)
-	var offset:Vector3=h.route*progress+Vector3(.54*sin(a*TAU),lift*(1.52+.22*sin(f)),0.)
+	var from:Vector3=h.homes[i] if back or h.refuge.origins.is_empty() else h.refuge.origins[i]
+	var to:Vector3=h.refuge.cover(h,i)
+	var offset:Vector3=from.lerp(to,progress)-h.homes[i]
+	offset+=Vector3.UP*lift*(1.52+.22*sin(f))+h.away*(.32*lift)
 	return Vector4(offset.x,offset.y,offset.z,lift)
 
 func animate(h,i,t,f):
@@ -68,7 +71,7 @@ func animate(h,i,t,f):
 	var p:Vector3=h.homes[i]+h.route*lift+Vector3(sin(fly*TAU)*1.6,lift*(2.6+.12*sin(t*10.+f)),0)
 	var cautious:bool=h.cautious_now()
 	if cautious:
-		var flight:=refuge_flight(h,u,f)
+		var flight:=refuge_flight(h,i,u,f)
 		lift=flight.w
 		spread=smoothstep(.0,.17,lift)
 		p=h.homes[i]+Vector3(flight.x,flight.y,flight.z)
@@ -77,7 +80,9 @@ func animate(h,i,t,f):
 	var yaw:=sin(f)*1.74 if not h.showcase else -.32
 	var travel=atan2(1.6*cos(fly*TAU)*2.+h.route.x*cos(fly*PI),h.route.z*cos(fly*PI))
 	if cautious:
-		travel=atan2(h.route.x,h.route.z)+(PI if u>=RETURN_AT else 0.)
+		var course:Vector3=h.refuge.cover(h,i)-h.homes[i]
+		if u<RETURN_AT and not h.refuge.origins.is_empty():course=h.refuge.targets[i]-h.refuge.origins[i]
+		travel=atan2(course.x,course.z)+(PI if u>=RETURN_AT else 0.)
 	if h.reaction=="reverse":travel+=PI
 	yaw=lerp_angle(yaw,travel,smoothstep(.0,.28,u)*(1.-smoothstep(4.77,5.26,u)))
 	var scale_b:float=(.37 if small else 1.)*(.96+.05*sin(f))

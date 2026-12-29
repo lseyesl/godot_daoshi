@@ -133,7 +133,7 @@ func animate(h,_i,t,_f):
 	var alignment=maxf(0.,cos(facing-yaw))
 	progress=move_toward(progress,target,dt*(.66 if h.behavior=="guide" else 1.17)*alignment/maxf(.4,h.route.length()))
 	offset=smoothstep(0.,1.,progress)
-	var move:Vector3=h.route*offset
+	var move:Vector3=h.refuge.cover(h,0)*offset
 	var distance:float=absf(old-offset)*h.route.length()
 	var agent=h.motion.agents[0]
 	var last:Vector3=agent.pos

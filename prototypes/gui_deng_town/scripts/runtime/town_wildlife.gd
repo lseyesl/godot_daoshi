@@ -7,6 +7,7 @@ var cat
 var reset_pending:=true
 var enabled:=true
 var generation:=-1
+var water_wait:=0.
 
 # Metres at rest (including tails). Keep a common scale across habitats and poses.
 const SCALE={
@@ -38,10 +39,10 @@ func bind(host):
 	town=host
 	events.bind(town)
 	var valley=town.get_node("Valley")
-	habitat("crow",valley.point(25.,-.43,.05),4,.94,Vector3(1.1,0,2.4))
-	habitat("sparrow",valley.point(42.,.15,.05),8,1.06,Vector3(-1.1,0,2.7))
+	habitat("crow",valley.point(25.,-.43,.05),4,.94,Vector3(2.6,0,-.58))
+	habitat("sparrow",valley.point(42.,.15,.05),8,1.06,Vector3(-2.75,0,-.61))
 	habitat("crow",Vector3(1.36,.04,-30.5),3,.72,Vector3(1.9,0,-1.9))
-	habitat("rat",Vector3(1.31,.02,-9.68),3,.76,Vector3(.14,0,1.7))
+	habitat("rat",Vector3(1.31,.02,-9.68),3,.76,Vector3(-.82,0,-1.35))
 	for lamp in town.walk.embers:
 		var group=habitat("moth",lamp.global_position,7,.82,Vector3.ZERO)
 		group.set_meta("lamp",lamp)
@@ -53,13 +54,13 @@ func bind(host):
 	habitat("bat",Vector3(8.,6.4,-22.4),6,2.1)
 	habitat("bat",Vector3(133.,38.7,-22.),5,1.53)
 	habitat("spider",Vector3(.42,2.86,-6.6),1,0.,Vector3.ZERO)
-	habitat("snake",valley.point(50.,-1.44,.08),1,0.,Vector3(-1.09,0,-.88))
+	habitat("snake",valley.point(50.,-.86,.08),1,0.,Vector3(-1.76,0,-.85))
 	cat=habitat("cat",Vector3.ZERO,1,0.,Vector3.FORWARD)
 	# Append only. Keep the existing habitat IDs, seeds and director bindings.
 	habitat("crow",valley.point(97.,.1,.04),3,.82,Vector3(-.95,0,-3.6))
 	habitat("sparrow",valley.point(73.,.48,.04),5,.78,Vector3(-1.05,0,-2.5))
 	habitat("sparrow",Vector3(.53,.83,14.05),4,.65,Vector3(-2.71,0,-.6))
-	habitat("rat",Vector3(.53,.83,14.05),2,.42,Vector3(-1.32,0,-1.32))
+	habitat("rat",Vector3(.53,.83,14.05),2,.42,Vector3(-.8,0,-1.61))
 	# Keep the shoal outside the quay wall. Frogs leave the exposed
 	# north lip of the ferry landing, clear of the mooring post.
 	habitat("fish",Vector3(5.55,-.948,-10.1),6,.54,Vector3(.04,0,1.38))
@@ -72,8 +73,16 @@ func bind(host):
 	habitat("spider",pier.to_global(Vector3(-.73,2.19,1.74)),1,0.,Vector3.ZERO)
 	habitat("firefly",Vector3(13.6,.64,-33.5),18,1.36)
 	habitat("fish",Vector3(11.67,-.927,-33.52),6,.4,Vector3(1.34,0,.11))
-	habitat("snake",valley.point(62.,.86,.04),1,0.,Vector3(.99,0,-.95))
-	for h in habitats:h.root.hide()
+	habitat("snake",valley.point(62.,.52,.04),1,0.,Vector3(1.68,0,-.95))
+	# Leave quiet stretches between the lit bend, damp verge and bridge.
+	habitat("bat",valley.point(84.,.24,3.36),3,.73)
+	habitat("firefly",valley.point(67.,1.87,.89),12,1.03)
+	habitat("rat",valley.point(52.,-.71,.09),2,.34,Vector3(-1.62,0,-.86))
+	for h in habitats:
+		if h.species=="snake":h.alert_radius=3.15
+		if h.species=="rat":h.alert_radius=2.85
+		if h.species=="frog":h.alert_radius=2.65
+		h.root.hide()
 
 func ground(p:Vector3)->Vector3:
 	var ray=PhysicsRayQueryParameters3D.create(p+Vector3.UP*.54,p-Vector3.UP*1.25,1,[town.player.get_rid()])
@@ -86,6 +95,7 @@ func reset():
 	reset_pending=true
 
 func refresh():
+	water_wait=0.
 	events.reset()
 	var plan=events.cat_plan(town)
 	cat.global_position=ground(plan.at)
@@ -100,9 +110,8 @@ func refresh():
 		if generation<0 and h.species=="frog" and h.global_position.y>-.1:
 			h.global_position=ground(h.global_position)
 			h.route.y=-1.05-h.global_position.y
-			# A row along the last plank keeps the three frogs out of the gaps.
-			for i in h.homes.size():
-				h.homes[i]=Vector3((i-1)*h.radius,0.,.04*sin(h.phases[i]))
+			# Stagger the three frogs on the last plank, clear of the mooring post.
+			h.homes.assign([Vector3(-.54,0,.066),Vector3(-.13,0,-.055),Vector3(.53,0,.115)])
 		if generation<0 and h.species in ["rat","crow","sparrow","snake"]:
 			var pos=h.global_position
 			h.global_position=ground(pos)
@@ -143,10 +152,29 @@ func advance(dt:float):
 			h.global_position=lamp.global_position
 			h.lit=lamp.visible and lamp.light_energy>.16
 	events.advance(dt,town.clock.is_night(),town.clock.hour,blocked,p,habitats)
+	water_wait=maxf(0.,water_wait-dt)
 	for h in habitats:
 		h.quiet=blocked or events.active!="" or (town.horror_audio!=null and town.horror_audio.sound.hush>.35)
-		var before:float=h.fright
+		var previous=h.activity
+		var depth:float=h.motion.centers[0].y
 		h.advance(dt,p)
-		if h.species=="frog" and h.activity==Habitat.Activity.FLEE and before<.63 and h.fright>=.63:
-			var river=town.get_node("Valley").main_river
-			if river:river.ripple(h.to_global(h.route))
+		if h.activity!=Habitat.Activity.FLEE:continue
+		if previous!=h.activity:
+			match h.species:
+				"rat":h.call_at("",h.motion.centers[0],preload("res://assets/foley/wildlife/scurry.wav"),1.16,-12.)
+				"snake":h.call_at("",h.motion.centers[0],preload("res://assets/foley/wildlife/grass.wav"),.90,-13.)
+		if h.species in ["frog","fish"]:
+			var at:Vector3=h.motion.centers[0]
+			# One disturbance as the lead frog actually reaches the river or a fish dives.
+			var depth_limit:float=h.route.y+.045 if h.species=="frog" else -.055
+			if depth>depth_limit and at.y<=depth_limit:
+				water_contact(h,at)
+
+func water_contact(h,at:Vector3):
+	# The river has one impact slot. Preserve the frog splash when the shoal follows.
+	if h.species=="fish" and water_wait>0.:return
+	var river=town.get_node("Valley").main_river
+	if not river:return
+	water_wait=1.4
+	river.ripple(h.to_global(at))
+	h.call_at("",at,preload("res://assets/foley/wildlife/bank.wav"),1.07 if h.species=="frog" else .84,-13.)

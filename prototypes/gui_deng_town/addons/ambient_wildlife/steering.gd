@@ -145,6 +145,15 @@ func steer(h,i:int,desired:Vector3,heading:float,can_feed:bool,max_speed:float)-
 		desired=forage(h,i,a)
 		max_speed=WALK[h.species]*h.size_factor
 	elif a.goal>=0:release_slot(a,.75)
+	# Hold the current feeding spot to watch, without sliding back to the spawn.
+	if h.activity==h.Activity.WATCH and h.species in ["crow","sparrow","rat"]:desired=a.pos
+	# Recheck during the flight, including scripted reverse flights and sudden turns.
+	if h.cautious and h.species in ["crow","sparrow","bat"] and not can_feed:
+		var ahead:Vector3=h.eye+h.refuge.velocity.limit_length(4.)*.26
+		var radial:=Terrain.flat(a.pos-ahead)
+		if radial.length_squared()<1.55*1.55 and absf(a.pos.y-h.eye.y)<2.65:
+			if radial.is_zero_approx():radial=Vector3.RIGHT
+			desired+=radial.normalized()*(1.55-radial.length())*1.75
 	var ground:bool=h.terrain_navigation and space!=null and (h.species in ["cat","rat"] or (h.species in ["crow","sparrow"] and can_feed))
 	if ground:desired=a.terrain.waypoint(h,a.pos,desired)
 	var delta:Vector3=desired-a.pos

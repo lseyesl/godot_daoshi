@@ -1,4 +1,4 @@
-# Ambient Wildlife 1.5 环境生物
+# Ambient Wildlife 1.6 环境生物
 
 适用 Godot 4.7.2 Compatibility。独立安装时将 addons/ambient_wildlife 原样复制进工程，等待导入，在项目设置的插件页启用 Ambient Wildlife。所有造型为程序网格，内含三条由 Stable Audio 3 Small SFX 生成的音效。无需外部模型、导航网格、物理碰撞或归灯镇脚本。
 
@@ -98,7 +98,7 @@ godot --headless --fixed-fps 60 --script addons/ambient_wildlife/navigation_chec
 
 ## 1.4 有退路的栖点
 
-对乌鸦、麻雀、灰鼠和普通猫，可开启 `cautious`。默认关闭，演示、剧情行为 `behavior` 和外部反应 `respond` 优先。用 `alert_radius` 设惊逃距离，用局部向量 `route` 设第二落点。鸟类要检查整段弧线的净空，鼠和猫要检查两端地高及可走路径。
+对乌鸦、麻雀、灰鼠和普通猫，可开启 `cautious`。默认关闭，演示、剧情行为 `behavior` 和外部反应 `respond` 优先。用 `alert_radius` 设惊逃距离，用局部向量 `route` 提示退路。鸟类要检查整段弧线的净空，鼠和猫要检查两端地高及可走路径。
 
 - `FORAGE → WATCH → FLEE → SHELTER → RETURN` 使用现有 `advance`、觅食和避障。观察者在警戒边缘来回走时留有缓冲。人留在原地时动物在第二落点等待，人离开后才返回。中途再受惊会折返。
 - 宿主可在确定声音实际发生、距离和遮挡允许时调用 `startle()`。插件不依赖特定游戏的音频或剧情。轮回、场景重置时调用 `reset_activity()`，有特殊行为时按原流程设置 `respond`。
@@ -117,3 +117,10 @@ godot --headless --fixed-fps 60 --script addons/ambient_wildlife/navigation_chec
 |灯蛾、萤火虫|灯蛾围灯、散开和回拢，宿主要同步灯位和 lit。萤火虫遇人压低飞行高度、减弱光斑，退开后重新闪烁。光斑尺寸独立于身体比例。|
 
 本地活动不会写剧情或存档。宿主只在有实际听觉反应的物种上调用 `startle()`。主镇在 `scripts/runtime/town_wildlife.gd` 设置物种、铃声范围和水波，在 `wildlife_events.gd` 保留异常优先级。
+
+## 1.6 受惊后的去向
+
+- 开启 `cautious` 时，鸟群根据观察者的行进速度提前起飞，按每只鸟当前的位置向两边散开。`route` 的横向分量提示优先侧，长度影响飞行距离。地面射线和两段净空检测仅在物理帧、启用障碍层时生效。若没有合适的落点，原地起落并保留近身避让。仍需为窄巷预留净空，沿双向路线复测。
+- 停下觅食时原地警戒。藏身后同时检查原栖点和当前个体位置。追近鸟群、鼠、普通猫或蛇时，从当前位置再次避让。水生动物保留水下退路。离开后恢复觅食，重置时清除临时目标。剧情反应、引路猫及演示保持独立。
+- 扑翼声随领头个体移动。`call_at(id, at, stream, pitch, db)` 接收局部位置和可选音频，沿用栖点的单个空间声源、静默和占用检查。主镇的碎步、草声和入水音效由宿主传入，不依赖外部插件。
+- `godot --headless --fixed-fps 60 --script addons/ambient_wildlife/refuge_check.gd` 在无障碍样板里故意把退路对准来人，测试前、后、侧向步行与奔跑及五种动物的二次避让。正式场景还需核对侧向落地、剧情让位与声音方位。

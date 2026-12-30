@@ -1,5 +1,7 @@
 """Read-only consistency check for the project index, addons and live GLB inventory."""
+import argparse
 import hashlib
+import os
 import json
 import re
 import struct
@@ -15,6 +17,30 @@ CATALOG = DOCS / "architecture/plugin-catalog.md"
 
 def read(path):
     return path.read_text(encoding="utf-8")
+
+
+def check_skills(errors):
+    source = ROOT.parent / "skills"
+    manifest = source / "skills.json"
+    folder = ROOT / ".agents/skills"
+    if not manifest.is_file() or not folder.is_dir():
+        errors.append("Expected sibling skills/skills.json and project .agents/skills/")
+        return
+    entries = json.loads(read(manifest))["skills"]
+    if not entries:
+        errors.append("Empty skills manifest")
+        return
+    for name, item in entries.items():
+        link = folder / name
+        target = source / item["directory"]
+        if not link.is_symlink() or os.path.isabs(os.readlink(link)) or link.resolve() != target.resolve():
+            errors.append(f"Expected relative skill link {name} -> {os.path.relpath(target, folder)}")
+        elif not (link / "SKILL.md").is_file():
+            errors.append(f"Missing skill entry {name}/SKILL.md")
+    for link in folder.iterdir():
+        if link.is_symlink() and link.name not in entries:
+            errors.append(f"Unlisted skill link {link.name}")
+    print(f"Skills manifest entries: {len(entries)}")
 
 
 def check_links(errors):
@@ -131,7 +157,12 @@ def check_models(errors):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--skills", action="store_true", help="Check links against the sibling skills checkout")
+    args = parser.parse_args()
     problems = []
+    if args.skills:
+        check_skills(problems)
     check_links(problems)
     if CATALOG.exists():
         check_catalog(problems)

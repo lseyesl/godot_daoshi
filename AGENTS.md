@@ -129,4 +129,6 @@
 
 ## 项目技能
 
-按任务选用 `.agents/skills/` 下的技能，并在使用前阅读对应的 `SKILL.md`。技能通过相对软链接指向同级检出的 `lseyesl/skills` 仓库，依赖 `godot_daoshi/` 和 `skills/` 并列放置。
+- 按[技能选用与同步](docs/architecture/reuse.md#项目技能)和同级 `skills/index.md` 选择入口，使用前阅读 `.agents/skills/<名称>/SKILL.md`。技能负责制作和审查，运行时能力仍先查[插件目录](docs/architecture/plugin-catalog.md)。
+- 街区、动线与探索用 `level-design`，建模与 GNM 用 `blender-python-modeling`，角色动作看 `continuous-action`，镜头与风格参考看 `film-directing`，二维拆件用 `2d-cutout-animation`。旧技能名按复用指南迁移。
+- 项目保留指向同级 `lseyesl/skills` 的相对软链接。每次同步后按 `../skills/skills.json` 核对增删和更名，在游戏仓库根运行 `python3 scripts/check_project_docs.py --skills`。只提交项目链接与相关改动。缺少同级检出时先恢复来源，不能批量删除链接。

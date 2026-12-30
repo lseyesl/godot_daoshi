@@ -5,6 +5,7 @@
 |我想知道|先看|随后验证|
 |---|---|---|
 |哪些功能已经有了，改哪里|[组件目录与选用边界](architecture/plugin-catalog.md)|[游戏调用点](../prototypes/gui_deng_town/scripts/README.md)、[示例](../prototypes/gui_deng_town/examples/README.md)|
+|AI 如何选择技能、同步软链接|[项目技能](architecture/reuse.md#项目技能)|[上游索引](https://github.com/lseyesl/skills/blob/main/index.md)、`python3 scripts/check_project_docs.py --skills`|
 |AI 如何避免重复实现|[复用指南](architecture/reuse.md)|[已采用、候选、放弃的决策](decisions/README.md)|
 |画面、人物和建筑要做到什么程度|[执行规范](standards/README.md)|[正式角色台账与问题](validation/audit.md)、[美术复拍](../prototypes/gui_deng_town/tools/art_validation/README.md)|
 |如何增删街屋、改街道|[门牌与尺寸规范](standards/streets.md)|[逐户面积与例外](validation/street-scale.csv)、[正式地块](level/terraces-v2/layout.json)|

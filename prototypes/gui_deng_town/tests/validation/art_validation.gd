@@ -51,7 +51,7 @@ func run():
 	check(stone.uv1_world_triplanar and stone.normal_enabled and stone.vertex_color_use_as_albedo,"Bridge stone projection")
 	var slope=scene.get_node("Town/TempleHillside")
 	var audio = scene.soundscape.mixer
-	check(audio.zones.size()==20,"Missing ambient zones")
+	check(audio.zones.size()==21,"Missing ambient zones")
 	for key in ["Fog","Hall","InnUpper"]:
 		var bed=audio.get_node(key)
 		audio.advance(bed.global_position,1.,.1)
@@ -59,10 +59,12 @@ func run():
 	for i in 3:
 		audio.advance(audio.zones[i].global_position,1.,.1)
 		check(audio.shelter>.99,"Missing inn, workshop or hall mix")
-	for i in slope.ambience.size():
+	var hillside = audio.zones.filter(func(zone): return zone.name.begins_with("Hillside"))
+	check(hillside.size()==slope.ambience.size(),"Missing hillside zones")
+	for i in mini(hillside.size(),slope.ambience.size()):
 		var source = slope.ambience[i]
 		audio.advance(source.global_position,0.,.1)
-		var area = audio.zones[9+i]
+		var area = hillside[i]
 		check(area.global_position.is_equal_approx(source.global_position) and area.voices[0].playing and not source.playing,"Duplicate or missing hillside sound")
 	var terraces=scene.get_node("Town/Terraces")
 	check(terraces.grades==[10,19,15,4] and terraces.aged.size()>3,"Incomplete weathering distribution")

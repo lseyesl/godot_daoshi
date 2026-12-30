@@ -11,7 +11,7 @@ func run():
 	assert(game.music.playing and game.music.current=="title" and game.music.stream.loop)
 	game.listen()
 	var list=game.panel.get_child(3)
-	assert(list is ItemList and list.item_count==244)
+	assert(list is ItemList and list.item_count==245)
 	var paths={}
 	for i in list.item_count:
 		list.item_activated.emit(i)
@@ -22,6 +22,7 @@ func run():
 		if i<128:assert(clip is AudioStreamOggVorbis and not clip.loop)
 		game.music.silence()
 		if i%12==0:await process_frame
+	assert(paths.has("res://assets/foley/night_eaves.ogg"))
 	for effect in ["grass","bank","scurry"]:
 		assert(paths.has("res://assets/foley/wildlife/"+effect+".wav"))
 	game.home()
@@ -31,6 +32,16 @@ func run():
 	await game.start("")
 	assert(not game.music.playing)
 	var t=game.town
+	var mix=t.soundscape.mixer
+	var eaves=mix.get_node("NightEaves").voices[1]
+	var outside=Vector3(0,100,0)
+	assert(eaves.stream.loop and absf(eaves.stream.get_length()-60.)<.1)
+	mix.advance(outside,0.,5.)
+	assert(eaves.playing and absf(eaves.volume_db+21.)<.1)
+	mix.advance(outside,0.,5.,1.)
+	assert(absf(eaves.volume_db+35.)<.1)
+	mix.advance(outside,1.,5.)
+	assert(not eaves.playing)
 	var s=t.score
 	t.book.open(t,"invitation")
 	t.book.close()
@@ -65,5 +76,5 @@ func run():
 	paused=false
 	await process_frame
 	OS.delay_msec(400)
-	print("PASS 244 unique audio streams, menu, cue priority, pursuit loop, pause and exit")
+	print("PASS 245 unique audio streams, menu, cue priority, pursuit loop, pause and exit")
 	quit()

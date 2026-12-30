@@ -1,6 +1,6 @@
 # 回归测试索引
 
-- [游戏音频](runtime/town_score.gd) 用 `godot --headless --fixed-fps 60 --script tests/runtime/town_score.gd` 检查主菜单、244 个独立资源、信物、声音避让、追逐循环和退场。
+- [游戏音频](runtime/town_score.gd) 用 `godot --headless --fixed-fps 60 --script tests/runtime/town_score.gd` 检查主菜单、245 个独立资源、夜檐风铃的昼夜切换与室内衰减、信物、声音避让、追逐循环和退场。
 - [场景目录与离线重建边界](../scenes/README.md) · `godot --headless --script tests/validation/scene_layout.gd`
 
 在 [Godot 工程根目录](../README.md) 运行。新检出先安装 [Terrain3D](../terrain/README.md)，再执行 `godot --headless --import`。用 Godot 4.7.2 按固定 60 FPS 运行，检查退出码及日志中的脚本错误。

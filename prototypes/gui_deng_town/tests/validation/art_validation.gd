@@ -51,7 +51,7 @@ func run():
 	check(stone.uv1_world_triplanar and stone.normal_enabled and stone.vertex_color_use_as_albedo,"Bridge stone projection")
 	var slope=scene.get_node("Town/TempleHillside")
 	var audio = scene.soundscape.mixer
-	check(audio.zones.size()==21,"Missing ambient zones")
+	check(audio.zones.size()==20,"Missing ambient zones")
 	for key in ["Fog","Hall","InnUpper"]:
 		var bed=audio.get_node(key)
 		audio.advance(bed.global_position,1.,.1)

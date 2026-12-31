@@ -128,12 +128,12 @@ const MUSIC = {
 	"trade_butcher": "日间住户·屠夫",
 	"trade_elder": "日间住户·老妪",
 	"trade_trader": "日间住户·商贩",
-	"trade_silk": "日间住户·绣娘"
+	"trade_silk": "日间住户·绣娘",
+	"night_ritual": "夜半祭音",
 }
 const SFX = {
 	"bed_birds": ["晨雾山口","res://assets/foley/birds.ogg"],
 	"bed_insects": ["入夜街巷","res://assets/foley/insects.ogg"],
-	"bed_night_eaves": ["夜檐风铃","res://assets/foley/night_eaves.ogg"],
 	"bed_river": ["廊桥主河","res://assets/foley/river.ogg"],
 	"bed_room": ["客栈与纸铺室内","res://assets/foley/room.ogg"],
 	"bed_leaves": ["主街树梢","res://assets/foley/leaves.ogg"],

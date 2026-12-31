@@ -19,10 +19,10 @@ func run():
 		assert(clip and clip.get_length()>.01 and game.music.playing)
 		assert(not paths.has(clip.resource_path))
 		paths[clip.resource_path]=true
-		if i<128:assert(clip is AudioStreamOggVorbis and not clip.loop)
+		if i<game.music.Catalog.MUSIC.size():assert(clip is AudioStreamOggVorbis and not clip.loop)
 		game.music.silence()
 		if i%12==0:await process_frame
-	assert(paths.has("res://assets/foley/night_eaves.ogg"))
+	assert(paths.has("res://assets/music/score_night_ritual.ogg"))
 	for effect in ["grass","bank","scurry"]:
 		assert(paths.has("res://assets/foley/wildlife/"+effect+".wav"))
 	game.home()
@@ -32,17 +32,35 @@ func run():
 	await game.start("")
 	assert(not game.music.playing)
 	var t=game.town
-	var mix=t.soundscape.mixer
-	var eaves=mix.get_node("NightEaves").voices[1]
-	var outside=Vector3(0,100,0)
-	assert(eaves.stream.loop and absf(eaves.stream.get_length()-60.)<.1)
-	mix.advance(outside,0.,5.)
-	assert(eaves.playing and absf(eaves.volume_db+21.)<.1)
-	mix.advance(outside,0.,5.,1.)
-	assert(absf(eaves.volume_db+35.)<.1)
-	mix.advance(outside,1.,5.)
-	assert(not eaves.playing)
 	var s=t.score
+	var mix=t.soundscape.mixer
+	var outside=Vector3(0,100,0)
+	var hour=t.clock.hour
+	t.clock.hour=22.
+	mix.advance(outside,0.,5.)
+	s._physics_process(1.)
+	assert(s.playing and s.current=="night_ritual" and s.stream.loop)
+	assert(absf(s.stream.get_length()-46.)<.1 and absf(s.volume_db+17.)<.1)
+	mix.advance(outside,0.,5.,1.)
+	s._physics_process(1.)
+	assert(absf(s.volume_db+31.)<.1)
+	t.captions.show("quiet","Test",20)
+	s._physics_process(1.)
+	assert(absf(s.volume_db+43.)<.1)
+	t.captions.clear("quiet")
+	t.clock.cue_remaining=1.
+	s._physics_process(.1)
+	assert(not s.playing)
+	t.clock.cue_remaining=0.
+	s._physics_process(.1)
+	assert(s.playing and s.current=="night_ritual")
+	s.cue("bridge")
+	s._physics_process(.1)
+	assert(s.current=="bridge" and not s.stream.loop)
+	t.clock.hour=hour
+	mix.advance(outside,1.,5.)
+	s._physics_process(.1)
+	assert(not s.playing)
 	t.book.open(t,"invitation")
 	t.book.close()
 	assert(s.pending=="letter")

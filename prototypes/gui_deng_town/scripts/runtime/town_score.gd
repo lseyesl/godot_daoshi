@@ -1,6 +1,7 @@
 extends AudioStreamPlayer
 ## One non-spatial score voice. Scene ownership also stops playback on reload.
 const Catalog=preload("score_catalog.gd")
+const NIGHT_TRACK := "night_ritual"
 var current:=""
 var pending:=""
 var remaining:=0.
@@ -160,5 +161,10 @@ func _physics_process(delta):
 		start_track(pending,-17.)
 		if talking:volume_db=gain-12.
 		pending=""
+	elif phase and not playing and not talking:
+		start_track(NIGHT_TRACK,-17.,true)
 	if playing:
-		volume_db=move_toward(volume_db,gain-(12. if talking else 0.),delta*85.)
+		var target:=gain-(12. if talking else 0.)
+		if current==NIGHT_TRACK:
+			target-=14.*town.soundscape.mixer.shelter
+		volume_db=move_toward(volume_db,target,delta*85.)

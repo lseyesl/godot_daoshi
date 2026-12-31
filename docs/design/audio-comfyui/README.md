@@ -19,7 +19,7 @@
 
 ## 游戏内播放
 
-桌面主菜单「声音鉴赏」可试听 128 段配乐和 116 条音效（含[三条环境生物拟音](../../../prototypes/gui_deng_town/assets/foley/wildlife/README.md)和住宅随机演出新增的帷下笑声、窗外惊叫、隔门宴饮，另见 [声音来源](../../../prototypes/gui_deng_town/addons/audio_horror/sounds/sources.md)）。双击或按确认键切换，返回主菜单恢复标题曲。剧情仅按事件触发短句，标题、追赶和零火逃生循环。手记、过场与空间线索会打断播放。展示、回看、未启用篇章以及没有合适触发点的候选保留试听。配音沿用原版。
+桌面主菜单「声音鉴赏」可试听 129 段配乐和 116 条音效（含[三条环境生物拟音](../../../prototypes/gui_deng_town/assets/foley/wildlife/README.md)和住宅随机演出新增的帷下笑声、窗外惊叫、隔门宴饮，另见 [声音来源](../../../prototypes/gui_deng_town/addons/audio_horror/sounds/sources.md)）。双击或按确认键切换，返回主菜单恢复标题曲。剧情仅按事件触发短句，标题、夜间探索、追赶和零火逃生循环。手记、过场与空间线索会打断播放。展示、回看、未启用篇章以及没有合适触发点的候选保留试听。配音沿用原版。
 
 - 游戏使用 Godot 内置 AudioStreamPlayer 和已有环境混音器。音量跟随主音量。触发与避让见 [town_score.gd](../../../prototypes/gui_deng_town/scripts/runtime/town_score.gd)，资源映射见 [score_catalog.gd](../../../prototypes/gui_deng_town/scripts/runtime/score_catalog.gd)。
 - 索引的 SHA256 校验原始试听 WAV。游戏保留已有 90 个音效路径及 UID，另在 assets/sfx 新增 20 条。配乐位于 assets/music。原 WAV 路径使用 PCM 16 位，其余运行时文件用 FFmpeg libvorbis 质量 5 转码。单声道声源交给引擎定位，配乐立体声。旧录音的授权说明仅对应历史版本。
@@ -252,9 +252,11 @@ python docs/design/audio-comfyui/stable_audio.py .local/sa3-alt foley_tap bed_ri
 | P1 `voice_ending3` | 接灯人共用第二句·沈照 · 字幕选配 | 4.3 / 窗口 4.5 | 十七年前，我把他们引上了断桥。叫到沈照时，我也应了。 | 自然普通话，三十岁左右男声，中音清冷，气息平稳，语气内敛，尾字短收。平静说出真相，断桥后微顿。单人近讲干声，只读给定台词 |
 | P1 `voice_ending4` | 接灯人共用第三句·沈照 · 字幕选配 | 4.2 / 窗口 4.5 | 他们能走。我得留在这里，等下一个我来接灯。 | 自然普通话，三十岁左右男声，中音清冷，气息平稳，语气内敛，尾字短收。如释重负又疲倦，中速连读，最后逐渐放轻。单人近讲干声，只读给定台词 |
 
-### 夜檐风铃
+### 夜半祭音
 
-主菜单「声音鉴赏」可单独试听 `bed_night_eaves`。这是 Sound 生成的额外环境音，未纳入 ComfyUI 批次。64 秒原音经低切、增益调整与 4 秒等功率交叉淡化，制成 60 秒立体声循环。运行时由主镇 AmbientMixer 控制 `assets/foley/night_eaves.ogg`，夜间户外 −21 dB，完全进入室内再降 14 dB，白天淡出停播。单独试听不循环。
+主菜单「声音鉴赏」收录 `night_ritual`。这首由 Sound 生成并剪辑的 46 秒原创配乐不属于 ComfyUI 批次。低弦与磬音之间保留静默，旧版《夜檐风铃》及其户外循环声源已移除。
 
-- 循环母带 WAV SHA-256 `91d5cd9455fe196e02e2dbccd8c223791b1a3f25fcbf507051c4f422bec8058a`
-- 游戏 OGG SHA-256 `6e30fe41de3caa1b542a4407d3d67ae3742579d37fea03d4c9303a9dd5e0d3de`
+主镇在暮鼓后至晨钟前，由 `town_score.gd` 在配乐空闲时循环播放 `assets/music/score_night_ritual.ogg`。户外 −17 dB，按室内混音权重最多再降 14 dB，有字幕时再降 12 dB。剧情与追逐配乐优先，听音谜题、钟鼓和关键空间声会打断播放，解除后从曲首重新进入。菜单试听只播放一次。
+
+- 母带 WAV SHA-256 `87c8d4fb87d1848a596c19d58b87bb3a150ce6f7d33a6c251c072356c84df39c`
+- 游戏 OGG SHA-256 `be2579f4c41b2a6ac10d94744e98eacf7308c5f350ec3c6a50f4a328aff52ac7`

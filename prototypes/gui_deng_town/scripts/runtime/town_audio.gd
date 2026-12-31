@@ -3,7 +3,6 @@ extends Node3D
 const BIRDS := preload("res://assets/foley/birds.ogg")
 const INSECTS := preload("res://assets/foley/insects.ogg")
 const LEAVES := preload("res://assets/foley/leaves.ogg")
-const NIGHT_EAVES := preload("res://assets/foley/night_eaves.ogg")
 const ROOM := preload("res://assets/foley/room.ogg")
 const RIVER := preload("res://assets/foley/river.ogg")
 const CREAK := preload("res://assets/foley/creak.ogg")
@@ -59,7 +58,6 @@ func _ready() -> void:
 	for key in ["inn","shop","hall"]:room_at(regions[key])
 	zone(Zone.Kind.OUTDOOR,"Wildlife",BIRDS,INSECTS,-17.).night_db = -18.
 	zone(Zone.Kind.OUTDOOR,"Leaves",LEAVES,LEAVES,-26.).night_db = -22.
-	zone(Zone.Kind.OUTDOOR,"NightEaves",null,NIGHT_EAVES,-21.)
 	zone(Zone.Kind.INDOOR,"Room",ROOM,ROOM,-23.)
 	var offset := 0.
 	for z: float in [-7., -22., -35.]:

@@ -5,6 +5,11 @@ const CENTRE=Vector3(138.44,33.41,-27.)
 const GOLD="a87c42"
 
 static func build(hill):
+	# Swap the kit visual in place. Its collision, local origin and story anchors remain intact.
+	var altar=hill.get_node("RuinedTemple/temple_altar/Visual")
+	altar.mesh=preload("res://assets/temple_altar.res")
+	var finish=preload("temple_finish.gd")
+	altar.material_override=finish.finish(finish.PLASTER,.82,.28,32.54)
 	var back=CENTRE+Vector3(.72,.83,0)
 	hill.block(back,Vector3(.12,2.65,3.54),"412322")
 	for side in [-1,1]:

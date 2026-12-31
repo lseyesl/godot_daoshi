@@ -8,11 +8,14 @@ static func apply(tree,scene,mode:int):
 	if mode in VIEWPORT:
 		tree.root.debug_draw=VIEWPORT[mode]
 	elif mode==14:
-		for group in scene.hillside.groves:
+		var levels=[]
+		for tint in ["20b6af","97ca68","f39d3c","ba7bb7"]:
 			var overlay=StandardMaterial3D.new()
 			overlay.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-			overlay.albedo_color=Color("f39d3c") if group.far else Color("20b6af")
-			group.node.material_override=overlay
+			overlay.albedo_color=Color(tint)
+			levels.append(overlay)
+		for model in scene.hillside.forest._trees:
+			model.material_override=levels[model.get_meta("level")]
 	elif mode==15:
 		var count=1
 		var paths={}

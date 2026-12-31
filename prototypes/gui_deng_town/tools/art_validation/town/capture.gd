@@ -1,7 +1,14 @@
 extends SceneTree
-## Run with a display, --resolution 1280x800 --script tools/art_validation/capture.gd -- OUTPUT [view ...]
+## Run with a display, --resolution 1280x800 --script tools/art_validation/capture.gd -- OUTPUT [eyes] [view ...]
 const DEBUG_VIEWS=preload("res://addons/art_debugger/views.gd")
 const VIEWS = {
+	"trailhead": [Vector3(29,2,-13),Vector3(44,4.5,-17.5)],
+	"stairs": [Vector3(44,3,-17.5),Vector3(48,9,-36)],
+	"planks": [Vector3(58,13,-46),Vector3(66,16,-43)],
+	"bend": [Vector3(66,17,-26),Vector3(76,21,-20.5)],
+	"pines": [Vector3(83,21,-32),Vector3(89,23,-46)],
+	"switchback": [Vector3(96,23,-51),Vector3(92,26,-38)],
+	"approach": [Vector3(86,27,-27),Vector3(100,34,-27)],
 	"inn": [Vector3(2,0,-3),Vector3(-.1,1.3,-9)],
 	"door": [Vector3(3.1,0,-8.55),Vector3(-.1,1.63,-8.5)],
 	"desk": [Vector3(-2.33,0,-7.6),Vector3(-3.55,1.6,-11)],
@@ -53,6 +60,8 @@ func run():
 			review = true
 			baseline = arg.trim_prefix("review=")
 			args.erase(arg)
+	var eyes=args.has("eyes")
+	args.erase("eyes")
 	var profile=args.has("profile")
 	args.erase("profile")
 	if profile:
@@ -86,11 +95,13 @@ func run():
 		quit(1)
 		return
 	var scene=preload("res://scenes/main.tscn").instantiate()
+	scene.capture_mouse=false
 	root.add_child(scene)
 	for i in 6:await physics_frame
 	scene.set_physics_process(false)
 	var p=scene.player
 	p.playback_enabled=false
+	if eyes:p.set_first_person(true)
 	for layer in scene.find_children("*","CanvasLayer",true,false):layer.visible=false
 	var rows={}
 	var checks = preload("res://addons/art_validation/geometry.gd").new()
@@ -156,16 +167,17 @@ func run():
 		var v=VIEWS[key][1]-VIEWS[key][0]
 		p.position=VIEWS[key][0]
 		p.orbit_yaw=atan2(-v.x,-v.z)
-		p.orbit_pitch=asin(v.normalized().y)-.14
+		p.orbit_pitch=atan2(v.y-1.6,Vector2(v.x,v.z).length()) if eyes else asin(v.normalized().y)-.14
 		p.model.rotation.y=atan2(v.x,v.z)
 		p.velocity=Vector3.ZERO
 		for i in 110:p.update_camera()
 		# Inspection cameras avoid the river rail and preserve the original shoulder views.
-		if key in ["roof","threshold"]:
+		if not eyes and key in ["roof","threshold"]:
 			p.camera.global_position = Vector3(4.2,8.65,-12.9) if key=="roof" else Vector3(2.85,1.68,-8.55)
 			p.camera.look_at(VIEWS[key][1])
 		var signs={"stage":15,"clan":7,"mortuary":31,"mill":5}
-		if signs.has(key):
+		if eyes:p.hide()
+		elif signs.has(key):
 			var sign=scene.get_node("Town/Terraces").landmarks[signs[key]]
 			var mid=sign.global_position-Vector3.UP*.77
 			p.camera.global_position=mid+sign.global_basis.z*(2.66 if key=="clan" else 5.55)
@@ -239,6 +251,11 @@ func run():
 		var report = preload("res://addons/art_validation/report.gd").new()
 		passed = report.finish(folder,baseline,checks,args.size()*(4 if full else 2))
 		print("Review ",passed," ",checks.counts," issues ",report.issues.size())
+	if debug==14:
+		# Flush diagnostic material overrides before freeing the forest on GLES3.
+		for model in scene.hillside.forest._trees:
+			model.material_override=null
+		await RenderingServer.frame_post_draw
 	scene.queue_free()
 	await process_frame
 	quit(0 if passed else 1)

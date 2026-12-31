@@ -11,26 +11,29 @@ var steady_energy: Array[float] = []
 var flicker_time := 0.0
 
 func _ready() -> void:
+	forest.attach(self)
 	rng.seed=624
 	channel()
 	ascent()
 	grove()
+	forest.courtyard($RuinedTemple)
 	preload("res://scripts/temple_finish.gd").dress_gate(self)
 	preload("res://scripts/hall_dressing.gd").build(self)
 	finish()
 	for lantern in lanterns:
 		steady_energy.append(lantern.light_energy)
 
-var groves: Array=[]
+var forest=preload("hillside_trees.gd").new()
+var slope_sites: Array=[]
+var bamboo_sites: Array=[]
+var last_tree_eye:=Vector3.INF
+
 func update_groves(eye:Vector3):
-	for g in groves:
-		var distance=eye.distance_to(g.center)
-		# A five metre hysteresis band prevents oscillation at the path switchback.
-		var far=distance>(24. if g.far else 29.)
-		if g.far!=far:
-			g.far=far
-			g.node.mesh=g.low if far else g.high
-			g.node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if far else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	# Distance bins do not depend on viewing direction. Avoid rescanning the
+	# mountain during head rotation or tiny headset tracking movements.
+	if last_tree_eye.distance_squared_to(eye)<.04:return
+	last_tree_eye=eye
+	forest.update_view(eye)
 
 func _process(delta: float) -> void:
 	flicker_time = fmod(flicker_time + delta, TAU * 100.0)
@@ -80,6 +83,8 @@ var bank_samples: Array[Vector3]=[]
 var bank_roots: Array[Vector3]=[]
 
 func ground_banks(land):
+	preload("gate_foundation.gd").install(self,land)
+	forest.set_process(false) # TownAtmosphere supplies the gameplay camera.
 	for i in [3,6]:
 		var a=field.stream[i-1]
 		var b=field.stream[i]
@@ -129,6 +134,13 @@ func ground_banks(land):
 		var sheet = waterfalls[0 if i==3 else 1]
 		sheet.obstacles.assign([sheet.get_path_to(bank_mesh)])
 		sheet.rebuild()
+	forest.hillside(self,land,slope_sites)
+	for site in bamboo_sites:
+		var tr:Transform3D=site[1]
+		var ground:float=land.height(tr.origin.x,tr.origin.z)
+		if is_finite(ground):tr.origin.y=ground
+		stamp(bamboo_cluster(site[0]),tr)
+	finish()
 
 # Use the rendered heightfield, which is steeper here than the trail profile.
 func far_bank(land,bank:SurfaceTool,index:int):
@@ -146,37 +158,20 @@ func far_bank(land,bank:SurfaceTool,index:int):
 		if (site.x<82)!=(index==6):continue
 		var foot=site+Vector3(0,0,.45)
 		add_bank_rock(land,bank,stones,1,foot,Vector3(2.65,1.8,2.45))
-	# A few leaning pines and a bare snag break the regular ridge silhouettes.
-	var group=MeshInstance3D.new()
-	group.name="BankGrove%d"%index
-	group.mesh=grove_mesh(land,index,pool,false)
-	add_child(group)
-	groves.append({"node":group,"center":group.mesh.get_aabb().get_center(),"high":group.mesh,
-		"low":grove_mesh(land,index,pool,true),"far":false})
-
-func grove_mesh(land,index,pool,far):
-	var forest=SurfaceTool.new()
-	forest.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var sites=[[-11.3,-6.35,.94],[-8.1,-5.9,1.21],[-6.3,-5.15,.61],[-4.4,-5.8,.87],[-2.7,-6.6,1.06],[-.9,-5.3,.7]]
 	for j in sites.size():
 		var site=sites[j]
 		var root=pool+Vector3(site[0],0,site[1])
+		# Two lower ledges have a deep fall on the pool side.
+		if index==6 and j in [1,3]:root.z-=.45
 		root.y=land.height(root.x,root.z)
 		if not is_finite(root.y):root.y=field.surface(root.x,root.z,0)
 		root.y-=.27
-		if not far:bank_roots.append(root)
-		var kind=TREE.Species.LOCUST if j==3 else TREE.Species.PINE
-		var tree=TREE.new()
-		tree.reduce_detail=far
-		tree.compact_ridge=true
-		var mesh=tree.build(kind,873+index*11+j,357,j!=1)
-		if j==0:
-			var mat=mesh.surface_get_material(0)
-			mat.albedo_color=Color("c9bdb4")
-			forest.set_material(mat)
-		var basis=Basis(Vector3.RIGHT,.13+.055*(j%3))*Basis(Vector3.UP,j*2.4)
-		forest.append_from(mesh,0,Transform3D(basis.scaled(Vector3.ONE*site[2]),root))
-	return forest.commit()
+		bank_roots.append(root)
+		# Crown-clear orientations sampled against the rendered banks.
+		var headings=[5,1,0,2,1,3] if index==3 else [3,1,0,5,2,5]
+		var widths=[.371,.451,.227,.324,.453,.337] if index==3 else [.350,.451,.227,.324,.470,.270]
+		forest.pine(land,root,headings[j]*PI/8.,widths[j],site[2],"BankPine",true)
 
 # Use a separate seed so changing a fern cannot move a rock or an existing tree.
 func ledge_garden(land,bank:SurfaceTool,upper:bool):
@@ -354,18 +349,54 @@ func trail_flights(centers):
 	add_child(body)
 	return flights
 
-# One culling volume per platform. Board colour no longer splits the batch.
-func overlook_deck(p:Vector3,key:String):
+func trail_timber(tint:Color,board_colors:=false):
 	var mat=StandardMaterial3D.new()
+	mat.albedo_color=tint
 	mat.albedo_texture=preload("res://addons/material_library/textures/rough_wood.jpg")
 	mat.roughness=.79
-	mat.vertex_color_use_as_albedo=true
+	mat.vertex_color_use_as_albedo=board_colors
 	mat.uv1_world_triplanar=true
 	mat.uv1_triplanar=true
 	mat.uv1_scale=Vector3(.57,.88,.88)
 	mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return mat
+
+# A running beam follows the grade. Scale one box per material across all flights
+# so the landscape builder can group instances into the existing spatial batches.
+func beam_between(mesh:BoxMesh,a:Vector3,b:Vector3,width:float,height:float):
+	var frame=Basis.looking_at((b-a).normalized())
+	stamp(mesh,Transform3D(frame.scaled_local(Vector3(width,height,a.distance_to(b))),(a+b)*.5))
+
+func timber_span(a:Vector3,b:Vector3,width:float,yaw:float,timber:BoxMesh):
+	var side=Basis(Vector3.UP,yaw).x
+	var length=field.flat(a).distance_to(field.flat(b))
+	var count=ceili(length/.33)
+	var depth=length/count
+	var board_frame=Basis(Vector3.UP,yaw).scaled_local(Vector3(width,.155,depth-.007))
+	for j in count:
+		var p=a.lerp(b,(j+.5)/count)
+		stamp(timber,Transform3D(board_frame,p-Vector3.UP*.0775))
+	# Keep uprights at both ends, including short spans on the switchbacks.
+	var intervals=ceili(length/2.)
+	for signum in [-1,1]:
+		var edge=side*signum*(width*.5-.13)
+		var start=a.lerp(b,.5/count)+edge
+		var end=b.lerp(a,.5/count)+edge
+		for j in range(intervals+1):
+			var pos=start.lerp(end,float(j)/intervals)
+			var foot=minf(pos.y-.5,field.surface(pos.x,pos.z,0.)-.42)
+			var height=pos.y+.96-foot
+			var frame=Basis(Vector3.UP,yaw).scaled_local(Vector3(.16,height,.16))
+			stamp(timber,Transform3D(frame,pos+Vector3.UP*(.96-height*.5)))
+		for h in [.44,.85]:
+			beam_between(timber,start+Vector3.UP*h,end+Vector3.UP*h,.10,.105)
+		beam_between(timber,a+edge-Vector3.UP*.26,b+edge-Vector3.UP*.26,.22,.31)
+
+# One culling volume per platform. Board colour no longer splits the batch.
+func overlook_deck(p:Vector3,key:String,timber:BoxMesh,granite:BoxMesh):
+	var mat=trail_timber(Color.WHITE,true)
 	var board=BoxMesh.new()
-	board.size=Vector3(6.6,.55,.323)
+	board.size=Vector3(6.6,.14,.323)
 	board.material=mat
 	var boards=MultiMesh.new()
 	boards.mesh=board
@@ -374,18 +405,51 @@ func overlook_deck(p:Vector3,key:String):
 	boards.instance_count=20
 	for row in boards.instance_count:
 		var rotation_y=PI if row%4>=2 else 0.
-		boards.set_instance_transform(row,Transform3D(Basis(Vector3.UP,rotation_y),Vector3(0,-.29,(row-9.5)*.33)))
+		boards.set_instance_transform(row,Transform3D(Basis(Vector3.UP,rotation_y),Vector3(0,-.085,(row-9.5)*.33)))
 		boards.set_instance_color(row,Color("cdb196") if row%2==0 else Color("e0c4a5"))
 	var draw=MultiMeshInstance3D.new()
 	draw.name="Deck"+key
 	draw.multimesh=boards
 	add_child(draw)
 	draw.position=p
+	# Short joists carry the thin boards. Tie the projecting corners back into
+	# the posts instead of letting the entire cliff edge hang in mid-air.
+	for x in [-3.12,-2.,-1.,0.,1.,2.,3.12]:
+		beam_between(timber,p+Vector3(x,-.25,-3.27),p+Vector3(x,-.25,3.27),.19,.22)
+	for signum in [-1,1]:
+		for z in [2.,3.12]:
+			beam_between(timber,p+Vector3(-3.27,-.475,signum*z),p+Vector3(3.27,-.475,signum*z),.24,.27)
+		for dx in [-1,1]:
+			var top=p+Vector3(dx*2.,-.51,signum*2.)
+			var foot=minf(top.y-.45,field.surface(top.x,top.z,0.)-.7)
+			var height=top.y-foot
+			stamp(granite,Transform3D(Basis.from_scale(Vector3(.52,height,.52)),top-Vector3.UP*height*.5))
+			var joint=top-Vector3.UP*minf(1.1,height*.8)
+			beam_between(timber,joint,top+Vector3(dx*1.1,0,0),.18,.19)
+			beam_between(timber,joint,top+Vector3(0,.2,signum*1.1),.18,.19)
+
+# The authored light nodes keep their names and clock bindings. Support the
+# lanterns from outside the walkable strip, without adding collision to it.
+func fixed_lanterns(timber:BoxMesh):
+	for lamp in [$TrailLantern,$CreekLantern,$LandingLantern]:
+		var arm:Vector3=lamp.position+Vector3.UP*.195
+		var post=arm+Vector3.BACK*(1. if lamp==$CreekLantern else .46)
+		stamp(timber,Transform3D(Basis.from_scale(Vector3(.13,3.,.13)),post-Vector3.UP*1.35))
+		beam_between(timber,post+Vector3.BACK*.13,arm+Vector3.FORWARD*.12,.10,.115)
+		beam_between(timber,post-Vector3.UP*.37,post+Vector3.FORWARD*.28,.07,.08)
+	# Seat the existing route marker on the trailhead post, below the tassel.
+	$TempleDirection.position=Vector3(20.631,1.7,-11.6)
+	stamp(timber,Transform3D(Basis.from_scale(Vector3(.087,.27,1.01)),Vector3(20.68,1.7,-11.6)))
 
 var step_meshes=[]
 func ascent():
 	var mason=preload("res://terrain/stone/steps.gd").new()
 	step_meshes=mason.variants
+	var timber=BoxMesh.new()
+	timber.material=trail_timber(Color("c2aa91"))
+	fixed_lanterns(timber)
+	var granite=BoxMesh.new()
+	granite.material=step_meshes[3].surface_get_material(0)
 	var road=field.trail.duplicate()
 	# The existing temple apron projects 2.5 m west of the gate.
 	road[-1]=Vector3(97.35,32,-27)
@@ -401,67 +465,61 @@ func ascent():
 		var count=maxi(ceili((b.y-a.y)/.159),ceili(a.distance_to(b)/.59))
 		var wood=i in [3,10,13]
 		var depth=field.flat(a).distance_to(field.flat(b))/count
-		for j in count:
-			var p=a.lerp(b,(j+.5)/count)
-			if not wood:
+		if wood:
+			timber_span(a,b,w,yaw,timber)
+		else:
+			# Solid bedding below the open joints. Follow the collision ramp, keeping
+			# the stone just below the lowest edge of each visible tread.
+			beam_between(granite,a-Vector3.UP*.455,b-Vector3.UP*.455,w-.1,.55)
+			for j in count:
+				var p=a.lerp(b,(j+.5)/count)
 				mason.row(self,p,w,depth,yaw,true)
 				if i==road.size()-1 and (j%5==0 or j==count-1):
 					for s in [-1,1]:
 						var pillar=p+side*s*(w*.5-.11)
-						block(pillar+Vector3.UP*.39,Vector3(.22,.88,.22),"666961",yaw)
-						block(pillar+Vector3.UP*.86,Vector3(.29,.11,.29),"818176",yaw)
-						block(pillar+Vector3.UP*.96,Vector3(.18,.11,.18),"70736b",yaw)
+						stamp(granite,Transform3D(Basis.from_scale(Vector3(.22,.88,.22)),pillar+Vector3.UP*.39))
+						stamp(granite,Transform3D(Basis.from_scale(Vector3(.29,.11,.29)),pillar+Vector3.UP*.86))
+						stamp(granite,Transform3D(Basis.from_scale(Vector3(.18,.11,.18)),pillar+Vector3.UP*.96))
 						var span=mini(5,count-1-j)
 						if span>0:
-							var reach=(b-a)*span/count
-							var rail=BoxMesh.new()
-							rail.material=blocks["666961"].material
-							rail.size=Vector3(.14,.16,reach.length())
-							stamp(rail,Transform3D(Basis.looking_at(dir),pillar+reach*.5+Vector3.UP*.65))
-				continue
-			block(p-Vector3.UP*.16,Vector3(w,.32,depth+.025),["725039","614734"][j%2],yaw)
-			if j%4==0:
-				for s in [-1,1]:
-					block(p+side*s*(w*.5-.13)-Vector3.UP*3.,Vector3(.18,7.6,.18),"463426",yaw)
-		if wood:
-			for s in [-1,1]:
-				var beam=BoxMesh.new()
-				beam.size=Vector3(.12,.12,a.distance_to(b))
-				beam.material=blocks["463426"].material
-				stamp(beam,Transform3D(Basis.looking_at(dir),(a+b)*.5+side*s*(w*.5-.13)+Vector3.UP*.78))
+							var rail=pillar+Vector3.UP*.65
+							beam_between(granite,rail,rail+(b-a)*span/count,.14,.16)
 		if i in [4,6,8,10,12,15,16]:
 			var post=b+side*(w*.5+.05)
-			block(post,Vector3(.14,4.4,.14),"463426")
-			lantern(post+Vector3.UP*1.84-side*.26)
+			stamp(timber,Transform3D(Basis(Vector3.UP,yaw).scaled_local(Vector3(.14,4.4,.14)),post))
+			var arm=post+Vector3.UP*2.05
+			beam_between(timber,arm+side*.15,arm-side*.51,.105,.115)
+			beam_between(timber,arm-Vector3.UP*.32,arm-side*.3,.07,.08)
+			lantern(post+Vector3.UP*1.84-side*.36)
 	for key in ["I","D","G"]:
 		var p=road[PLAN.STOPS[key]]
 		if key=="G":
 			for row in 12:
 				mason.row(self,p+Vector3((row-5.5)*.55,-.015,0),5.,.55,PI*.5,false)
 		else:
-			overlook_deck(p,key)
+			overlook_deck(p,key,timber,granite)
 		collider(p-Vector3.UP*.18,Vector3(6.6,.32,5. if key=="G" else 6.6),0.)
 		if key=="G":continue
 		for dx in [-2,2]:
 			for dz in [-2,2]:
-				block(p+Vector3(dx,-4,dz),Vector3(.3,8,.3),"4a3931")
 				if key=="D":block(p+Vector3(dx,1.7,dz),Vector3(.23,3.4,.23),"673829",0,true)
 		if key=="D":
 			lantern(p+Vector3(-1.65,2.65,-1.67))
+			preload("trail_pavilion.gd").install(self,p)
 			var roof=preload("res://scenes/parts/roofing/pavilion_roof_3m.tscn").instantiate()
 			add_child(roof)
 			roof.scale=Vector3(1.54,1.25,1.54)
 			roof.position=p+Vector3.UP*3.26-roof.scale*roof.get_node("Visual").get_aabb().get_center()*Vector3(1,0,1)
 		else:
-			block(p+Vector3(0,.83,-3.18),Vector3(6.5,.12,.12),"533824")
-			for dx in [-3.14,0,3.14]:
-				block(p+Vector3(dx,.15,-3.18),Vector3(.17,1.64,.17),"533824")
-				block(p+Vector3(dx,1.,-3.18),Vector3(.23,.085,.23),"846746")
-			for side in [-1,1]:
-				block(p+Vector3(side*3.14,.83,-2.08),Vector3(.12,.12,2.2),"533824")
-				block(p+Vector3(side*3.14,.12,-1.),Vector3(.17,1.58,.17),"533824")
-				block(p+Vector3(side*3.14,.95,-1.),Vector3(.21,.076,.21),"846746")
-				block(p+Vector3(0,-.67,side*2.),Vector3(6.58,.31,.32),"4a3931")
+			for h in [.44,.83]:
+				beam_between(timber,p+Vector3(-3.2,h,-3.18),p+Vector3(3.2,h,-3.18),.11,.12)
+				for dx in [-3.14,3.14]:
+					beam_between(timber,p+Vector3(dx,h,-3.18),p+Vector3(dx,h,-1.),.11,.12)
+			for dx in [-3.14,-1.57,0.,1.57,3.14]:
+				for dz in [-3.18,-1.]:
+					if dz== -1. and absf(dx)<3.:continue
+					stamp(timber,Transform3D(Basis.from_scale(Vector3(.17,1.27,.17)),p+Vector3(dx,.32,dz)))
+					stamp(timber,Transform3D(Basis.from_scale(Vector3(.23,.085,.23)),p+Vector3(dx,.98,dz)))
 	# Temple plinth and apron at the new ground level.
 	block(Vector3(129,31.74,-27),Vector3(58,.50,46),"756c5f",0,true)
 	for j in 7:
@@ -536,11 +594,8 @@ func grove():
 		var p=Vector3(x,field.surface(x,z,0),z)
 		if x<56 and z> -43:
 			var h=rng.randf_range(5.,9.)
-			stamp(bamboo_cluster(i%4),Transform3D(Basis(Vector3.UP,i).scaled_local(Vector3(1,h/7.,1)),p))
+			bamboo_sites.append([i%4,Transform3D(Basis(Vector3.UP,i).scaled_local(Vector3(1,h/7.,1)),p)])
 		else:
-			var id=i%9
-			if not pines.has(id):
-				pines[id]=preload("res://scripts/world/town_trees.gd").ridge(921+id,212,true)
 			var size=rng.randf_range(.73,1.39)
 			# Preserve all other seeds while reserving the grave turn camera sweep.
 			if pos.distance_to(Vector2(72.6,-19.3))<3.45:continue
@@ -548,6 +603,4 @@ func grove():
 				# Consume size first so culling a duplicate leaves every other tree unchanged.
 				if ridge_sites.any(func(q):return Vector2(q.x,q.z).distance_to(pos)<1.65):continue
 				ridge_sites.append(p)
-			stamp(pines[id],Transform3D(Basis(Vector3.UP,i).scaled_local(Vector3.ONE*size),p))
-
-var pines := {}
+			slope_sites.append([p,size,i])

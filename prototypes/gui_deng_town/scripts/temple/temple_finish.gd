@@ -20,15 +20,25 @@ func _init():
 	var wood=finish(WOOD,1.86,.61)
 	var wall=finish(PLASTER,2.9,.78)
 	var paving=finish(GRANITE,2.05,.6)
-	for key in ["gate_post","gate_beams","hall_post","cloister_bay","cloister_ruin"]:
+	var tile=finish(GRANITE,1.42,.49)
+	for key in ["gate_roof","hall_roof_ruined","archive_lower_roof","archive_upper_roof","side_doorway_roof"]:
+		library["temple_"+key]=tile
+	for key in ["gate_post","gate_beams","hall_beams","closed_bay","hall_post","cloister_bay","cloister_ruin"]:
 		library["temple_"+key]=wood
 	for key in ["wall_3m","wall_broken_3m","wall_pier","hall_wall_3m"]:
 		library["temple_"+key]=wall
-	for key in ["paving_1","paving_2","paving_3","stairs","hall_plinth","rubble","stone_lantern"]:
+	# Stone bottoms sit 4–14 mm above the source plane; seat them in the earth.
+	paving.set_shader_parameter("bedding_depth",.020)
+	for key in ["paving_1","paving_2","paving_3"]:
 		library["temple_"+key]=paving
-	library["temple_ground"]=finish(GRANITE,4.8,.93)
+	var granite=finish(GRANITE,1.82,.6)
+	for key in ["stairs","hall_plinth","rubble","stone_lantern"]:
+		library["temple_"+key]=granite
+	library["temple_ground"]=finish(GRANITE,2.7,.93)
+	library["temple_ground"].set_shader_parameter("courtyard_soil",true)
 
 static func dress_gate(hill):
+	preload("eaves.gd").install(hill.get_node("RuinedTemple"))
 	# Inscribed from right to left, relative to the plaque mesh, facing the uphill approach.
 	for outer in [true,false]:
 		var beams=hill.get_node("RuinedTemple/temple_gate_beams"+("2" if outer else ""))

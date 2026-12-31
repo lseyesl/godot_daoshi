@@ -79,31 +79,61 @@ func run():
 		var boards=deck.multimesh
 		check(boards.instance_count==20 and boards.mesh.get_surface_count()==1 and boards.use_colors,"Deck batching "+key)
 		check(boards.mesh.material.albedo_texture!=null and boards.mesh.material.vertex_color_use_as_albedo,"Deck grain "+key)
-		check(boards.mesh.size.is_equal_approx(Vector3(6.6,.55,.323)),"Deck dimensions "+key)
+		check(boards.mesh.size.is_equal_approx(Vector3(6.6,.14,.323)),"Deck dimensions "+key)
 		# The dummy renderer does not retain MultiMesh transforms.
 		if DisplayServer.get_name()=="headless":continue
 		for row in boards.instance_count:
 			var t=boards.get_instance_transform(row)
-			var expected=Vector3(0,-.29,(row-9.5)*.33)
+			var expected=Vector3(0,-.015-boards.mesh.size.y*.5,(row-9.5)*.33)
 			check(t.origin.distance_to(expected)<.001 and t.basis.y.is_equal_approx(Vector3.UP),"Deck placement "+key)
 	for bank in [3,6]:
 		check(scene.has_node("Town/TempleHillside/FallBank%d"%bank),"Missing waterfall bank")
 	var land=scene.get_node("Valley")
-	for index in [3,6]:
-		var grove=slope.get_node("BankGrove%d"%index).mesh
-		check(grove.get_surface_count()==1 and grove.surface_get_material(0).vertex_color_use_as_albedo,"Unbatched or uncoloured bank trees")
+	var forest=slope.forest
+	var route_count:=0
+	var bank_count:=0
+	var temple_count:=0
+	var gate_count:=0
+	slope.wind.strength(.43)
+	for tree in forest._trees:
+		check(not scene.tree_lod.grove._trees.has(tree),"Double LOD registration "+str(tree.get_path()))
+		check(is_equal_approx(tree.get_active_material(0).get_shader_parameter("wind_strength"),.43),"Mountain wind disconnected")
+		check(tree.scale.y<=1.79*tree.scale.x,"Pinched mountain canopy "+str(tree.global_position))
+		var levels=forest.levels_for(tree)
+		check(levels.size()==4 and levels[3].get_faces().size()<levels[0].get_faces().size(),"Mountain LOD chain")
+		if tree.name.begins_with("SlopePine"):
+			route_count+=1
+			var p=tree.global_position
+			var gap=slope.field.nearest(Vector2(p.x,p.z),slope.field.trail,true).x
+			check(gap>=2.25 and gap-4.85*tree.scale.x>.74,"Trail canopy clearance "+str(p))
+			check(absf(land.height(p.x,p.z)-p.y-.18)<.01,"Floating slope tree "+str(p))
+		elif tree.name.begins_with("BankPine"):
+			bank_count+=1
+			var lowest:=INF
+			for local in levels[0].surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				if local.y<1.6:continue
+				var point:Vector3=tree.global_transform*local
+				lowest=minf(lowest,point.y-land.height(point.x,point.z))
+			check(lowest>0.,"Bank crown breaches cliff at %s (%.3f m)"%[tree.global_position,lowest])
+		elif tree.name.begins_with("GatePine"):
+			gate_count+=1
+		elif tree.name=="Visual":
+			temple_count+=1
+			check(tree.visible and tree.get_parent().has_node("WorldCollision"),"Lost courtyard tree or collision")
+	check(temple_count==6 and gate_count==2 and route_count>0 and bank_count==12,"Incomplete mountain planting")
+	print("Mountain grove: ",route_count," slope, ",bank_count," bank, ",temple_count+gate_count," court")
 	check(slope.bank_roots.size()==12,"Missing bank trees")
 	for root_point in slope.bank_roots:
 		var floor_y=land.height(root_point.x,root_point.z)
 		check(is_finite(floor_y) and absf(floor_y-root_point.y-.27)<.01,"Incorrect bank tree height")
 		check(slope.field.nearest(Vector2(root_point.x,root_point.z),slope.field.stream,false).x>1.5,"Tree in stream")
-	check(slope.groves.size()==2,"Missing grove LOD pairs")
-	for g in slope.groves:
-		check(g.low.get_faces().size()<g.high.get_faces().size(),"LOD does not reduce geometry")
-		for step in [[0.,false],[30.,true],[26.,true],[23.,false],[26.,false]]:
-			slope.update_groves(g.center+Vector3.RIGHT*step[0])
-			check(g.far==step[1] and g.node.mesh==(g.low if g.far else g.high),"LOD hysteresis")
-			check((g.node.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)==g.far,"LOD caster state")
+	var sample_tree=forest._trees.back()
+	var initial=sample_tree.global_transform
+	var bounds=initial*forest.levels_for(sample_tree)[0].custom_aabb
+	for step in [[0.,0],[11.,1],[9.,1],[17.,2],[34.,3],[30.,2],[13.,1],[7.,0]]:
+		slope.update_groves(bounds.end+Vector3.RIGHT*step[0])
+		check(sample_tree.get_meta("level")==step[1],"Mountain tree LOD hysteresis")
+		check(sample_tree.global_transform==initial,"Moving mountain tree")
 	var gaps=0
 	for sample_point in slope.bank_samples:
 		var height=land.height(sample_point.x,sample_point.z)
@@ -116,6 +146,11 @@ func run():
 		var kinds={}
 		for uv in effects:kinds[int(uv.y)]=true
 		check(kinds.has(0) and kinds.has(1) and kinds.has(2),"Jets, foam or spray missing")
+	for part in ["LookoutJoinery","LookoutBases","GateFoundation","RuinedTemple/temple_hall_beams/EaveJoinery"]:
+		check(slope.has_node(part) and slope.get_node(part).mesh!=null,"Missing hillside joinery "+part)
+	var altar=slope.get_node("RuinedTemple/temple_altar/Visual")
+	check(altar.mesh==preload("res://assets/temple_altar.res") and altar.mesh.get_surface_count()==1,"Missing single-surface altar")
+	check(slope.get_node("RuinedTemple/temple_hall_beams/HallTablet").text.length()>0,"Missing hall tablet")
 	for key in ["temple_gate_beams","temple_gate_beams2"]:
 		var beam=slope.get_node("RuinedTemple/"+key)
 		check(beam.has_node("Inscription") and beam.get_node("Inscription").text.length()>0,"Empty gate plaque")

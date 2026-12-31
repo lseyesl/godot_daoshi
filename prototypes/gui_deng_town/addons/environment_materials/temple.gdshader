@@ -6,12 +6,15 @@ uniform float base_height = 32.0;
 uniform float dampness = .45;
 uniform bool puddle = false;
 uniform float beat = -1.0;
+uniform float bedding_depth = 0.;
+uniform bool courtyard_soil = false;
 uniform bool mineral = false;
 varying vec3 world;
 varying vec3 axis;
 varying vec3 tint;
 
 void vertex(){
+	VERTEX.y-=bedding_depth;
 	world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	axis=MODEL_NORMAL_MATRIX*NORMAL;
 	tint=COLOR.rgb;
@@ -27,6 +30,12 @@ void fragment(){
 	float root=1.-smoothstep(.03,.31+.7*stain,world.y-base_height);
 	float wet=dampness*(root*.67+.33*smoothstep(.24,.61,coarse));
 	vec3 colour=tint*(.52+stone*.82)*(.86+coarse*.26);
+	if(courtyard_soil){
+		// Accumulated damp moss survives off the trodden central axis.
+		float edge=smoothstep(1.1,4.2,abs(world.z+27.));
+		float moss=smoothstep(.36,.63,coarse*.55+stain*.45+edge*.19);
+		colour=mix(colour*.81,vec3(.17,.20,.12)*(.6+stone.g),moss*.66);
+	}
 	if(mineral){
 		colour=mix(tint,stone*vec3(.73,.82,.82),.45);
 		float shelf=smoothstep(.64,.89,axis.y);

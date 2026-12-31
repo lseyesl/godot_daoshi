@@ -41,12 +41,14 @@ func relight(host,day:float,highland:float,valley:float,ridge:float):
 	sky.apply_at(host.clock.hour,highland,valley,ridge)
 	var env:Environment=sky.atmosphere
 	var key:DirectionalLight3D=sky.key
-	key.shadow_opacity=lerpf(.72,.22,day)
+	# Stronger eave shadows and less extra haze above the valley in daylight.
+	var plateau:=highland*ridge
+	key.shadow_opacity=lerpf(.72,.22+.25*plateau,day)
 	key.light_specular=lerpf(.55,.21,day)
 	# The plugin resets these every call. Leave additive lightning and dusk hues intact.
 	key.light_color=key.light_color.lerp(Color("c7d1d4"),day*.83)
 	env.ambient_light_energy-=lerpf(.035,.025,day)*(1.-.18*sky.effective_rain)
-	env.fog_density+=lerpf(.003,.008,day)
+	env.fog_density+=lerpf(.003,.008-.007*plateau,day)
 	env.fog_light_color=env.fog_light_color.darkened(.33*highland*(1.-day))
 
 func bank(parent:Node3D,title:String,p:Vector3,size:Vector3,density:float,color:String,wind:Vector2):

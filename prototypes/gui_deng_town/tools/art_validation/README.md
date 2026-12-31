@@ -269,3 +269,18 @@ godot --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 --
 在 prop_walk.gd 的输出目录与版本名后追加 `cast`，按默认日夜顺序拍摄。最后一个机位为夜间戏台南望。逐次隐藏一个可见的 Character System 模型，三帧后读取当前调用和图元，恢复后再检测下一位。JSON 以 without_ 加节点路径标识。此项仅用于归因，不与 walk 同用。
 
 沈照和主镇十名 NPC 的[四档运行版制作、回归与复拍](../../../../docs/validation/actor-lod.md)。
+
+### 主镇山路和寺院复查
+
+在工程根目录、带显示器的 Godot 中拍摄。改动前后选用不同输出目录，保持同一分辨率、第一人称视角与时段。
+
+```sh
+godot --resolution 960x600 --rendering-method gl_compatibility --fixed-fps 60 --script tools/art_validation/capture.gd -- user://mountain-after eyes day-night trailhead stairs bamboo planks bend pines switchback approach ascent temple court courtyard hall altar
+godot --headless --fixed-fps 60 --script tests/art_validation.gd
+godot --headless --fixed-fps 60 --script tests/valley_route.gd -- night
+godot --headless --fixed-fps 60 --script tests/temple_walk.gd
+```
+
+- 把 `day-night` 改成 `debug=14` 可看坡地、远岸和院内树冠分档，近至远依次是青、绿、橙、紫。沿路往返时检查竹根落地、折返净空、瀑布远岸树冠与峭壁、禅院屋檐和银杏的间距。
+- 山道与院落使用 `scripts/temple/hillside_trees.gd` 管理独立树组，复用主镇预烘焙模型和风动。改树后复测岸松近景顶点与地形高度，检查逐树 LOD 滞回，避免重复登记。
+- 山门、步道亭和大殿装饰在正式场景装配。供桌与佛像离线生成命令为 `godot --headless --script tools/art_validation/architecture/bake_temple_altar.gd`。同步提交生成的 `assets/temple_altar.res`。独立旧寺模块预览只用于检查原始构件，最终以主镇实景和交互测试为准。
